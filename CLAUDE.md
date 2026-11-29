@@ -79,7 +79,9 @@ what's beside it (a village's jigsaw pieces are placed with it known, and their 
 fences were lone posts and the bow came apart in quarter blocks, which the user saw. It also draws, behind a thin block with nothing whole
 behind it, a stair or slab further back (`gen.py`'s `SHAPED_BEHIND`, off for the villages): without it the bowsprit's lower stair, behind its
 fence post, was missing and the bowsprit floated. The opening right through its stern shows the cabin's dim inside (`room:` token, the script's `OPENINGS`), not the
-far side. Behind it only sea: the hills' `liquid` with `deep` (its fourth item) is water all the way down. The Pillager Outpost's, `pillager_outpost`
+far side. Behind it only sea: the hills' `liquid` with `deep` (its fourth item) is water all the way down. A clutch of turtle eggs (`TURTLE_EGGS`: the model's egg
+sides cut from the block texture) and sugar cane on the near sand on the right (3 tall, a 1-tall one beside it on its left) (2026-11-29). Land behind the beach (grassy hills, oaks) was tried and the
+user didn't like it, nor a second, cracked clutch. The Pillager Outpost's, `pillager_outpost`
 (2026-11-28), is the pillager's too: its watchtower close by, its north side (where its banners face; the door is on the south),
 generated from Java's own template (`pillager_outpost/watchtower.nbt` in misode/mcmeta) block by block as each lies (`OUTPOST_TOWER`:
 logs by axis, X lying sideways drawn with `turn`, O pointing out as rings; stairs and slabs by shape), each shaded by its depth, and
@@ -232,6 +234,9 @@ Every background has an animation, added one by one and approved by the user (20
 - Clouds (`drawClouds`), slowly right and back, in every outdoor scene (25 of them), in the same places everywhere; the jungle's crowns hide
   most of its own, and the user chose to leave it.
 - Ores and the lantern (`drawSheets`): 2; the bastion's lantern: 39; soul lanterns too: 36. Candle (`drawCandles`): 36. Drips (`drawDrips`): 2, 26. Sculk (`drawSculk`): 36. Wheat (`drawSway`): 18, 19, 20, 21, 22. The snowy village's lanterns (`drawSheets`): 21. The campfire's fire (`SHEETS`, left out of the still picture as fire is): 22.
+  Seagrass, short and tall, and kelp waving (`SHEETS`, the pack's own 15-frame flipbooks, all in step as in the game, the kelp bulb's 11 frames
+  on; left out of the still picture): 43.
+  The beach's far sea (`SHEETS`' `water`, the pack's still water in each block's tint: `movingCells` keeps a cell's `tint`, `drawSheets` tints the frames): 44.
   Campfire smoke (`drawSmoke`, the user's ask; a piece's `smoke`, from its `campfire` cells): 22, the pack's own particle (`minecraft:campfire_smoke_particle`:
   its 12 pictures, 5 seconds, its speeds and fade), at Java's rate (the pack doesn't give one); its gray is the pack's, darker than Java's.
 - Banners swaying (`drawBanners`, a legend entry's `flag`, `bannerFlag`): 34, Java's beat but sideways, 3 degrees, as the game's swing toward you

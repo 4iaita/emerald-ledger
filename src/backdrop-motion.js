@@ -204,6 +204,18 @@ function drawSheets(ctx, motion, seconds, scale) {
     // yellow: the ore's texels by how yellow they are instead (nether gold ore: its netherrack is far from gray too).
     ores: Object.fromEntries(names.map(n => [n, motion.sheets[n].shine && glowSheet(pic[n], motion.sheets[n].yellow ? (r, g, b) => (g - b - 40) / 100 : (r, g, b) => (Math.max(r, g, b) - Math.min(r, g, b) - 30) / 110)])) });
   const { bright, ores } = motionPictures.get(pic);
+  // A sheet in a block's tint (the far sea's water), made once.
+  const tints = motionPictures.get(pic).tints || (motionPictures.get(pic).tints = {});
+  const tinted = (name, tint) => tints[name + tint] || (tints[name + tint] = (() => {
+    const img = pic[name], cv = Object.assign(document.createElement("canvas"), { width: img.naturalWidth, height: img.naturalHeight }), tc = cv.getContext("2d");
+    tc.drawImage(img, 0, 0);
+    tc.globalCompositeOperation = "multiply";
+    tc.fillStyle = tint;
+    tc.fillRect(0, 0, cv.width, cv.height);
+    tc.globalCompositeOperation = "destination-in";
+    tc.drawImage(img, 0, 0);
+    return cv;
+  })());
   // The frame a block is at, the next one, and how far into it it has faded.
   const now = ({ name, x, y }) => {
     const { ticks, every, frames = Array.from({ length: pic[name].naturalHeight / 16 }, (_, i) => i) } = motion.sheets[name];
@@ -217,7 +229,7 @@ function drawSheets(ctx, motion, seconds, scale) {
   // how: which of a sheet's strengths it's drawn at (glow, shine).
   const blocks = (pictures, how) => lc => {
     for (const cell of motion.cells) {
-      const { x, y, size, part, name } = cell, texel = (size * scale) / 16;
+      const { x, y, size, part, name, tint } = cell, texel = (size * scale) / 16;
       const strength = (how ? motion.sheets[name][how] || 0 : 1) * (how === "shine" ? 0.8 + 0.2 * Math.sin(seconds * 1.6 + 6.3 * motionNoise(Math.round(x), Math.round(y), 82)) : 1);
       // Light is added up, so a frame and the next share it out; solid blocks have the next drawn over.
       lc.globalCompositeOperation = how ? "lighter" : "source-over";
@@ -226,7 +238,7 @@ function drawSheets(ctx, motion, seconds, scale) {
         lc.globalAlpha = alpha * strength;
         if (!lc.globalAlpha || !pictures[name]) continue;
         const [x0, y0, x1, y1, px, py, w, h] = part || [0, 0, 16, 16, 0, 0, 16, 16];
-        lc.drawImage(pictures[name], x0, frame * 16 + y0, x1 - x0, y1 - y0, Math.round(x * scale + px * texel), Math.round(y * scale + py * texel), w * texel, h * texel);
+        lc.drawImage(tint && pictures === pic ? tinted(name, tint) : pictures[name], x0, frame * 16 + y0, x1 - x0, y1 - y0, Math.round(x * scale + px * texel), Math.round(y * scale + py * texel), w * texel, h * texel);
       }
     }
     lc.globalAlpha = 1;

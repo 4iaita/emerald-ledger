@@ -227,7 +227,7 @@ FILES = {
     "endframe_eye": "blocks/endframe_eye",
     "flower_pot": "blocks/flower_pot", "flower_allium": "blocks/flower_allium", "flower_tulip_red": "blocks/flower_tulip_red",
     # The plains' wildflowers (azure bluets, white and orange tulips); the swamp's blue orchids and sugar cane; the nether's fire.
-    "fire": "blocks/fire_0", "flower_blue_orchid": "blocks/flower_blue_orchid", "reeds": "blocks/reeds", "flower_houstonia": "blocks/flower_houstonia", "flower_tulip_white": "blocks/flower_tulip_white", "flower_tulip_orange": "blocks/flower_tulip_orange",
+    "fire": "blocks/fire_0", "flower_blue_orchid": "blocks/flower_blue_orchid", "reeds": "blocks/reeds", "turtle_egg": "blocks/turtle_egg_not_cracked", "flower_houstonia": "blocks/flower_houstonia", "flower_tulip_white": "blocks/flower_tulip_white", "flower_tulip_orange": "blocks/flower_tulip_orange",
     # The warden's deep dark: sculk and its sensors, shriekers and catalysts, an ancient city's deepslate and the
     # reinforced deepslate of its portal frame, soul lanterns and candles.
     "sculk": "blocks/sculk", "sculk_vein": "blocks/carried/sculk_vein_carried", "sculk_catalyst": "blocks/sculk_catalyst_side", "sculk_sensor": "blocks/sculk_sensor_side",
@@ -527,7 +527,10 @@ FRAMES = {"lava_still": ("blocks/lava_still", None), "lava_flow": ("blocks/lava_
           "lava_pop": ("full-pack/subpacks/SP2/textures/particle/particles", (8, 24, 16, 32)),
           "flame": ("full-pack/subpacks/SP2/textures/particle/particles", (0, 24, 8, 32)),
           "candle_flame": ("full-pack/subpacks/SP2/textures/particle/particles", (64, 64, 72, 72)),
-          "campfire_smoke": ("full-pack/subpacks/SP2/textures/particle/campfire_smoke", (0, 0, 16, 192))}
+          "campfire_smoke": ("full-pack/subpacks/SP2/textures/particle/campfire_smoke", (0, 0, 16, 192)),
+          "seagrass": ("blocks/seagrass", None), "tall_seagrass_top": ("blocks/seagrass_doubletall_top_a", None), "tall_seagrass_bottom": ("blocks/seagrass_doubletall_bottom_a", None),
+          "kelp": ("blocks/kelp_a", None), "kelp_top": ("blocks/kelp_top", None), "kelp_bulb": ("blocks/kelp_top_bulb", None),
+          "water": ("blocks/water_still_grey", None)}
 
 
 # The Potions tab: each potion's own bottles and tipped arrow (its key in src/brew-data.js -> the pack's two names for it).
@@ -609,8 +612,10 @@ def import_frames(out):
     (out / "frames").mkdir(exist_ok=True)
     for name, (file, box) in FRAMES.items():
         src, to = pack / f"{file}.png", out / "frames" / f"{name}.png"
-        if box:
-            Image.open(src).convert("RGBA").crop(box).save(to)
+        if not src.exists():
+            src = src.with_suffix(".tga")
+        if box or src.suffix == ".tga":
+            (lambda img: img.crop(box) if box else img)(Image.open(src).convert("RGBA")).save(to)
         else:
             shutil.copyfile(src, to)
     lapis_frames(Image.open(pack / "blocks/lapis_ore.png").convert("RGBA").crop((0, 0, 16, 16))).save(out / "frames" / "lapis_ore.png")

@@ -57,6 +57,8 @@ const CANDLE = { parts: [["candle_lit", [0, 8, 2, 14], [7, 10]], ["candle_lit", 
 // Sea pickles, two in a cluster, from their block texture as the game's model cuts it up: each one's side, a frond on top.
 const SEA_PICKLE = { parts: [["sea_pickle", [0, 10, 4, 16], [3, 10]], ["sea_pickle", [1, 0, 3, 5], [4, 5]],
   ["sea_pickle", [4, 9, 8, 16], [9, 9]], ["sea_pickle", [13, 0, 15, 5], [10, 4]]], cap: false };
+// Turtle eggs, a clutch of two, from their block texture as the game's model cuts it up: the big egg's side and the small one's.
+const TURTLE_EGGS = { parts: [["turtle_egg", [10, 10, 13, 15], [3, 11]], ["turtle_egg", [1, 4, 5, 11], [7, 9]]], cap: false };
 // A bell hanging from the beam above on a short iron bar, from its block texture: the body and the wider rim under it.
 const BELL = { parts: [["bell_body", [1, 0, 7, 7], [5, 3]], ["bell_body", [0, 7, 8, 9], [4, 10]]], rects: [[7, 0, 9, 3, "#3c3c3c"]], cap: false };
 // Leaves; inside a crown their gaps show more leaves (backing, a darker shade of the tint), not the sky.
@@ -1332,6 +1334,7 @@ const BACKDROPS = {
   // An ocean shipwreck (the Structures tab's), seen from underwater as the ocean is: the ship upside down on the sand, seagrass under its
   // deck, kelp and seagrass past its bow; sand hills beyond, sunlight slanting down from the surface, bubbles.
   shipwreck_ocean: () => ({
+    moves: ["seagrass", "tall_seagrass_top", "tall_seagrass_bottom", "kelp", "kelp_top", "kelp_bulb"],
     mist: { far: 0.62, near: 0.16 },
     water: { sun: true },
     hills: { top: blockTex("sand"), fill: blockTex("sand"), base: 2, rise: 4 },
@@ -1443,10 +1446,11 @@ const BACKDROPS = {
   }),
   // A beached shipwreck (the Structures tab's): its hull run aground, half buried in the sand of a beach, its stern on the left; beyond,
   // the sea to the horizon.
-  shipwreck_beached: () => ({
+  shipwreck_beached: t => ({
+    moves: ["water"],
     mist: { far: 0.3, near: 0.04 },
     hills: { top: blockTex("sand"), fill: blockTex("sand"), base: 5, rise: 0, liquid: [5, blockTex("water", "#3f76e4"), [], true] },
-    near: [[beachedWreck, -16]],
+    near: [[beachedWreck, -16], [prop(["E"], { E: TURTLE_EGGS }), 11], [prop(["R"], { R: plantTex("reeds", t.grass) }), 13], [prop(["R", "R", "R"], { R: plantTex("reeds", t.grass) }), 14]],
   }),
   // A desert village's middle (the Structures tab's, and the desert villager's), as Java builds it: its well under four cut sandstone pillars and a slab roof,
   // torches on top and its bell on the floor beside it (meeting point 2); close by on the left a house (medium house 1) seen from
@@ -2176,7 +2180,7 @@ function movingCells(paint, names, width, height, dpr) {
     const cv = Object.assign(document.createElement("canvas"), { width, height }), ctx = cv.getContext("2d");
     // from: the block's first row of texels, if it isn't all there (lava in a floor).
     const spot = name => (left, top, size, flows, tint, part, from) => {
-      if (found && left < width && left + size > 0 && top < height && top + size > 0) found.push({ x: left / dpr, y: top / dpr, size: size / dpr, ...(flows && { flows }), ...(part && { part }), ...(from && { from }), ...(Array.isArray(names) && { name }) });
+      if (found && left < width && left + size > 0 && top < height && top + size > 0) found.push({ x: left / dpr, y: top / dpr, size: size / dpr, ...(flows && { flows }), ...(part && { part }), ...(from && { from }), ...(tint && { tint }), ...(Array.isArray(names) && { name }) });
       return flat;
     };
     paint(ctx, Object.fromEntries([].concat(names).map(name => [name, spot(name)])));
@@ -2203,7 +2207,7 @@ function lavaMotion(paint, width, height, dpr) {
   return { ...parts, pops, still: ART_FRAMES.lava_still, flow: ART_FRAMES.lava_flow, pop: ART_FRAMES.lava_pop };
 }
 // See-through blocks that move, left out of the still picture (they'd show through the moving ones' gaps): fires, plants that sway.
-const LEFT_OUT = ["fire", "wheat_crop", "campfire_fire"], SWAYS = ["wheat_crop"];
+const LEFT_OUT = ["fire", "wheat_crop", "campfire_fire", "seagrass", "tall_seagrass_top", "tall_seagrass_bottom", "kelp", "kelp_top", "kelp_bulb"], SWAYS = ["wheat_crop"];
 // Plants that sway in the wind, their tops the most.
 const swayMotion = (paint, names, width, height, dpr) => ({ ...movingCells(paint, names, width, height, dpr).parts, pictures: Object.fromEntries(names.map(name => [name, textureCanvas(name).toDataURL()])) });
 const fireMotion = (paint, width, height, dpr) => ({ ...movingCells(paint, "fire", width, height, dpr).parts, frames: ART_FRAMES.fire });
@@ -2216,6 +2220,12 @@ const SHEETS = {
   gold_ore: { ticks: 3, every: 5, glow: 0.9, shine: 0.4 }, nether_gold_ore: { ticks: 3, every: 5, glow: 0.9, shine: 0.4, yellow: true }, diamond_ore: { ticks: 3, every: 5, glow: 0.9, shine: 0.4 }, lapis_ore: { ticks: 3, every: 5, glow: 0.9, shine: 0.6 },
   redstone_ore: { ticks: 6, glow: 0.9, shine: 0.4 },
   lantern_block: { ticks: 16, frames: [0, 1, 2, 1], glow: 0.5 }, campfire_fire: { ticks: 1 }, soul_lantern_block: { ticks: 16, frames: [0, 1, 2, 1], glow: 0.7 },
+  // Seagrass waving in the current: the pack's own flipbooks (flipbook_textures.json), all in step as in the game.
+  seagrass: { ticks: 4 }, tall_seagrass_top: { ticks: 3 }, tall_seagrass_bottom: { ticks: 3 },
+  // Kelp too: its stalk and top in step, the bulb's top 11 frames on (the pack's order).
+  kelp: { ticks: 4 }, kelp_top: { ticks: 4 }, kelp_bulb: { ticks: 4, frames: [11, 12, 13, 14, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+  // Water (the beach's far sea): the pack's still water, in the tint each block has (cells' tint).
+  water: { ticks: 4 },
 };
 function sheetMotion(paint, names, width, height, dpr) {
   const { parts } = movingCells(paint, names, width, height, dpr);
