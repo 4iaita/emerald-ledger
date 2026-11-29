@@ -46,6 +46,8 @@ const STRUCTURE_SCENES = {
   trail_ruins: "trail_ruins",
   // The desert pyramid: its front close up, its doorway behind the mob.
   desert_pyramid: "desert_pyramid",
+  // The jungle pyramid: its front close up, its doorway behind the mob.
+  jungle_pyramid: "jungle_pyramid",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -707,6 +709,46 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's code (tools/structure-pieces.py --jungle-pyramid builds 2000 as JungleTemplePiece does, from memory of
+    // that code: one piece, no templates, every cobblestone block a coin of 2 in 5 for plain against mossy); the finds from each edition's
+    // own tables (chests/jungle_temple in both; the dispensers' chests/jungle_temple_dispenser in Java, 1 or 2 stacks of arrows, and
+    // chests/dispenser_trap in Bedrock, always 2). Nothing is placed with it and spawn_overrides is empty: its mobs are the jungle's.
+    // Bedrock's temple is built by code that isn't in its files: shown as Java's (the wiki gives no difference in its layout). Its map:
+    // apprentice cartographers of the desert, savanna and swamp kinds in both (Java's villager_trade/cartographer/2, Bedrock's
+    // cartographer_trades mark variants 1, 3 and 5), and both editions' abandoned camp secret chests, 1 in 7. Its biomes: Java's
+    // has_structure/jungle_temple; Bedrock's from the wiki (jungles, not bamboo jungles).
+    k: "jungle_pyramid", n: "Jungle Pyramid", dim: "overworld", icon: "st:mossy_cobblestone",
+    say: "A small temple of cobblestone and mossy cobblestone deep in the jungle: two chests in its basement, one past two tripwires wired to dispensers of arrows and one behind a lever puzzle, and the Wild armor trim, found nowhere else.",
+    loot: [
+      { k: "chest", n: "Chests", block: "chest", table: "chests/jungle_temple",
+        where: "Two in every temple, both in its basement: one at the end of the corridor, past the two tripwires, and one hidden behind the lever puzzle. The chance is one chest’s." },
+      { k: "dispenser", n: "Dispensers", block: "dispenser", table: { java: "chests/jungle_temple_dispenser", bedrock: "chests/dispenser_trap" },
+        where: both("Two in every temple, the arrow traps in its basement corridor, each fired by a tripwire. Each holds 1 or 2 stacks of 2 to 7 arrows: 2 to 14, about 7.",
+          "Two in every temple, the arrow traps in its basement corridor, each fired by a tripwire. Each holds 2 stacks of 2 to 7 arrows: 4 to 14, about 9.") },
+    ],
+    lootFacts: [
+      ["The arrow traps", "Down the stairs from the ground floor, the basement corridor has two tripwires across it, each hidden behind vines and wired to a dispenser of arrows: one in the middle of the corridor, one round the corner in front of the first chest. Cut a tripwire with shears and it doesn’t fire; break it any other way, or walk through it, and it does. Mine the dispensers and you keep their arrows."],
+      ["The lever puzzle", "Three levers on chiseled stone bricks in the basement, wired to sticky pistons that hide the second chest. Pull the lever furthest from the stairs, then the nearest, then the nearest back, then the furthest back: a block of the floor slides away and the chest is there. Or dig to it."],
+      ["Blocks to take", "About 1,160 cobblestone, 3 in 5 of it mossy (about 460 plain, 700 mossy), 24 cobblestone stairs, 3 chiseled stone bricks, 3 levers, 3 sticky pistons, a repeater, 15 redstone dust, 4 tripwire hooks, 5 string (its tripwires), 2 dispensers and 3 vines."],
+    ],
+    mobs: [],
+    biomeMobs: { java: ["jungle", "bamboo_jungle"], bedrock: ["jungle"] },
+    mobFacts: [
+      ["None of its own", "No mob is placed with it, and it has no spawner: what’s there is what spawns in the jungle round it."],
+      ["Inside", "Its basement is dark and its ground floor dim, so monsters can spawn in it by day too, the hidden chest’s room among them."],
+      ["The share", "For what spawns round it: of the jungle’s spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: both("Jungles and bamboo jungles: not sparse jungles.", "Jungles: not sparse or bamboo jungles."),
+      height: "On the surface, at the average height of the ground under it, so on a slope one side is buried and the other stands out. It’s 12 by 15 blocks and 10 high over its floor, three floors in all: the ground floor, an upper storey and the basement, 3 blocks under the floor. Nothing is built under it: over a cave or a dip, its floor’s underside shows.",
+      often: "The Overworld is split into regions of 32 by 32 chunks (512 blocks square), each with one try at a jungle pyramid in its first 24 by 24 chunks, so two are at least 8 chunks apart; the try fails where it isn’t jungle. So in a wide jungle there’s about one every 512 blocks.",
+      find: "A Jungle Explorer Map leads to the nearest one: apprentice cartographers of the desert, savanna and swamp kinds can sell one, for 8 emeralds and a compass, up to 12 times before restocking (each offers 2 of the 8 trades of its level); and an abandoned camp’s secret chest has one 1 time in 7. Otherwise look over the jungle’s canopy for a gray stone roof among the leaves.",
+      danger: "The two arrow traps in the basement corridor: look for vines across the way and cut the string behind them with shears, or step over it. Monsters that spawn in its dark basement, by day too. Getting there: the jungle’s thick leaves and tall trees make it easy to get lost, and creepers and spiders hard to see.",
+      about: both("The Wild armor trim, found nowhere else: 2 at a time, in 55.6% of temples (1 chest in 3); 7 diamonds and a mossy cobblestone copy one. Diamonds in 24% of temples, emeralds in 17%, an enchanted book in 9%, horse armor of copper, iron, gold and diamond in 9% each; gold and bamboo in 76%, iron in 60%, and arrows in every one. Its 3 sticky pistons, 15 redstone dust and repeater are an early start at redstone.",
+        "The Wild armor trim, found nowhere else: 2 at a time, in 55.6% of temples (1 chest in 3); 7 diamonds and a mossy cobblestone copy one. Diamonds in 24% of temples, emeralds in 17%, an enchanted book in 10%, horse armor of copper, iron, gold and diamond in 9% each; gold and bamboo in 76%, iron in 60%, and arrows in every one. Its 3 sticky pistons, 15 redstone dust and repeater are an early start at redstone."),
+    },
+  },
+  {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
     // use_expansion_hack, the overgrown tower's 1 in 20 laid over the tower block by block, as if on flat land); the chest's loot from each
     // edition's own table; its only container is that chest (the user's choice: its features and blocks are told in facts, not boxes). Bedrock's layout isn't in its files: it's shown as
@@ -1246,7 +1288,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },

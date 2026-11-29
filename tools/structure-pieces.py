@@ -9,6 +9,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --ocean-ruin [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --trail-ruins [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --desert-pyramid [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --jungle-pyramid [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -56,6 +57,10 @@ against the ground, its blocks and its spread; given src/structure-loot.js, also
 --desert-pyramid builds that many desert pyramids (2000) as Java's DesertPyramidPiece does (from memory of that code: see its
 section), and counts its chests, its suspicious sand (in the cellar and its collapsed roof), how far it's sunk and every block; given
 src/structure-loot.js, also the chance a pyramid has each find, in both editions' tables.
+
+--jungle-pyramid builds that many jungle pyramids (2000) as Java's JungleTemplePiece does (from memory of that code: see its
+section), and counts its chests, dispensers, its traps' and puzzle's blocks, its cobblestone and mossy cobblestone and every block; given
+src/structure-loot.js, also the chance a temple has each find, in both editions' tables.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -3466,6 +3471,175 @@ def desert_pyramid_counts(data, n, seed=1, loot=None):
                 print(f"  {i} {k}: {by}; a pyramid {p:.1%}")
 
 
+# ---------- The jungle pyramid: Java's JungleTemplePiece ----------
+# Like the desert pyramid, built by code, no templates; its data are only the structure (worldgen/structure/jungle_pyramid: type
+# jungle_temple, no spawn_overrides), its set (jungle_temples: spacing 32, separation 8) and its biome tag (has_structure/jungle_temple:
+# jungle, bamboo_jungle). How it builds one, from memory of JungleTemplePiece (not in the data, so not checked against them; the
+# Minecraft Wiki's Jungle Pyramid page agrees on what it tells: 3 floors, 2 chests, 2 dispensers on 2 tripwires behind vines, 3 levers
+# on chiseled stone bricks, sticky pistons, a repeater, the blocks in its infobox):
+#   - one piece, 12 wide, 10 high over its floor, 15 deep, facing one of the 4 ways; put at the average height of the ground under it
+#     (updateAverageGroundHeight, offset 0: its floor, y 0, on the first air over the ground's mean), so on a slope part of it is
+#     buried and part stands out; nothing is filled under it.
+#   - every "stone" block is picked by its MossStoneSelector, one float a block as it's placed: cobblestone under 0.4, else mossy
+#     cobblestone (a block placed again is picked again);
+#   - a solid floor 5 deep (y -4 to 0); the ground floor's walls (y 1 to 2), the upper storey (y 3 to 6) with its windows and
+#     battlements, its roof stepped in (y 7 and 8) with posts at its corners and a ridge (y 9) with stairs on it; entrance stairs at
+#     its front, stairs up to the upper floor and down to the basement;
+#   - the basement (y -3 to -1): a corridor along one side and across the back, its walls ribbed; two tripwires across it, each to a
+#     dispenser of chests/jungle_temple_dispenser by redstone, both hidden behind vines; the first chest at the corridor's end, past
+#     the second tripwire; the lever puzzle: three levers on chiseled stone bricks, redstone, a repeater and three sticky pistons that
+#     open the wall to the hidden chest.
+# Its exact cells are from memory and may be a block off; the counts of chests, dispensers, levers, pistons and the rest don't hang on it.
+# Bedrock's temple is built by code that isn't in its files: the wiki gives no difference in its layout.
+JP_TABLES = {"chests/jungle_temple": "chests/jungle_temple", "chests/jungle_temple_dispenser": "chests/dispenser_trap"}
+
+
+def jungle_pyramid(rng):
+    """One jungle pyramid as JungleTemplePiece builds it -> ({(x, y, z): block}, the chests, the dispensers)."""
+    g = {}
+    W, D = 12, 15
+
+    def stone():
+        return "cobblestone" if rng.random() < 0.4 else "mossy_cobblestone"
+
+    def box(x0, y0, z0, x1, y1, z1, b=None):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    g[(x, y, z)] = b or stone()
+
+    def air(x0, y0, z0, x1, y1, z1):
+        box(x0, y0, z0, x1, y1, z1, "air")
+
+    def put(b, x, y, z):
+        g[(x, y, z)] = b
+
+    box(0, -4, 0, W - 1, 0, D - 1)
+    box(2, 1, 2, 9, 2, 2); box(2, 1, 12, 9, 2, 12); box(2, 1, 3, 2, 2, 11); box(9, 1, 3, 9, 2, 11)
+    box(1, 3, 1, 10, 6, 1); box(1, 3, 13, 10, 6, 13); box(1, 3, 2, 1, 6, 12); box(10, 3, 2, 10, 6, 12)
+    box(2, 3, 2, 9, 3, 12); box(2, 6, 2, 9, 6, 12); box(3, 7, 3, 8, 7, 11); box(4, 8, 4, 7, 8, 10)
+    air(3, 1, 3, 8, 2, 11); air(4, 3, 6, 7, 3, 9); air(2, 4, 2, 9, 5, 12); air(4, 6, 5, 7, 6, 9); air(5, 7, 6, 6, 7, 8)
+    air(5, 1, 2, 6, 2, 2); air(5, 2, 12, 6, 2, 12); air(5, 5, 1, 6, 5, 1); air(5, 5, 13, 6, 5, 13)
+    for x, z in ((1, 5), (10, 5), (1, 9), (10, 9)):
+        put("air", x, 5, z)
+    for z in (0, 14):
+        for x in (2, 4, 7, 9):
+            box(x, 4, z, x, 5, z)
+    box(5, 6, 0, 6, 6, 0)
+    for x in (0, 11):
+        for z in range(2, 13, 2):
+            box(x, 4, z, x, 5, z)
+        box(x, 6, 5, x, 6, 5); box(x, 6, 9, x, 6, 9)
+    for x, z in ((2, 2), (9, 2), (2, 12), (9, 12)):
+        box(x, 7, z, x, 9, z)
+    for x, z in ((4, 4), (7, 4), (4, 10), (7, 10)):
+        box(x, 9, z, x, 9, z)
+    box(5, 9, 7, 6, 9, 7)
+    ST = "cobblestone_stairs"
+    for x, y, z in ((5, 9, 6), (6, 9, 6), (5, 9, 8), (6, 9, 8), (4, 0, 0), (5, 0, 0), (6, 0, 0), (7, 0, 0),
+                    (4, 1, 8), (4, 2, 9), (4, 3, 10), (7, 1, 8), (7, 2, 9), (7, 3, 10)):
+        put(ST, x, y, z)
+    box(4, 1, 9, 4, 1, 9); box(7, 1, 9, 7, 1, 9); box(4, 1, 10, 7, 2, 10); box(5, 4, 5, 6, 4, 5)
+    put(ST, 4, 4, 5); put(ST, 7, 4, 5)
+    for k in range(4):  # the stairs down to the basement
+        put(ST, 5, -k, 6 + k); put(ST, 6, -k, 6 + k)
+        air(5, -k, 7 + k, 6, -k, 9 + k)
+    air(1, -3, 12, 10, -1, 13); air(1, -3, 1, 3, -1, 13); air(1, -3, 1, 9, -1, 5)
+    for z in range(1, 14, 2):
+        box(1, -3, z, 1, -2, z)
+    for z in range(2, 13, 2):
+        box(1, -1, z, 3, -1, z)
+    box(2, -2, 1, 5, -2, 1); box(7, -2, 1, 9, -2, 1); box(6, -3, 1, 6, -3, 1); box(6, -1, 1, 6, -1, 1)
+    # the first tripwire, across the corridor, and its dispenser
+    put("tripwire_hook", 1, -3, 8); put("tripwire_hook", 4, -3, 8)
+    put("tripwire", 2, -3, 8); put("tripwire", 3, -3, 8)
+    for z in range(1, 8):
+        put("redstone_wire", 5, -3, z)
+    put("redstone_wire", 4, -3, 1)
+    put("mossy_cobblestone", 3, -3, 1)
+    dispensers = [(3, -2, 1)]
+    put("vine", 3, -2, 2)
+    # the second, in front of the first chest
+    put("tripwire_hook", 7, -3, 1); put("tripwire_hook", 7, -3, 5)
+    for z in (2, 3, 4):
+        put("tripwire", 7, -3, z)
+    for p in ((8, -3, 6), (9, -3, 6), (9, -3, 5), (9, -2, 4)):
+        put("redstone_wire", *p)
+    put("mossy_cobblestone", 9, -3, 4)
+    dispensers.append((9, -2, 3))
+    put("vine", 8, -1, 3); put("vine", 8, -2, 3)
+    chests = [(8, -3, 3)]
+    for p in ((9, -3, 2), (8, -3, 1), (4, -3, 5), (5, -2, 5), (5, -1, 5), (6, -3, 5), (7, -2, 5), (7, -1, 5), (8, -3, 5)):
+        put("mossy_cobblestone", *p)
+    box(9, -1, 1, 9, -1, 5)
+    # the lever puzzle and the hidden chest
+    air(8, -3, 8, 10, -1, 10)
+    for x in (8, 9, 10):
+        put("chiseled_stone_bricks", x, -2, 11); put("lever", x, -2, 12)
+    box(8, -3, 8, 8, -3, 10); box(10, -3, 8, 10, -3, 10)
+    put("mossy_cobblestone", 10, -2, 9)
+    for p in ((8, -2, 9), (8, -2, 10), (10, -1, 9)):
+        put("redstone_wire", *p)
+    for p in ((9, -2, 8), (10, -2, 8), (10, -1, 8)):
+        put("sticky_piston", *p)
+    put("repeater", 10, -2, 10)
+    chests.append((9, -3, 10))
+    for p in dispensers:
+        g[p] = "dispenser"
+    for p in chests:
+        g[p] = "chest"
+    return g, chests, dispensers
+
+
+def jungle_pyramid_counts(data, n, seed=1, loot=None):
+    st = json.loads((data.base / "worldgen" / "structure" / "jungle_pyramid.json").read_text())
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "jungle_temples.json").read_text())["placement"]
+    tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / "jungle_temple.json").read_text())["values"]
+    print(f"=== jungle_pyramid.json: {st['type']}, spawn_overrides {st['spawn_overrides']}, step {st['step']}")
+    print(f"=== structure set: spacing {sset['spacing']}, separation {sset['separation']}, salt {sset['salt']}")
+    print("=== biomes: " + ", ".join(v.replace("minecraft:", "") for v in tag))
+    rng, runs = random.Random(seed), []
+    for _ in range(n):
+        g, chests, disp = jungle_pyramid(rng)
+        t = Counter()
+        t[("chests",)] = len(chests)
+        t[("dispensers",)] = len(disp)
+        for b in g.values():
+            if b != "air":
+                t[("block", b)] += 1
+        for (x, y, z), b in g.items():
+            if b in ("cobblestone", "mossy_cobblestone"):
+                t[("over the floor" if y > 0 else "floor and basement", b)] += 1
+        runs.append(t)
+    print_runs("jungle pyramid", runs)
+    g = jungle_pyramid(random.Random(seed))[0]
+    ys = [p[1] for p, b in g.items() if b != "air"]
+    print(f"\n=== its blocks reach y {min(ys)} to {max(ys)} against its floor (y 0); the chests and the tripwires at y -3, the dispensers -2")
+    if loot:
+        tables, part = {}, None
+        for line in pathlib.Path(loot).read_text().splitlines():
+            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
+                part = line.split(":")[0].strip()
+            for jt, bt in JP_TABLES.items():
+                for ed, tb in (("java", jt), ("bedrock", bt)):
+                    if part == ed and line.startswith(f'  "{tb}": ') and (ed, jt) not in tables:
+                        tables[(ed, jt)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        cnt = {"chests/jungle_temple": lambda t: t[("chests",)], "chests/jungle_temple_dispenser": lambda t: t[("dispensers",)]}
+        for ed in ("java", "bedrock"):
+            print(f"\n=== jungle pyramid, {ed}: the chance a temple has each find [id, kind]: a container's, and a temple's (all of that table)")
+            finds = defaultdict(dict)
+            for jt in JP_TABLES:
+                for r in tables.get((ed, jt), []):
+                    if r[1] != "*":
+                        finds[(r[0], r[1])][jt] = r[4]
+            out = []
+            for (i, k), per in finds.items():
+                miss = sum(math_prod((1 - q) ** cnt[jt](t) for jt, q in per.items()) for t in runs) / n
+                out.append((1 - miss, i, k, ", ".join(f"{jt.split('/')[1]} {q:.1%}" for jt, q in per.items())))
+            for p, i, k, by in sorted(out, key=lambda x: -x[0]):
+                print(f"  {i} {k}: {by}; a temple {p:.1%}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -3507,6 +3681,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--desert-pyramid":
         desert_pyramid_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--jungle-pyramid":
+        jungle_pyramid_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)
