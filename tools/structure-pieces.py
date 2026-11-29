@@ -7,6 +7,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --outpost [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --shipwreck [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --ocean-ruin [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --trail-ruins [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -45,6 +46,11 @@ given src/structure-loot.js, also the chance a wreck of each kind has each find,
 code: see its section): big or small, the cluster of small ruins round a big one, the integrity that leaves blocks out (shared by a cold
 ruin's three layers), the suspicious sand or gravel, the chests and drowned of the data markers; and counts them and every block; given
 src/structure-loot.js, also the chance a site of each kind has each find, in both editions' tables.
+
+--trail-ruins builds that many trail ruins (2000) as --counts does (see its section), each piece's blocks through its processors (the
+gravel turned to dirt, coarse dirt and suspicious gravel; mud bricks to packed mud), and counts its pieces (the tower, its top and
+additions, roads, decor, houses and their grouped rooms), the suspicious gravel of each table and where, how high its blocks reach
+against the ground, its blocks and its spread; given src/structure-loot.js, also the chance a ruin has each find, in both editions' tables.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -346,7 +352,7 @@ def tall_jigsaws(data, loc):
     return data._pieces[("tall", loc)]
 
 
-def build(data, start_el, depth, reach, rng, anchor=None, expansion=False, boxes=None):
+def build(data, start_el, depth, reach, rng, anchor=None, expansion=False, boxes=None, poses=None):
     """One structure: [(template, element, depth)] of every piece placed. A feature element (the ancient city's sculk patches) is
     placed as a block's box where its jigsaw points, and listed as ("feature:<id>", element, depth).
     anchor: (start_jigsaw_name, its absolute Y, the world's lowest and highest Y) for a structure placed by a named jigsaw (the
@@ -355,7 +361,7 @@ def build(data, start_el, depth, reach, rng, anchor=None, expansion=False, boxes
     expansion: the structure's use_expansion_hack (the outpost's, the villages'): a placed piece no more than 16 high is made taller,
     after it's fitted, to hold the tallest piece its own inward jigsaws can bring (tryPlacingChildren: max(that + 1, its height − 1)
     over its floor), so the pieces placed on it (the outpost's features on its plates) fit inside it. boxes: a list to put every
-    piece's box in."""
+    piece's box in; poses: a list to put each placed template's (rotation, offset) in, in the order of the pieces returned."""
     rot = rng.randrange(4)
     loc = elements(data, start_el)[0]
     pc = data.piece(loc)
@@ -370,6 +376,8 @@ def build(data, start_el, depth, reach, rng, anchor=None, expansion=False, boxes
         lo, hi = max(a - reach, bottom - (y - a)), min(a + reach, top - (y - a))
     outer = Free((cx - reach, lo, cz - reach, cx + reach, hi, cz + reach), [box])
     placed = [(loc, start_el, 0)]
+    if poses is not None:
+        poses.append((rot, (0, 0, 0)))
     queue = [(loc, start_el, rot, (0, 0, 0), box, outer, 0)]
     while queue:
         loc, el, rot, at, box, free, d = queue.pop(0)
@@ -403,6 +411,8 @@ def build(data, start_el, depth, reach, rng, anchor=None, expansion=False, boxes
                     if j["target"] == "minecraft:bottom" and here.fits(fb):
                         here.taken.append(fb)
                         placed.append(("feature:" + c["feature"].replace("minecraft:", ""), c, d + 1))
+                        if poses is not None:
+                            poses.append((0, tgt))
                         break
                     continue
                 cloc = elements(data, c)
@@ -433,6 +443,8 @@ def build(data, start_el, depth, reach, rng, anchor=None, expansion=False, boxes
                         if boxes is not None:
                             boxes.append(cb)
                         placed.append((cloc, c, d + 1))
+                        if poses is not None:
+                            poses.append((r, off))
                         if d + 1 <= depth:
                             queue.append((cloc, c, r, off, cb, here, d + 1))
                         done = True
@@ -3094,6 +3106,156 @@ def ocean_ruin_counts(data, n, seed=1, loot=None):
                     print(f"  {i} {v}: {p:.1%}   {by}")
 
 
+# ---------- The trail ruins: a jigsaw, its suspicious gravel counted block by block ----------
+# A jigsaw (worldgen/structure/trail_ruins: start pool trail_ruins/tower, size 7, max_distance_from_center 80, start_height absolute -15,
+# project_start_to_heightmap WORLD_SURFACE_WG, terrain_adaptation bury), built as the other jigsaws are (build). Its pieces are rigid,
+# so each keeps its height against the tower's. Every element runs one of three processor lists, which are the whole of how its
+# suspicious gravel is made:
+#   - trail_ruins_houses_archaeology (the tower, its additions, the buildings, their grouped rooms and the decor): gravel becomes dirt
+#     2 in 10 and else coarse dirt 1 in 10, mud bricks packed mud 1 in 10 (a rule processor: one random a block, seeded by its place);
+#     then up to 6 of the gravel left become suspicious gravel with archaeology/trail_ruins_common, then up to 3 more with _rare
+#     (capped processors: that many blocks the rule changes, picked at random among the piece's);
+#   - trail_ruins_roads_archaeology (the roads): the same rules, then up to 2 common;
+#   - trail_ruins_tower_top_archaeology (the tower's top): up to 2 common, nothing else.
+# The start: Java's JigsawPlacement.addPieces (from memory) moves the start piece so that its bottom + its ground level delta (1, a pool
+# element's) is start_height over the first free block of the heightmap at its middle: so its bottom is 15 under the ground's top block,
+# and a block at y in the tower's template is y - 15 against that top block (0: level with it; 1 and up: over the ground, before bury
+# piles the terrain round it). Bedrock's ruins are built by code that isn't in its files.
+TRAIL_GROUPS = [("tower_top", "tower top"), ("tower/tower_", "tower"), ("tower/", "tower addition"), ("roads/", "road"), ("decor/", "decor"),
+                ("buildings/group_hall", "house"), ("buildings/one_room", "house"), ("buildings/large_room", "house"), ("buildings/group_", "grouped room")]
+TRAIL_BEDROCK = {"archaeology/trail_ruins_common": "entities/trail_ruins_brushable_block_common",
+                 "archaeology/trail_ruins_rare": "entities/trail_ruins_brushable_block_rare"}
+
+
+def trail_group(loc):
+    return next(g for pre, g in TRAIL_GROUPS if pre in loc)
+
+
+def processed_blocks(data, loc, el, rng):
+    """A template's blocks after its element's processors (rule, and capped rule: Java's RuleProcessor and CappedProcessor) ->
+    {(x, y, z): (name, loot table or None)}."""
+    if ("blocks", loc) not in data._pieces:  # read once: a ruin has 20 or more pieces
+        data._pieces[("blocks", loc)] = template_blocks(data, loc)
+    cells = {p: (b, None) for p, b in data._pieces[("blocks", loc)].items()}
+    tags = data._pieces.setdefault("tags", {})
+
+    def match(pred, name):
+        t = pred.get("predicate_type", "").replace("minecraft:", "")
+        if t == "random_block_match":
+            return name == pred["block"].replace("minecraft:", "") and rng.random() < pred["probability"]
+        if t == "block_match":
+            return name == pred["block"].replace("minecraft:", "")
+        if t == "tag_match":
+            if pred["tag"] not in tags:
+                tags[pred["tag"]] = block_set(data, "#" + pred["tag"])
+            return name in tags[pred["tag"]]
+        if t == "always_true":
+            return True
+        raise ValueError(t)
+
+    def rule(rules, name):
+        for r in rules:
+            if match(r["input_predicate"], name):
+                table = r.get("block_entity_modifier", {}).get("loot_table")
+                return r["output_state"].replace("minecraft:", "") if isinstance(r["output_state"], str) else r["output_state"]["Name"].replace("minecraft:", ""), \
+                    table.replace("minecraft:", "") if table else None
+        return None
+
+    for pr in processors_of(data, el):
+        kind = pr["processor_type"].replace("minecraft:", "")
+        if kind == "rule":
+            for p, (b, tb) in cells.items():
+                out = rule(pr["rules"], b)
+                if out:
+                    cells[p] = out
+        elif kind == "capped":
+            limit = pr["limit"] if isinstance(pr["limit"], int) else pr["limit"]["value"]
+            rules = pr["delegate"]["rules"]
+            can = [p for p, (b, tb) in cells.items() if rule([dict(r, input_predicate=r["input_predicate"]) for r in rules], b)]
+            for p in rng.sample(can, min(limit, len(can))):
+                cells[p] = rule(rules, cells[p][0])
+        else:
+            raise ValueError(kind)
+    return cells
+
+
+def trail_ruin_counts(data, n, seed=1, loot=None):
+    st = json.loads((data.base / "worldgen" / "structure" / "trail_ruins.json").read_text())
+    start = data.pool(st["start_pool"].replace("minecraft:", ""))
+    under = -st["start_height"]["absolute"]
+    print(f"=== trail_ruins.json: size {st['size']}, reach {st['max_distance_from_center']}, start_height {st['start_height']}, "
+          f"{st.get('project_start_to_heightmap')}, terrain {st.get('terrain_adaptation')}, step {st.get('step')}")
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "trail_ruins.json").read_text())["placement"]
+    print(f"=== structure set: spacing {sset['spacing']}, separation {sset['separation']}, salt {sset['salt']}")
+    print("=== biomes: " + ", ".join(v.replace("minecraft:", "") for v in json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / "trail_ruins.json").read_text())["values"]))
+    rng, runs = random.Random(seed), []
+    for _ in range(n):
+        tot = sum(e["weight"] for e in start["elements"])
+        x = rng.random() * tot
+        for e in start["elements"]:
+            x -= e["weight"]
+            if x < 0:
+                break
+        poses, boxes = [], []
+        placed = build(data, e["element"], st["size"], st["max_distance_from_center"], rng, boxes=boxes, poses=poses)
+        t = Counter()
+        top, low, sus_rel = -999, 999, []
+        for (loc, pel, d), (rot, off) in zip(placed, poses):
+            g = trail_group(loc)
+            t[("pieces",)] += 1
+            t[("piece", g)] += 1
+            t[("template", loc.split("/", 1)[1])] += 1
+            t[("depth", str(d))] += 1
+            ptop = -999
+            for p, (b, tb) in processed_blocks(data, loc, pel, rng).items():
+                y = turn(p, rot)[1] + off[1] - under
+                top, low, ptop = max(top, y), min(low, y), max(ptop, y)
+                if tb:
+                    t[("suspicious", tb)] += 1
+                    t[("suspicious", tb, "in " + g)] += 1
+                    sus_rel.append(y)
+                    if y >= 1:
+                        t[("suspicious over the ground", tb)] += 1
+                else:
+                    t[("block", b)] += 1
+                    if y >= 1:
+                        t[("block over the ground", b)] += 1
+            if ptop >= 1:
+                t[("pieces reaching over the ground", g)] += 1
+            t[("piece top", g, f"{ptop:+d}")] += 1
+        t[("highest block, against the ground",)] = top
+        t[("lowest block, against the ground",)] = low
+        t[("suspicious, mean height against the ground",)] = sum(sus_rel) / len(sus_rel) if sus_rel else 0
+        t[("across", "x")] = max(b[3] for b in boxes) - min(b[0] for b in boxes) + 1
+        t[("across", "z")] = max(b[5] for b in boxes) - min(b[2] for b in boxes) + 1
+        t[("across", "most")] = max(t[("across", "x")], t[("across", "z")])
+        runs.append(t)
+    print_runs("trail ruins", runs)
+    bl = Counter()
+    for t in runs:
+        for k, v in t.items():
+            if k[0] == "block":
+                bl[k[1]] += v
+    print(f"\n=== blocks, mean a ruin: {', '.join(f'{b} {v / n:.1f}' for b, v in bl.most_common())}")
+    if loot:
+        tables = {}
+        for line in pathlib.Path(loot).read_text().splitlines():
+            for jt, bt in TRAIL_BEDROCK.items():
+                for ed, tb in (("java", jt), ("bedrock", bt)):
+                    if line.startswith(f'  "{tb}": ') and (ed, jt) not in tables:
+                        tables[(ed, jt)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        for ed in ("java", "bedrock"):
+            print(f"\n=== trail ruins, {ed}: the chance a ruin has each find [id, kind]: its chance a block, and a ruin's (all its blocks of that table)")
+            out = []
+            for jt in TRAIL_BEDROCK:
+                for r in tables.get((ed, jt), []):
+                    if r[1] == "*":
+                        continue
+                    p = 1 - sum((1 - r[4]) ** t[("suspicious", jt)] for t in runs) / n
+                    out.append((p, r[0], r[1], r[4], jt.rsplit("_", 1)[1]))
+            for p, i, k, q, which in sorted(out, key=lambda x: -x[0]):
+                print(f"  {i} {k} ({which}): a block {q:.1%}, a ruin {p:.1%}")
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -3129,6 +3291,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--ocean-ruin":
         ocean_ruin_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 5000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--trail-ruins":
+        trail_ruin_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

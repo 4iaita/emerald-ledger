@@ -82,6 +82,13 @@ FILES = {
     "tropical_fish": "items/fish_clownfish_raw", "turtle_helmet": "items/turtle_helmet",
     "warped_fungus_on_a_stick": "items/warped_fungus_on_a_stick", "wheat": "items/wheat",
     "red_candle": "items/candles/red_candle", "yellow_candle": "items/candles/yellow_candle",
+    # the trail ruins' suspicious gravel: its candles, disc, hanging signs and stained glass panes (a pane's item is its glass, flat)
+    "green_candle": "items/candles/green_candle", "purple_candle": "items/candles/purple_candle", "brown_candle": "items/candles/brown_candle",
+    "music_disc_relic": "items/music_disc_relic", "oak_hanging_sign": "items/oak_hanging_sign", "spruce_hanging_sign": "items/spruce_hanging_sign",
+    "glass_pink": "blocks/glass_pink", "glass_blue": "blocks/glass_blue", "glass_light_blue": "blocks/glass_light_blue",
+    "glass_red": "blocks/glass_red", "glass_purple": "blocks/glass_purple",
+    # the trail ruins' background: its tower's mud bricks (and the packed mud its processor makes of 1 in 10)
+    "mud_bricks": "blocks/mud_bricks", "packed_mud": "blocks/packed_mud",
     "fire_charge": "items/fireball", "water_bucket": "items/bucket_water", "nautilus_shell": "items/nautilus",
     "echo_shard": "items/echo_shard", "bone": "items/bone", "blaze_rod": "items/blaze_rod", "iron_spear": "items/spear/iron_spear",
     "ominous_trial_key": "items/ominous_trial_key", "wind_charge": "items/wind_charge", "slime_ball": "items/slimeball",

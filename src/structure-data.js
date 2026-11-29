@@ -42,6 +42,8 @@ const STRUCTURE_SCENES = {
   "ocean_ruins/warm": "ocean_ruin_warm",
   ocean_ruins: "ocean_ruin_warm",
   "ocean_ruins/cold": "ocean_ruin_cold",
+  // The trail ruins: its tower half dug out, a pit beside it.
+  trail_ruins: "trail_ruins",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -158,6 +160,12 @@ const RUIN_MOB_FACTS = [
 const RUIN_DANGER = "Drowned: its own are there by day as well as by night, and more come in the dark, some throwing tridents. Drowning: carry Water Breathing, a turtle shell or Respiration, or place a door and stand in it to breathe. Magma blocks in its floor burn you and pull you down in a bubble column. Guardians, if it lies by an ocean monument.";
 const RUIN_WARM_OCEANS = ["warm_ocean", "lukewarm_ocean", "deep_lukewarm_ocean"];
 const RUIN_COLD_OCEANS = ["ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "frozen_ocean", "deep_frozen_ocean"];
+
+// The trail ruins' suspicious gravel: one box for each table, as each piece's processor list makes them (trail_ruins_houses_archaeology:
+// 6 common and then 3 rare a piece; _roads_ and _tower_top_: 2 common). Figures from tools/structure-pieces.py --trail-ruins (2000 ruins).
+const trailBrushed = (k, n, table, where) => ({ k, n, block: "suspicious_gravel", table: { java: `archaeology/trail_ruins_${table}`, bedrock: `entities/trail_ruins_brushable_block_${table}` },
+  where, note: "Brushed, a block gives one find: the chance is that one block gives it. Mined, or broken as it falls, it gives nothing." });
+const TRAIL_BIOMES = ["taiga", "snowy_taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "old_growth_birch_forest", "jungle"];
 
 const CITY_SHIP = 0.533;
 const CITY_CENTRE_2 = 1 / 3;
@@ -615,6 +623,46 @@ const STRUCTURES = [
         },
       },
     ],
+  },
+  {
+    // How many of each: from Java's pieces (tools/structure-pieces.py --trail-ruins builds 2000 as JigsawPlacement does, each piece's
+    // blocks through its processor list: the gravel left after its dirt and coarse dirt rules becomes suspicious gravel, up to each list's
+    // caps); the finds from each edition's own tables (the same in both). Its depth: Java's JigsawPlacement puts the tower's bottom 15
+    // under the ground's top block (start_height -15 over the heightmap, less its ground level delta of 1: from memory of the code), and
+    // terrain_adaptation bury piles the land round it. No template has an entity, a data marker, a chest, a candle or a decorated pot.
+    // No map leads to one: no destination tag names it in Java's loot tables or trades, nor any of Bedrock's tables or trades. Bedrock's
+    // ruins are built by code that isn't in its files: shown as Java's (the Minecraft Wiki: since 1.20.60 they generate "with the same
+    // locations and configurations as in Java Edition").
+    k: "trail_ruins", n: "Trail Ruins", dim: "overworld", icon: "st:orange_glazed_terracotta",
+    say: "A buried village of terracotta and mud brick in taigas and jungles, only the top of its tower showing: dig it out and brush its suspicious gravel for seven pottery sherds, four armor trims and the Relic disc, found nowhere else.",
+    loot: [
+      trailBrushed("common", "Suspicious gravel (common)", "common",
+        "About 72 a ruin (60 to 90 in 9 ruins in 10): 6 in each piece of the tower, the rooms built on to it, its houses and the walls along its road, and 2 in each of its 8 road pieces and in the tower’s top. Most lie 12 to 14 blocks under the ground."),
+      trailBrushed("rare", "Suspicious gravel (rare)", "rare",
+        "About 26 a ruin (20 to 36 in 9 ruins in 10): 3 more in each piece of the tower, its rooms, its houses and the walls along its road; none in the road itself or the tower’s top. Every rare find is in 89% of ruins, about 2 of each a ruin."),
+    ],
+    lootFacts: [
+      ["Its pieces", "About 18 a ruin (16 to 21 in 9 in 10): the tower (13 blocks high, of 5 kinds) with its top; 3 or 4 rooms built on to it (halls, stables, platforms and small rooms); one road of 8 pieces of cobblestone and stone running out from it, a dead end on one side and 6 sections on the other, stepping down a block now and then; 2 or 3 houses along the road (in 1 ruin in 13 a big one with 4 rooms round it) and about 2 walls of mud brick and terracotta on its other side. About 51 blocks from end to end."],
+      ["Solid", "Every piece is filled: its rooms are packed with gravel, dirt and coarse dirt (the game turns 2 gravel blocks in 10 to dirt and 1 in 12 to coarse dirt), so there’s nothing to walk into until it’s dug out."],
+      ["Blocks to take", "About 1,080 gravel, 420 cobblestone, 380 mud bricks and 55 packed mud, 260 bricks, 360 terracotta in nine colors (most white, blue, cyan and red), 42 glazed terracotta (light gray, yellow, orange, black and light blue), 100 stone and 65 stone bricks, half of them cracked."],
+      ["Job sites", "A loom in 64% of ruins, a crafting table in 57%, a grindstone in 52%, a cauldron in 51%, a blast furnace in 37%, a smithing table, a furnace and a cartography table in 28% each, and a campfire in 25%; a damaged anvil and a composter in 1 in 60."],
+      ["No candles or pots", "Its candles come only out of its gravel: none are placed in it, and it has no decorated pots, chests or spawners."],
+    ],
+    mobs: [],
+    biomeMobs: { java: TRAIL_BIOMES, bedrock: TRAIL_BIOMES },
+    mobFacts: [
+      ["None of its own", "No mob is placed with it, and it has no spawner: what’s there is what spawns in the biome over it."],
+      ["Underground", "It’s solid, so nothing spawns inside it until you dig it out; then it’s dark, and the biome’s monsters can spawn in what you’ve dug, by day too. Light it up as you go."],
+      ["The share", "For what spawns round it: of that biome’s spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: "Taigas (snowy, old growth pine and old growth spruce taigas too), old growth birch forests and jungles.",
+      height: "Buried: the tower’s bottom is 15 blocks under the ground where it stands, and the land is piled up round it. Only the tower’s top shows, its highest block 1 over the ground; the rest lies from about 3 to 20 blocks down (its lowest blocks 16 to 29 down), most of the suspicious gravel 12 to 14. Its pieces keep their heights against the tower’s whatever the land does, so on a slope part of it lies deeper, or nearer the surface.",
+      often: "The Overworld is split into regions of 34 by 34 chunks (544 blocks square), each with one try at trail ruins in its first 26 by 26 chunks, so two are at least 8 chunks apart; the try fails where the biome isn’t right. So in a wide taiga or jungle there’s about one every 544 blocks.",
+      find: "No map, trade or chest leads to one. Look over taigas, old growth birch forests and jungles for a few blocks of terracotta and glazed terracotta in the ground: the top of its tower. Dig down round it; its road runs about 50 blocks out from the tower.",
+      danger: "Digging: its gravel falls when you dig under it, and suspicious gravel that falls breaks, losing its find; mined, suspicious gravel gives nothing. Dig round it, and brush each block from beside or above. Monsters spawn in the dark you dig out, and caves can open into it. And the night’s monsters over it.",
+      about: "The Burn, Danger, Friend, Heart, Heartbreak, Howl and Sheaf pottery sherds, the Wayfinder, Raiser, Shaper and Host armor trims, and the Relic music disc: found nowhere else, each in 89% of ruins (1 rare block in 12 gives each). 7 diamonds and a terracotta copy a trim. Emeralds and red, green, purple and brown candles (each in 96% of ruins), dyes, stained glass panes and hanging signs. A brush (a feather, a copper ingot and a stick) is all it takes.",
+    },
   },
   {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
@@ -1156,7 +1204,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:mossy_stone_bricks": C("mossy_stone_bricks"),
+  "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -1249,6 +1297,9 @@ const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden
   netherite_upgrade_smithing_template: "netherite_upgrade", diamond_spear: "spear", iron_chain: "chain", soul_torch: "soul_torch_carried",
   rail: "rail_carried", powered_rail: "powered_rail_carried", detector_rail: "detector_rail_carried", activator_rail: "activator_rail_carried",
   buried_mineshaft_map: "mineshaft_explorer_map", allium: "flower_allium", dark_oak_sapling: "sapling_dark_oak",
+  magenta_stained_glass_pane: "magenta_glass", pink_stained_glass_pane: "glass_pink", blue_stained_glass_pane: "glass_blue",
+  light_blue_stained_glass_pane: "glass_light_blue", red_stained_glass_pane: "glass_red", yellow_stained_glass_pane: "glass_yellow",
+  purple_stained_glass_pane: "glass_purple",
   oak_sapling: "sapling_oak", acacia_sapling: "sapling_acacia", spruce_sapling: "sapling_spruce", large_fern: "large_fern_item", tall_grass: "tall_grass_item" };
 // What's placed with a structure and isn't in any loot table (a box's rows), named as Java's en_us.json names it.
 Object.assign(STRUCTURE_NAMES.items, { elytra: "Elytra", dragon_head: "Dragon Head", wooden_shovel: "Wooden Shovel", deepslate: "Deepslate", oak_fence: "Oak Fence",
