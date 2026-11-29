@@ -1,5 +1,6 @@
 // Screenshots of the Mobs tab's stage backgrounds, the mob hidden, one per background, numbered as the gallery numbers
-// them (#1 savanna ... #43 end): in the order the mobs, their variants, rows and name tags first show each background, then
+// them (#1 savanna ... #45 shipwreck_beached): in the order the mobs, their variants, rows and name tags first show each background (each
+// night one right after its day one), then
 // those only the Structures tab shows.
 //   node tools/backdrops/capture.mjs <out-dir> [biome,biome,...]
 // With biomes, only those are captured (their numbers stay the same). Writes NN_<biome>.png and index.json (every
@@ -65,18 +66,29 @@ try {
     for (const s of STRUCTURES) for (const k of s.kinds || []) { const sc = sceneOf(s.k + "/" + k.k); if (STRUCTURE_SCENES[s.k + "/" + k.k]) out.push({ mob: ((k.mobs || s.mobs || [])[0] || {}).mob || MOBS[0].k, scene: sc, label: "Structures: " + s.n + " (" + k.n + ")" }); }
     return out;
   })()`);
-  const seen = {}, order = [], motions = {};
-  for (const c of configs) {
-    await run(`(() => { pickMob(${JSON.stringify(c.mob)}, ${JSON.stringify(c.tag || "")});
+  const seen = {}, first = {}, motions = {};
+  const pick = c => run(`(() => { pickMob(${JSON.stringify(c.mob)}, ${JSON.stringify(c.tag || "")});
       ${c.variant ? `document.querySelector('button[data-variant="${c.variant}"]').click();` : ""}
       ${c.row ? `document.querySelector('button[data-row="${c.row}"][data-kind="${c.kind}"]').click();` : ""}
       ${c.scene ? `const st = document.getElementById("mob-stage"); st.dataset.biome = ${JSON.stringify(c.scene)};
         st.style.setProperty("--ground", "url('" + groundArt(${JSON.stringify(c.scene)}) + "')"); mobBackdrop.show(${JSON.stringify(c.scene)});` : ""}
       return true; })()`);
+  // First which background each shows, in the order they first show; then each night one moved to right after its day one (the user's
+  // wish: numbered in that order too).
+  const found = [];
+  for (const c of configs) {
+    await pick(c);
     const biome = await run(`document.getElementById("mob-stage").dataset.biome`);
     if (seen[biome]) { seen[biome].push(c.label); continue; }
     seen[biome] = [c.label];
-    order.push(biome);
+    first[biome] = c;
+    found.push(biome);
+  }
+  const order = found.filter(b => !(b.endsWith("_night") && seen[b.slice(0, -6)]));
+  for (const night of found.filter(b => !order.includes(b))) order.splice(order.indexOf(night.slice(0, -6)) + 1, 0, night);
+  for (const [i, biome] of order.entries()) {
+    const c = first[biome];
+    await pick(c);
     motions[biome] = await run(`mobBackdrop.motion()`);
     if (want && !want.has(biome)) continue;
     await sleep(2500);
@@ -89,9 +101,9 @@ try {
       const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
     await sleep(300);
     const shot = await send("Page.captureScreenshot", { format: "png", clip: { ...box, scale: 1 }, captureBeyondViewport: true });
-    const file = join(out, `${String(order.length).padStart(2, "0")}_${biome}.png`);
+    const file = join(out, `${String(i + 1).padStart(2, "0")}_${biome}.png`);
     writeFileSync(file, Buffer.from(shot.result.data, "base64"));
-    console.log(`#${order.length} ${biome} (${c.label}) -> ${file}`);
+    console.log(`#${i + 1} ${biome} (${c.label}) -> ${file}`);
   }
   writeFileSync(join(out, "index.json"), JSON.stringify(order.map(b => ({ biome: b, mobs: seen[b], ...(motions[b] && { motion: motions[b] }) })), null, 1));
   done(0);

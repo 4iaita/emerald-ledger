@@ -26,7 +26,7 @@ const STRUCTURE_SCENES = {
   stronghold: "stronghold",
   mineshaft: "mineshaft",
   woodland_mansion: "mansion",
-  ocean_monument: "ocean",
+  ocean_monument: "ocean_monument",
   pillager_outpost: "pillager_outpost",
   // A village: each kind on a scene of its own (the plains kind on the Mobs tab's plains village, village_plains).
   "village/desert": "village_desert",

@@ -4,7 +4,7 @@ Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is 
 "Finding what's unused"). For the Equipment tab, read "The Equipment tab"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
 tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Armor Stands tab, "Armor Stands, section by section".
 
-The user reviews the mob stage backgrounds by number (`#18 · village_plains`) from a numbered gallery, then asks for changes
+The user reviews the mob stage backgrounds by number (`#23 · village_plains`) from a numbered gallery, then asks for changes
 one at a time. This is how to do that quickly.
 
 ## The loop
@@ -52,20 +52,20 @@ Nothing here is committed unless the user asks.
 
 ## Gallery numbers
 
-The order is the order the mobs, their variants, rows and name tags first show each background (`capture.mjs` writes it
+The order is the order the mobs, their variants, rows and name tags first show each background, each night one right after its day one (2026-11-29, the user's wish) (`capture.mjs` writes it
 to `index.json` with every mob that shows it):
 
-1 savanna · 2 cave · 3 plains · 4 desert · 5 swamp · 6 snowy · 7 cherry_grove · 8 dappled_forest · 9 taiga · 10 jungle ·
-11 peaks · 12 mushroom_fields · 13 badlands · 14 lush_pool · 15 ocean · 16 flooded_cave · 17 swamp_water · 18 village_plains ·
-19 village_desert · 20 village_savanna · 21 village_snowy · 22 village_taiga · 23 swamp_night · 24 trial_chamber · 25 desert_night ·
-26 mineshaft · 27 pale_garden_night · 28 sulfur_caves · 29 pale_garden · 30 ocean_night · 31 snowy_night · 32 mansion · 33 plains_night ·
-34 pillager_outpost · 35 stronghold · 36 deep_dark · 37 nether_fortress · 38 nether · 39 bastion_remnant · 40 end_island · 41 end ·
-42 end_city · 43 shipwreck_ocean · 44 shipwreck_beached
+1 savanna · 2 cave · 3 plains · 4 plains_night · 5 desert · 6 desert_night · 7 swamp · 8 swamp_night · 9 snowy · 10 snowy_night ·
+11 cherry_grove · 12 dappled_forest · 13 taiga · 14 jungle · 15 peaks · 16 mushroom_fields · 17 badlands · 18 lush_pool · 19 ocean ·
+20 ocean_night · 21 flooded_cave · 22 swamp_water · 23 village_plains · 24 village_desert · 25 village_savanna · 26 village_snowy ·
+27 village_taiga · 28 trial_chamber · 29 mineshaft · 30 sulfur_caves · 31 pale_garden · 32 pale_garden_night · 33 ocean_monument ·
+34 mansion · 35 pillager_outpost · 36 stronghold · 37 deep_dark · 38 nether_fortress · 39 nether · 40 bastion_remnant · 41 end_island ·
+42 end · 43 end_city · 44 shipwreck_ocean · 45 shipwreck_beached
 
 After the mobs' come the backgrounds only the Structures tab shows (`STRUCTURE_SCENES` in `src/structure-data.js`), captured on the
 Mobs tab's stage with the structure's first mob (or its first kind's), then a kind's own (`"village/<kind>"` in
-`STRUCTURE_SCENES`, with that kind's first mob): the shipwreck's two (2026-11-29), #43 `shipwreck_ocean` (the structure's, and its ocean kind's) and
-#44 `shipwreck_beached` (the villages' are the villagers' too). The ocean one is the same ship upside down (`upsidedown_full`, whole: only ocean
+`STRUCTURE_SCENES`, with that kind's first mob): the shipwreck's two (2026-11-29), #44 `shipwreck_ocean` (the structure's, and its ocean kind's) and
+#45 `shipwreck_beached` (the villages' are the villagers' too). The ocean one is the same ship upside down (`upsidedown_full`, whole: only ocean
 wrecks lie upside down, the user's choice of shape) on the sand underwater, as the Mobs tab's ocean is seen, seagrass under its deck and kelp
 past its bow; its stern window and two hull ports are openings too. Where its hull is broken open by the notch in its keel, its far
 side (6 or 7 blocks back) is drawn as if 3 back, a shallow dent, and the port beside it is open to the water (the script's `SHALLOW`).
@@ -91,6 +91,14 @@ texel; targets close by; a log pile, a tent and a cage on the far hills (the use
 the wither skeleton's too, the Bastion Remnant's (one for all four kinds, the user's choice, 2026-11-27) the piglin brute's, the End City's
 (`end_city`) the shulker's. The End's own, `end` (2026-11-27: its outer islands, chorus trees, a far end gateway; the user had
 the far end city taken out), is the enderman's and the endermite's.
+
+The Ocean Monument's, `ocean_monument` (#33, 2026-11-29; before, it borrowed the guardians' `ocean`), the guardian's and the elder guardian's too (the user's wish): the whole building from its front (the
+entrance's side) on the far sand at the hills' half size (it's 58 blocks wide: at full size only the entrance would fit, its top cut off),
+its entrance behind the mob, seen underwater as `ocean` is; kelp and seagrass at the sides. Generated block by block by
+`tools/village-pieces/monument.py` from `tools/structure-pieces.py`'s port of Java's OceanMonumentPieces (the monument has no templates):
+each column's frontmost block, shaded by its depth (`DEPTH_STEP` blocks a shade), its pillars 2 blocks down to the sand. Seed 1 (its wings'
+designs show from the front). Its sea lanterns are lamps. Between its pillars, under it, its shadow (`room:` cells, dim, as a house's room),
+not the water right through it: the user didn't want to see through the building.
 
 The villages: the desert, the savanna, the snowy and the taiga have scenes of their own, `village_<kind>`, built one at a time with the user
 (2026-11-28), and are the desert, savanna, snow and taiga villagers' too (`MOB_VARIANTS.villager`, the user's wish). The plains village is `village_plains` (named
@@ -145,7 +153,7 @@ on the right, on level ground at column 54). The hills are the waves' line
 drawn by `profile`, but for three bumps the user had removed (beside the house's roof, between the left spruce and the snow-block house, and just
 right of that house). No temple and no fence-and-lantern posts (farm 1's, the lamp posts: too like the rejected
 frame). `snowy: true` gives the spruces and full blocks snow caps; a template's own snow layers (`snow:<layers>`) and a bottom slab or
-stair get none (the game's snow needs a whole top face; caps floated over the house's slab roof). Snow falls as on #6.
+stair get none (the game's snow needs a whole top face; caps floated over the house's slab roof). Snow falls as on #9.
 
 ### Generating a village's pieces
 
@@ -224,24 +232,26 @@ the pale garden's).
 
 Every background has an animation, added one by one and approved by the user (2026-11-24 and 25):
 
-- Air bubbles (`drawBubbles`): 14, 15, 16, 17, 30. Gas off the sulfur pools (`drawGas`, `sulfurPool`'s `gas`): 28.
-- Twinkling stars (`drawStars`): 23, 25, 27, 31, 33. Falling leaves (`drawLeaves`): 7, 8, 27, 29, and a few in 1, 3, 5, 10, 20, 23, 33; not
+- Air bubbles (`drawBubbles`): 18, 19, 21, 22, 20. Gas off the sulfur pools (`drawGas`, `sulfurPool`'s `gas`): 30.
+- Twinkling stars (`drawStars`): 8, 6, 32, 10, 4. Falling leaves (`drawLeaves`): 11, 12, 32, 31, and a few in 1, 3, 7, 14, 25, 8, 4; not
   from spruces or far trees.
-- Snow (`drawSnow`, "not too much"): 6, 21, 31. Powder off the peaks (`drawSpindrift`): 11. Mist among the far trees (`drawMist`): 9, 22.
-- Calm sand (`drawSand`): 4, 25, 13, 19. The user didn't like wind and gusts ("more calm weather"). Spores (`drawSpores`): 12.
-- Lava (`drawLava`): 38, 37, 35. Fire (`drawFire`): 38. Torches (`drawTorches`, a far one's flame as much smaller as its block): 26, 32, 19, 20, 22. Spawner flames (`drawSpawners`): 24, 35, 37 (behind the fortress's fences: a legend entry's `front` is cut out of them). Nether gold ore glinting (`SHEETS`, its texels picked by `yellow`): 37, 38, 39. Vault
-  sparks (`drawVaults`): 24. Lights that wax and wane (`drawLight`): 2, 26, 32, 35, 36, 39 (the lantern and the shroomlights), 42 (and the far city's end rods).
+- Snow (`drawSnow`, "not too much"): 9, 26, 10. Powder off the peaks (`drawSpindrift`): 15. Mist among the far trees (`drawMist`): 13, 27.
+- Calm sand (`drawSand`): 5, 6, 17, 24, 45. The user didn't like wind and gusts ("more calm weather"). Spores (`drawSpores`): 16.
+- Lava (`drawLava`): 39, 38, 36. Fire (`drawFire`): 39. Torches (`drawTorches`, a far one's flame as much smaller as its block): 29, 34, 24, 25, 27. Spawner flames (`drawSpawners`): 28, 36, 38 (behind the fortress's fences: a legend entry's `front` is cut out of them). Nether gold ore glinting (`SHEETS`, its texels picked by `yellow`): 38, 39, 40. Vault
+  sparks (`drawVaults`): 28. Lights that wax and wane (`drawLight`): 2, 29, 34, 36, 37, 40 (the lantern and the shroomlights), 43 (and the far city's end rods).
 - Clouds (`drawClouds`), slowly right and back, in every outdoor scene (25 of them), in the same places everywhere; the jungle's crowns hide
   most of its own, and the user chose to leave it.
-- Ores and the lantern (`drawSheets`): 2; the bastion's lantern: 39; soul lanterns too: 36. Candle (`drawCandles`): 36. Drips (`drawDrips`): 2, 26. Sculk (`drawSculk`): 36. Wheat (`drawSway`): 18, 19, 20, 21, 22. The snowy village's lanterns (`drawSheets`): 21. The campfire's fire (`SHEETS`, left out of the still picture as fire is): 22.
+- Ores and the lantern (`drawSheets`): 2; the flooded cave's diamond and lapis: 21; the sulfur caves' redstone and gold: 30 (its ores are
+  `alone`, never in pairs, the user's wish) (its glow lichen stays: the game lets it be waterlogged); the bastion's lantern: 40; soul lanterns too: 37. Candle (`drawCandles`): 37. Drips (`drawDrips`): 2, 29. Sculk (`drawSculk`): 37. Wheat (`drawSway`): 23, 24, 25, 26, 27. The snowy village's lanterns (`drawSheets`): 26. The campfire's fire (`SHEETS`, left out of the still picture as fire is): 27.
   Seagrass, short and tall, and kelp waving (`SHEETS`, the pack's own 15-frame flipbooks, all in step as in the game, the kelp bulb's 11 frames
-  on; left out of the still picture): 43.
-  The beach's far sea (`SHEETS`' `water`, the pack's still water in each block's tint: `movingCells` keeps a cell's `tint`, `drawSheets` tints the frames): 44.
-  Campfire smoke (`drawSmoke`, the user's ask; a piece's `smoke`, from its `campfire` cells): 22, the pack's own particle (`minecraft:campfire_smoke_particle`:
+  on; left out of the still picture): 33, 44.
+  Water (`SHEETS`' `water`, the pack's still water in each block's tint: `movingCells` keeps a cell's `tint`, `drawSheets` tints the frames): the beach's far sea 45,
+  the swamp's pools 7 and 8, the sulfur pools 30.
+  Campfire smoke (`drawSmoke`, the user's ask; a piece's `smoke`, from its `campfire` cells): 27, the pack's own particle (`minecraft:campfire_smoke_particle`:
   its 12 pictures, 5 seconds, its speeds and fade), at Java's rate (the pack doesn't give one); its gray is the pack's, darker than Java's.
-- Banners swaying (`drawBanners`, a legend entry's `flag`, `bannerFlag`): 34, Java's beat but sideways, 3 degrees, as the game's swing toward you
+- Banners swaying (`drawBanners`, a legend entry's `flag`, `bannerFlag`): 35, Java's beat but sideways, 3 degrees, as the game's swing toward you
   doesn't show from the front.
-- End crystals (`drawCrystals`): 40. End rods (`drawRods`): 42. An end gateway's beam flashing now and then (`drawGateways`): 41 only (the user wants it
+- End crystals (`drawCrystals`): 41. End rods (`drawRods`): 43. An end gateway's beam flashing now and then (`drawGateways`): 42 only (the user wants it
   on no other End background).
 
 Left still: the End's sky, the nether's magma and light.

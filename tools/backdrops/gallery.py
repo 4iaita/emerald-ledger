@@ -1,7 +1,7 @@
 """The numbered gallery of the Mobs tab's stage backgrounds, from capture.mjs's screenshots in a folder:
     python3 tools/backdrops/gallery.py <dir>
 writes <dir>/mob-backgrounds.html, every background's picture (embedded) with its number, key and the mobs, variants
-and names that show it. A background not captured yet shows as missing. What moves in a background (index.json's motion) is drawn over its picture by
+and names that show it, in index.json's order (each night one right after its day one). A background not captured yet shows as missing. What moves in a background (index.json's motion) is drawn over its picture by
 the page's own src/backdrop-motion.js."""
 import base64, html, json, sys
 from pathlib import Path
@@ -20,7 +20,8 @@ for i, entry in enumerate(index, 1):
         img = (f'<div class="moving">{img}<canvas width="{m["width"] * 2}" height="{m["height"] * 2}" data-motion="{html.escape(json.dumps(m))}" '
                f'style="left:{200 / w:.4f}%;top:{200 / h:.4f}%;width:{100 * m["width"] / w:.4f}%;height:{100 * m["height"] / h:.4f}%;clip-path:inset(0 0 {100 * 48 / m["height"]:.4f}% 0)"></canvas></div>')
     mobs = ", ".join(html.escape(m) for m in entry["mobs"])
-    cards.append(f'<figure id="b{i}">{img}<figcaption><b>#{i} · {entry["biome"]}</b><br><span>{mobs}</span></figcaption></figure>')
+    cards.append((entry["biome"], f'<figure id="b{i}">{img}<figcaption><b>#{i} · {entry["biome"]}</b><br><span>{mobs}</span></figcaption></figure>'))
+cards = [card for _, card in cards]
 (folder / "mob-backgrounds.html").write_text(f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mob backgrounds</title><style>
 body{{font:14px system-ui;background:#1b1b1b;color:#ddd;margin:20px}}h1{{font-size:20px}}
 main{{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:18px}}
