@@ -6,6 +6,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --mansion [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --outpost [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --shipwreck [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --ocean-ruin [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -39,6 +40,11 @@ every block and the mobs placed with them; given src/structure-loot.js, also the
 code: see its section): a template from the kind's list, a rotation and one of the template's 8 palettes; and counts their shapes,
 chests (by the data markers over them), woods and blocks, with the chance a wreck has each chest worked out exactly from the list too;
 given src/structure-loot.js, also the chance a wreck of each kind has each find, in both editions' tables, sampled and exact.
+
+--ocean-ruin builds that many ocean ruin sites (5000) of each kind, warm and cold, as Java's OceanRuinPieces does (from memory of that
+code: see its section): big or small, the cluster of small ruins round a big one, the integrity that leaves blocks out (shared by a cold
+ruin's three layers), the suspicious sand or gravel, the chests and drowned of the data markers; and counts them and every block; given
+src/structure-loot.js, also the chance a site of each kind has each find, in both editions' tables.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -2919,6 +2925,175 @@ def shipwreck_counts(data, n, seed=1, loot=None):
                     print(f"  {i} {v}: {p:.1%}, {ex:.1%}")
 
 
+# ---------- The ocean ruins: Java's OceanRuinPieces ----------
+# Ocean ruins aren't a jigsaw: Java's code places templates (structure/underwater_ruin/*.nbt) and its data are only the two structures
+# (worldgen/structure/ocean_ruin_warm and _cold: biome_temp, large_probability 0.3, cluster_probability 0.9) and their set (ocean_ruins:
+# spacing 20, separation 8, the two kinds 1 to 1). How it builds one, from memory of OceanRuinStructure and OceanRuinPieces (not in the data):
+#   - a rotation (4 as likely), then large if nextFloat() <= large_probability; then its piece; then, if large, a cluster if nextFloat() <=
+#     cluster_probability;
+#   - warm: one template, a big one (big_warm_4..7) or a small one (warm_1..8), picked uniformly; integrity 0.9 big, 0.8 small;
+#   - cold: an index i picked uniformly, then three templates laid over one another at the same place and turn: brick_i (integrity 0.9 big,
+#     0.8 small), cracked_i (0.7) and mossy_i (0.5), each placed after the one before, so where they all keep a block the later wins (big
+#     ones have i in 1, 2, 3, 8);
+#   - integrity is BlockRotProcessor's: a block is kept if a float is at most it, the float drawn from a random seeded by the block's own
+#     place (StructurePlaceSettings.getRandom(pos)), so the three cold layers draw the same float for a block: mossy where it's at most 0.5,
+#     cracked where at most 0.7, brick where at most 0.9 (0.8);
+#   - air and structure blocks aren't placed (BlockIgnoreProcessor.STRUCTURE_AND_AIR), so the sea stays in it;
+#   - suspicious blocks: each piece's last processor turns sand (warm) or gravel (cold) into suspicious sand or gravel with the loot table
+#     archaeology/ocean_ruin_warm or _cold, capped at 5 a piece (CappedProcessor, ConstantInt 5) among the blocks it kept, picked at random;
+#     a later cold layer's plain gravel can cover an earlier one's suspicious gravel;
+#   - data markers are acted on whatever the integrity (they're read from the template as it is): "chest" places a chest of
+#     chests/underwater_ruin_big (a large ruin) or _small; "drowned" places a drowned, persistent (setPersistenceRequired), and water where
+#     the marker was. In a cold ruin each layer's markers count: its three chest markers are on one spot, so one chest, but its drowned are
+#     each layer's own;
+#   - the cluster: 4 to 8 tries (Mth.nextInt(4, 8)), each taking one of 8 spots round the big ruin (allPositions, offsets as in the code)
+#     at random without putting it back, with a turn of its own; a small ruin (integrity 0.8, a small chest) is placed there unless its box
+#     (5 by 6 from the spot, turned) meets the big ruin's (15 by 15);
+#   - each piece then stands on the ocean floor under it (OCEAN_FLOOR_WG), lowered into it where the floor under its far corner falls away.
+# The Minecraft Wiki says lower integrity "may also remove drowned": that isn't how the code above reads; --ocean-ruin prints both.
+RUIN_ROT = [lambda x, z: (x, z), lambda x, z: (-z, x), lambda x, z: (-x, -z), lambda x, z: (z, -x)]
+RUIN_TABLES = {"big": "chests/underwater_ruin_big", "small": "chests/underwater_ruin_small",
+               "warm": "archaeology/ocean_ruin_warm", "cold": "archaeology/ocean_ruin_cold"}
+RUIN_BEDROCK = {"chests/underwater_ruin_big": "chests/underwater_ruin_big", "chests/underwater_ruin_small": "chests/underwater_ruin_small",
+                "archaeology/ocean_ruin_warm": "entities/warm_ocean_ruins_brushable_block",
+                "archaeology/ocean_ruin_cold": "entities/cold_ocean_ruins_brushable_block"}
+
+
+def ruin_template(data, name):
+    """A ruin template -> its size, its blocks ({(x, y, z): name}, air and markers left out) and its markers ({name: [(x, y, z)]})."""
+    t = nbt(data.base / "structure" / "underwater_ruin" / f"{name}.nbt")
+    pal = t["palettes"][0] if "palettes" in t else t["palette"]
+    cells, marks = {}, defaultdict(list)
+    for b in t["blocks"]:
+        st = pal[b["state"]]
+        n = st.get("Name", st.get("id", "")).replace("minecraft:", "")
+        if n == "structure_block":
+            marks[b["nbt"]["metadata"]].append(tuple(b["pos"]))
+        elif n not in ("air", "structure_void"):
+            cells[tuple(b["pos"])] = n
+    return {"size": t["size"], "cells": cells, "marks": marks}
+
+
+def ruin_box(at, rot, far):
+    """The box (x0, z0, x1, z1) from a spot to a far corner (x, z) turned."""
+    dx, dz = RUIN_ROT[rot](*far)
+    return (min(at[0], at[0] + dx), min(at[1], at[1] + dz), max(at[0], at[0] + dx), max(at[1], at[1] + dz))
+
+
+def ruin_site(temps, kind, rng):
+    """One ocean ruin site as the code builds it -> a Counter of what's in it."""
+    c = Counter()
+    rot = rng.randrange(4)
+    large = rng.random() <= 0.3
+    groups = [(large, (0, 0), rot)]
+    if large and rng.random() <= 0.9:
+        big = ruin_box((0, 0), rot, (15, 15))
+        x0, z0 = big[0], big[1]
+        n = lambda a, b: rng.randint(a, b)
+        spots = [(-16 + n(1, 8), 16 + n(1, 7)), (-16 + n(1, 8), n(1, 7)), (-16 + n(1, 8), -16 + n(4, 8)), (n(1, 7), 16 + n(1, 7)),
+                 (n(1, 7), -16 + n(4, 6)), (16 + n(1, 7), 16 + n(3, 8)), (16 + n(1, 7), n(1, 7)), (16 + n(1, 7), -16 + n(4, 8))]
+        spots = [(x0 + x, z0 + z) for x, z in spots]
+        c[("cluster",)] += 1
+        for _ in range(rng.randint(4, 8)):
+            at = spots.pop(rng.randrange(len(spots)))
+            r = rng.randrange(4)
+            b = ruin_box(at, r, (5, 6))
+            if b[0] <= big[2] and b[2] >= big[0] and b[1] <= big[3] and b[3] >= big[1]:
+                c[("cluster tries that met the big ruin",)] += 1
+                continue
+            groups.append((False, at, r))
+    for big_one, at, r in groups:
+        if kind == "warm":
+            names = [(rng.choice([f"big_warm_{i}" for i in (4, 5, 6, 7)] if big_one else [f"warm_{i}" for i in range(1, 9)]), 0.9 if big_one else 0.8)]
+        else:
+            i = rng.choice([1, 2, 3, 8] if big_one else list(range(1, 9)))
+            pre = "big_" if big_one else ""
+            names = [(f"{pre}brick_{i}", 0.9 if big_one else 0.8), (f"{pre}cracked_{i}", 0.7), (f"{pre}mossy_{i}", 0.5)]
+        world, f = {}, {}
+        loose = "sand" if kind == "warm" else "gravel"
+        for name, integrity in names:
+            t = temps[name]
+            kept = [p for p in t["cells"] if f.setdefault(p, rng.random()) <= integrity]
+            matching = [p for p in kept if t["cells"][p] == loose]
+            sus = set(rng.sample(matching, min(5, len(matching))))
+            for p in kept:
+                world[p] = f"suspicious_{loose}" if p in sus else t["cells"][p]
+            for p in t["marks"].get("chest", []):
+                world[p] = "chest"
+            for p in t["marks"].get("drowned", []):
+                c[("drowned",)] += 1
+                c[("drowned if integrity took markers too",)] += f.setdefault(p, rng.random()) <= integrity
+                world.pop(p, None)
+        c[("ruins",)] += 1
+        c[("big ruins" if big_one else "small ruins",)] += 1
+        c[("template", names[0][0])] += 1
+        for p, b in world.items():
+            if b == "chest":
+                c[("chest", RUIN_TABLES["big" if big_one else "small"])] += 1
+                c[("chests",)] += 1
+            elif b.startswith("suspicious_"):
+                c[("suspicious", RUIN_TABLES[kind])] += 1
+                c[("block", b)] += 1
+            else:
+                c[("block", b)] += 1
+                c[("blocks",)] += 1
+    return c
+
+
+def ocean_ruin_counts(data, n, seed=1, loot=None):
+    names = [f.stem for f in sorted((data.base / "structure" / "underwater_ruin").glob("*.nbt"))]
+    temps = {k: ruin_template(data, k) for k in names}
+    print("=== the templates: size [x, y, z], markers, blocks")
+    for k in names:
+        t = temps[k]
+        print(f"  {k}: {t['size']}, { {m: len(v) for m, v in t['marks'].items()} }, {dict(Counter(t['cells'].values()).most_common())}")
+    tables = {}
+    if loot:
+        for line in pathlib.Path(loot).read_text().splitlines():
+            for ed, names_ in (("java", RUIN_TABLES.values()), ("bedrock", RUIN_BEDROCK.values())):
+                for tb in names_:
+                    if line.startswith(f'  "{tb}": ') and (ed, tb) not in tables:
+                        tables[(ed, tb)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+                        break
+    for kind in ("warm", "cold"):
+        rng = random.Random(seed)
+        runs = [ruin_site(temps, kind, rng) for _ in range(n)]
+        print(f"\n##### ocean ruin ({kind}): {n} sites")
+        print_runs(f"ocean ruin ({kind})", runs)
+        print(f"\n=== ocean ruin ({kind}): mean, 5%–95%, the chance of any; and in big and in small sites alone")
+        for part, sel in (("every site", lambda t: True), ("big sites", lambda t: t[("big ruins",)]), ("small sites", lambda t: not t[("big ruins",)]),
+                          ("big sites with a cluster", lambda t: t[("cluster",)])):
+            rs = [t for t in runs if sel(t)]
+            print(f"  -- {part}: {len(rs)} ({len(rs) / n:.3f})")
+            for k in sorted({k for t in rs for k in t if k[0] in ("ruins", "small ruins", "chest", "chests", "suspicious", "drowned", "drowned if integrity took markers too", "blocks")} , key=str):
+                v = sorted(t[k] for t in rs)
+                print(f"    {' · '.join(map(str, k))}: mean {sum(v) / len(v):.2f}, 5%–95% {v[len(v) // 20]:g}–{v[19 * len(v) // 20]:g}, any {sum(1 for x in v if x) / len(v):.3f}")
+        bl = Counter()
+        for t in runs:
+            for k, v in t.items():
+                if k[0] == "block":
+                    bl[k[1]] += v
+        print(f"  blocks, mean a site: {', '.join(f'{b} {v / n:.1f}' for b, v in bl.most_common())}")
+        if tables:
+            for ed in ("java", "bedrock"):
+                finds = {}
+                for key in ("big", "small", kind):
+                    jt = RUIN_TABLES[key]
+                    tb = jt if ed == "java" else RUIN_BEDROCK[jt]
+                    for r in tables.get((ed, tb), []):
+                        if r[1] != "*":
+                            finds.setdefault((r[0], r[1]), {})[jt] = r[4]
+                cnt = lambda t, jt: t[("chest", jt)] if jt.startswith("chests/") else t[("suspicious", jt)]
+                out = []
+                for fd, per in finds.items():
+                    miss = sum(math_prod((1 - q) ** cnt(t, jt) for jt, q in per.items()) for t in runs) / n
+                    by = {jt: sum(math_prod([(1 - q) ** cnt(t, jt)]) for t in runs) / n for jt, q in per.items()}
+                    out.append((1 - miss, fd, {jt.split("/")[-1]: f"{1 - m:.1%}" for jt, m in by.items()}))
+                print(f"\n=== ocean ruin ({kind}), {ed}: the chance a site has each find [id, kind]: all, and by container")
+                for p, (i, v), by in sorted(out, key=lambda x: -x[0]):
+                    print(f"  {i} {v}: {p:.1%}   {by}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -2951,6 +3126,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--shipwreck":
         shipwreck_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 5000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--ocean-ruin":
+        ocean_ruin_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 5000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

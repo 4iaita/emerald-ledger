@@ -54,6 +54,12 @@
 /* Underwater: bright near the surface, deep blue below, and the sand on the sea floor in shade. */
 .stage[data-biome="ocean"], .stage[data-biome="shipwreck_ocean"], .stage[data-biome="ocean_monument"] { --sky: #3a9ad8; --haze: #0f5487; }
 .stage[data-biome="ocean"]::after, .stage[data-biome="shipwreck_ocean"]::after, .stage[data-biome="ocean_monument"]::after { filter: brightness(.7) saturate(.7); }
+/* A warm ocean ruin: the warm ocean's clearer, greener water. */
+.stage[data-biome="ocean_ruin_warm"] { --sky: #3fb6d2; --haze: #13708a; }
+.stage[data-biome="ocean_ruin_warm"]::after { filter: brightness(.78) saturate(.75); }
+/* A cold ocean ruin: the other oceans' colder, darker water. */
+.stage[data-biome="ocean_ruin_cold"] { --sky: #2f86b4; --haze: #0b4268; }
+.stage[data-biome="ocean_ruin_cold"]::after { filter: brightness(.7) saturate(.7); }
 /* Under a lush cave's pool: blue-green water over a clay bottom. */
 .stage[data-biome="lush_pool"] { --sky: #123a47; --haze: #1c5058; }
 .stage[data-biome="lush_pool"]::after { filter: brightness(.68) saturate(.8); }

@@ -46,6 +46,9 @@ FILES = {
     **{f"{k}_pottery_sherd": f"items/{k}_pottery_sherd" for k in ("angler", "archer", "arms_up", "blade", "brewer", "burn", "danger", "explorer", "flow", "friend",
                                                                   "guster", "heart", "howl", "miner", "mourner", "plenty", "prize", "scrape", "sheaf", "shelter", "skull", "snort")},
     "suspicious_sand": "blocks/suspicious_sand_0", "suspicious_gravel": "blocks/suspicious_gravel_0",
+    # The Structures tab's ocean ruins: the sniffer egg brushed out of a warm one (its block's faces: 14 wide, 16 high, 12 deep)
+    "sniffer_egg_north": "blocks/sniffer_egg_not_cracked_north", "sniffer_egg_east": "blocks/sniffer_egg_not_cracked_east",
+    "sniffer_egg_top": "blocks/sniffer_egg_not_cracked_top",
     # What a trial chamber's decorated pots hold, beside what art/ had
     # The Structures tab's loot
     "bucket": "items/bucket_empty", "cooked_beef": "items/beef_cooked", "honey_bottle": "items/honey_bottle", "honeycomb": "items/honeycomb",

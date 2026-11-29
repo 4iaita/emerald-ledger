@@ -60,12 +60,12 @@ to `index.json` with every mob that shows it):
 20 ocean_night · 21 flooded_cave · 22 swamp_water · 23 village_plains · 24 village_desert · 25 village_savanna · 26 village_snowy ·
 27 village_taiga · 28 trial_chamber · 29 mineshaft · 30 sulfur_caves · 31 pale_garden · 32 pale_garden_night · 33 ocean_monument ·
 34 mansion · 35 pillager_outpost · 36 stronghold · 37 deep_dark · 38 nether_fortress · 39 nether · 40 bastion_remnant · 41 end_island ·
-42 end · 43 end_city · 44 shipwreck_ocean · 45 shipwreck_beached
+42 end · 43 end_city · 44 shipwreck_ocean · 45 ocean_ruin_warm · 46 shipwreck_beached · 47 ocean_ruin_cold
 
 After the mobs' come the backgrounds only the Structures tab shows (`STRUCTURE_SCENES` in `src/structure-data.js`), captured on the
 Mobs tab's stage with the structure's first mob (or its first kind's), then a kind's own (`"village/<kind>"` in
 `STRUCTURE_SCENES`, with that kind's first mob): the shipwreck's two (2026-11-29), #44 `shipwreck_ocean` (the structure's, and its ocean kind's) and
-#45 `shipwreck_beached` (the villages' are the villagers' too). The ocean one is the same ship upside down (`upsidedown_full`, whole: only ocean
+#46 `shipwreck_beached` (the villages' are the villagers' too); and the Ocean Ruins' warm one, #45 `ocean_ruin_warm` (2026-11-29, the structure's and its warm kind's): Java's `underwater_ruin/big_warm_4` from the north, its arched hall behind the mob, drawn whole (the game's 1 in 10 missing blocks aren't drawn) by `tools/village-pieces/ocean_ruin.py`, its hall's depths drawn 3 nearer (shaded by its true depth it came out a muddy gray); `warm_1` and `warm_5` small on the far sand, coral and a sea pickle at the sides, in warmer, clearer water (`src/mob.css`); the far ruins' openings show the dim room (`room:` tokens, the script's `ROOMS`: the user wanted rooms, not water through them). And the cold one, #47 `ocean_ruin_cold`: `big_brick_2` from the north, its brick, cracked and mossy layers mixed as the game lays them (one float a place, the script's `layered`, drawn whole), its window a room; `brick_4` and `brick_7` on the far gravel, kelp and seagrass at the sides (no coral), in colder, darker water. The ocean one is the same ship upside down (`upsidedown_full`, whole: only ocean
 wrecks lie upside down, the user's choice of shape) on the sand underwater, as the Mobs tab's ocean is seen, seagrass under its deck and kelp
 past its bow; its stern window and two hull ports are openings too. Where its hull is broken open by the notch in its keel, its far
 side (6 or 7 blocks back) is drawn as if 3 back, a shallow dent, and the port beside it is open to the water (the script's `SHALLOW`).

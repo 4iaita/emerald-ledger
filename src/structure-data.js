@@ -38,6 +38,10 @@ const STRUCTURE_SCENES = {
   "shipwreck/ocean": "shipwreck_ocean",
   shipwreck: "shipwreck_ocean",
   "shipwreck/beached": "shipwreck_beached",
+  // The ocean ruins: each kind on a scene of its own, a big ruin underwater (the warm kind's is the structure's too).
+  "ocean_ruins/warm": "ocean_ruin_warm",
+  ocean_ruins: "ocean_ruin_warm",
+  "ocean_ruins/cold": "ocean_ruin_cold",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -47,6 +51,7 @@ const ST_BLOCKS = {
   spawner: "st:trial_spawner", ominous_spawner: "st:trial_spawner",
   chest_minecart: "st:chest_minecart", rail: "st:rail",
   gold_block: "st:gold_block", wet_sponge: "st:wet_sponge", prismarine_bricks: "st:prismarine_bricks", elder_guardian: "mob:elder_guardian",
+  suspicious_sand: "st:suspicious_sand", suspicious_gravel: "st:suspicious_gravel",
   item_frame: "st:item_frame", dragon_head: "st:dragon_head", diamond_block: "st:diamond_block", brewing_stand: "st:brewing_stand", furnace: "st:furnace",
 };
 
@@ -126,6 +131,33 @@ const SHIPWRECK_WOOD = ["Its woods", both("Two woods a wreck, one of 8 pairs as 
 const SHIPWRECK_SIZE = "A wreck is 9 blocks wide and 9 high (21 with its mast), and 16 to 28 long: 28 whole, 22 to 24 a bow, 16 or 17 a stern.";
 const SHIPWRECK_OFTEN = "The Overworld is split into regions of 24 by 24 chunks (384 blocks square), each with one try at a shipwreck in its first 20 by 20 chunks, so two are at least 4 chunks apart. Where that spot is ocean it’s an ocean wreck, where it’s a beach a beached one, and elsewhere there’s none: so over open ocean there’s about one every 384 blocks, and beaches have fewer.";
 const SHIPWRECK_DROWNED = ["The drowned", `${MOB_INFO.drowned.hp} health; they hit for ${MOB_INFO.drowned.attack.replace(/\.$/, "")}. Some hold a trident (dropped 8.5% of the times you kill one), a fishing rod or a nautilus shell (always dropped). They come out onto land at night, and burn in the sun.`];
+
+// The ocean ruins' kinds share their containers and much of their facts. Every figure is from tools/structure-pieces.py --ocean-ruin
+// (20000 sites of each kind); the chests' and the brushed blocks' loot from each edition's own tables (the same in both).
+//   o: sus (the block), table ({java, bedrock} archaeology table), each (how many a ruin: [small, big]), mean (a site)
+const RUIN_CHESTS = [
+  { k: "small", n: "Small ruin chest", block: "chest", table: "chests/underwater_ruin_small",
+    where: "One in every small ruin, on or in its floor: so in every site of a small ruin alone (7 in 10), and in 9 in 10 of the big ones, round which stand 3 to 8 small ruins (about 5.5). About 2.2 a site." },
+  { k: "big", n: "Big ruin chest", block: "chest", table: "chests/underwater_ruin_big",
+    where: "One in every big ruin: 3 sites in 10 have one, with the small ruins’ chests round it. A big ruin’s chest gives fewer finds than a small one’s, but now and then an enchanted book or a golden apple." },
+];
+const ruinBrushed = o => ({ k: o.sus, n: o.sus === "suspicious_sand" ? "Suspicious sand" : "Suspicious gravel", block: o.sus, table: o.table, where: o.where,
+  note: "Brushed, a block gives one find: the chance is that one block gives it. Mined or broken by water or falling, it gives nothing." });
+// The structure set, ocean_ruins: spacing 20, separation 8, its two structures 1 to 1, each only in its own biomes.
+const RUIN_OFTEN = "The Overworld is split into regions of 20 by 20 chunks (320 blocks square), each with one try at an ocean ruin in its first 12 by 12 chunks, so two are at least 8 chunks apart. Where that spot is a warm ocean it’s a warm ruin, where it’s another ocean a cold one: so over the sea there’s about one every 320 blocks. 3 in 10 are a big ruin, and 9 in 10 of those have a cluster of small ones round them; the rest are one small ruin.";
+const RUIN_SIZE = "A small ruin is at most 6 by 7 blocks and 7 high; a big one 16 by 16 and up to 16 high (a chunk across), with 3 to 8 small ones close round it in 9 big ones in 10.";
+const RUIN_FIND = "Feed a dolphin raw cod or salmon and follow it: it leads to the nearest shipwreck or ocean ruin. Otherwise swim or sail over the sea and look down for stone or sandstone walls on the floor. A Night Vision potion helps.";
+const RUIN_DROWNED = n => ({ mob: "drowned", how: `Placed as it’s made, at its pieces’ drowned markers: about ${n.site} a site, ${n.small} at a small ruin alone and ${n.big} at a big one with its cluster. They never despawn, and they’re there by day too.`, chance: `About ${n.site}` });
+const RUIN_NAUTILUS = { mob: "zombie_nautilus", ed: "java", how: "Now and then one of the drowned placed with it holds a trident and rides one. It never despawns either.", chance: "Rare" };
+const RUIN_MOB_FACTS = [
+  ["Its drowned", "They’re the ruin’s own: placed with it, persistent, and not the ocean’s, so they’re there in daylight too. More drowned spawn round it in the dark as anywhere in the ocean."],
+  SHIPWRECK_DROWNED,
+  ["Dolphins", "Fed raw cod or salmon, a dolphin leads to the nearest shipwreck or ocean ruin."],
+  ["The share", "For what spawns round it: of that biome’s spawns of the same kind, monsters with monsters, fish with fish, and so on."],
+];
+const RUIN_DANGER = "Drowned: its own are there by day as well as by night, and more come in the dark, some throwing tridents. Drowning: carry Water Breathing, a turtle shell or Respiration, or place a door and stand in it to breathe. Magma blocks in its floor burn you and pull you down in a bubble column. Guardians, if it lies by an ocean monument.";
+const RUIN_WARM_OCEANS = ["warm_ocean", "lukewarm_ocean", "deep_lukewarm_ocean"];
+const RUIN_COLD_OCEANS = ["ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "frozen_ocean", "deep_frozen_ocean"];
 
 const CITY_SHIP = 0.533;
 const CITY_CENTRE_2 = 1 / 3;
@@ -525,6 +557,63 @@ const STRUCTURES = [
     mobFacts: [
       ["No mobs of its own", "Nothing is placed with a shipwreck and it has no spawner, nor does it change what spawns: what comes round it is the biome’s, as anywhere there."],
       ["The share", "For what spawns round it: of that biome’s spawns of the same kind, monsters with monsters, fish with fish, and so on."],
+    ],
+  },
+  {
+    // How many of each: Java's ocean ruins aren't a jigsaw but code (OceanRuinStructure and OceanRuinPieces, from memory: see
+    // tools/structure-pieces.py's ocean ruin section) placing its templates (structure/underwater_ruin/*.nbt: their data markers place the
+    // chests and drowned); its data are the two structures (ocean_ruin_warm and _cold: large_probability 0.3, cluster_probability 0.9), their
+    // set (ocean_ruins: spacing 20, separation 8) and the biome tags (has_structure/ocean_ruin_warm and _cold). Every figure is from
+    // tools/structure-pieces.py --ocean-ruin (20000 sites of each kind); the loot from each edition's own tables, which are the same. The
+    // warm ocean ruins map is in both editions' abandoned camp secret chest tables, 1 in 7; neither edition's cartographers sell one
+    // (Java's villager_trade, Bedrock's trading). Bedrock's ruins are built by code that isn't in its files: shown as Java's (the Minecraft
+    // Wiki gives them as Java's: the same biomes, 30% big, 90% clusters of 4 to 8, the same integrity, persistent drowned).
+    k: "ocean_ruins", n: "Ocean Ruins", dim: "overworld", icon: "st:suspicious_sand",
+    say: "Broken walls of sandstone or stone bricks on the sea floor, alone or a big one ringed with small ones: a chest in each, drowned that never leave, and suspicious sand or gravel to brush for sherds, and in warm seas a sniffer egg.",
+    kinds: [
+      {
+        k: "warm", n: "Warm ocean ruins", icon: "st:chiseled_sandstone",
+        say: "Sandstone ruins in warm and lukewarm oceans, half buried in sand: their suspicious sand holds the sniffer egg.",
+        loot: [...RUIN_CHESTS, ruinBrushed({ sus: "suspicious_sand", table: { java: "archaeology/ocean_ruin_warm", bedrock: "entities/warm_ocean_ruins_brushable_block" },
+          where: "In the sand on and round its floor: 5 in every ruin, so 5 in a site of a small ruin alone and about 30 round a big one with its cluster (about 12.5 a site). Brush it: mining it breaks it." })],
+        lootFacts: [
+          ["Big or small", "7 sites in 10 are one small ruin, of 8 shapes; 3 in 10 a big one, of 4 shapes, and 9 in 10 of those have 3 to 8 small ruins round them (about 5.5): about 2.5 ruins a site. A ruin keeps 9 in 10 of its blocks if big and 8 in 10 if small, the rest gone at random."],
+          ["Blocks to take", "About 87 cut sandstone, 8 polished granite, 3 sandstone stairs, 3 chiseled sandstone and 1 light blue terracotta a site, in about 120 sand; magma blocks (3 a site) in 6 sites in 10, and a sea lantern or two in 3 in 10."],
+        ],
+        mobs: [RUIN_DROWNED({ site: "2.4", small: "about 0.75 (0 to 2)", big: "about 6.6" }), RUIN_NAUTILUS],
+        biomeMobs: { java: RUIN_WARM_OCEANS, bedrock: RUIN_WARM_OCEANS, water: true },
+        mobFacts: RUIN_MOB_FACTS,
+        where: {
+          biomes: "Warm, lukewarm and deep lukewarm oceans; now and then on land by a beach.",
+          height: "On the sea floor: each ruin of a site on the floor under it, sunk into the sand where the floor falls away, so often partly buried. " + RUIN_SIZE,
+          often: RUIN_OFTEN,
+          find: "A Warm Ocean Ruins Map leads to the nearest: 1 in 7 secret chests of abandoned camps holds one. No villager sells one. " + RUIN_FIND,
+          danger: RUIN_DANGER,
+          about: "The sniffer egg: found nowhere else, in 45% of sites (1 brushed block in 15 gives one); it hatches a sniffer, which digs up torchflower seeds and pitcher pods. The Angler, Shelter and Snort pottery sherds, found nowhere else, each in 45% of sites. A buried treasure map in 57% of sites, the way to a heart of the sea. Emeralds (70% of sites), an iron axe (45%), an enchanted fishing rod (56%), nautilus armor (copper 22%, iron 12%, gold 6.4%, diamond 2.6%); in a big ruin now and then an enchanted book (6.6% of sites) or a golden apple (1.3%).",
+        },
+      },
+      {
+        k: "cold", n: "Cold ocean ruins", icon: "st:mossy_stone_bricks",
+        say: "Stone brick ruins, mossy and cracked, in every other ocean, half buried in gravel: more drowned, and suspicious gravel with sherds of their own.",
+        loot: [...RUIN_CHESTS, ruinBrushed({ sus: "suspicious_gravel", table: { java: "archaeology/ocean_ruin_cold", bedrock: "entities/cold_ocean_ruins_brushable_block" },
+          where: "In the gravel on and round its floor: 5 to 10 in a small ruin (about 7.5), and about 45 round a big one with its cluster (about 19 a site). Brush it: mining it breaks it." })],
+        lootFacts: [
+          ["Big or small", "7 sites in 10 are one small ruin, of 8 shapes; 3 in 10 a big one, of 4 shapes, and 9 in 10 of those have 3 to 8 small ruins round them (about 5.5): about 2.5 ruins a site."],
+          ["Brick, cracked and mossy", "Each ruin is three of the same shape laid over one another: in stone bricks, cracked and mossy, each missing more blocks (it keeps 9 in 10 of them in a big ruin and 8 in 10 in a small one, 7 in 10 cracked, half mossy). So of 10 places where all three have a block, 5 are mossy, 2 cracked, 2 plain stone bricks (1 in a small ruin) and the rest gone."],
+          ["Blocks to take", "About 68 mossy stone bricks, 28 cracked, 19 plain, 12 chiseled and 11 mossy cobblestone a site, and 6 stone brick stairs, in about 110 gravel; magma blocks (3 a site) in 3 sites in 4, dark oak planks in 4 in 10, sea lanterns in 1 in 3 and prismarine in 1 in 6."],
+        ],
+        mobs: [RUIN_DROWNED({ site: "5.6", small: "about 1.9 (0 to 5)", big: "about 15" }), RUIN_NAUTILUS],
+        biomeMobs: { java: RUIN_COLD_OCEANS, bedrock: RUIN_COLD_OCEANS, water: true },
+        mobFacts: RUIN_MOB_FACTS,
+        where: {
+          biomes: "Ocean, cold and frozen ocean, and their deep kinds; now and then on land by a beach.",
+          height: "On the sea floor: each ruin of a site on the floor under it, sunk into the gravel where the floor falls away, so often partly buried. " + RUIN_SIZE,
+          often: RUIN_OFTEN,
+          find: "No map leads to one: the explorer map in abandoned camps is for warm ruins only. " + RUIN_FIND,
+          danger: RUIN_DANGER + " A cold ruin has about twice the drowned of a warm one.",
+          about: "The Blade, Explorer, Mourner and Plenty pottery sherds, found nowhere else, each in 55% of sites (1 brushed block in 15 gives each). A buried treasure map in 56% of sites, the way to a heart of the sea. Emeralds (79% of sites), an iron axe (55%), an enchanted fishing rod (56%), nautilus armor (copper 22%, iron 12%, gold 6.4%, diamond 2.6%); in a big ruin now and then an enchanted book (6.5% of sites) or a golden apple (1.3%). No sniffer egg: that’s the warm ruins’.",
+        },
+      },
     ],
   },
   {
@@ -1066,6 +1155,8 @@ const ST_ART = {
   "st:bell": L("bell"), "st:oak_log": C("log_oak", "log_oak_top"), "st:smooth_sandstone": C("smooth_sandstone"), "st:acacia_log": C("log_acacia", "log_acacia_top"),
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
+  "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
+  "st:mossy_stone_bricks": C("mossy_stone_bricks"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -1138,6 +1229,7 @@ function lootGroup(id, kind) {
 const LOOT_BLOCKS = new Set(["rail", "powered_rail", "detector_rail", "activator_rail", "torch", "cobweb"]);
 // Blocks drawn as their own model: the fence as the inventory shows it (two posts and two bars).
 const LOOT_MODELS = {
+  sniffer_egg: { boxes: [{ b: [1, 0, 2, 15, 16, 14], faces: [["sniffer_egg_north", -1], ["sniffer_egg_top", -1, -2], ["sniffer_egg_east", -2]] }] },
   oak_fence: { boxes: [[6, 0, 0, 10, 16, 4], [6, 0, 12, 10, 16, 16], [7, 12, 4, 9, 15, 12], [7, 6, 4, 9, 9, 12]].map(b => ({ b, faces: [["oak_planks"], ["oak_planks"], ["oak_planks"]] })) },
 };
 // Blocks drawn as cubes: [side, top, right side] textures, if not the block's own name for both.
@@ -1164,7 +1256,7 @@ Object.assign(STRUCTURE_NAMES.items, { elytra: "Elytra", dragon_head: "Dragon He
   sea_lantern: "Sea Lantern", wet_sponge: "Wet Sponge", prismarine_shard: "Prismarine Shard", pufferfish: "Pufferfish", tropical_fish: "Tropical Fish",
   tide_armor_trim_smithing_template: "Tide Armor Trim Template" });
 // A line under what an item is for, where its name doesn't say (searched too: "heart of the sea").
-const LOOT_SAY = { buried_treasure_map: "leads to the nearest buried treasure, with its heart of the sea" };
+const LOOT_SAY = { buried_treasure_map: "leads to the nearest buried treasure, with its heart of the sea", sniffer_egg: "hatches a sniffer, which digs up ancient seeds" };
 const LOOT_SHINES = new Set(["enchanted_book", "enchanted_golden_apple", "experience_bottle"]);
 // Potions' colors (the Potions tab's), by their potion id without strong_ or long_.
 const lootPotion = v => (v.match(/(?:^|\+)potion:(?:strong_|long_)?([a-z_]+)/) || [])[1];
