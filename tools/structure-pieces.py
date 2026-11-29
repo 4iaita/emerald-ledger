@@ -12,6 +12,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --jungle-pyramid [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --swamp-hut [how many] [bedrock-samples]
     python3 tools/structure-pieces.py <java data> --igloo [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --ruined-portal [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -71,6 +72,11 @@ drops in both editions, from their loot tables.
 --igloo builds that many igloos (2000) as Java's IglooPieces does (from memory of that code: see its section) from its three templates,
 and counts the basements, the ladder shaft's pieces and depth, every block, the chest, the brewing stand's potion and the two mobs saved
 in the basement; given src/structure-loot.js, also the chance an igloo has each find, in both editions' tables.
+
+--ruined-portal builds that many ruined portals (2000) of each of Java's seven kinds (and of those that can be cold, as many cold) as
+RuinedPortalStructure and RuinedPortalPiece do (from memory of that code: see its section), on flat ground, from its thirteen templates,
+and counts every block as the processors leave it, the gold blocks, the obsidian, the crying obsidian in the frame and how many it lacks,
+and the netherrack, magma, vines and leaves round it; given src/structure-loot.js, also the chest's finds in both editions' tables.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -3871,6 +3877,255 @@ def igloo_counts(data, n, seed=1, loot=None):
                     print(f"  {r[0]} {r[1]} x{r[2]}-{r[3]}: a chest {r[4]:.1%}; an igloo {r[4] * share:.1%} (exact {r[4] * 0.5:.1%})")
 
 
+# ---------- The ruined portal: Java's RuinedPortalStructure and RuinedPortalPiece ----------
+# Thirteen templates (structure/ruined_portal/portal_1..10 and giant_portal_1..3), one per portal; its data are the seven structures
+# (worldgen/structure/ruined_portal*.json: each kind's setups, their placement, air pocket, cold, mossiness, overgrown, vines and
+# blackstone), their one set (ruined_portals: spacing 40, separation 15) and their biome tags. How the code uses them, from memory of
+# RuinedPortalStructure, RuinedPortalPiece and BlockAgeProcessor (not in the data, so not checked against them; the Minecraft Wiki's
+# Ruined Portal page agrees on the 5% giant, the placements' heights, crying obsidian 15% in Java (20% in Bedrock), netherrack to
+# magma 7% and lava to magma 20%, none when cold, and the stone bricks' moss):
+#   - a setup by weight (standard and mountain: half underground or in the mountain, with air pockets, half on the surface), a giant
+#     portal 1 time in 20 (giant_portal_1-3), else one of portal_1-10; turned and mirrored at random;
+#   - the processors, in order: the structure blocks ignored (and the template's air too, unless air pocket); gold blocks 30% to air;
+#     lava to magma (on the ocean floor always; cold: to netherrack; else 20%); netherrack 7% to magma unless cold; BlockAgeProcessor
+#     (stone, stone bricks and chiseled: half kept, else cracked or a stone brick stair, or with the mossiness's chance mossy stone
+#     bricks or a mossy stair; stairs: half kept, else a stone or stone brick slab, or with the mossiness's chance a mossy stair or slab;
+#     slabs and walls mossy with the mossiness's chance; obsidian 15% crying); in the Nether, BlackstoneReplaceProcessor;
+#   - then netherrack spread on the ground round it (a diamond up to 20 blocks out, thinning past 13, its middle missing more on a
+#     small portal), some of it magma unless cold, each with a column under it, and columns under the netherrack in its floor; then
+#     vines (each block in its box, on one side at random where there's air) and, overgrown, jungle leaves on netherrack, half the time.
+# Every ruin is built here on flat ground (its floor layer, y 0, replacing the ground's top block), so the spread lies on that layer.
+# Cold is the biome's (snowy at the portal): a kind that can be cold is counted both ways. A jigsaw block is its final_state.
+RP_KINDS = ["ruined_portal", "ruined_portal_desert", "ruined_portal_jungle", "ruined_portal_swamp", "ruined_portal_mountain",
+            "ruined_portal_ocean", "ruined_portal_nether"]
+RP_CRYING = [0.15]  # Java's; Bedrock's is 0.2 (the wiki), run at the end for the frames
+RP_TEMPLATES = [f"portal_{i}" for i in range(1, 11)] + [f"giant_portal_{i}" for i in range(1, 4)]
+RP_SPREAD = [1.0] * 13 + [0.9, 0.9, 0.8, 0.7, 0.6, 0.4, 0.2]
+RP_BLACKSTONE = {"cobblestone": "blackstone", "mossy_cobblestone": "blackstone", "stone": "polished_blackstone",
+                 "stone_bricks": "polished_blackstone_bricks", "mossy_stone_bricks": "polished_blackstone_bricks",
+                 "cracked_stone_bricks": "cracked_polished_blackstone_bricks", "chiseled_stone_bricks": "chiseled_polished_blackstone",
+                 "stone_brick_stairs": "polished_blackstone_brick_stairs", "mossy_stone_brick_stairs": "polished_blackstone_brick_stairs",
+                 "stone_stairs": "polished_blackstone_stairs", "stone_slab": "polished_blackstone_slab", "smooth_stone_slab": "polished_blackstone_slab",
+                 "stone_brick_slab": "polished_blackstone_brick_slab", "mossy_stone_brick_slab": "polished_blackstone_brick_slab",
+                 "stone_brick_wall": "polished_blackstone_brick_wall", "mossy_stone_brick_wall": "polished_blackstone_brick_wall",
+                 "iron_bars": "iron_chain"}
+RP_FULL = {"netherrack", "magma_block", "obsidian", "crying_obsidian", "gold_block", "stone", "stone_bricks", "cracked_stone_bricks",
+           "mossy_stone_bricks", "chiseled_stone_bricks", "ground", "blackstone", "polished_blackstone", "polished_blackstone_bricks",
+           "cracked_polished_blackstone_bricks", "chiseled_polished_blackstone"}
+
+
+def rp_template(data, name):
+    t = nbt(data.base / "structure" / "ruined_portal" / f"{name}.nbt")
+    pal = t["palette"]
+    out = {}
+    for b in t["blocks"]:
+        st = pal[b["state"]]
+        nm = st.get("Name", st.get("id", "")).replace("minecraft:", "")
+        if nm == "jigsaw":
+            nm = b["nbt"].get("final_state", "minecraft:air").split("[")[0].replace("minecraft:", "")
+        if nm != "structure_block":
+            out[tuple(b["pos"])] = nm
+    return out, t["size"]
+
+
+def rp_frame(blocks):
+    """The frame: the plane holding most of the obsidian, and in it the least rectangle round them (at least 4 by 5) -> (its cells but
+    the corners, standing or not). A frame whose plane has under 7 obsidian has fallen (portal_10's lies flat)."""
+    obs = [p for p, b in blocks.items() if b == "obsidian"]
+    best = max(((ax, v) for ax in (0, 2) for v in {p[ax] for p in obs}), key=lambda a: sum(1 for p in obs if p[a[0]] == a[1]))
+    ax, v = best
+    plane = [p for p in obs if p[ax] == v]
+    if len(plane) < 7:
+        return None
+    o = 2 if ax == 0 else 0
+    u0, u1 = min(p[o] for p in plane), max(p[o] for p in plane)
+    y0, y1 = min(p[1] for p in plane), max(p[1] for p in plane)
+    u1, y1 = max(u1, u0 + 3), max(y1, y0 + 4)
+    cells = []
+    for u in range(u0, u1 + 1):
+        for y in range(y0, y1 + 1):
+            edge = u in (u0, u1) or y in (y0, y1)
+            corner = u in (u0, u1) and y in (y0, y1)
+            if edge and not corner:
+                p = [0, y, 0]; p[ax] = v; p[o] = u
+                cells.append(tuple(p))
+    return cells, (u1 - u0 + 1, y1 - y0 + 1)
+
+
+def rp_age(rng, b, moss):
+    pick = lambda normal, mossy: rng.choice(mossy if rng.random() < moss else normal)
+    if b in ("stone_bricks", "stone", "chiseled_stone_bricks"):
+        return b if rng.random() >= 0.5 else pick(["cracked_stone_bricks", "stone_brick_stairs"], ["mossy_stone_bricks", "mossy_stone_brick_stairs"])
+    if b.endswith("_stairs"):
+        return b if rng.random() >= 0.5 else pick(["stone_slab", "stone_brick_slab"], ["mossy_stone_brick_stairs", "mossy_stone_brick_slab"])
+    if b.endswith("_slab"):
+        return "mossy_stone_brick_slab" if rng.random() < moss else b
+    if b.endswith("_wall"):
+        return "mossy_stone_brick_wall" if rng.random() < moss else b
+    if b == "obsidian":
+        return "crying_obsidian" if rng.random() < RP_CRYING[0] else b
+    return b
+
+
+def ruined_portal(data, kind, rng, cold=False, temps={}):
+    """One ruined portal of a kind (its structure's JSON) on flat ground -> (blocks placed by the template, the ground's own changes:
+    {(x, y, z): block}, the template, the setup, the frame's cells or None, its size)."""
+    if not temps:
+        temps.update({n: rp_template(data, n) for n in RP_TEMPLATES})
+    st = json.loads((data.base / "worldgen" / "structure" / f"{kind}.json").read_text())
+    setups = st["setups"]
+    f, setup = rng.random(), setups[-1]
+    tot = sum(x["weight"] for x in setups)
+    for x in setups:
+        f -= x["weight"] / tot
+        if f < 0:
+            setup = x
+            break
+    pocket = setup["air_pocket_probability"] >= 1 or (setup["air_pocket_probability"] > 0 and rng.random() < setup["air_pocket_probability"])
+    name = f"giant_portal_{rng.randrange(3) + 1}" if rng.random() < 0.05 else f"portal_{rng.randrange(10) + 1}"
+    cold = cold and setup["can_be_cold"]
+    blocks, size = temps[name]
+    place, moss = setup["placement"], setup["mossiness"]
+    g = {}
+    for p, b in blocks.items():
+        if b == "air" and not pocket:
+            continue
+        if b == "gold_block" and rng.random() < 0.3:
+            b = "air"
+        elif b == "lava":
+            b = "magma_block" if place == "on_ocean_floor" else "netherrack" if cold else ("magma_block" if rng.random() < 0.2 else "lava")
+        elif b == "netherrack" and not cold and rng.random() < 0.07:
+            b = "magma_block"
+        else:
+            b = rp_age(rng, b, moss)
+        if setup["replace_with_blackstone"]:
+            b = RP_BLACKSTONE.get(b, b)
+        g[p] = b
+    frame = rp_frame(blocks)
+    world = dict(g)
+    solid = lambda p: world.get(p, "ground" if p[1] <= 0 else "air") != "air"
+    ground = {}
+    def put(p):
+        b = "magma_block" if not cold and rng.random() < 0.07 else "netherrack"
+        world[p] = b; ground[p] = b
+    def drip(p):
+        put(p)
+        i = 8
+        while i > 0 and rng.random() < 0.5:
+            p = (p[0], p[1] - 1, p[2]); i -= 1
+            put(p)
+    def leaves(p):
+        if rng.random() < 0.5 and world.get(p) == "netherrack" and not solid((p[0], p[1] + 1, p[2])):
+            q = (p[0], p[1] + 1, p[2]); world[q] = "jungle_leaves"; ground[q] = "jungle_leaves"
+    sx, sy, sz = size
+    cx, cz = sx // 2, sz // 2
+    l = (sx + sz) // 2
+    i1 = rng.randrange(max(1, 8 - l // 2))
+    k = len(RP_SPREAD)
+    for x in range(cx - k, cx + k + 1):
+        for z in range(cz - k, cz + k + 1):
+            j2 = max(0, abs(x - cx) + abs(z - cz) + i1)
+            if j2 < k and rng.random() < RP_SPREAD[j2]:
+                p = (x, 0, z)
+                b = world.get(p, "ground")
+                if b not in ("air", "obsidian", "chest"):
+                    put(p)
+                    if setup["overgrown"]:
+                        leaves(p)
+                    drip((x, -1, z))
+    for x in range(1, sx - 1):
+        for z in range(1, sz - 1):
+            if world.get((x, 0, z)) == "netherrack":
+                drip((x, -1, z))
+    if setup["vines"] or setup["overgrown"]:
+        dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        for x in range(sx):
+            for y in range(sy):
+                for z in range(sz):
+                    p = (x, y, z)
+                    if setup["vines"]:
+                        b = world.get(p, "ground" if y <= 0 else "air")
+                        if b not in ("air", "vine"):
+                            dx, dz = rng.choice(dirs)
+                            q = (x + dx, y, z + dz)
+                            if not solid(q) and b in RP_FULL:
+                                world[q] = "vine"; ground[q] = "vine"
+                    if setup["overgrown"]:
+                        leaves(p)
+    return g, ground, name, setup, frame, size
+
+
+def ruined_portal_counts(data, n, seed=1, loot=None):
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "ruined_portals.json").read_text())
+    pl = sset["placement"]
+    print(f"=== structure set: spacing {pl['spacing']}, separation {pl['separation']}, salt {pl['salt']}; its structures: "
+          + ", ".join(f"{s['structure']} {s['weight']}" for s in sset["structures"]))
+    for kind in RP_KINDS:
+        st = json.loads((data.base / "worldgen" / "structure" / f"{kind}.json").read_text())
+        tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / f"{kind.replace('ruined_portal', 'ruined_portal_standard') if kind == 'ruined_portal' else kind}.json").read_text())["values"]
+        print(f"=== {kind}: spawn_overrides {st['spawn_overrides']}, step {st['step']}; biomes " + ", ".join(v.replace("minecraft:", "") for v in tag))
+        for x in st["setups"]:
+            print(f"      setup {x}")
+    print("\n=== the templates, as saved (and their frames: size, its cells but the corners, obsidian in them)")
+    for name in RP_TEMPLATES:
+        blocks, size = rp_template(data, name)
+        fr = rp_frame(blocks)
+        c = Counter(b for b in blocks.values() if b != "air")
+        print(f"  {name} {size}: " + ", ".join(f"{b} {q}" for b, q in c.most_common())
+              + (f"; frame {fr[1][0]}x{fr[1][1]}, {len(fr[0])} cells, {sum(1 for p in fr[0] if blocks.get(p) == 'obsidian')} obsidian there" if fr else "; frame fallen"))
+    rng = random.Random(seed)
+    for kind in RP_KINDS:
+        st = json.loads((data.base / "worldgen" / "structure" / f"{kind}.json").read_text())
+        for cold in ([False, True] if any(x["can_be_cold"] for x in st["setups"]) else [False]):
+            runs = []
+            for _ in range(n):
+                g, ground, name, setup, frame, size = ruined_portal(data, kind, rng, cold)
+                t = Counter()
+                t[("giant",)] = 1 if name.startswith("giant") else 0
+                t[("placement", setup["placement"])] = 1
+                for b in g.values():
+                    if b != "air":
+                        t[("block", b)] += 1
+                for b in ground.values():
+                    t[("round it", b)] += 1
+                final = {**g, **{p: b for p, b in ground.items()}}
+                if frame:
+                    cells, (w, h) = frame
+                    t[("frame standing",)] = 1
+                    t[("frame: obsidian to finish it",)] = sum(1 for p in cells if final.get(p) != "obsidian")
+                    t[("frame: crying obsidian in it",)] = sum(1 for p in cells if final.get(p) == "crying_obsidian")
+                    t[("frame: inside, blocks",)] = (w - 2) * (h - 2)
+                t[("obsidian on site",)] = sum(1 for b in final.values() if b == "obsidian")
+                t[("gold blocks",)] = sum(1 for b in g.values() if b == "gold_block")
+                runs.append(t)
+            print_runs(f"{kind}{' (cold)' if cold else ''}", runs)
+    # Bedrock's frames: its obsidian turns crying 1 time in 5 (the wiki); its templates and placement are taken to be Java's.
+    RP_CRYING[0] = 0.2
+    runs = []
+    for _ in range(n):
+        g, ground, name, setup, frame, size = ruined_portal(data, "ruined_portal", rng)
+        final = {**g, **ground}
+        t = Counter({("crying obsidian",): sum(1 for b in final.values() if b == "crying_obsidian"),
+                     ("obsidian on site",): sum(1 for b in final.values() if b == "obsidian")})
+        if frame:
+            t[("frame: obsidian to finish it",)] = sum(1 for p in frame[0] if final.get(p) != "obsidian")
+            t[("frame: crying obsidian in it",)] = sum(1 for p in frame[0] if final.get(p) == "crying_obsidian")
+        runs.append(t)
+    print_runs("Bedrock's frames (crying 20%), ruined_portal", runs)
+    RP_CRYING[0] = 0.15
+    if loot:
+        tables, part = {}, None
+        for line in pathlib.Path(loot).read_text().splitlines():
+            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
+                part = line.split(":")[0].strip()
+            if part and line.startswith('  "chests/ruined_portal": ') and part not in tables:
+                tables[part] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        for ed in ("java", "bedrock"):
+            print(f"\n=== ruined portal, {ed}: the chance its chest (one in every portal) has each find")
+            for r in sorted(tables.get(ed, []), key=lambda r: -r[4]):
+                print(f"  {r[0]} {r[1]} x{r[2]}-{r[3]}: {r[4]:.1%}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -3921,6 +4176,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--igloo":
         igloo_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--ruined-portal":
+        ruined_portal_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

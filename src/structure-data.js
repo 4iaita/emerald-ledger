@@ -14,7 +14,7 @@ const STRUCTURE_DIMS = [
 
 // Which background each dimension and structure (or kind of one) stands on: a scene of the Mobs tab's (BACKDROPS in
 // src/backdrop.js). plug(...) marks one that hasn't a scene of its own yet and borrows another; giving it its own scene is
-// adding that scene to BACKDROPS and changing its line here to the scene's name. Nothing is on a plug now.
+// adding that scene to BACKDROPS and changing its line here to the scene's name. Only the ruined portal's nether kind is on one.
 const plug = biome => ({ biome, plug: true });
 const STRUCTURE_SCENES = {
   overworld: "plains", nether: "nether", end: "end",
@@ -52,6 +52,10 @@ const STRUCTURE_SCENES = {
   swamp_hut: "swamp_hut",
   // The igloo: the snowy plains' scene (named igloo for it), a small igloo on its left.
   igloo: "igloo",
+  // The ruined portal: a giant one close up, the mob in its frame (the user's pick of two), for every Overworld kind; the nether kind on
+  // the nether's scene, a plug.
+  ruined_portal: "ruined_portal",
+  "ruined_portal/nether": plug("nether"),
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -74,7 +78,8 @@ const ST_BLOCKS = {
  *   mobs: { mob (MOBS' key), variant (MOB_VARIANTS' key, picked when it's opened in the Mobs tab), how, chance (how many of these structures have it, or how many it has), ed (only in that edition), near
  *     (it spawns there only as in the biome round it, not because of the structure: listed apart, under its own label) }.
  *   kinds: a structure made as one of several kinds (the bastion's four), each { k, n, icon, say } with its own loot, lootFacts, mobs
- *     and mobFacts where they differ: picked in the Structures section's dropdown, and laid over the structure's own.
+ *     and mobFacts where they differ: picked in the Structures section's dropdown, and laid over the structure's own. A kind with dim
+ *     is in that dimension (the ruined portal's nether kind): the structure is listed there too, with only that dimension's kinds.
  *   where: facts for the Where it is section; both(java, bedrock) where the editions differ.
  */
 // The village's kinds share their mob rows and where-it-is facts, with each kind's own numbers (tools/structure-pieces.py --village).
@@ -121,6 +126,30 @@ const villageCrops = crops => both(`Its farms are of ${crops}, each block picked
 // of 250, savanna 9 of 459, snowy 6 of 306, taiga 2 of 100), its pieces through zombie_<kind>'s rules; its figures from --village's
 // abandoned builds.
 const villageAbandoned = (kind, o) => `Any kind can be abandoned: 2 in 100 ${kind} villages are. The same houses and chests, but ${o.look}, with about ${o.webs} cobwebs; about ${o.zombies} zombie villagers in the villagers’ place, no iron golem, and about ${o.cats} cats still.${o.more ? ` ${o.more}` : ""}`;
+
+// The ruined portal's kinds share its chest, its gold and its frame; each has its own biomes, height and blocks. Figures from
+// tools/structure-pieces.py --ruined-portal (the frames: 20000 of the standard kind, with Java's 15% crying obsidian and Bedrock's 20%).
+const RP_LOOT_FACTS = [
+  ["The frame", both("Never whole. A small one (19 in 20) lacks 1 to 6 of the 10 obsidian a frame needs (its corners aren’t), and each obsidian in it is crying 15% of the time, which won’t do in a frame and must be swapped: about 4 to finish one (2 to 7 in 9 portals in 10). A giant one (1 in 20), its frame 8 by 10, lacks about 13 (9 to 17). In 1 small portal in 10 the frame has fallen and lies flat on the ground: build it again.",
+    "Never whole. A small one (19 in 20) lacks 1 to 6 of the 10 obsidian a frame needs (its corners aren’t), and each obsidian in it is crying 1 time in 5, which won’t do in a frame and must be swapped: about 4 or 5 to finish one (2 to 7 in 9 portals in 10). A giant one (1 in 20), its frame 8 by 10, lacks about 14 (10 to 18). In 1 small portal in 10 the frame has fallen and lies flat on the ground: build it again.")],
+  ["Obsidian to hand", both("About 12 obsidian lie about it (8 to 17 in 9 portals in 10), in its frame and fallen beside it, and about 2 crying obsidian: mining either takes a diamond pickaxe. The chest has 1 or 2 more 46% of the time. Without a diamond pickaxe, make it where it stands: pour water over still lava (its own pool, in 2 portals in 3) in the frame’s shape.",
+    "About 11 obsidian lie about it (7 to 18 in 9 portals in 10), in its frame and fallen beside it, and about 3 crying obsidian: mining either takes a diamond pickaxe. The chest has 1 or 2 more 46% of the time. Without a diamond pickaxe, make it where it stands: pour water over still lava (its own pool, in 2 portals in 3) in the frame’s shape.")],
+  ["Lighting it", "Once the frame is whole, light it inside: the chest has a flint and steel 46% of the time and a fire charge 46%, and its flint and iron nuggets (9 make an ingot) craft one. Its lava sets the frame alight too, with a block of something that burns beside it."],
+];
+const RP_SIZE = " A small portal is 5 to 14 blocks across and 7 to 12 high; 1 in 20 is a giant one, 11 to 16 across and 16 or 17 high. Netherrack spreads over the ground round it, thinning outward, and down in columns under it.";
+const RP_ABOUT = both("An early portal to the Nether: a few obsidian short, and the chest often lights it. The chest’s golden apple (20.5%) and, rarely, an enchanted golden apple (1.5%); enchanted golden gear, each piece 20.5% (gold armor keeps piglins from attacking); gold to barter with piglins, a clock, a bell; a lodestone in 2 chests in 3. Blocks of gold in 4 portals in 5. Its crying obsidian makes respawn anchors.",
+  "An early portal to the Nether: a few obsidian short, and the chest often lights it. The chest’s golden apple (20.5%) and, rarely, an enchanted golden apple (1.5%); enchanted golden gear, each piece 20.5% (gold armor keeps piglins from attacking); gold to barter with piglins, a clock, a bell; a lodestone in 2 chests in 3. Blocks of gold in 4 portals in 5. Its crying obsidian makes respawn anchors.");
+const RP_DANGER = "Its lava, in 2 portals in 3, often under or beside the netherrack: keep a water bucket. Magma blocks burn to stand on, unless you sneak. A buried one lies among caves, in the dark.";
+const RP_OFTEN = "The Overworld and the Nether are each split into regions of 40 by 40 chunks (640 blocks square), each with one try at a ruined portal in its first 25 by 25 chunks, so two are at least 15 chunks apart. The try takes whichever of the seven kinds has the biome at the spot (they’re tried in a random order), and fails only in the deep dark. So there’s about one every 640 blocks, nearly everywhere.";
+const RP_FIND = " No map, trade or chest leads to one, in either edition.";
+function rpKind(k, n, icon, o) {
+  return {
+    k, n, icon, ...(o.dim ? { dim: o.dim } : {}), say: o.say,
+    lootFacts: [...RP_LOOT_FACTS, ["Its blocks", o.blocks]],
+    biomeMobs: { java: o.biomes, bedrock: o.biomes, ...(o.water ? { water: true } : {}) },
+    where: { biomes: o.where, height: o.height + RP_SIZE, often: RP_OFTEN, find: o.find + RP_FIND, danger: o.danger || RP_DANGER, about: o.about || RP_ABOUT },
+  };
+}
 
 // The shipwreck's kinds share their chests and much of their facts. Its chests: the chance a wreck of the kind has each (the share of its
 // templates with that data marker, tools/structure-pieces.py --shipwreck).
@@ -844,6 +873,90 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's templates (structure/ruined_portal/portal_1-10, giant_portal_1-3) placed as RuinedPortalStructure and
+    // RuinedPortalPiece do (tools/structure-pieces.py --ruined-portal builds 2000 of each kind on flat ground, from memory of that code: the
+    // setups, a giant 1 in 20, the processors: gold 30% gone, lava and netherrack to magma, stone bricks aged by the kind's mossiness,
+    // obsidian 15% crying, blackstone in the Nether, vines and leaves); the kinds are Java's seven structures in one set (ruined_portals:
+    // spacing 40, separation 15), their setups and biome tags (has_structure/ruined_portal_*). The gold blocks' figures are exact from the
+    // templates. The chest's loot from each edition's chests/ruined_portal (the same in both). spawn_overrides are empty. Bedrock's portals
+    // are built by code that isn't in its files: shown as Java's but for what the Minecraft Wiki gives (crying obsidian 1 in 5, no jungle
+    // leaves). No map leads to one in either edition (Java's villager_trade, Bedrock's cartographer_trades and both editions' chests).
+    k: "ruined_portal", n: "Ruined Portal", dim: "overworld", icon: "st:crying_obsidian",
+    say: "The broken frame of a nether portal, of obsidian and crying obsidian, on a patch of netherrack, magma and lava, with a chest of gold, flint and steel and obsidian, and blocks of gold: finish the frame and light it for an early way to the Nether. Everywhere but the deep dark, and in the Nether too.",
+    loot: [
+      { k: "chest", n: "Chest", block: "chest", table: "chests/ruined_portal", where: "One in every ruined portal, beside its frame, in the open or half under its netherrack." },
+      { k: "gold", n: "Gold blocks", block: "gold_block", rows: [["gold_block", "", 1, 6, 0.797]],
+        where: "Placed with it, round the frame: 1 to 3 in a small portal (one of the ten has none), 2 to 6 in a giant one, each left out 3 times in 10. About 1.3 a portal.",
+        note: "The chance is that a portal has at least one. Mining one takes an iron pickaxe or better." },
+    ],
+    kinds: [
+      rpKind("standard", "Standard ruined portal", "st:obsidian", {
+        say: "In plains, forests, taigas, snowy plains, savannas, by rivers and beaches, and in caves: half stand on the surface, half are buried deep underground.",
+        blocks: "About 100 netherrack in and under it, 10 of it magma, and in 2 portals in 3 a pool of lava (about 8 blocks); some 35 stone bricks, slabs and stairs, half of them weathered: cracked, and 1 in 5 of those mossy. In a snowy biome it’s cold: no magma, and its lava is netherrack.",
+        biomes: ["beach", "snowy_beach", "river", "frozen_river", "taiga", "snowy_taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "forest", "flower_forest", "birch_forest", "old_growth_birch_forest", "dappled_forest", "dark_forest", "pale_garden", "grove", "mushroom_fields", "ice_spikes", "dripstone_caves", "lush_caves", "sulfur_caves", "savanna", "snowy_plains", "plains", "sunflower_plains"],
+        where: "Plains and sunflower plains, forests (birch, flower, dark, dappled and old growth birch forests and the pale garden), taigas and the grove, snowy plains and ice spikes, savannas, rivers and beaches, mushroom fields, and lush, dripstone and sulfur caves.",
+        height: "Half are buried, in a pocket of air the shape of the ruin: anywhere from Y −49 to just under the surface, every height as likely, so most lie deep. Half stand on the surface, their floor in place of the ground’s top block.",
+        find: "Look over the land for a patch of netherrack and magma round a black frame, often with lava. A buried one shows nothing: it turns up while mining or caving, a pocket of netherrack in the stone.",
+      }),
+      rpKind("desert", "Desert ruined portal", "st:sandstone", {
+        say: "Half buried in the desert’s sand: only its top 2 to 8 layers stick out.",
+        blocks: "About 100 netherrack in and under it, 10 of it magma, and in 2 portals in 3 a pool of lava (about 8 blocks); some 35 stone bricks, slabs and stairs, half of them cracked, none mossy. Never cold.",
+        biomes: ["desert"], where: "Deserts.",
+        height: "Partly buried: sunk into the sand so that only its top 2 to 8 layers are over the ground, every depth as likely. A small one’s frame can be all but buried.",
+        find: "Look over the dunes for obsidian, netherrack or stone bricks poking out of the sand: the rest is under it. Dig round the frame for the chest.",
+      }),
+      rpKind("jungle", "Jungle ruined portal", "st:vine", {
+        say: "On the jungle floor, overgrown: mossy stone bricks, vines on every side and jungle leaves over its netherrack.",
+        blocks: both("About 100 netherrack in and under it, 10 of it magma, and in 2 portals in 3 a pool of lava (about 8 blocks); some 35 stone bricks, slabs and stairs, 4 in 5 of the weathered ones mossy (about 19 mossy). Vines hang on its blocks (about 15) and jungle leaves grow on half its netherrack. Never cold.",
+          "About 100 netherrack in and under it, 10 of it magma, and in 2 portals in 3 a pool of lava (about 8 blocks); some 35 stone bricks, slabs and stairs, 4 in 5 of the weathered ones mossy (about 19 mossy). Vines hang on its blocks (about 15). Never cold."),
+        biomes: ["jungle", "sparse_jungle", "bamboo_jungle"], where: "Jungles, sparse jungles and bamboo jungles.",
+        height: "On the surface, its floor in place of the ground’s top block.",
+        find: both("Hard to see under the canopy and its own leaves: look for netherrack and a black frame on the jungle floor, and for jungle leaves growing out of the ground where there’s no tree.", "Hard to see under the canopy: look for netherrack and a black frame on the jungle floor."),
+      }),
+      rpKind("swamp", "Swamp ruined portal", "st:lily_pad", {
+        say: "On the bottom of the swamp’s water, or on its ground where there’s none: mossy, hung with vines, its lava all turned to magma.",
+        blocks: "About 100 netherrack in and under it and about 18 magma: all its lava is magma, so no lava. Some 35 stone bricks, slabs and stairs, half of the weathered ones mossy (about 11 mossy); vines hang on its blocks (about 20). Never cold.",
+        biomes: ["swamp", "mangrove_swamp"], where: "Swamps and mangrove swamps.",
+        height: "On the floor: under a pool its floor is the pool’s bottom, so its lower part is under water; elsewhere it stands on the ground.",
+        find: "Look in the swamp’s shallow water for a black frame and stone bricks under the surface, and for netherrack on its banks.",
+      }),
+      rpKind("mountain", "Mountain ruined portal", "st:stone", {
+        say: "In the mountains, hills and badlands: half on the slopes, half buried inside the mountain in a pocket of air.",
+        blocks: "About 100 netherrack in and under it, 10 of it magma, and in 2 portals in 3 a pool of lava (about 8 blocks); some 35 stone bricks, slabs and stairs, half of them weathered: cracked, and 1 in 5 of those mossy. High up, where it snows, it’s cold: no magma, and its lava is netherrack.",
+        biomes: ["badlands", "eroded_badlands", "wooded_badlands", "windswept_hills", "windswept_forest", "windswept_gravelly_hills", "savanna_plateau", "windswept_savanna", "stony_shore", "meadow", "frozen_peaks", "jagged_peaks", "stony_peaks", "snowy_slopes", "cherry_grove"],
+        where: "Badlands (wooded and eroded too), windswept hills, forests and gravelly hills, savanna plateaus and windswept savannas, stony shores, meadows and cherry groves, and the peaks and snowy slopes.",
+        height: "Half are inside the mountain, in a pocket of air the shape of the ruin: anywhere from Y 70 to just under the surface, every height as likely (at the surface where that’s under 70). Half stand on the surface, their floor in place of the ground’s top block.",
+        find: "Look over the slopes for netherrack and a black frame. One inside the mountain shows nothing: it turns up while tunnelling, a pocket of netherrack in the rock.",
+      }),
+      rpKind("ocean", "Ocean ruined portal", "st:magma_block", {
+        say: "On the sea floor: mossy, its lava all turned to magma. It can’t be lit until the water is out of its frame.",
+        blocks: "About 100 netherrack in and under it and about 18 magma: all its lava is magma, so no lava. Some 35 stone bricks, slabs and stairs, 4 in 5 of the weathered ones mossy (about 18 mossy). In a frozen or cold ocean it’s cold: less magma (about 11, its lava’s), none in its netherrack.",
+        biomes: ["ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "frozen_ocean", "deep_frozen_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "warm_ocean"], water: true,
+        where: "Every ocean: ocean, deep, cold, deep cold, frozen, deep frozen, lukewarm, deep lukewarm and warm ocean.",
+        height: "On the sea floor, its floor in place of the floor’s top block, under all the water over it.",
+        find: "Swim or sail over the sea and look down for netherrack and magma on the floor; its magma’s bubbles pull you down. A Night Vision potion helps.",
+        danger: "Drowning, and its magma blocks: their bubble columns drag you to the bottom and the blocks burn. Drowned in the dark. To light it, wall it in and pour the water out, or fill the frame with blocks and dig them out.",
+      }),
+      rpKind("nether", "Nether ruined portal", "st:iron_chain", {
+        dim: "nether",
+        say: "In the Nether: its stone bricks are blackstone, its iron bars chains. Finished and lit, it leads back to the Overworld.",
+        blocks: "About 100 netherrack in and under it, 10 of it magma, and in 2 portals in 3 a pool of lava (about 8 blocks); some 35 polished blackstone bricks, slabs and stairs instead of stone ones, half of them cracked; chains instead of iron bars. Never mossy, never cold.",
+        biomes: ["nether_wastes", "crimson_forest", "warped_forest", "soul_sand_valley", "basalt_deltas"],
+        where: "Every Nether biome: nether wastes, crimson and warped forests, soul sand valleys and basalt deltas.",
+        height: "Half at Y 27 to 29, by the lava sea (its surface is at 31), half anywhere from Y 29 to 100; either way moved down until it rests on the ground.",
+        find: "Look for a black frame and polished blackstone among the netherrack; many are down by the lava sea.",
+        danger: "Piglins: mine its gold blocks or open its chest where one sees you and they all turn on you; wear a piece of gold armor (the chest may have one) and they leave you be. The lava sea beside many, ghasts over it, and its magma blocks.",
+        about: "A way home: finish the frame and light it, and it leads back to the Overworld. Gold to barter with piglins (an ingot each), golden gear so they leave you be, and the chest’s golden apples. Its crying obsidian makes respawn anchors.",
+      }),
+    ],
+    mobs: [],
+    mobFacts: [
+      ["None of its own", "No mob is placed with it and it has no spawner: what comes round it is the biome’s. Its netherrack and magma bring no Nether mobs."],
+      ["Once lit", "Finish the frame and light it, and in the Overworld its portal blocks now and then let a zombified piglin through, on Normal and Hard; mobs can walk through it either way."],
+      ["The share", "For what spawns round it: of that biome’s spawns of the same kind, monsters with monsters, animals with animals, and so on."],
+    ],
+  },
+  {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
     // use_expansion_hack, the overgrown tower's 1 in 20 laid over the tower block by block, as if on flat land); the chest's loot from each
     // edition's own table; its only container is that chest (the user's choice: its features and blocks are told in facts, not boxes). Bedrock's layout isn't in its files: it's shown as
@@ -1383,7 +1496,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -1457,6 +1570,8 @@ const LOOT_BLOCKS = new Set(["rail", "powered_rail", "detector_rail", "activator
 // Blocks drawn as their own model: the fence as the inventory shows it (two posts and two bars).
 const LOOT_MODELS = {
   sniffer_egg: { boxes: [{ b: [1, 0, 2, 15, 16, 14], faces: [["sniffer_egg_north", -1], ["sniffer_egg_top", -1, -2], ["sniffer_egg_east", -2]] }] },
+  // The light weighted pressure plate: a plate of gold 14 by 14 and 1 high, as its block model is.
+  light_weighted_pressure_plate: { boxes: [{ b: [1, 0, 1, 15, 1, 15], faces: [["gold_block"], ["gold_block"], ["gold_block"]] }] },
   oak_fence: { boxes: [[6, 0, 0, 10, 16, 4], [6, 0, 12, 10, 16, 16], [7, 12, 4, 9, 15, 12], [7, 6, 4, 9, 9, 12]].map(b => ({ b, faces: [["oak_planks"], ["oak_planks"], ["oak_planks"]] })) },
 };
 // Blocks drawn as cubes: [side, top, right side] textures, if not the block's own name for both.

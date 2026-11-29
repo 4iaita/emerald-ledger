@@ -14,11 +14,16 @@ const stEdition = () => (state.edition === "bedrock" ? "bedrock" : "java");
 const stBackdrop = backdropView($("st-backdrop"));
 const dimOf = k => STRUCTURE_DIMS.find(d => d.k === k);
 
-// The structure picked, with its kind's own differences on it.
+// A structure's dimensions: its own, and its kinds' where a kind is in another (the ruined portal's nether kind); its kinds in one.
+const kindDim = (s, x) => x.dim || s.dim;
+const stDims = s => [...new Set([s.dim, ...(s.kinds || []).map(x => kindDim(s, x))])];
+const kindsIn = (s, dim) => (s.kinds || []).filter(x => kindDim(s, x) === dim);
+
+// The structure picked, with its kind's own differences on it (the first of the dimension shown, if none is picked).
 function shownStructure() {
   const s = st.k && structureOf(st.k);
   if (!s) return null;
-  const kind = s.kinds && (s.kinds.find(x => x.k === st.kind) || s.kinds[0]);
+  const kind = s.kinds && (s.kinds.find(x => x.k === st.kind) || kindsIn(s, st.dim)[0] || s.kinds[0]);
   return kind ? { ...s, ...kind, k: s.k, n: s.n, kindKey: kind.k, kindName: kind.n } : s;
 }
 
@@ -131,7 +136,7 @@ function biomeRows(s) {
   return [...mobs].map(mob => ({ mob, s: spread(ed, biomes, mob) })).sort((a, b) =>
     DIM_KIND_ORDER[a.s.kind] - DIM_KIND_ORDER[b.s.kind] || Math.max(...b.s.shares) - Math.max(...a.s.shares)).map(({ mob, s: x }) => ({
     near: true, mob, chance: shareSpan(x.shares),
-    how: sentence([dimHow("overworld", mob), ed === "bedrock" && sayY(x.h), groupSize(x.lo, x.hi), whereIn("overworld", biomes, x.in)]) }));
+    how: sentence([dimHow(s.dim, mob), ed === "bedrock" && sayY(x.h), groupSize(x.lo, x.hi), whereIn(s.dim, biomes, x.in)]) }));
 }
 // Its own rows, then the biome's, then its own near ones (a sunken shipwreck's Java zombie nautilus, after the drowned it carries).
 const stMobs = s => [...(s.mobs || []).filter(r => !r.near), ...biomeRows(s), ...(s.mobs || []).filter(r => r.near)].filter(r => mobKey(r.mob) && (!r.ed || r.ed === stEdition()));
@@ -169,12 +174,15 @@ const stOpen = new Set();
 let stClosed = "";
 const stLine = (attrs, ico, name, say, pressed) => `<button type="button" class="item-row st-mob" ${attrs} aria-pressed="${pressed}">${plainSlot(ico, "sm")}<span class="item-name">${esc(name)}<span class="sub">${esc(say)}</span></span></button>`;
 function structuresSection() {
-  const list = STRUCTURES.filter(s => s.dim === st.dim), shown = shownStructure();
+  const list = STRUCTURES.filter(s => stDims(s).includes(st.dim)), shown = shownStructure();
   const line = s => {
+    // Only one of its kinds in this dimension (the ruined portal in the Nether): a plain line that picks it.
+    const here = kindsIn(s, st.dim);
+    if (s.kinds && here.length === 1 && s.kinds.length > 1) return `<li>${stLine(`data-pick="${s.k}" data-kind="${here[0].k}"`, here[0].icon || s.icon, s.n, here[0].say, s.k === st.k)}</li>`;
     if (!s.kinds) return `<li>${stLine(`data-pick="${s.k}"`, s.icon, s.n, s.say, s.k === st.k)}</li>`;
     const open = stOpen.has(s.k) || (s.k === st.k && stClosed !== s.k);
     return `<li><button type="button" class="item-row st-mob st-drop" id="st-drop-${s.k}" data-open="${s.k}" aria-expanded="${open}" aria-controls="st-kinds-${s.k}">${plainSlot(s.icon, "sm")}<span class="item-name">${esc(s.n)}<span class="sub">${esc(s.say)}</span></span></button>
-      ${open ? `<ul class="item-list wide st-mobs st-kinds-list" id="st-kinds-${s.k}" aria-label="Kinds of ${esc(s.n)}">${s.kinds.map(x => `<li>${stLine(`data-pick="${s.k}" data-kind="${x.k}"`, x.icon || s.icon, x.n, x.say, s.k === st.k && shown.kindKey === x.k)}</li>`).join("")}</ul>` : ""}</li>`;
+      ${open ? `<ul class="item-list wide st-mobs st-kinds-list" id="st-kinds-${s.k}" aria-label="Kinds of ${esc(s.n)}">${here.map(x => `<li>${stLine(`data-pick="${s.k}" data-kind="${x.k}"`, x.icon || s.icon, x.n, x.say, s.k === st.k && shown.kindKey === x.k)}</li>`).join("")}</ul>` : ""}</li>`;
   };
   return `${stHead("structures", plural(list.length, "structure"))}
     ${list.length ? `<ul class="item-list wide st-mobs st-one st-structs">${list.map(line).join("")}</ul>` : '<p class="mob-lead">Coming soon.</p>'}`;
@@ -320,7 +328,7 @@ function renderStPicker() {
   const s = shownStructure();
   $("st-name").textContent = s ? s.n : dimOf(st.dim).n;
   $("st-dims").innerHTML = STRUCTURE_DIMS.map(d => {
-    const ss = STRUCTURES.filter(x => x.dim === d.k), mobs = new Set(dimLayout(d.k).flatMap(g => g.rows.map(r => r.mob))).size;
+    const ss = STRUCTURES.filter(x => stDims(x).includes(d.k)), mobs = new Set(dimLayout(d.k).flatMap(g => g.rows.map(r => r.mob))).size;
     const pic = dimThumbs[sceneOf(d.k)];
     return `<button type="button" class="st-dim${d.k === st.dim && st.k ? " here" : ""}" data-dim="${d.k}" aria-pressed="${d.k === st.dim && !st.k}">
       <span class="st-dim-pic"${pic ? ` style="background-image:url('${pic}')"` : ""}>${iconImg(d.icon)}</span>
@@ -472,9 +480,10 @@ function pickStructure(k, { kind = "", box = "", section = "" } = {}) {
   if (k !== st.k) { st.box = ""; st.kind = ""; }
   if (kind && kind !== st.kind) st.box = "";
   st.k = k;
-  st.dim = s.dim;
   stClosed = "";
   if (kind) st.kind = kind;
+  const picked = kind && (s.kinds || []).find(x => x.k === kind);
+  st.dim = picked ? kindDim(s, picked) : stDims(s).includes(st.dim) ? st.dim : s.dim;
   if (box) { st.box = box; st.section = "loot"; }
   if (section) st.section = section;
   if (!ST_SECTIONS.some(([x]) => x === st.section)) st.section = "loot";
