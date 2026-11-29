@@ -1744,7 +1744,11 @@ const BACKDROPS = {
     near: [[house({ roof: "orange_terracotta", wall: "planks_acacia", frame: "acacia_log", base: "yellow_terracotta", door: "acacia" }), -15],
       [tallAcacia(t), -8], [plant("short_grass", t.grass), 0], [plant("short_grass", t.grass), 3], [forkedAcacia(t), 4]],
   }),
-  snowy: () => ({
+  // The snowy plains. Named igloo (2026-11-29, the user's wish): the Structures tab's Igloo's too (its small igloo on the left); its
+  // seed is the one it had as snowy (its place in BIOMES + 1), so its hills stay as they were.
+  igloo: () => ({
+    seed: 4,
+    snowy: true,
     moves: ["snow"],
     hills: { top: blockTex("snowy_grass_side"), fill: blockTex("dirt"), base: 3, rise: 4, trees: [[spruceTree(), 0.08], [spruceTree(), 0.3], [spruceTree(), 0.58], [spruceTree(), 0.9]] },
     near: [[igloo, -14], [spruceTree(), -7], [spruceTree(), 7], [spruceTree(), 12]],
@@ -2288,7 +2292,7 @@ function drawNight(ctx, { shade, moon = 0.75, stars = true }, width, horizon, si
 const NIGHTS = {
   default: { night: { shade: "rgba(12, 20, 48, .45)", moon: 0.78 } },
   swamp_hut: { night: { shade: "rgba(10, 22, 30, .5)", moon: 0.7 } },
-  snowy: { night: { shade: "rgba(14, 24, 60, .38)", moon: 0.74 } },
+  igloo: { night: { shade: "rgba(14, 24, 60, .38)", moon: 0.74 } },
 };
 
 // The blocks of a scene drawn from a texture that moves (its lava, its fires; or several, in a list: each cell has its name), for backdrop-motion.js: where they are
@@ -2451,7 +2455,7 @@ function backdropView(canvas) {
     // A biome's night (swamp_hut_night): its own scene if it has one (the plains', its windows lit), else the biome's under NIGHTS.
     const base = biome.replace(/_night$/, ""), t = BIOME_TINTS[base];
     const scene = BACKDROPS[biome] ? BACKDROPS[biome](t) : { ...BACKDROPS[base](t), ...(base === biome ? {} : NIGHTS[base] || NIGHTS.default) };
-    const snowy = base === "snowy" || Boolean(scene.snowy), mist = scene.mist || HAZE;
+    const snowy = Boolean(scene.snowy), mist = scene.mist || HAZE;
     // The hills' shape: a village biome's by its place in BIOMES, a scene's own seed otherwise.
     const seed = scene.seed || BIOMES.findIndex(b => b.k === base) + 1;
     let roof = null, twinkling = [];

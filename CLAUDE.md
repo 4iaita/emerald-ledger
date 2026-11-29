@@ -55,7 +55,7 @@ Nothing here is committed unless the user asks.
 The order is the order the mobs, their variants, rows and name tags first show each background, each night one right after its day one (2026-11-29, the user's wish) (`capture.mjs` writes it
 to `index.json` with every mob that shows it):
 
-1 savanna · 2 cave · 3 plains · 4 plains_night · 5 desert · 6 desert_night · 7 swamp_hut · 8 swamp_hut_night · 9 snowy · 10 snowy_night ·
+1 savanna · 2 cave · 3 plains · 4 plains_night · 5 desert · 6 desert_night · 7 swamp_hut · 8 swamp_hut_night · 9 igloo · 10 igloo_night ·
 11 cherry_grove · 12 dappled_forest · 13 taiga · 14 jungle · 15 peaks · 16 mushroom_fields · 17 badlands · 18 lush_pool · 19 ocean_ruin_cold ·
 20 shipwreck_ocean · 21 flooded_cave · 22 ocean_ruin_warm · 23 swamp_water · 24 village_plains · 25 village_desert · 26 village_savanna ·
 27 village_snowy · 28 village_taiga · 29 trial_chamber · 30 mineshaft · 31 sulfur_caves · 32 pale_garden · 33 pale_garden_night ·

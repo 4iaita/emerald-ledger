@@ -245,7 +245,7 @@ const PACK_TAGS_MORE = {
     { names: ["Baby", "Slimeling", "Bloblet"], what: "Draws it as small as a small slime, whatever its own size, in its own size’s skin. Only the look changes: it keeps its size’s health and drops.", kind: BABY },
   ],
   sniffer: [
-    { names: ["Snowy", "Frosty"], what: "Snow heaped on its back and head, its moss frosted a pale blue-green, and frost on its feet.", biome: "snowy", rare: "sniffers in snowy biomes" },
+    { names: ["Snowy", "Frosty"], what: "Snow heaped on its back and head, its moss frosted a pale blue-green, and frost on its feet.", biome: "igloo", rare: "sniffers in snowy biomes" },
     { names: ["Cherry"], what: "Its moss a lighter green, covered in pink cherry blossoms, over magenta fur.", biome: "cherry_grove", rare: "sniffers in cherry groves" },
     { names: ["Dappled"], what: "Its moss turned orange, like autumn leaves.", biome: "dappled_forest", rare: "sniffers in dappled forests" },
   ],

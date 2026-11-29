@@ -11,6 +11,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --desert-pyramid [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --jungle-pyramid [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --swamp-hut [how many] [bedrock-samples]
+    python3 tools/structure-pieces.py <java data> --igloo [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -66,6 +67,10 @@ src/structure-loot.js, also the chance a temple has each find, in both editions'
 --swamp-hut builds that many swamp huts (2000) as Java's SwampHutPiece does (from memory of that code: see its section), and
 counts its blocks, the witch and the black cat placed with it and its stilts; given bedrock-samples, also the witch's and the cat's
 drops in both editions, from their loot tables.
+
+--igloo builds that many igloos (2000) as Java's IglooPieces does (from memory of that code: see its section) from its three templates,
+and counts the basements, the ladder shaft's pieces and depth, every block, the chest, the brewing stand's potion and the two mobs saved
+in the basement; given src/structure-loot.js, also the chance an igloo has each find, in both editions' tables.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -3748,6 +3753,123 @@ def swamp_hut_counts(data, n, bedrock=None, seed=1):
                     some = [k for k, q in d.items() if q > 1e-12 and k]
                     print(f"  {name}: {min(some)}–{max(some)}, {1 - d.get(0, 0):.4f}, mean {sum(k * q for k, q in d.items()):.3f}")
 
+# ---------- The igloo: Java's IglooPieces ----------
+# Three templates (structure/igloo/top, middle, bottom: top the snow dome, middle a 3x3x3 ring of stone bricks round a ladder, bottom
+# the basement), placed by code; its data are only the structure (worldgen/structure/igloo: type igloo, no spawn_overrides), its set
+# (igloos: spacing 32, separation 8, a set of its own) and its biome tag (has_structure/igloo). How it places them, from memory of
+# IglooPieces and IglooStructure (not in the data, so not checked against them; the Minecraft Wiki's Igloo page agrees on the 50%
+# basement and every block it lists):
+#   - the start is the chunk's corner, turned one of the 4 ways at random;
+#   - half the time (random.nextDouble() < 0.5) a basement: i = nextInt(8) + 4, the bottom piece i * 3 down (its offset 0, -3, -2), and
+#     i - 1 middle pieces (offset 2, -3, 4), the j-th j * 3 down, so the ladder shaft is 3 to 10 middle pieces;
+#   - the top at offset 0; each piece is put with its y 0 one under the surface (WORLD_SURFACE_WG at the top's front middle), so the
+#     dome's floor layer (y 0) replaces the ground's top block;
+#   - the chest's data marker over the basement chest: the marker becomes air, the chest gets chests/igloo_chest;
+#   - after the top is placed, if the block under its trapdoor (3, 0, 5) is neither air nor a ladder (no basement), the trapdoor becomes
+#     a snow block.
+# The villager and the zombie villager (both persistent, Java's cleric of the plains type, the zombie never converting: ConversionTime
+# -1) and the brewing stand's splash potion of weakness are saved in the bottom template, read from it here.
+# Bedrock's igloo is built by code that isn't in its files: shown as Java's but where the wiki says otherwise.
+def igloo_template(data, name):
+    t = nbt(data.base / "structure" / "igloo" / f"{name}.nbt")
+    pal = t["palette"] if "palette" in t else t["palettes"][0]
+    blocks, extra = {}, []
+    for b in t["blocks"]:
+        st = pal[b["state"]]
+        nm = st.get("Name", st.get("id", "")).replace("minecraft:", "")
+        e = b.get("nbt", {})
+        if nm == "structure_block":
+            extra.append(("marker", e.get("metadata"), tuple(b["pos"])))
+            continue  # BlockIgnoreProcessor.STRUCTURE_BLOCK
+        if nm == "brewing_stand":
+            for it in e.get("Items", []):
+                extra.append(("brewing", it["id"].replace("minecraft:", "") + ":" + it.get("components", {}).get("minecraft:potion_contents", {}).get("potion", "").replace("minecraft:", ""), tuple(b["pos"])))
+        if nm != "air":
+            blocks[tuple(b["pos"])] = nm
+    for ent in t.get("entities", []):
+        e = ent["nbt"]
+        vd = e.get("VillagerData", {})
+        extra.append(("mob", e["id"].replace("minecraft:", "") + f" ({vd.get('profession', '').replace('minecraft:', '')}, {vd.get('type', '').replace('minecraft:', '')}"
+                      + f", persistent {e.get('PersistenceRequired')}" + (f", conversion {e['ConversionTime']}" if "ConversionTime" in e else "")
+                      + (f", offers {[(o['buy']['count'], o['buy']['id'], o['sell']['count'], o['sell']['id']) for o in e['Offers']['Recipes']]}" if "Offers" in e else "") + ")",
+                      tuple(int(x) for x in ent["blockPos"])))
+    return blocks, extra, t["size"]
+
+
+IG_OFFSETS = {"top": (0, 0, 0), "middle": (2, -3, 4), "bottom": (0, -3, -2)}
+
+
+def igloo(data, rng):
+    """One igloo as IglooPieces places it -> ({(x, y, z): block} against the top's corner, the extras (markers, the brewing stand's
+    potion, the mobs) placed, and i (the basement's depth in 3s, 0 for none))."""
+    temps = {k: igloo_template(data, k) for k in IG_OFFSETS}
+    g, extra, i = {}, [], 0
+    pieces = []
+    if rng.random() < 0.5:
+        i = rng.randrange(8) + 4
+        pieces.append(("bottom", i * 3))
+        pieces += [("middle", j * 3) for j in range(i - 1)]
+    pieces.append(("top", 0))
+    for name, down in pieces:
+        ox, oy, oz = IG_OFFSETS[name]
+        blocks, ex, _ = temps[name]
+        for (x, y, z), b in blocks.items():
+            g[(x + ox, y + oy - down, z + oz)] = b
+        for kind, what, (x, y, z) in ex:
+            extra.append((kind, what, (x + ox, y + oy - down, z + oz)))
+    if g.get((3, -1, 5), "ground") not in ("air", "ladder"):
+        g[(3, 0, 5)] = "snow_block"
+    return g, extra, i
+
+
+def igloo_counts(data, n, seed=1, loot=None):
+    st = json.loads((data.base / "worldgen" / "structure" / "igloo.json").read_text())
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "igloos.json").read_text())
+    tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / "igloo.json").read_text())["values"]
+    print(f"=== igloo.json: {st['type']}, spawn_overrides {st['spawn_overrides']}, step {st['step']}")
+    pl = sset["placement"]
+    print(f"=== structure set: spacing {pl['spacing']}, separation {pl['separation']}, salt {pl['salt']}; its structures: "
+          + ", ".join(s["structure"] for s in sset["structures"]))
+    print("=== biomes: " + ", ".join(v.replace("minecraft:", "") for v in tag))
+    for name in IG_OFFSETS:
+        blocks, ex, size = igloo_template(data, name)
+        print(f"=== {name} {size}: " + ", ".join(f"{b} {c}" for b, c in Counter(blocks.values()).most_common()))
+        for e in ex:
+            print(f"      {e}")
+    rng, runs = random.Random(seed), []
+    for _ in range(n):
+        g, extra, i = igloo(data, rng)
+        t = Counter()
+        t[("basement",)] = 1 if i else 0
+        for b in g.values():
+            if b != "air":
+                t[("block", b)] += 1
+        for kind, what, _ in extra:
+            t[(kind, what)] += 1
+        if i:
+            t[("middle pieces",)] = i - 1
+            t[("ladders",)] = sum(1 for b in g.values() if b == "ladder")
+            # From the dome's floor (its carpets, y 1) down to the basement's floor (its carpets, the bottom's y 1).
+            t[("basement floor, blocks under the dome's",)] = 1 - (-3 - 3 * i + 1)
+            t[("lowest block, under the dome's floor layer",)] = -min(p[1] for p in g)
+        runs.append(t)
+    print_runs("igloo", runs)
+    with_b = [t for t in runs if t[("basement",)]]
+    print_runs("igloo with a basement", with_b)
+    if loot:
+        tables, part = {}, None
+        for line in pathlib.Path(loot).read_text().splitlines():
+            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
+                part = line.split(":")[0].strip()
+            if part and line.startswith('  "chests/igloo_chest": ') and part not in tables:
+                tables[part] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        share = len(with_b) / n
+        for ed in ("java", "bedrock"):
+            print(f"\n=== igloo, {ed}: the chance a chest has each find, and an igloo (a basement {share:.1%} of the time, one chest in it)")
+            for r in sorted(tables.get(ed, []), key=lambda r: -r[4]):
+                if r[1] != "*":
+                    print(f"  {r[0]} {r[1]} x{r[2]}-{r[3]}: a chest {r[4]:.1%}; an igloo {r[4] * share:.1%} (exact {r[4] * 0.5:.1%})")
+
 
 def math_prod(xs):
     out = 1.0
@@ -3796,6 +3918,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--swamp-hut":
         swamp_hut_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, bedrock=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--igloo":
+        igloo_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

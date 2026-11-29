@@ -35,6 +35,7 @@ const BIOME_TINTS = {
   // A beach's (the beached shipwreck's), and the sea's water.
   shipwreck_beached: { foliage: "#77ab2f", grass: "#91bd59", water: "#3f76e4" },
   village_snowy: { foliage: "#60a17b", grass: "#80b497" },
+  igloo: { foliage: "#60a17b", grass: "#80b497" },
   jungle: { foliage: "#30bb0b", grass: "#59c93c" },
   jungle_pyramid: { foliage: "#30bb0b", grass: "#59c93c" },
   swamp: { foliage: "#6a7039", grass: "#6a7039", water: "#617b64" },

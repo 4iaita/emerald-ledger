@@ -129,7 +129,7 @@ function showOnStage() {
   const tagEl = $("mob-tag");
   tagEl.textContent = t ? (t.names.includes(mobTab.say) ? mobTab.say : t.names[0]) : "";
   const rowBiome = (rowKinds(m.k).find(x => x.biome) || {}).biome;
-  const biome = t && t.biome ? t.biome : t && t.kind === SNOWY ? (/_night$/.test(m.biome || "") ? "snowy_night" : "snowy") : rowBiome || (variant && variant.biome) || m.biome || "plains", night = Boolean(t && t.night) || /_night$/.test(biome) || glowsOnly(MOB_LOOKS[m.k], look);
+  const biome = t && t.biome ? t.biome : t && t.kind === SNOWY ? (/_night$/.test(m.biome || "") ? "igloo_night" : "igloo") : rowBiome || (variant && variant.biome) || m.biome || "plains", night = Boolean(t && t.night) || /_night$/.test(biome) || glowsOnly(MOB_LOOKS[m.k], look);
   mobStage.dataset.biome = biome;
   mobStage.style.setProperty("--ground", `url('${groundArt(biome)}')`);
   mobBackdrop.show(biome);

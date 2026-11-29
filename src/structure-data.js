@@ -50,6 +50,8 @@ const STRUCTURE_SCENES = {
   jungle_pyramid: "jungle_pyramid",
   // The swamp hut: the swamp's scene (named swamp_hut for it), its hut on stilts over a pool.
   swamp_hut: "swamp_hut",
+  // The igloo: the snowy plains' scene (named igloo for it), a small igloo on its left.
+  igloo: "igloo",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -794,6 +796,54 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's templates (structure/igloo/top, middle, bottom) placed as IglooPieces does (tools/structure-pieces.py
+    // --igloo builds 2000, from memory of that code: half the time a basement, its ladder shaft 3 to 10 middle pieces); the chest's
+    // finds from each edition's chests/igloo_chest (the same in both); the brewing stand's potion, the villager and the zombie villager
+    // saved in the bottom template. spawn_overrides is empty: its other mobs are the biome's. Bedrock's igloo is built by code that isn't
+    // in its files: shown as Java's but for what the wiki gives (packed ice windows; its villagers snowy, of a random profession; a raid).
+    // No map leads to one in either edition (Java's villager_trade, Bedrock's cartographer_trades and both editions' chests checked).
+    // Its biomes: Java's has_structure/igloo; the wiki gives no other for Bedrock.
+    k: "igloo", n: "Igloo", dim: "overworld", icon: "st:ice",
+    say: "A small dome of snow blocks in the snowy plains and taigas, with a bed, a furnace and a crafting table; half have a trapdoor down a long ladder to a hidden basement with a villager and a zombie villager in cells, a brewing stand with a splash potion of Weakness and a chest with a golden apple: all it takes to cure the zombie.",
+    loot: [
+      { k: "chest", n: "Chest", block: "chest", table: "chests/igloo_chest",
+        where: "One in every basement, so in half the igloos: at the back, across from the brewing stand.",
+        note: "The chance is one chest’s; only half the igloos have one. × is how many come together." },
+      { k: "brewing_stand", n: "Brewing stand", block: "brewing_stand", rows: [["splash_potion", "potion:weakness", 1, 1, 1]],
+        where: "One in every basement, so in half the igloos: at the back, by the cauldron, one bottle in it.",
+        note: "The chance is one stand’s: always the same potion, not rolled. Only half the igloos have one." },
+    ],
+    lootFacts: [
+      ["The basement", "In half the igloos: a trapdoor under the carpet in the middle of the dome opens on a ladder down to it. Two cells behind iron bars (the villager in one, the zombie villager in the other), the brewing stand, a cauldron two thirds full of water, the chest, a potted cactus, a cobweb, 2 red carpets (one over a block of polished andesite), a sign with arrows pointing to the cells, and 3 torches."],
+      ["In the dome", both("A red bed, a furnace and a crafting table, a redstone torch, 9 white and 3 light gray carpets, and two windows of ice: a lit furnace melts them to water.",
+        "A red bed, a furnace and a crafting table, a redstone torch, 9 white and 3 light gray carpets, and two windows of packed ice.")],
+      ["Blocks to take", "94 snow blocks; in the basement 104 stone bricks, 17 mossy, 8 cracked and 7 chiseled stone bricks, 11 stone, 4 iron bars, 2 spruce stairs and a spruce slab, and 12 stone bricks for each of the shaft’s 3 to 10 sections (140 to 224 stone bricks in all). 9 of its stone bricks are infested (6 plain, 2 chiseled, 1 mossy): mining one lets a silverfish out."],
+    ],
+    mobs: [
+      { mob: "villager", how: both("Only in a basement: placed in one of its cells as it’s made, behind iron bars. A cleric of the plains kind, which loses its job at once, as it can’t reach the brewing stand. It never despawns.",
+        "Only in a basement: placed in one of its cells as it’s made, behind iron bars. A snowy villager of a random profession. It never despawns."), chance: "50%" },
+      { mob: "zombie_villager", how: both("Only in a basement: placed in the other cell, behind iron bars. A cleric of the plains kind; cured, it’s a villager without a job. It never despawns, and has no sun to burn in.",
+        "Only in a basement: placed in the other cell, behind iron bars. A zombie villager of a random profession. It never despawns, and has no sun to burn in."), chance: "50%" },
+      { mob: "silverfish", how: "Only in a basement: out of its 9 infested stone bricks (6 plain, 2 chiseled, 1 mossy), one as each is mined; a silverfish that’s hurt calls out the others nearby.", chance: "Up to 9" },
+    ],
+    biomeMobs: { java: ["snowy_plains", "snowy_taiga", "snowy_slopes"], bedrock: ["snowy_plains", "snowy_taiga", "snowy_slopes"] },
+    mobFacts: [
+      ["Its own", "Only an igloo with a basement has them, half of all. The bars keep the zombie villager from the villager, and from you."],
+      ["Curing", `Everything it takes is in the basement: throw the brewing stand’s splash potion of Weakness at the zombie villager, then feed it the chest’s golden apple. It shakes, and a few minutes later it’s a villager. ${MOB_INFO.zombie_villager.about.replace(/^Cure it: [^.]*\. /, "")}`],
+      ["The share", "For what spawns round it: of the snowy biome’s spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: "Snowy plains and snowy taigas, and seldom snowy slopes.",
+      height: "On the surface: its floor replaces the ground’s top block, at the height of the ground at its front. The dome is 7 by 8 blocks and 5 high. Half have a basement 7 by 9 and 6 high: its ladder shaft is 3 to 10 sections of stone bricks (13 to 34 ladders), so its floor is 15 to 36 blocks under the dome’s, each depth 3 apart as likely as the next. Without a basement, a snow block is where the trapdoor would be. On a cliff or over a cave, the shaft or basement can show.",
+      often: "The Overworld is split into regions of 32 by 32 chunks (512 blocks square), each with one try at an igloo in its first 24 by 24 chunks, so two are at least 8 chunks apart; the try fails where it isn’t one of its snowy biomes. So in a wide snowy plain there’s about one every 512 blocks.",
+      find: both("No map leads to one, in either edition: no cartographer sells one and no chest holds one. Look over the snowy plains and taigas for a white dome a little higher than the snow, its doorway and its two ice windows.",
+        "No map leads to one, in either edition: no cartographer sells one and no chest holds one. Look over the snowy plains and taigas for a white dome a little higher than the snow, its doorway and its two windows of packed ice."),
+      danger: both("The basement’s 9 infested stone bricks: mine the walls carefully, or a silverfish comes out, and others with it. A long fall down the shaft. Round it, the snowy biomes’ strays at night (skeletons with arrows of Slowness), and powder snow on the slopes.",
+        "The basement’s 9 infested stone bricks: mine the walls carefully, or a silverfish comes out, and others with it. A long fall down the shaft. With a villager, a bed and a brewing stand, an igloo with a basement counts as a village: walk in with Bad Omen and a raid starts. Round it, the snowy biomes’ strays at night (skeletons with arrows of Slowness), and powder snow on the slopes."),
+      about: "Curing a zombie villager: the splash potion of Weakness and the golden apple are in the basement with it, in half the igloos. A bed to sleep in and set your spawn, a furnace and a crafting table on a cold first night. A brewing stand and a cauldron to take, a golden apple, and in 1 chest in 13 an emerald.",
+    },
+  },
+  {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
     // use_expansion_hack, the overgrown tower's 1 in 20 laid over the tower block by block, as if on flat land); the chest's loot from each
     // edition's own table; its only container is that chest (the user's choice: its features and blocks are told in facts, not boxes). Bedrock's layout isn't in its files: it's shown as
@@ -1333,7 +1383,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },

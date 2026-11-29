@@ -107,7 +107,7 @@ const PACK_TAGS = {
   iron_golem: [
     { names: ["Dapper", "Agent"], what: "A secret agent: dark sunglasses and a black suit with gold buttons on its cuffs, a white shirt and a red tie." },
     { names: ["Frankenstein", "Frank"], what: "Frankenstein’s monster: a green face under flat black hair, an arrow stuck in its head, a ragged dark green coat over a purple shirt, dark trousers and green hands." },
-    { names: ["Claus"], what: "Santa Claus: a red suit and hat trimmed with white fur, a white beard, a black belt with a gold buckle, and a sack of presents and a candy cane on its back. Now and then it takes a present out of the sack and holds it out.", biome: "snowy" },
+    { names: ["Claus"], what: "Santa Claus: a red suit and hat trimmed with white fur, a white beard, a black belt with a gold buckle, and a sack of presents and a candy cane on its back. Now and then it takes a present out of the sack and holds it out.", biome: "igloo" },
     { names: ["Snowy", "Frosty"], kind: SNOWY, rare: "iron golems in snowy biomes" },
   ],
   llama: [{ names: ["Baby", "Cria", "Kira"], kind: BABY }],
@@ -149,7 +149,7 @@ const PACK_TAGS = {
   skeleton_horse: [{ names: ["Baby", "Foal", "Rattle"], kind: BABY }],
   slime: [
     { names: ["RGB", "Rainbow", "Disco", "jeb_"], more: ["Rgb"], moving: true, what: "A see-through slime whose jelly and the cube inside it run through the colors of the rainbow, over and over." },
-    { names: ["Snowman"], what: "A snowman’s head: a cube of snow with coal eyes, a carrot nose and a lump of coal below it. Named, one in two, picked at random, wears a black top hat with a red band; one that comes by itself never does.", biome: "snowy", rare: "1 in 200 slimes in snowy biomes" },
+    { names: ["Snowman"], what: "A snowman’s head: a cube of snow with coal eyes, a carrot nose and a lump of coal below it. Named, one in two, picked at random, wears a black top hat with a red band; one that comes by itself never does.", biome: "igloo", rare: "1 in 200 slimes in snowy biomes" },
     { names: ["Snowy", "Frosty"], kind: SNOWY, what: "Its jelly an icy blue flecked with snowflakes, and frost on top of the green cube inside it.", rare: "slimes in snowy biomes" },
   ],
   sniffer: [{ names: ["Baby", "Hatchling", "Snifflet"], kind: BABY }],
@@ -194,8 +194,8 @@ const PACK_TAGS = {
   zombie: [
     { names: ["Baby", "Rotty"], kind: BABY },
     { names: ["Brian", "Glare"], what: "Eyes that glow white in the dark, with a soft glow round them.", rare: "1 in 200 zombies", night: true },
-    { names: ["Zanta", "Festive"], what: "A zombie Santa: a red hat trimmed with white fur, a white beard, a red coat with a gold belt buckle, torn at the hem, and red trousers over one black boot and one bare green foot. Named Festive, it’s this or the Snowman, picked at random.", rare: "1 in 200 zombies in snowy biomes", biome: "snowy" },
-    { names: ["Snowman"], what: "A snowman’s head, with coal eyes and a carrot nose, and a black top hat with a red band (on half of those named Snowman; the ones that spawn as snowmen have none), over snow and icicles on its shoulders and arms and frost on its feet.", rare: "1 in 200 zombies in snowy biomes", biome: "snowy" },
+    { names: ["Zanta", "Festive"], what: "A zombie Santa: a red hat trimmed with white fur, a white beard, a red coat with a gold belt buckle, torn at the hem, and red trousers over one black boot and one bare green foot. Named Festive, it’s this or the Snowman, picked at random.", rare: "1 in 200 zombies in snowy biomes", biome: "igloo" },
+    { names: ["Snowman"], what: "A snowman’s head, with coal eyes and a carrot nose, and a black top hat with a red band (on half of those named Snowman; the ones that spawn as snowmen have none), over snow and icicles on its shoulders and arms and frost on its feet.", rare: "1 in 200 zombies in snowy biomes", biome: "igloo" },
     { names: ["Snowy", "Frosty"], kind: SNOWY, rare: "zombies in snowy biomes" },
   ],
   zombie_horse: [{ names: ["Baby", "Foal", "Rumble"], kind: BABY }],

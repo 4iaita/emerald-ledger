@@ -3,7 +3,7 @@
 // (egg_<k> in art/); bedrockName where Bedrock calls it something else; dim, the dimension it lives in (nether or end; overworld if not
 // given); behavior, how it treats the player as the Minecraft Wiki classes it (neutral or aggressive, the wiki's hostile and
 // boss mobs; passive if not given); biome, the village biome its stage shows
-// (a BIOMES key but swamp, swamp_hut, village, mushroom_fields, cave, mineshaft, mansion, trial_chamber, stronghold, deep_dark, nether, nether_fortress, bastion_remnant, end, end_city, pillager_outpost, end_island, ocean, lush_pool, flooded_cave or swamp_water, or one of plains, swamp_hut, desert, snowy and ocean at night, with _night after it; plains if not given); glowing, its glow on all the time, for a mob that lights
+// (a BIOMES key but swamp and snowy, swamp_hut, igloo, village, mushroom_fields, cave, mineshaft, mansion, trial_chamber, stronghold, deep_dark, nether, nether_fortress, bastion_remnant, end, end_city, pillager_outpost, end_island, ocean, lush_pool, flooded_cave or swamp_water, or one of plains, swamp_hut, desert and igloo at night, with _night after it; plains if not given); glowing, its glow on all the time, for a mob that lights
 // itself; swim, floated in the middle of the water; zoom, drawn that many times the size that fits the stage, to scale
 // with a bigger mob; stand, bone poses for the stage where the pack's resting pose hides something
 // (bone -> { p: position, r: rotation }, as a look's pose).
@@ -99,7 +99,7 @@ const MOB_VARIANTS = {
   chicken: [
     { k: "temperate", n: "Temperate", where: "Plains", biome: "plains" },
     { k: "warm", n: "Warm", where: "Desert", biome: "desert", climate: "warm" },
-    { k: "cold", n: "Cold", where: "Snowy Plains", biome: "snowy", climate: "cold" },
+    { k: "cold", n: "Cold", where: "Snowy Plains", biome: "igloo", climate: "cold" },
   ],
   // The cows' climates, as the chickens': each has a model and skin of its own (MOB_CLIMATES), and a cold cow sneezes now and then.
   cow: [
@@ -130,7 +130,7 @@ const MOB_VARIANTS = {
     { k: "black", n: "Black", where: "Old Growth Pine Taiga", biome: "taiga" },
     { k: "chestnut", n: "Chestnut", where: "Old Growth Spruce Taiga", biome: "taiga" },
     { k: "rusty", n: "Rusty", where: "Sparse Jungle", biome: "jungle" },
-    { k: "snowy", n: "Snowy", where: "Grove", biome: "snowy" },
+    { k: "snowy", n: "Snowy", where: "Grove", biome: "igloo" },
     { k: "spotted", n: "Spotted", where: "Savanna Plateau", biome: "savanna" },
     { k: "striped", n: "Striped", where: "Wooded Badlands", biome: "badlands" },
     { k: "woods", n: "Woods", where: "Forest", biome: "plains" },
@@ -186,9 +186,9 @@ const MOB_VARIANTS = {
   // elsewhere the brown, black or salt-and-pepper one.
   rabbit: [
     { k: "brown", n: "Brown", where: "Most biomes" },
-    { k: "white", n: "White", where: "Snowy biomes", biome: "snowy" },
+    { k: "white", n: "White", where: "Snowy biomes", biome: "igloo" },
     { k: "black", n: "Black", where: "Most biomes" },
-    { k: "black_and_white", n: "Black and White", where: "Snowy biomes", biome: "snowy" },
+    { k: "black_and_white", n: "Black and White", where: "Snowy biomes", biome: "igloo" },
     { k: "gold", n: "Gold", where: "Deserts", biome: "desert" },
     { k: "salt_and_pepper", n: "Salt and Pepper", where: "Most biomes" },
   ].map((v, i) => (i ? { ...v, skins: { new_rabbit: `new_rabbit_${v.k}`, new_rabbit_baby: `new_rabbit_${v.k}_baby` } } : v)),
@@ -197,7 +197,7 @@ const MOB_VARIANTS = {
   // swamps (temperate) and mangrove swamps (warm); cold ones only come from tadpoles grown in cold biomes.
   frog: [
     { k: "temperate", n: "Temperate", where: "Swamps", biome: "swamp_hut" },
-    { k: "cold", n: "Cold", where: "Grown from tadpoles in cold biomes", biome: "snowy" },
+    { k: "cold", n: "Cold", where: "Grown from tadpoles in cold biomes", biome: "igloo" },
     { k: "warm", n: "Warm", where: "Mangrove swamps", biome: "jungle" },
   ].map((v, i) => (i ? { ...v, skins: Object.fromEntries(["", "_baby", "_baby_imp", "_halloween"].map(s => [`new_frog${s}_1`, `new_frog_${v.k}${s}_1`])) } : v)),
   // The parrot's five colors (the pack's q.variant 0 to 4) share its model and differ in skin, the baby look's too. The
@@ -432,13 +432,13 @@ const MOBS = [
   { k: "goat", n: "Goat", behavior: "neutral", biome: "peaks" }, { k: "horse", n: "Horse" }, { k: "llama", n: "Llama", behavior: "neutral", biome: "savanna" },
   { k: "mooshroom", n: "Mooshroom", biome: "mushroom_fields" }, { k: "mule", n: "Mule" }, { k: "ocelot", n: "Ocelot", biome: "jungle" },
   { k: "panda", n: "Panda", behavior: "neutral", biome: "jungle", zoom: PANDA_ROOM }, { k: "parrot", n: "Parrot", biome: "jungle" }, { k: "pig", n: "Pig" },
-  { k: "polar_bear", n: "Polar Bear", behavior: "neutral", biome: "snowy", zoom: BEAR_ROOM }, { k: "rabbit", n: "Rabbit" }, { k: "sheep", n: "Sheep" },
+  { k: "polar_bear", n: "Polar Bear", behavior: "neutral", biome: "igloo", zoom: BEAR_ROOM }, { k: "rabbit", n: "Rabbit" }, { k: "sheep", n: "Sheep" },
   { k: "sniffer", n: "Sniffer" }, { k: "trader_llama", n: "Trader Llama", behavior: "neutral" }, { k: "wolf", n: "Wolf", behavior: "neutral", biome: "taiga" },
   { k: "axolotl", n: "Axolotl", biome: "lush_pool", swim: true }, { k: "cod", n: "Cod", biome: "ocean_ruin_cold", swim: true }, { k: "dolphin", n: "Dolphin", behavior: "neutral", biome: "shipwreck_ocean", swim: true }, { k: "glow_squid", n: "Glow Squid", biome: "flooded_cave", glowing: true, swim: true },
   { k: "nautilus", n: "Nautilus", behavior: "neutral", biome: "shipwreck_ocean", stand: TURNED_ROUND, swim: true, zoom: NAUTILUS_ZOOM }, { k: "pufferfish", n: "Pufferfish", behavior: "neutral", biome: "ocean_ruin_warm", swim: true }, { k: "salmon", n: "Salmon", biome: "ocean_ruin_cold", swim: true }, { k: "squid", n: "Squid", biome: "ocean_ruin_cold", swim: true },
   { k: "tadpole", n: "Tadpole", biome: "swamp_water", swim: true }, { k: "tropicalfish", n: "Tropical Fish", biome: "ocean_ruin_warm", swim: true }, { k: "turtle", n: "Turtle", biome: "ocean_ruin_warm", swim: true },
   { k: "allay", n: "Allay", stand: lift(10) }, { k: "copper_golem", n: "Copper Golem" }, { k: "iron_golem", n: "Iron Golem", behavior: "neutral", biome: "village_plains" },
-  { k: "snow_golem", n: "Snow Golem", biome: "snowy" }, { k: "villager", n: "Villager", biome: "village_plains" },
+  { k: "snow_golem", n: "Snow Golem", biome: "igloo" }, { k: "villager", n: "Villager", biome: "village_plains" },
   { k: "wandering_trader", n: "Wandering Trader" },
   { k: "bogged", n: "Bogged", behavior: "aggressive", biome: "swamp_hut_night" }, { k: "breeze", n: "Breeze", behavior: "aggressive", biome: "trial_chamber" }, { k: "camel_husk", n: "Camel Husk", biome: "desert_night" },
   { k: "cave_spider", n: "Cave Spider", behavior: "neutral", biome: "mineshaft" }, { k: "creaking", n: "Creaking", behavior: "aggressive", biome: "pale_garden_night" }, { k: "creeper", n: "Creeper", behavior: "aggressive", biome: "cave", zoom: CREEPER_ROOM },
@@ -448,7 +448,7 @@ const MOBS = [
   { k: "pillager", n: "Pillager", behavior: "aggressive", biome: "pillager_outpost" }, { k: "ravager", n: "Ravager", behavior: "aggressive", biome: "village_plains" },
   { k: "silverfish", n: "Silverfish", behavior: "aggressive", biome: "stronghold" }, { k: "skeleton", n: "Skeleton", behavior: "aggressive", biome: "cave" },
   { k: "skeleton_horse", n: "Skeleton Horse", biome: "plains_night" }, { k: "slime", n: "Slime", behavior: "aggressive", biome: "cave", zoom: 1.8 }, { k: "sulfur_cube", n: "Sulfur Cube", biome: "sulfur_caves", zoom: 0.8 }, { k: "spider", n: "Spider", behavior: "neutral", biome: "cave", stand: lift(1.7) },
-  { k: "stray", n: "Stray", behavior: "aggressive", biome: "snowy_night" }, { k: "vex", n: "Vex", behavior: "aggressive", biome: "mansion", stand: { root: { p: [0, 10, 0] } } }, { k: "vindicator", n: "Vindicator", behavior: "aggressive", biome: "mansion" }, { k: "warden", n: "Warden", behavior: "aggressive", biome: "deep_dark" }, { k: "witch", n: "Witch", behavior: "aggressive", biome: "swamp_hut_night" },
+  { k: "stray", n: "Stray", behavior: "aggressive", biome: "igloo_night" }, { k: "vex", n: "Vex", behavior: "aggressive", biome: "mansion", stand: { root: { p: [0, 10, 0] } } }, { k: "vindicator", n: "Vindicator", behavior: "aggressive", biome: "mansion" }, { k: "warden", n: "Warden", behavior: "aggressive", biome: "deep_dark" }, { k: "witch", n: "Witch", behavior: "aggressive", biome: "swamp_hut_night" },
   { k: "zombie", n: "Zombie", behavior: "aggressive", biome: "cave" }, { k: "zombie_horse", n: "Zombie Horse", biome: "plains_night" },
   { k: "zombie_nautilus", n: "Zombie Nautilus", behavior: "neutral", biome: "ocean_ruin_cold", stand: TURNED_ROUND, swim: true, zoom: NAUTILUS_ZOOM }, { k: "zombie_villager", n: "Zombie Villager", behavior: "aggressive", biome: "plains_night" },
   { k: "blaze", n: "Blaze", behavior: "aggressive", dim: "nether", biome: "nether_fortress", stand: { root: { p: [0, 8, 0] } } }, { k: "ghast", n: "Ghast", behavior: "aggressive", dim: "nether", biome: "nether", stand: { root: { p: [0, 15, 0] } } }, { k: "happy_ghast", n: "Happy Ghast", stand: { root: { p: [0, 64, 0] } }, zoom: HAPPY_GHAST_ZOOM }, { k: "hoglin", n: "Hoglin", behavior: "aggressive", dim: "nether", biome: "nether" },

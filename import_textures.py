@@ -184,7 +184,7 @@ FILES = {
     "dripstone_down_frustum": "blocks/pointed_dripstone_down_frustum",
     "dripstone_down_middle": "blocks/pointed_dripstone_down_middle", "dripstone_down_tip": "blocks/pointed_dripstone_down_tip",
     "dripstone_up_frustum": "blocks/pointed_dripstone_up_frustum", "dripstone_up_tip": "blocks/pointed_dripstone_up_tip",
-    "hay_side": "blocks/hay_block_side", "wheat_crop": "blocks/wheat_stage_7", "dirt": "blocks/dirt", "packed_ice": "blocks/ice_packed",
+    "hay_side": "blocks/hay_block_side", "wheat_crop": "blocks/wheat_stage_7", "dirt": "blocks/dirt", "packed_ice": "blocks/ice_packed", "ice": "blocks/ice",
     "poppy": "blocks/flower_rose", "dandelion": "blocks/flower_dandelion", "cornflower": "blocks/flower_cornflower",
     "short_grass": "blocks/tallgrass", "fern": "blocks/fern", "dead_bush": "blocks/deadbush",
     "berry_bush": "blocks/sweet_berry_bush_stage3", "campfire_fire": "blocks/campfire", "campfire_log": "blocks/campfire_log",

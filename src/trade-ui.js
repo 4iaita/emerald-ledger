@@ -160,8 +160,8 @@ function renderVillagers() {
   villagerView.show(biome.k, v.k, v.site);
   $("villager-art").setAttribute("aria-label", `${name} from ${article(biome.n)} ${biome.n.toLowerCase()} village, next to its ${v.site}. Drag or use the arrow keys to turn them.`);
   const stage = $("villager-stage");
-  // The swamp villager's stage is the swamp's scene, swamp_hut (the Swamp Hut's too).
-  const scene = biome.k === "swamp" ? "swamp_hut" : biome.k;
+  // The swamp villager's stage is the swamp's scene, swamp_hut (the Swamp Hut's too); the snow villager's the snowy plains', igloo (the Igloo's too).
+  const scene = { swamp: "swamp_hut", snowy: "igloo" }[biome.k] || biome.k;
   stage.dataset.biome = scene;
   stage.style.setProperty("--ground", `url('${groundArt(scene)}')`);
   backdrop.show(scene);
