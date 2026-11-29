@@ -14,7 +14,7 @@ const STRUCTURE_DIMS = [
 
 // Which background each dimension and structure (or kind of one) stands on: a scene of the Mobs tab's (BACKDROPS in
 // src/backdrop.js). plug(...) marks one that hasn't a scene of its own yet and borrows another; giving it its own scene is
-// adding that scene to BACKDROPS and changing its line here to the scene's name. Only the ruined portal's nether kind is on one.
+// adding that scene to BACKDROPS and changing its line here to the scene's name. The ruined portal's nether kind and the buried treasure are on one.
 const plug = biome => ({ biome, plug: true });
 const STRUCTURE_SCENES = {
   overworld: "plains", nether: "nether", end: "end",
@@ -56,6 +56,8 @@ const STRUCTURE_SCENES = {
   // the nether's scene, a plug.
   ruined_portal: "ruined_portal",
   "ruined_portal/nether": plug("nether"),
+  // The buried treasure: the beached shipwreck's beach, a plug (the user chose to keep it).
+  buried_treasure: plug("shipwreck_beached"),
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -957,6 +959,41 @@ const STRUCTURES = [
     ],
   },
   {
+    // How many of each: from Java's code and data (tools/structure-pieces.py --buried-treasure: the structure, its set (buried_treasures:
+    // random_spread, spacing 1, frequency 0.01, locate_offset 9 0 9) and its biome tag (is_beach); where the chest goes from memory of
+    // BuriedTreasurePieces: down its column to the first block over sandstone or stone, what's round it filled in); the chest's finds from
+    // each edition's own table (chests/buried_treasure, Bedrock's chests/buriedtreasure: the same but for its TNT, 1 to 5 a stack). No mob
+    // is placed with it and spawn_overrides is empty. Bedrock's from the Minecraft Wiki: stony shores too, the chest at the chunk's 8, 8,
+    // far more common (no numbers), the map's arrow over the X. Its map: both editions' shipwreck map chests (always) and ocean ruin chests
+    // (41.7% small, 43.5% big); no cartographer sells one (Java's villager_trade, Bedrock's cartographer_trades).
+    k: "buried_treasure", n: "Buried Treasure", dim: "overworld", icon: "st:heart_of_the_sea",
+    say: "A single chest buried under a beach, a few blocks down: always a heart of the sea, found nowhere else, with iron, gold, emeralds and diamonds. A buried treasure map, from a shipwreck or an ocean ruin, marks it with a red X.",
+    loot: [
+      { k: "chest", n: "Chest", block: "chest", table: { java: "chests/buried_treasure", bedrock: "chests/buriedtreasure" },
+        where: both("The only thing it has: one chest, at the chunk’s block 9, 9 (right under the map’s X), lying on the first sandstone or stone under the sand.",
+          "The only thing it has: one chest, at the chunk’s block 8, 8 (under the map’s X), lying on the first sandstone or stone under the sand.") },
+    ],
+    mobs: [],
+    biomeMobs: { java: ["beach", "snowy_beach"], bedrock: ["beach", "snowy_beach", "stony_shore"] },
+    mobFacts: [
+      ["None of its own", "No mob is placed with it and it has no spawner: what comes round it is the beach’s."],
+      ["Under the sea", "Where its spot is under water, drowned come from the sea beside it at night: the chest holds 0 to 2 potions of Water Breathing for the dig."],
+      ["The share", "For what spawns round it: of the beach’s spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: both("Beaches and snowy beaches: the chunk’s middle must be beach, so the chest itself can be a block or two into the sea.",
+        "Beaches, snowy beaches and stony shores."),
+      height: "Buried: going down from the top of the ground (or of the sea floor) at its spot, the chest lies on the first sandstone, stone, andesite, granite or diorite. A beach’s sand is 3 or 4 deep over sandstone, so it’s usually 2 or 3 blocks down, in the sand; on a gravelly shore, in the gravel over stone. Any air or water round it is filled in with the block it replaced, so it’s never in the open; still touching water, it’s waterlogged. Over a cave it can lie much deeper. Nothing else is built: it’s the smallest structure, one chest.",
+      often: both("Every chunk whose middle is beach gets a try, which passes 1 time in 100: about one in every 100 chunks of beach (25,600 square blocks). A stretch of 69 beach chunks has one half the time, 300 chunks 95% of the time; two can be in chunks side by side.",
+        "Every chunk whose middle is beach can have one, far more often than in Java’s 1 in 100: beaches have them close together."),
+      find: both("A buried treasure map leads to the nearest one: every shipwreck’s map chest holds one (73% of beached wrecks and 80% of sunken ones have that chest), and so do 41.7% of small and 43.5% of big ocean ruin chests. No cartographer sells one. Go to the red X: the chest is at the chunk’s block 9, 9, right under the X’s middle (x and z each 9 past a multiple of 16), 2 or 3 blocks down. Your arrow is drawn under the X when you stand on it. A map leads to the nearest treasure, found or not, so maps from one place lead to the same one.",
+        "A buried treasure map leads to the nearest one: every shipwreck’s map chest holds one (73% of beached wrecks and 80% of sunken ones have that chest), and so do 41.7% of small and 43.5% of big ocean ruin chests. No cartographer sells one. Go to the red X: the chest is at the chunk’s block 8, 8 (x and z each 8 past a multiple of 16), 2 or 3 blocks down. Your arrow is drawn over the X when you stand on it. A map leads to the nearest treasure, found or not, so maps from one place lead to the same one."),
+      danger: "Little: digging down in sand or gravel, which falls in from the sides; under the sea, drowning (the chest’s potions of Water Breathing help on the way out) and the drowned at night. Its TNT doesn’t go off by itself.",
+      about: both("The heart of the sea: one in every chest, found nowhere else. With 8 nautilus shells round it, it crafts a conduit, which gives Conduit Power underwater (breathing, seeing and mining as on land) and strikes hostile mobs near it. Iron (99%, about 9 ingots), gold (88%, about 5), emeralds and diamonds (53% each), TNT (63%), potions of Water Breathing (67%), cooked cod and salmon, an iron sword, an iron spear or a leather tunic (1 in 6 each), and nautilus armor in 1 chest in 5.",
+        "The heart of the sea: one in every chest, found nowhere else. With 8 nautilus shells round it, it crafts a conduit, which gives Conduit Power underwater (breathing, seeing and mining as on land) and strikes hostile mobs near it. Iron (99%, about 9 ingots), gold (88%, about 5), emeralds and diamonds (53% each), TNT (63%, up to 5 a stack), potions of Water Breathing (67%), cooked cod and salmon, an iron sword, an iron spear or a leather tunic (1 in 6 each), and nautilus armor in 1 chest in 5."),
+    },
+  },
+  {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
     // use_expansion_hack, the overgrown tower's 1 in 20 laid over the tower block by block, as if on flat land); the chest's loot from each
     // edition's own table; its only container is that chest (the user's choice: its features and blocks are told in facts, not boxes). Bedrock's layout isn't in its files: it's shown as
@@ -1496,7 +1533,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:heart_of_the_sea": L("heart_of_the_sea"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },

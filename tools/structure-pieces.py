@@ -13,6 +13,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --swamp-hut [how many] [bedrock-samples]
     python3 tools/structure-pieces.py <java data> --igloo [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --ruined-portal [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --buried-treasure <bedrock-samples> [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -77,6 +78,12 @@ in the basement; given src/structure-loot.js, also the chance an igloo has each 
 RuinedPortalStructure and RuinedPortalPiece do (from memory of that code: see its section), on flat ground, from its thirteen templates,
 and counts every block as the processors leave it, the gold blocks, the obsidian, the crying obsidian in the frame and how many it lacks,
 and the netherrack, magma, vines and leaves round it; given src/structure-loot.js, also the chest's finds in both editions' tables.
+
+--buried-treasure reads its structure, set and biome tag, works out how often one is in a stretch of beach (its random_spread with
+frequency, chunk by chunk), places the chest in a few kinds of shore column as BuriedTreasurePieces does (from memory of that code: see
+its section), and gives, from both editions' own loot tables (chests/buried_treasure, Bedrock's chests/buriedtreasure), how many of
+each find a chest holds on average and, given src/structure-loot.js, the chance each find is in it and the chance each container that
+can hold a buried treasure map has one.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -4126,6 +4133,122 @@ def ruined_portal_counts(data, n, seed=1, loot=None):
                 print(f"  {r[0]} {r[1]} x{r[2]}-{r[3]}: {r[4]:.1%}")
 
 
+# ---------- Buried treasure: Java's BuriedTreasureStructure and BuriedTreasurePieces ----------
+# No templates: one piece, a chest. Its data are the structure (worldgen/structure/buried_treasure.json), its set (buried_treasures:
+# random_spread, spacing 1, separation 0, frequency 0.01 with legacy_type_2, locate_offset 9 0 9) and its biome tag (is_beach). How the
+# code uses them, from memory (not in the data, so not checked against them; the Minecraft Wiki's Buried Treasure page agrees on the
+# chunk's 9, 9, the chest buried a few blocks down, the block it replaced filling round it, and its waterlogging):
+#   - every chunk is a try (spacing 1), which passes 1 time in 100 (legacy_type_2: a random seeded by the chunk and salt 10387320);
+#     the biome is checked at the chunk's middle (8, the ocean floor's height, 8) and must be a beach or snowy beach;
+#   - the piece stands at the chunk's block 9, 9; when the chunk is decorated it goes down the column from the ocean floor's height
+#     (the top block that isn't air or water) to the first block whose block under it is sandstone, stone, andesite, granite or diorite,
+#     and puts the chest there, on that block; round it (its six sides), every block that's air or a liquid is filled: with the block
+#     the chest replaced (or sand, if that was air or water), but a side block with air or a liquid under it gets the block the chest
+#     lies on (so nothing hangs in the air); a chest that is still touching water is waterlogged.
+BT_UNDER = {"sandstone", "stone", "andesite", "granite", "diorite"}
+# A few kinds of column at the chunk's 9, 9, top first: (name, its blocks from the top down, water over it (the blocks of water)).
+BT_COLUMNS = [
+    ("dry beach: 4 sand over sandstone", ["sand"] * 4 + ["sandstone"] * 3 + ["stone"] * 20, 0),
+    ("dry beach: 3 sand over sandstone", ["sand"] * 3 + ["sandstone"] * 3 + ["stone"] * 20, 0),
+    ("beach under 2 water: 4 sand over sandstone", ["sand"] * 4 + ["sandstone"] * 3 + ["stone"] * 20, 2),
+    ("gravelly shore: 3 gravel over stone", ["gravel"] * 3 + ["stone"] * 20, 1),
+    ("over a cave: 3 sand, then air", ["sand"] * 3 + ["air"] * 4 + ["stone"] * 10, 0),
+    ("dirt and gravel over deepslate only", ["dirt"] * 6 + ["deepslate"] * 20, 0),
+]
+
+
+def buried_treasure_column(col):
+    """Where the chest goes in a column (from the top block down): its depth under the top block and what it rests on, or None."""
+    for i, b in enumerate(col[:-1]):
+        if col[i + 1] in BT_UNDER:
+            return i, b, col[i + 1]
+    return None
+
+
+def bt_mean(v):
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = v.get("type", "").replace("minecraft:", "")
+    if t == "constant":
+        return float(v["value"])
+    return (v["min"] + v["max"]) / 2
+
+
+def bt_means(table):
+    """The mean of each item a chest holds: over each pool's rolls, its entries' weight shares, times the count's mean."""
+    out = Counter()
+    for pool in table["pools"]:
+        chance = 1.0
+        for c in pool.get("conditions", []):
+            if c.get("condition", "").replace("minecraft:", "") == "random_chance":
+                chance *= c["chance"]
+        entries = pool["entries"]
+        total = sum(e.get("weight", 1) for e in entries)
+        rolls = bt_mean(pool.get("rolls", 1)) * chance
+        for e in entries:
+            if e.get("type", "").replace("minecraft:", "") != "item":
+                continue
+            count = 1.0
+            fns = e.get("functions", []) + (e["modifier"] if isinstance(e.get("modifier"), list) else [e["modifier"]] if e.get("modifier") else [])
+            for f in fns:
+                if (f.get("function") or f.get("type", "")).replace("minecraft:", "") == "set_count":
+                    count = bt_mean(f["count"])
+            out[e["name"].replace("minecraft:", "")] += rolls * e.get("weight", 1) / total * count
+    return out
+
+
+def buried_treasure_counts(data, bedrock, loot=None):
+    st = json.loads((data.base / "worldgen" / "structure" / "buried_treasure.json").read_text())
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "buried_treasures.json").read_text())
+    tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / "buried_treasure.json").read_text())["values"]
+    print(f"=== buried_treasure.json: {st['type']}, spawn_overrides {st['spawn_overrides']}, step {st['step']}")
+    pl = sset["placement"]
+    print(f"=== structure set: {pl['type']}, spacing {pl['spacing']}, separation {pl['separation']}, salt {pl['salt']}, frequency "
+          f"{pl.get('frequency')} ({pl.get('frequency_reduction_method')}), locate_offset {pl.get('locate_offset')}")
+    print("=== biomes: " + ", ".join(v.replace("minecraft:", "") for v in tag))
+    f = pl.get("frequency", 1.0)
+    print(f"\n=== how often: 1 beach chunk in {1 / f:.0f}; the chance a stretch of beach chunks has at least one")
+    for n in (10, 25, 50, 69, 100, 150, 200, 300):
+        print(f"  {n} chunks ({n * 16 * 16} square blocks): {1 - (1 - f) ** n:.1%}")
+    print("\n=== the chest in a few columns (depth: blocks under the top block of the ground)")
+    for name, col, water in BT_COLUMNS:
+        at = buried_treasure_column(col)
+        if not at:
+            print(f"  {name}: no chest (nothing it can rest on)")
+            continue
+        i, replaced, under = at
+        fill = replaced if replaced not in ("air", "water") else "sand"
+        print(f"  {name}: {i} under the top, on {under}, replacing {replaced}; air or water round it filled with {fill}"
+              f"{' (or ' + under + ' where it would hang)' if 'air' in col[i:i + 3] else ''}; under {water} water")
+    tables = {"java": json.loads((data.base / "loot_table" / "chests" / "buried_treasure.json").read_text()),
+              "bedrock": json.loads((pathlib.Path(bedrock) / "behavior_pack" / "loot_tables" / "chests" / "buriedtreasure.json").read_text())}
+    for ed, t in tables.items():
+        m = bt_means(t)
+        print(f"\n=== {ed}: a chest's finds on average")
+        for k, v in m.most_common():
+            print(f"  {k}: {v:.2f}")
+    if loot:
+        rows, part = {}, None
+        want = {"chests/buried_treasure", "chests/buriedtreasure", "chests/shipwreck_map", "chests/shipwreck",
+                "chests/underwater_ruin_small", "chests/underwater_ruin_big"}
+        for line in pathlib.Path(loot).read_text().splitlines():
+            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
+                part = line.split(":")[0].strip()
+            name = line.strip().split('": ')[0].strip('"')
+            if part and name in want:
+                rows[(part, name)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        for (ed, name), rs in sorted(rows.items()):
+            if "treasure" in name:
+                print(f"\n=== {ed} {name}: the chance a chest has each find")
+                for r in sorted(rs, key=lambda r: -r[4]):
+                    if r[1] != "*":
+                        print(f"  {r[0]} {r[1]} x{r[2]}-{r[3]}: {r[4]:.1%}")
+            else:
+                for r in rs:
+                    if r[0] == "buried_treasure_map":
+                        print(f"=== {ed} {name}: a buried treasure map {r[4]:.1%}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -4179,6 +4302,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--ruined-portal":
         ruined_portal_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--buried-treasure":
+        buried_treasure_counts(d, sys.argv[3], loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)
