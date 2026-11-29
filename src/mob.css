@@ -52,8 +52,8 @@
 .stage[data-biome="end"], .stage[data-biome="end_city"], .stage[data-biome="end_island"] { --sky: #120c20; --haze: #2a2140; }
 .stage[data-biome="end"]::after, .stage[data-biome="end_city"]::after, .stage[data-biome="end_island"]::after { filter: brightness(.72) saturate(.8); }
 /* Underwater: bright near the surface, deep blue below, and the sand on the sea floor in shade. */
-.stage[data-biome="ocean"] { --sky: #3a9ad8; --haze: #0f5487; }
-.stage[data-biome="ocean"]::after { filter: brightness(.7) saturate(.7); }
+.stage[data-biome="ocean"], .stage[data-biome="shipwreck_ocean"] { --sky: #3a9ad8; --haze: #0f5487; }
+.stage[data-biome="ocean"]::after, .stage[data-biome="shipwreck_ocean"]::after { filter: brightness(.7) saturate(.7); }
 /* Under a lush cave's pool: blue-green water over a clay bottom. */
 .stage[data-biome="lush_pool"] { --sky: #123a47; --haze: #1c5058; }
 .stage[data-biome="lush_pool"]::after { filter: brightness(.68) saturate(.8); }

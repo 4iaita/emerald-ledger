@@ -98,6 +98,10 @@ def view(path, side, cols=None, low=1):
             # fern by a wall), a whole block up to two back.
             crop = t.split(":")[0] == "wheat"
             back = next(((dd, tt) for dd, (tt, ff) in line[1:] if ff), None) if not full and not crop else None
+            # SHAPED_BEHIND (the shipwreck's): with no whole block behind, a stair or slab further back, which shows round the front one
+            # (the bowsprit's lower stair behind its fence post: read as nothing, the bowsprit floated).
+            if SHAPED_BEHIND and not full and not crop and not back:
+                back = next(((dd, tt) for dd, (tt, ff) in line[1:] if tt.split(":")[0] in ("stair", "slab")), None)
             if t.startswith("plant:"):
                 win = lambda tt: tt.startswith("door:") or (tt.startswith("wall:") and tt.split(":")[1].endswith(("_pane", "_fence")))
                 back = next(((dd, tt) for dd, (tt, ff) in line[1:] if ff or win(tt)), None)
@@ -110,6 +114,8 @@ def view(path, side, cols=None, low=1):
         out.append(row)
     while out and all(c is None for c in out[0]): out.pop(0)
     return out
+# Off for the villages: their pieces in src/backdrop.js were made without it, and a regenerate keeps them the same.
+SHAPED_BEHIND = False
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*+=?<>"
 
 

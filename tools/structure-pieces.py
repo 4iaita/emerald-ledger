@@ -5,6 +5,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --end-city [how many]
     python3 tools/structure-pieces.py <java data> --mansion [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --outpost [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --shipwreck [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -33,6 +34,11 @@ the tower block by block, and the box its pillagers spawn in; given src/structur
 --village builds that many villages (2000) of each of Java's five kinds (plains, desert, savanna, snowy, taiga), and as many abandoned
 ones, as --counts does (see its section), and counts their buildings, chests by loot table and building, job site blocks, beds, bells,
 every block and the mobs placed with them; given src/structure-loot.js, also the chance a village of each kind has each find.
+
+--shipwreck picks that many shipwrecks (5000) of each kind, ocean and beached, as Java's ShipwreckPieces does (from memory of that
+code: see its section): a template from the kind's list, a rotation and one of the template's 8 palettes; and counts their shapes,
+chests (by the data markers over them), woods and blocks, with the chance a wreck has each chest worked out exactly from the list too;
+given src/structure-loot.js, also the chance a wreck of each kind has each find, in both editions' tables, sampled and exact.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -2783,6 +2789,136 @@ def village_counts(data, n, seed=1, loot=None, kinds=VILLAGE_KINDS, abandoned=No
                         print(f"  {i} {v}: {p:.1%}")
 
 
+# ---------- The shipwreck: Java's ShipwreckPieces ----------
+# A shipwreck is one template (structure/shipwreck/*.nbt), not a jigsaw. Which, from memory of Java's ShipwreckPieces and
+# ShipwreckStructure (not in its data): the structure set (shipwrecks: spacing 24, separation 4) picks shipwreck or shipwreck_beached by
+# weight, 1 to 1; then a rotation (Rotation.getRandom, 4 as likely) and a template uniformly from the kind's list (Util.getRandom):
+#   - beached (is_beached true): with_mast, sideways_{full,fronthalf,backhalf}, rightsideup_{full,fronthalf,backhalf}, with_mast_degraded,
+#     rightsideup_{full,fronthalf,backhalf}_degraded: 11, never upside down, no degraded sideways one;
+#   - ocean: all 20.
+# Its palette (the template's 8: a hull wood and a trim wood each) is picked by StructureTemplate.placeInWorld from a random seeded by
+# where it stands, so as likely each. Its chests are the data markers over them: map_chest, supply_chest and treasure_chest, each the
+# chest under it given chests/shipwreck_map, _supply or _treasure (MARKERS_TO_LOOT). Air and structure blocks aren't placed
+# (BlockIgnoreProcessor.STRUCTURE_AND_AIR), so the sea stays in it. Height: an ocean one at the mean of the ocean floor (OCEAN_FLOOR_WG)
+# under its whole footprint; a beached one at the lowest surface (WORLD_SURFACE_WG) under it, less half its height and 0 to 2 more
+# (calculateBeachedPosition: minY - sizeY / 2 - nextInt(3)), so it's half buried.
+SHIPWRECK_BEACHED = ["with_mast", "sideways_full", "sideways_fronthalf", "sideways_backhalf", "rightsideup_full", "rightsideup_fronthalf",
+                     "rightsideup_backhalf", "with_mast_degraded", "rightsideup_full_degraded", "rightsideup_fronthalf_degraded",
+                     "rightsideup_backhalf_degraded"]
+SHIPWRECK_OCEAN = ["with_mast", "upsidedown_full", "upsidedown_fronthalf", "upsidedown_backhalf", "sideways_full", "sideways_fronthalf",
+                   "sideways_backhalf", "rightsideup_full", "rightsideup_fronthalf", "rightsideup_backhalf", "with_mast_degraded",
+                   "upsidedown_full_degraded", "upsidedown_fronthalf_degraded", "upsidedown_backhalf_degraded", "sideways_full_degraded",
+                   "sideways_fronthalf_degraded", "sideways_backhalf_degraded", "rightsideup_full_degraded", "rightsideup_fronthalf_degraded",
+                   "rightsideup_backhalf_degraded"]
+SHIPWRECK_CHESTS = {"map_chest": "chests/shipwreck_map", "supply_chest": "chests/shipwreck_supply", "treasure_chest": "chests/shipwreck_treasure"}
+# Bedrock's tables for Java's.
+SHIPWRECK_BEDROCK = {"chests/shipwreck_map": "chests/shipwreck", "chests/shipwreck_supply": "chests/shipwrecksupply",
+                     "chests/shipwreck_treasure": "chests/shipwrecktreasure"}
+WOODS = ["dark_oak", "pale_oak", "oak", "spruce", "birch", "jungle", "acacia", "mangrove", "cherry"]
+
+
+def shipwreck_template(data, name):
+    """A shipwreck template -> its size, its data markers, and each of its palettes' blocks (by name, counted; markers and air left out)."""
+    t = nbt(data.base / "structure" / "shipwreck" / f"{name}.nbt")
+    marks, pals = Counter(), []
+    for pal in t["palettes"]:
+        c = Counter()
+        for b in t["blocks"]:
+            n = pal[b["state"]].get("Name", pal[b["state"]].get("id", "")).replace("minecraft:", "")
+            if n == "structure_block":
+                if pal is t["palettes"][0]:
+                    marks[b.get("nbt", {}).get("metadata", "")] += 1
+            elif n not in ("air", "structure_void"):
+                c[n] += 1
+        pals.append(c)
+    # A palette's woods: the hull's (its logs) and the trim's (its slabs and fences, the other wood).
+    woods = []
+    for c in pals:
+        hull = next(w for w in WOODS if f"{w}_log" in c)
+        trim = next((w for w in WOODS if w != hull and any(k.startswith(w + "_") for k in c)), hull)
+        woods.append((hull, trim))
+    return {"size": t["size"], "markers": marks, "palettes": pals, "woods": woods}
+
+
+def shipwreck_counts(data, n, seed=1, loot=None):
+    names = sorted(set(SHIPWRECK_OCEAN))
+    temps = {k: shipwreck_template(data, k) for k in names}
+    print("=== the templates: size [x, y, z], chests (by marker), blocks (first palette), woods by palette (hull/trim)")
+    for k in names:
+        t = temps[k]
+        print(f"  {k}: {t['size']}, {dict(t['markers'])}, {sum(t['palettes'][0].values())} blocks, {['/'.join(w) for w in t['woods']]}")
+    tables = {}
+    if loot:
+        for line in pathlib.Path(loot).read_text().splitlines():
+            for ed, names_ in (("java", SHIPWRECK_CHESTS.values()), ("bedrock", SHIPWRECK_BEDROCK.values())):
+                for tb in names_:
+                    if line.startswith(f'  "{tb}": ') and (ed, tb) not in tables:
+                        tables[(ed, tb)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+                        break
+    for kind, pool in (("ocean", SHIPWRECK_OCEAN), ("beached", SHIPWRECK_BEACHED)):
+        rng, runs = random.Random(seed), []
+        for _ in range(n):
+            rng.randrange(4)  # the rotation: it changes nothing counted here
+            name = pool[rng.randrange(len(pool))]
+            t, pal = temps[name], rng.randrange(8)
+            c = Counter()
+            shape = name.replace("_degraded", "")
+            c[("template", name)] += 1
+            c[("shape", shape)] += 1
+            c[("lying", shape.split("_")[0] if shape != "with_mast" else "with mast (right side up)")] += 1
+            c[("part", shape.split("_")[1] if shape != "with_mast" else "full")] += 1
+            c[("degraded",)] += "_degraded" in name
+            c[("mast",)] += shape == "with_mast"
+            for m, k in t["markers"].items():
+                c[("chest", SHIPWRECK_CHESTS[m])] += k
+                c[("chests",)] += k
+            hull, trim = t["woods"][pal]
+            c[("woods", f"{hull} hull, {trim} trim")] += 1
+            c[("hull", hull)] += 1
+            c[("wood any", hull)] += 1
+            if trim != hull:
+                c[("wood any", trim)] += 1
+            for b, k in t["palettes"][pal].items():
+                c[("block", b)] += k
+                c[("blocks",)] += k
+                c[("block kind", next((s for s in ("planks", "stairs", "slab", "log", "fence", "trapdoor", "door") if b.endswith("_" + s)), b))] += k
+            c[("buried", "blocks under the surface")] += (t["size"][1] // 2 + rng.randrange(3)) if kind == "beached" else 0
+            c[("height",)] += t["size"][1]
+            runs.append(c)
+        print(f"\n##### shipwreck ({kind}): {n} wrecks, {len(pool)} templates, each 1/{len(pool)}")
+        print_runs(f"shipwreck ({kind})", runs)
+        print(f"\n=== shipwreck ({kind}): mean where any, 5%–95% of those with any, the chance of any")
+        for k in sorted({k for t in runs for k in t if k[0] in ("chest", "chests", "shape", "lying", "part", "degraded", "mast", "woods", "hull", "wood any", "block kind", "blocks", "buried")}, key=str):
+            v = sorted(t[k] for t in runs if t[k])
+            if v:
+                print(f"  {' · '.join(map(str, k))}: [{v[len(v) // 20]:g}, {v[19 * len(v) // 20]:g}, {len(v) / n:.3f}], mean where any {sum(v) / len(v):.2f}")
+        # Exact, from the template list alone: the chance a wreck has each chest, and how many chests.
+        exact = Counter()
+        for name in pool:
+            for m in temps[name]["markers"]:
+                exact[m] += 1 / len(pool)
+            exact[("chests", sum(temps[name]["markers"].values()))] += 1 / len(pool)
+        print(f"  exact: {', '.join(f'{k}: {v:.4f}' for k, v in sorted(exact.items(), key=str))}")
+        if tables:
+            for ed in ("java", "bedrock"):
+                finds = {}
+                for jt in SHIPWRECK_CHESTS.values():
+                    tb = jt if ed == "java" else SHIPWRECK_BEDROCK[jt]
+                    for r in tables.get((ed, tb), []):
+                        if r[1] != "*":
+                            finds.setdefault((r[0], r[1]), {})[jt] = r[4]
+                out = []
+                for f, per in finds.items():
+                    miss = sum(math_prod((1 - q) ** t[("chest", jt)] for jt, q in per.items()) for t in runs) / n
+                    # And exactly, over the kind's templates.
+                    ex = 1 - sum(math_prod((1 - q) ** temps[name]["markers"][[m for m, x in SHIPWRECK_CHESTS.items() if x == jt][0]]
+                                           for jt, q in per.items()) for name in pool) / len(pool)
+                    out.append((1 - miss, ex, f))
+                print(f"\n=== shipwreck ({kind}), {ed}: the chance a wreck has each find in its chests [id, kind]: sampled, exact")
+                for p, ex, (i, v) in sorted(out, key=lambda x: -x[1]):
+                    print(f"  {i} {v}: {p:.1%}, {ex:.1%}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -2812,6 +2948,9 @@ if __name__ == "__main__":
     if sys.argv[2] == "--village":
         village_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None,
                        kinds=sys.argv[5].split(",") if len(sys.argv) > 5 else VILLAGE_KINDS, abandoned=int(sys.argv[6]) if len(sys.argv) > 6 else None)
+        sys.exit()
+    if sys.argv[2] == "--shipwreck":
+        shipwreck_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 5000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

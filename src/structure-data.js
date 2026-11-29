@@ -34,6 +34,10 @@ const STRUCTURE_SCENES = {
   "village/taiga": "village_taiga",
   "village/snowy": "village_snowy",
   village: "village_plains",
+  // A shipwreck: each kind on a scene of its own, an overturned wreck underwater and one run aground on a beach.
+  "shipwreck/ocean": "shipwreck_ocean",
+  shipwreck: "shipwreck_ocean",
+  "shipwreck/beached": "shipwreck_beached",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -102,6 +106,26 @@ const villageCrops = crops => both(`Its farms are of ${crops}, each block picked
 // of 250, savanna 9 of 459, snowy 6 of 306, taiga 2 of 100), its pieces through zombie_<kind>'s rules; its figures from --village's
 // abandoned builds.
 const villageAbandoned = (kind, o) => `Any kind can be abandoned: 2 in 100 ${kind} villages are. The same houses and chests, but ${o.look}, with about ${o.webs} cobwebs; about ${o.zombies} zombie villagers in the villagers’ place, no iron golem, and about ${o.cats} cats still.${o.more ? ` ${o.more}` : ""}`;
+
+// The shipwreck's kinds share their chests and much of their facts. Its chests: the chance a wreck of the kind has each (the share of its
+// templates with that data marker, tools/structure-pieces.py --shipwreck).
+const SHIPWRECK_CHESTS = c => [
+  { k: "map", n: "Map chest", block: "chest", table: { java: "chests/shipwreck_map", bedrock: "chests/shipwreck" },
+    where: `In the stern, on its lower deck: in every wreck that has its stern${c.upside ? ", and in the upside-down bows" : ""}, so ${Math.round(c.map * 100)}% of them. It always holds a buried treasure map.` },
+  { k: "supply", n: "Supply chest", block: "chest", table: { java: "chests/shipwreck_supply", bedrock: "chests/shipwrecksupply" },
+    where: `In the bow: in every wreck that has its bow, so ${Math.round(c.supply * 100)}% of them. Food, coal, paper and gunpowder for the voyage, and now and then enchanted leather armor.` },
+  { k: "treasure", n: "Treasure chest", block: "chest", table: { java: "chests/shipwreck_treasure", bedrock: "chests/shipwrecktreasure" },
+    where: `In the stern, in the room up under its deck: in every wreck that has its stern, so ${Math.round(c.treasure * 100)}% of them. Iron, gold, emeralds, lapis and now and then a diamond.` },
+];
+// Java's has_structure/shipwreck: #is_ocean.
+const SHIPWRECK_OCEANS = ["ocean", "deep_ocean", "cold_ocean", "deep_cold_ocean", "frozen_ocean", "deep_frozen_ocean", "lukewarm_ocean", "deep_lukewarm_ocean", "warm_ocean"];
+// Its woods: the template's 8 palettes, a hull wood (logs, planks, stairs, trapdoors, doors) and a trim wood (more planks, slabs, fences and
+// stairs). Bedrock's acacia and stripped logs are the Minecraft Wiki's.
+const SHIPWRECK_WOOD = ["Its woods", both("Two woods a wreck, one of 8 pairs as likely each: a hull of oak, spruce, dark oak or jungle (its logs, most of its planks and stairs, its trapdoors and doors) and trim of another (more planks, its slabs and fences): oak with spruce or birch trim, spruce with oak, jungle or dark oak, dark oak with spruce or jungle, jungle with spruce. 3 wrecks in 4 have some spruce.",
+  "Two woods a wreck: a hull of oak, spruce, dark oak or jungle (its logs, most of its planks and stairs, its trapdoors and doors) and trim of another (more planks, its slabs and fences): oak with spruce or birch trim, spruce with oak, jungle or dark oak, dark oak with spruce or jungle, jungle with spruce, and acacia trim too. Its logs can be stripped.")];
+const SHIPWRECK_SIZE = "A wreck is 9 blocks wide and 9 high (21 with its mast), and 16 to 28 long: 28 whole, 22 to 24 a bow, 16 or 17 a stern.";
+const SHIPWRECK_OFTEN = "The Overworld is split into regions of 24 by 24 chunks (384 blocks square), each with one try at a shipwreck in its first 20 by 20 chunks, so two are at least 4 chunks apart. Where that spot is ocean it’s an ocean wreck, where it’s a beach a beached one, and elsewhere there’s none: so over open ocean there’s about one every 384 blocks, and beaches have fewer.";
+const SHIPWRECK_DROWNED = ["The drowned", `${MOB_INFO.drowned.hp} health; they hit for ${MOB_INFO.drowned.attack.replace(/\.$/, "")}. Some hold a trident (dropped 8.5% of the times you kill one), a fishing rod or a nautilus shell (always dropped). They come out onto land at night, and burn in the sun.`];
 
 const CITY_SHIP = 0.533;
 const CITY_CENTRE_2 = 1 / 3;
@@ -426,6 +450,82 @@ const STRUCTURES = [
       danger: "Mining Fatigue III from the elder guardians, every minute within 50 blocks, so you can hardly break anything until they’re dead. Guardians’ lasers from across the water, and their spikes when you hit them. Drowning: bring Water Breathing, a turtle shell, Respiration and Aqua Affinity, or a conduit. Getting lost in its dark, alike rooms on three floors. And drowned in the ocean round it.",
       about: "Wet sponges: the only place they’re found, in its sponge rooms (77% of monuments, about 44 each) and from its three elder guardians, one each. The Tide armor trim: only from elder guardians, 1 time in 5 each, so half the monuments (49%) give one; seven diamonds and a block of prismarine copy it. 8 blocks of gold, 72 ingots. About 6,700 prismarine, 6,200 prismarine bricks, 320 dark prismarine and 120 sea lanterns to build with. And a guardian farm: once the elders are dead, guardians spawn all through its box in any light, for prismarine shards, crystals, cod and experience.",
     },
+  },
+  {
+    // How many of each: from Java's templates (structure/shipwreck/*.nbt: their data markers name each chest's table, their 8 palettes the
+    // woods) and Java's ShipwreckPieces, from memory: a template picked uniformly from the kind's list (the beached kind's 11, never upside
+    // down; the ocean kind's all 20), a beached one sunk half its height and 0 to 2 more under the lowest ground under it. Every figure is
+    // from tools/structure-pieces.py --shipwreck (5000 of each kind, and exactly from the template lists); the chests' loot from each
+    // edition's own tables. Java's structure set tries the two kinds in a random order, each needing its own biomes (ChunkGenerator, from
+    // memory). Bedrock's wrecks are built from pieces that aren't in its files: shown as Java's but for their biomes and woods (the
+    // Minecraft Wiki).
+    k: "shipwreck", n: "Shipwreck", dim: "overworld", icon: "st:oak_boat",
+    say: "The wreck of a wooden ship, sunk on the sea floor or run aground on a beach, with up to three chests: supplies, treasure, and a map to buried treasure.",
+    kinds: [
+      {
+        k: "ocean", n: "Ocean shipwreck", icon: "st:kelp",
+        say: "Sunk on the sea floor: whole, its bow or its stern, upright, on its side or upside down, now and then with its mast still standing.",
+        loot: SHIPWRECK_CHESTS({ map: 0.8, supply: 0.7, treasure: 0.7, upside: true }),
+        lootFacts: [
+          ["Its shape", "One of 20 shapes, as likely each: upright, on its side or upside down (3 in 10 each), or upright with its mast still standing (1 in 10, 21 blocks high). 4 in 10 are whole, 3 in 10 only the bow and 3 in 10 only the stern; and half of them are broken up, their hulls holed."],
+          ["How many chests", "4 wrecks in 10 have 3 (the whole ones), 4 in 10 have 2 (the sterns, and the upside-down bows) and 2 in 10 have 1 (the upright and sideways bows): about 2.2 a wreck."],
+          SHIPWRECK_WOOD,
+          ["Blocks to take", "About 250 planks, 140 stairs, 20 fences, 11 logs and 9 trapdoors a wreck, and in half of them about 30 slabs; 4 in 10 have a pair of doors. None needs a tool; an axe is fastest."],
+        ],
+        mobs: [
+          { near: true, mob: "zombie_nautilus", ed: "java", how: "In the ocean round it, as everywhere in the oceans: half the drowned that spawn holding a trident ride one. In warm oceans it’s the coral kind.", chance: "Rare" },
+        ],
+        biomeMobs: { java: SHIPWRECK_OCEANS, bedrock: SHIPWRECK_OCEANS, water: true },
+        mobFacts: [
+          ["Underwater", "Of the ocean’s monsters only the drowned spawn in water: the rest need dry ground. So by a sunken wreck the drowned are the only danger, where it’s dark: at night, or deep down."],
+          SHIPWRECK_DROWNED,
+          ["Dolphins", "Feed one raw cod or salmon and it swims off to the nearest shipwreck or ocean ruin, beached wrecks too: follow it."],
+        ],
+        where: {
+          biomes: both("Every ocean: ocean, deep, cold, deep cold, frozen, deep frozen, lukewarm, deep lukewarm and warm ocean.",
+            "Every ocean, the deep warm ocean too."),
+          height: "On the sea floor, at the mean height of the floor under it: on a slope one end digs in and the other stands clear, and in shallow water its top can show over the surface. Now and then it ends up in an iceberg, an ocean ruin, a monument or a ravine. " + SHIPWRECK_SIZE,
+          often: SHIPWRECK_OFTEN,
+          find: "No map, trade or chest leads to one. Feed a dolphin raw cod or salmon and follow it: it leads to the nearest shipwreck or ocean ruin. Otherwise swim or sail over the sea and look down for dark wood on the floor; a mast can reach up near the surface. A Night Vision potion helps.",
+          danger: "Drowned: in the dark they come up from the deep, some throwing tridents. Drowning: carry Water Breathing, a turtle shell or Respiration, or place a door and stand in it to breathe. In deep water its chests are hard to reach in time; mine round them. Guardians, if it lies by an ocean monument.",
+          about: both("The buried treasure map: 80% of wrecks have one, the way to a heart of the sea (it’s found nowhere but buried treasure), which makes a conduit. The Coast armor trim, found nowhere else: 2 at a time in 32% of wrecks; 7 diamonds and a cobblestone copy one. Iron (68%), emeralds (52%), lapis (43%), a diamond and a bottle o’ enchanting (10% each). Nautilus armor (copper 22%, iron 11%, gold 6%, diamond 2.4%). Suspicious stew (38%), and poisonous potatoes and pumpkins, which no other chest has. Wood to build with: two kinds, about 250 planks.",
+            "The buried treasure map: 80% of wrecks have one, the way to a heart of the sea (it’s found nowhere but buried treasure), which makes a conduit. The Coast armor trim, found nowhere else: 2 at a time in 32% of wrecks; 7 diamonds and a cobblestone copy one. Iron (68%), emeralds (52%), lapis (43%), a diamond and a bottle o’ enchanting (10% each). Nautilus armor, only in the supply chest (copper 7.6%, iron 3.8%, gold 1.9%, diamond 0.8%). Suspicious stew (38%), and poisonous potatoes and pumpkins, which no other chest has. Wood to build with: two kinds, about 250 planks."),
+        },
+      },
+      {
+        k: "beached", n: "Beached shipwreck", icon: "st:sand",
+        say: "Run aground and half buried in the sand of a beach: whole, its bow or its stern, upright or on its side, never upside down.",
+        loot: SHIPWRECK_CHESTS({ map: 8 / 11, supply: 8 / 11, treasure: 8 / 11 }),
+        lootFacts: [
+          ["Its shape", "One of 11 shapes, as likely each: upright (6 in 11), on its side (3 in 11) or with its mast still standing (2 in 11, 21 blocks high); never upside down. About 5 in 11 are whole, 3 in 11 only the bow and 3 in 11 only the stern; 4 in 11 are broken up, all of them upright ones."],
+          ["How many chests", "5 wrecks in 11 have 3 (the whole ones), 3 in 11 have 2 (the sterns) and 3 in 11 have 1 (the bows): about 2.2 a wreck. Some can be under the sand."],
+          SHIPWRECK_WOOD,
+          ["Blocks to take", "About 260 planks, 150 stairs, 25 fences, 13 logs and 9 trapdoors a wreck, and in half of them about 40 slabs; 7 in 10 have a pair of doors. Some of it is buried. None needs a tool; an axe is fastest."],
+        ],
+        mobs: [
+          { near: true, mob: "drowned", how: "In the sea beside it, in the dark, as anywhere in the ocean; not on the beach itself.", chance: "Beside it" },
+        ],
+        biomeMobs: { java: ["beach", "snowy_beach"], bedrock: ["beach", "snowy_beach"] },
+        mobFacts: [
+          ["On the beach", "At night the beach’s monsters spawn round it and in its dark hull: zombies, skeletons, creepers and spiders. On a sandy beach turtles come by day."],
+          SHIPWRECK_DROWNED,
+          ["Dolphins", "Fed raw cod or salmon, a dolphin leads to the nearest shipwreck or ocean ruin: that can be a beached one."],
+        ],
+        where: {
+          biomes: "Beaches and snowy beaches; not stony shores.",
+          height: "Run aground: its bottom is 4 to 6 blocks under the lowest ground under it (10 to 12 with its mast), so about half of it is buried in the sand, or under the water where the beach meets the sea. " + SHIPWRECK_SIZE,
+          often: SHIPWRECK_OFTEN,
+          find: "No map, trade or chest leads to one. Walk or sail along beaches and look for a hull or a mast sticking out of the sand. A dolphin fed raw cod or salmon leads to the nearest shipwreck or ocean ruin, beached ones too.",
+          danger: "Little: the night’s monsters on the beach and in its dark hull, and drowned in the sea beside it. Its lower chests can be under sand or water.",
+          about: both("The buried treasure map: 73% of wrecks have one, the way to a heart of the sea (it’s found nowhere but buried treasure), which makes a conduit; buried treasure lies under beaches. The Coast armor trim, found nowhere else: 2 at a time in 32% of wrecks. Iron (71%), emeralds (54%), lapis (45%), a diamond and a bottle o’ enchanting (10% each). Nautilus armor (copper 22%, iron 11%, gold 6%, diamond 2.3%). Suspicious stew (39%), and poisonous potatoes and pumpkins, which no other chest has. The easiest shipwreck to loot: on dry land.",
+            "The buried treasure map: 73% of wrecks have one, the way to a heart of the sea (it’s found nowhere but buried treasure), which makes a conduit; buried treasure lies under beaches. The Coast armor trim, found nowhere else: 2 at a time in 32% of wrecks. Iron (71%), emeralds (54%), lapis (45%), a diamond and a bottle o’ enchanting (10% each). Nautilus armor, only in the supply chest (copper 7.9%, iron 3.9%, gold 2%, diamond 0.8%). Suspicious stew (39%), and poisonous potatoes and pumpkins, which no other chest has. The easiest shipwreck to loot: on dry land."),
+        },
+      },
+    ],
+    mobFacts: [
+      ["No mobs of its own", "Nothing is placed with a shipwreck and it has no spawner, nor does it change what spawns: what comes round it is the biome’s, as anywhere there."],
+      ["The share", "For what spawns round it: of that biome’s spawns of the same kind, monsters with monsters, fish with fish, and so on."],
+    ],
   },
   {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
@@ -965,6 +1065,7 @@ const ST_ART = {
   "st:crossbow": L("crossbow_standby"),
   "st:bell": L("bell"), "st:oak_log": C("log_oak", "log_oak_top"), "st:smooth_sandstone": C("smooth_sandstone"), "st:acacia_log": C("log_acacia", "log_acacia_top"),
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
+  "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -1013,7 +1114,7 @@ const LOOT_BEST = new Set(["enchanted_golden_apple", "wet_sponge", "heavy_core",
   "golden_apple", "flow_banner_pattern", "guster_banner_pattern", "piglin_banner_pattern", "ominous_trial_key", "trial_key", "totem_of_undying",
   "echo_shard", "sniffer_egg", "music_disc_pigstep", "music_disc_otherside", "music_disc_relic", "music_disc_precipice", "music_disc_creator",
   "music_disc_creator_music_box", "music_disc_13", "music_disc_cat", "music_disc_bounce", "disc_fragment_5", "goat_horn", "dragon_egg",
-  "lodestone", "spyglass", "dragon_head"]);
+  "lodestone", "spyglass", "dragon_head", "buried_treasure_map"]);
 const LOOT_FOOD = new Set(["apple", "baked_potato", "beef", "beetroot", "beetroot_soup", "bread", "cake", "carrot", "cod", "cooked_beef",
   "cooked_chicken", "cooked_cod", "cooked_porkchop", "cooked_salmon", "egg", "glow_berries", "golden_carrot", "honey_bottle", "melon_slice",
   "milk_bucket", "mutton", "poisonous_potato", "porkchop", "potato", "pumpkin_pie", "salmon", "spider_eye", "suspicious_stew",
@@ -1049,7 +1150,7 @@ const LOOT_CUBES = {
   prismarine: ["prismarine_rough"], prismarine_bricks: [], dark_prismarine: ["prismarine_dark"], sea_lantern: [], wet_sponge: [],
   dark_oak_log: ["log_dark_oak", "log_dark_oak_top"],
   barrel: ["barrel_side", "barrel_top"], cactus: ["cactus_side", "cactus_top"], furnace: ["furnace_front", "furnace_top", "furnace_side"],
-  smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"],
+  smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"], pumpkin: ["pumpkin_side", "pumpkin_top"],
 };
 // Items whose picture is called otherwise in art/.
 const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map",
@@ -1062,6 +1163,8 @@ Object.assign(STRUCTURE_NAMES.items, { elytra: "Elytra", dragon_head: "Dragon He
   allium: "Allium", glass: "Glass", prismarine: "Prismarine", prismarine_bricks: "Prismarine Bricks", dark_prismarine: "Dark Prismarine",
   sea_lantern: "Sea Lantern", wet_sponge: "Wet Sponge", prismarine_shard: "Prismarine Shard", pufferfish: "Pufferfish", tropical_fish: "Tropical Fish",
   tide_armor_trim_smithing_template: "Tide Armor Trim Template" });
+// A line under what an item is for, where its name doesn't say (searched too: "heart of the sea").
+const LOOT_SAY = { buried_treasure_map: "leads to the nearest buried treasure, with its heart of the sea" };
 const LOOT_SHINES = new Set(["enchanted_book", "enchanted_golden_apple", "experience_bottle"]);
 // Potions' colors (the Potions tab's), by their potion id without strong_ or long_.
 const lootPotion = v => (v.match(/(?:^|\+)potion:(?:strong_|long_)?([a-z_]+)/) || [])[1];

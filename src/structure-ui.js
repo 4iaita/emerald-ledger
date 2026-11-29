@@ -27,7 +27,7 @@ const span2 = ([a, b], f = x => x) => (a === b ? `${f(a)}` : `${f(a)}–${f(b)}`
 const enchName = e => STRUCTURE_NAMES.ench[e] || titled(e.replace(/_/g, " "));
 // What's done to a find, said plainly.
 function kindSay(id, kind) {
-  const say = [];
+  const say = LOOT_SAY[id] ? [LOOT_SAY[id]] : [];
   for (const v of kind ? kind.split("+") : []) {
     const [k, rest = ""] = v.split(/:(.*)/);
     if (k === "worn") say.push("damaged");
@@ -117,18 +117,22 @@ function lootSection(s) {
 const mobKey = k => (MOBS.some(m => m.k === k) ? k : null);
 // A structure's mob rows in the edition picked (a row with ed is only in that one), and after them, for one with biomeMobs (a
 // village's kinds: { java: [biomes], bedrock: [biomes] }), what spawns round it as in those biomes, from src/dimension-spawns.js as
-// the Overworld's Mobs section has it: its animals and monsters, not bats or glow squid (underground).
+// the Overworld's Mobs section has it: its animals and monsters, not bats or glow squid (underground). With water: true (a sunken
+// shipwreck's) only what spawns in water: its fish, squid, dolphins and nautiluses, and the drowned (and Bedrock's zombie nautilus).
 const ST_NEAR_KINDS = new Set(["creature", "animal", "monster"]);
+const ST_WATER_KINDS = new Set(["water_creature", "water_ambient", "water", "water_animal"]), ST_IN_WATER = new Set(["drowned", "zombie_nautilus"]);
+const nearHere = (r, water) => (water ? (ST_WATER_KINDS.has(r.kind) || ST_IN_WATER.has(r.mob)) && r.mob !== "glow_squid" : ST_NEAR_KINDS.has(r.kind));
 function biomeRows(s) {
   const ed = stEdition(), biomes = s.biomeMobs && s.biomeMobs[ed];
   if (!biomes) return [];
-  const mobs = new Set(biomes.flatMap(b => [...biomeSpawns(ed, b).values()].filter(r => ST_NEAR_KINDS.has(r.kind)).map(r => r.mob)));
+  const mobs = new Set(biomes.flatMap(b => [...biomeSpawns(ed, b).values()].filter(r => nearHere(r, s.biomeMobs.water)).map(r => r.mob)));
   return [...mobs].map(mob => ({ mob, s: spread(ed, biomes, mob) })).sort((a, b) =>
     DIM_KIND_ORDER[a.s.kind] - DIM_KIND_ORDER[b.s.kind] || Math.max(...b.s.shares) - Math.max(...a.s.shares)).map(({ mob, s: x }) => ({
     near: true, mob, chance: shareSpan(x.shares),
     how: sentence([dimHow("overworld", mob), ed === "bedrock" && sayY(x.h), groupSize(x.lo, x.hi), whereIn("overworld", biomes, x.in)]) }));
 }
-const stMobs = s => [...(s.mobs || []), ...biomeRows(s)].filter(r => mobKey(r.mob) && (!r.ed || r.ed === stEdition()));
+// Its own rows, then the biome's, then its own near ones (a sunken shipwreck's Java zombie nautilus, after the drowned it carries).
+const stMobs = s => [...(s.mobs || []).filter(r => !r.near), ...biomeRows(s), ...(s.mobs || []).filter(r => r.near)].filter(r => mobKey(r.mob) && (!r.ed || r.ed === stEdition()));
 const stMobName = r => (r.baby ? `Baby ${mobName(mobOf(r.mob))}` : mobName(mobOf(r.mob)));
 const mobRow = r => `<li><button type="button" class="item-row st-mob" data-mob="${r.mob}"${r.baby ? ' data-baby="on"' : ""} title="Open the ${esc(stMobName(r))} in the Mobs tab">
     ${plainSlot(mobIcon(mobOf(r.mob)), "sm")}<span class="item-name">${esc(stMobName(r))}<span class="sub">${esc(byEdition(r.how, stEdition()))}</span></span>${r.chance ? `<span class="item-chance">${esc(byEdition(r.chance, stEdition()))}</span>` : ""}</button></li>`;

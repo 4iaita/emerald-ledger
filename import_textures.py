@@ -254,7 +254,7 @@ FILES = {
     "log_pale_oak_top": "blocks/pale_oak_log_top", "log_spruce_top": "blocks/log_spruce_top", "log_poplar": "blocks/poplar_log_side", "log_poplar_top": "blocks/poplar_log_top",
     "sapling_acacia": "blocks/sapling_acacia", "sapling_birch": "blocks/sapling_birch", "sapling_cherry": "blocks/cherry_sapling", "sapling_dark_oak": "blocks/sapling_roofed_oak",
     "sapling_jungle": "blocks/sapling_jungle", "mangrove_propagule": "items/mangrove_propagule", "sapling_oak": "blocks/sapling_oak", "sapling_pale_oak": "blocks/pale_oak_sapling",
-    "sapling_spruce": "blocks/sapling_spruce", "sapling_poplar": "blocks/poplar_sapling", "iron_nautilus_armor": "items/nautilus_armor/iron_nautilus_armor", "bowl": "items/bowl", "iron_horse_armor": "items/iron_horse_armor",
+    "sapling_spruce": "blocks/sapling_spruce", "sapling_poplar": "blocks/poplar_sapling", "iron_nautilus_armor": "items/nautilus_armor/iron_nautilus_armor", "copper_nautilus_armor": "items/nautilus_armor/copper_nautilus_armor", "golden_nautilus_armor": "items/nautilus_armor/gold_nautilus_armor", "diamond_nautilus_armor": "items/nautilus_armor/diamond_nautilus_armor", "buried_treasure_map": "items/map_nautilus", "poisonous_potato": "items/potato_poisonous", "bowl": "items/bowl", "iron_horse_armor": "items/iron_horse_armor",
     # The nether fortress's chests.
     "golden_horse_armor": "items/gold_horse_armor", "copper_horse_armor": "items/copper_horse_armor", "diamond_horse_armor": "items/diamond_horse_armor",
     "bundle": "items/bundle",

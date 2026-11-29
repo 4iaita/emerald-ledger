@@ -593,7 +593,8 @@ const PIECE_TEX = { smooth_sandstone: "sandstone_top", cut_sandstone: "smooth_sa
   acacia_log: "log_acacia", acacia_wood: "log_acacia", acacia_fence: "acacia_fence", acacia_door: "door_acacia", melon: "melon_side", farmland: "dirt",
   yellow_stained_glass_pane: "glass_yellow", orange_stained_glass_pane: "glass_orange", glass_pane: "glass", short_grass: "short_grass",
   tall_grass: "tall_grass", spruce: "planks_spruce", spruce_planks: "planks_spruce", spruce_log: "log_spruce", spruce_wood: "log_spruce",
-  spruce_door: "door_spruce", cobblestone_wall: "cobblestone", pumpkin: "pumpkin_side", stripped_spruce_wood: "stripped_spruce_log", snow_block: "snow" };
+  spruce_door: "door_spruce", cobblestone_wall: "cobblestone", pumpkin: "pumpkin_side", stripped_spruce_wood: "stripped_spruce_log", snow_block: "snow",
+  oak: "oak_planks", oak_log: "log_oak" };
 const pieceTex = n => PIECE_TEX[n] || n;
 const PIECE_SHADES = ["", "", "#ececec", "#d8d8d8", "#c0c0c0", "#aaaaaa", "#969696"], PIECE_INSIDE = "#8f7f6c";
 // A stair seen from the step's side, between x0 and x1: its upper half faces you as its lower one does, so it's lit the same, but
@@ -632,6 +633,8 @@ function pieceBlock(token, tint, grass = BIOME_TINTS.village_savanna.grass) {
   if (kind === "plant" && n === "fern") return plantTex("fern", grass);
   if (kind === "plant") return n === "tall_grass" ? plantTex(`tall_grass_${more[0] === "upper" ? "top" : "bottom"}`, grass) : plantTex(tex, n === "short_grass" ? grass : null);
   if (kind === "water") return blockTex("water", tint);
+  // The inside of a hull or a room seen through an opening right through it (the beached wreck's stern windows): its wall, dim.
+  if (kind === "room") return { ...blockTex(tex, PIECE_INSIDE), shade: ROOM_SHADE };
   // A glass pane: face on, its glass over what's behind it; edge on, a strip two texels thick.
   if (kind === "wall" && n.endsWith("_pane")) {
     const [, left, right] = more;
@@ -691,11 +694,13 @@ function pieceBlock(token, tint, grass = BIOME_TINTS.village_savanna.grass) {
 }
 // A generated piece (rows, depth, and the block behind and its depth: rows of letters) with its kind's legend of tokens -> a prop.
 // drop: cells left out, "row,column" (the savanna well's front torch, which the user had taken out), what's behind them showing.
-function pieceProp(piece, tokens, drop = [], grass) {
+// rooms: false for a piece with no rooms behind its fences (the beached wreck's deck railing): what's behind them shows as it is, lit,
+// and the open air where there's nothing.
+function pieceProp(piece, tokens, drop = [], grass, { rooms = true } = {}) {
   const legend = {}, keys = {}, pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*+=?<>~";
   const keyOf = (id, spec) => (keys[id] || (keys[id] = pool[Object.keys(keys).length], legend[keys[id]] = spec), keys[id]);
   // A window (a glass pane, or a fence across it: the taiga temple's) or a door.
-  const looksThrough = token => { const [kind, n] = token.split(":"); return kind === "door" || (kind === "wall" && /_(pane|fence)$/.test(n)); };
+  const looksThrough = token => { const [kind, n] = token.split(":"); return rooms && (kind === "door" || (kind === "wall" && /_(pane|fence)$/.test(n))); };
   // A door's two halves share the room's shade, as the plains houses' doors do.
   const shadeOf = token => { const [kind, , half] = token.split(":"); return kind !== "door" ? ROOM_SHADE : half === "upper" ? ROOM_SHADE.slice(0, 4) : ROOM_SHADE.slice(2); };
   // The room seen through a window or door in this row, in the wall's block nearest it (a whole one in the row), dim, as the plains
@@ -720,7 +725,7 @@ function pieceProp(piece, tokens, drop = [], grass) {
     const bd = Math.min(6, +piece.behindDepth[r][c]);
     // Seen through a window or door, three or more blocks back: the room's far wall, dim, as the plains houses' rooms are. Not behind
     // snow, a plant or a crop: they're outside (a snowy farm's snow became a dark box).
-    if (bd - d >= 3 && !/^(snow|plant|wheat):/.test(tokens[ch])) return keyOf(`${ch}${d}/${back}${bd}`, { ...spec, behind: { ...pieceBlock(tokens[back], PIECE_INSIDE, grass), shade: shadeOf(tokens[ch]) } });
+    if (rooms && bd - d >= 3 && !/^(snow|plant|wheat):/.test(tokens[ch])) return keyOf(`${ch}${d}/${back}${bd}`, { ...spec, behind: { ...pieceBlock(tokens[back], PIECE_INSIDE, grass), shade: shadeOf(tokens[ch]) } });
     // A window behind a plant (a fern before the taiga temple's): the room through it too.
     const room = looksThrough(tokens[back]) && roomIn(row, c, tokens[back]);
     const behind = pieceBlock(tokens[back], PIECE_SHADES[bd], grass);
@@ -846,6 +851,31 @@ const snowyPiece = (k, drop) => pieceProp(SNOWY_PIECES[k], SNOWY_BLOCKS, drop, B
 // both torches looked to float).
 const EAVE_SHUTTERS = ["4,0", "4,6"];
 const taigaPiece = (k, drop) => pieceProp(TAIGA_PIECES[k], TAIGA_BLOCKS, drop, BIOME_TINTS.village_taiga.grass);
+// A beached shipwreck, as Java builds it: its whole upright hull (shipwreck/rightsideup_full.nbt in misode/mcmeta 26.3-data) in its
+// first palette (an oak hull, spruce trim), seen from its east side, its stern on the left; sunk 4 blocks into the beach, the least a
+// beached one is (Java sinks it half its height and 0 to 2 more under the lowest ground under it), so its rows 4 to 8 show.
+// Generated by tools/village-pieces/shipwreck.py (its header says how): the template's blocks first settled as the game settles them as
+// it places a shipwreck (each stair's shape from its neighbours, each fence joined to what's beside it: the template saves every stair
+// as a corner and every fence unjoined), then seen as the villages' pieces are, but behind a thin block with nothing whole behind it the
+// stair or slab further back (the bowsprit's lower stair behind its post); the openings right through it show the cabin's dim inside
+// (a room: token), as a window is never hollow.
+const WRECK_BLOCKS = { A: "wall:spruce_fence:true:false:true:false", B: "full:oak_planks", C: "wall:spruce_fence:true:true:true:false", D: "stair:oak:back:bottom", E: "stair:spruce:right:bottom", F: "stair:spruce:left:top", G: "stair:oak:right:top", H: "stair:oak:left:bottom", I: "slab:oak:bottom", J: "wall:spruce_fence:true:true:false:false", K: "stair:oak:right:bottom", L: "wall:spruce_fence:true:false:false:false", M: "stair:oak:corner-right-back:top", N: "stair:oak:back:top", O: "stair:oak:left:top", P: "full:spruce_planks", Q: "full:oak_log", R: "room:oak_planks" };
+const WRECK_PIECE = { rows: ["ABBCDDD...................EF", "GBBBBBBHI..............ACJF.", ".GBBBRBBBH........KBBBBBHL..", ".GGBMNNBBBCCJ.ACCBBOBNBBO...", ".GBBBBBNNNNNNNNNNNNBNNNOF..."],
+  depth: ["3211000...................44", "321100004..............3334.", ".211000000........00112333..", ".311000000000.00000011233...", ".421111000000000000112234..."],
+  behind: ["............................", "B......H................EP..", ".B.......H........K.....PF..", ".BB.B......Q....Q..B....P...", ".......................P...."],
+  behindDepth: ["............................", "4......4................44..", ".3.......8........8.....44..", ".42.1......4....4..1....4...", ".......................4...."] };
+const beachedWreck = pieceProp(WRECK_PIECE, WRECK_BLOCKS, [], undefined, { rooms: false });
+// An ocean shipwreck upside down on the sea floor, as only ocean ones lie (3 in 10 of them): the same ship (shipwreck/upsidedown_full.nbt,
+// its first palette), whole, its keel up and its deck and rails under it, its stern on the left. Generated the same way
+// (tools/village-pieces/shipwreck.py <java data> upsidedown_full 0 OCEAN_WRECK): its stern window and two ports along its hull
+// show the cabin's dim inside; where its hull is broken open by the notch in its keel, its far side is drawn as if 3 back (a shallow
+// dent, the user's choice) and the port beside it open to the water.
+const OCEAN_WRECK_BLOCKS = { A: "stair:spruce:right:bottom", B: "full:spruce_planks", C: "stair:spruce:left:bottom", D: "stair:oak:back:bottom", E: "stair:oak:right:bottom", F: "stair:oak:corner-right-back:bottom", G: "stair:oak:front:bottom", H: "stair:oak:back:top", I: "full:oak_planks", J: "stair:oak:left:bottom", K: "wall:spruce_fence:true:true:true:false", L: "wall:spruce_fence:true:true:false:false", M: "wall:spruce_fence:true:false:true:false", N: "stair:oak:left:top", O: "stair:oak:right:top", P: "wall:spruce_fence:true:false:false:false", Q: "stair:spruce:right:top", R: "full:oak_log", S: "slab:oak:bottom", T: "room:oak_planks" };
+const OCEAN_WRECK_PIECE = { rows: ["......AB........BBBC........", "...ADDDDDDDD...DDDDDBC......", "...EFDDDDDDDD.GHDDDDDBC.....", "..EEIDDIITIITII.IIIDDDDC....", ".EEDDIIDDDDDDDDDDDDIDDDJC...", ".EEIFDDIIIKKL.MKKIIJIDIIB...", ".EIIITIIIN........OIIIIIJP..", "EIIIIIIN...............MKLC.", "MIIKHHH...................QC"],
+  depth: ["......44........4444........", "...433322222...2222344......", "...3222111111.331112344.....", "..3221111011013.11112334....", ".421111000000000000112234...", ".311000000000.00000011234...", ".211000000........00112333..", "32110000...............3334.", "3211000...................44"],
+  behind: ["............................", "............................", "...BI.......................", "..EI........................", "..I....................B....", ".II.I......R....R..I........", ".I.......N........O.....BC..", "I......S................QB..", "............................"],
+  behindDepth: ["............................", "............................", "...43.......................", "..53........................", "..3....................4....", ".42.1......4....4..1........", ".3.......8........8.....44..", "4......3................44..", "............................"] };
+const oceanWreck = pieceProp(OCEAN_WRECK_PIECE, OCEAN_WRECK_BLOCKS, [], undefined, { rooms: false });
 // flows: it runs down (see drawLava).
 const lavafall = prop(Array(20).fill("L"), { L: blockTex("lava", null, { flows: true }) });
 const monument = prop([
@@ -1299,6 +1329,14 @@ const BACKDROPS = {
       [prop(["P"], { P: SEA_PICKLE }), -3], [plant("seagrass"), 4], [reef("yellow", "pink", [".q", "fB"]), 6], [tallSeagrass, 9], [bulbKelp(7), 11], [kelp(10), 12],
       [reef("blue", "red", ["p.g.", "AABq", "AABB"]), 14], [bulbKelp(13), 18], [kelp(9), 19], [reef("red", "pink", ["fq", "AB"]), 21], [kelp(11), 24]],
   }),
+  // An ocean shipwreck (the Structures tab's), seen from underwater as the ocean is: the ship upside down on the sand, seagrass under its
+  // deck, kelp and seagrass past its bow; sand hills beyond, sunlight slanting down from the surface, bubbles.
+  shipwreck_ocean: () => ({
+    mist: { far: 0.62, near: 0.16 },
+    water: { sun: true },
+    hills: { top: blockTex("sand"), fill: blockTex("sand"), base: 2, rise: 4 },
+    near: [[oceanWreck, -16], [plant("seagrass"), -5], [tallSeagrass, -2], [kelp(10), 12.5], [plant("seagrass"), 13.5], [bulbKelp(8), 14.5]],
+  }),
   // An end city, the shulker's (and the Structures tab's End City), on one of the outer islands as the game builds them: the
   // city's base floor close by, its tower rising out of sight; chorus trees on the flat end stone beyond; further off on
   // the left, more of the city, a tower with a bridge out to the end ship hanging in the void; under the End's sky.
@@ -1402,6 +1440,13 @@ const BACKDROPS = {
       trees: [[oakTree(t), 0.72]],
       landmarks: [[outpostLogs, 0.4], [outpostTent, 0.53], [outpostCage, 0.65]] },
     near: [[outpostTower, -18.5], [outpostTargets, 9.5]],
+  }),
+  // A beached shipwreck (the Structures tab's): its hull run aground, half buried in the sand of a beach, its stern on the left; beyond,
+  // the sea to the horizon.
+  shipwreck_beached: () => ({
+    mist: { far: 0.3, near: 0.04 },
+    hills: { top: blockTex("sand"), fill: blockTex("sand"), base: 5, rise: 0, liquid: [5, blockTex("water", "#3f76e4"), [], true] },
+    near: [[beachedWreck, -16]],
   }),
   // A desert village's middle (the Structures tab's, and the desert villager's), as Java builds it: its well under four cut sandstone pillars and a slab roof,
   // torches on top and its bell on the floor beside it (meeting point 2); close by on the left a house (medium house 1) seen from
@@ -1921,10 +1966,11 @@ function drawHills(ctx, hills, width, horizon, size, snowy, seed) {
       return band(k);
     };
     // liquid: [level, block, under]: columns no higher than level have that on top (the nether's lava sea); under,
-    // [block, how often]: that block now and then in the bed right under it (magma under the lava).
+    // [block, how often]: that block now and then in the bed right under it (magma under the lava); deep: the liquid all the way down
+    // (the beach's sea, a band of water to the horizon).
     if (hills.liquid && h <= hills.liquid[0]) {
-      const [, , [bed, often] = []] = hills.liquid, onBed = (Math.abs(Math.sin(c * 91.7 + 3.1) * 43758.5453) % 1) < (often || 0);
-      for (let k = 0; k < h - 1; k++) drawBlock(ctx, onBed && k === h - 2 ? bed : fill(k), c * size, horizon - (k + 1) * size, size);
+      const [, , [bed, often] = [], deep] = hills.liquid, onBed = (Math.abs(Math.sin(c * 91.7 + 3.1) * 43758.5453) % 1) < (often || 0);
+      for (let k = 0; k < h - 1; k++) drawBlock(ctx, deep ? hills.liquid[1] : onBed && k === h - 2 ? bed : fill(k), c * size, horizon - (k + 1) * size, size);
       drawBlock(ctx, hills.liquid[1], c * size, horizon - h * size, size);
       continue;
     }
