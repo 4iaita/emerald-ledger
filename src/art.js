@@ -38,6 +38,7 @@ const BIOME_TINTS = {
   jungle: { foliage: "#30bb0b", grass: "#59c93c" },
   jungle_pyramid: { foliage: "#30bb0b", grass: "#59c93c" },
   swamp: { foliage: "#6a7039", grass: "#6a7039", water: "#617b64" },
+  swamp_hut: { foliage: "#6a7039", grass: "#6a7039", water: "#617b64" },
   // The wolf variants' wild biomes on the Mobs tab.
   badlands: { foliage: "#9e814d", grass: "#90814d" },
   // The goat's jagged peaks.

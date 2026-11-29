@@ -10,6 +10,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --trail-ruins [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --desert-pyramid [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --jungle-pyramid [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --swamp-hut [how many] [bedrock-samples]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -61,6 +62,10 @@ src/structure-loot.js, also the chance a pyramid has each find, in both editions
 --jungle-pyramid builds that many jungle pyramids (2000) as Java's JungleTemplePiece does (from memory of that code: see its
 section), and counts its chests, dispensers, its traps' and puzzle's blocks, its cobblestone and mossy cobblestone and every block; given
 src/structure-loot.js, also the chance a temple has each find, in both editions' tables.
+
+--swamp-hut builds that many swamp huts (2000) as Java's SwampHutPiece does (from memory of that code: see its section), and
+counts its blocks, the witch and the black cat placed with it and its stilts; given bedrock-samples, also the witch's and the cat's
+drops in both editions, from their loot tables.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -2616,10 +2621,21 @@ def mo_drops(path, java, root):
                     for name, d in table(json.loads(sub.read_text())).items():
                         for n, q in d.items():
                             got[name][n] += share * q
+            # A pool rolls r times (a whole number, or uniform between min and max): what one roll gives is added up r times. The
+            # items of one roll are taken apart, which is exact for one item and near enough for several (rolls of one pool pick
+            # one entry each, so two items' counts aren't independent; each item's own is right).
+            r = pool.get("rolls", 1)
+            rolls = {int(r): 1.0} if isinstance(r, (int, float)) else {k: 1 / (int(r["max"]) - int(r["min"]) + 1) for k in range(int(r["min"]), int(r["max"]) + 1)}
             for name, d in got.items():
                 d = dict(d)
                 d[0] = d.get(0, 0) + 1 - sum(d.values())
-                items[name] = conv(items.get(name, {0: 1.0}), d)
+                total, power = defaultdict(float), {0: 1.0}
+                for k in range(max(rolls) + 1):
+                    if k in rolls:
+                        for c, q in power.items():
+                            total[c] += rolls[k] * q
+                    power = conv(power, d)
+                items[name] = conv(items.get(name, {0: 1.0}), dict(total))
         return items
 
     return table(t), conv
@@ -3640,6 +3656,99 @@ def jungle_pyramid_counts(data, n, seed=1, loot=None):
                 print(f"  {i} {k}: {by}; a temple {p:.1%}")
 
 
+# ---------- The swamp hut: Java's SwampHutPiece ----------
+# Built by code, no templates; its data are only the structure (worldgen/structure/swamp_hut: type swamp_hut, spawn_overrides: every
+# monster in the piece's box a witch, every creature a cat), its set (swamp_huts: spacing 32, separation 8, a set of its own) and its
+# biome tag (has_structure/swamp_hut: swamp). How it builds one, from memory of SwampHutPiece (not in the data, so not checked against
+# them; the Minecraft Wiki's Swamp Hut page agrees on what it tells: the blocks in its infobox, the potted red mushroom, the witch and
+# the black cat, oak log stilts down to the ground):
+#   - one piece, 7 wide, 7 high, 9 deep, facing one of the 4 ways; put at the average height of the ground under it
+#     (updateAverageGroundHeight, offset 0, MOTION_BLOCKING_NO_LEAVES: water counts as ground), so its y 0 is the first air over the
+#     water or land's mean;
+#   - a spruce plank floor (y 1) with a porch 3 wide in front (z 0), walls 2 high (y 2 and 3) with its doorway in the front wall (x 4)
+#     and windows: a fence in the front wall's and the back wall's, an open one in each side wall, the left one's sill a potted red
+#     mushroom; a flat spruce plank roof (y 4) edged all round with spruce stairs; oak logs at its 4 corners (y 0 to 3), and an oak fence
+#     post at each of the porch's front corners; inside, a crafting table and a cauldron (empty) against the back wall;
+#   - each corner log filled down from y -1 to the ground (fillColumnDown: through air and water), so the stilts are as long as the
+#     ground is low;
+#   - a witch at (2, 2, 5), persistent, and a cat (spawnCat: a black one, persistent) at the same place, placed once.
+# Bedrock's hut is built by code that isn't in its files: shown as Java's (the wiki gives no difference in its layout).
+def swamp_hut():
+    """One swamp hut as SwampHutPiece builds it -> {(x, y, z): block} (its stilts only to y 0) and the mobs placed with it."""
+    g = {}
+
+    def box(x0, y0, z0, x1, y1, z1, b):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    g[(x, y, z)] = b
+
+    P, L, F = "spruce_planks", "oak_log", "oak_fence"
+    box(1, 1, 1, 5, 1, 7, P); box(1, 4, 2, 5, 4, 7, P); box(2, 1, 0, 4, 1, 0, P)
+    box(2, 2, 2, 3, 3, 2, P); box(1, 2, 3, 1, 3, 6, P); box(5, 2, 3, 5, 3, 6, P); box(2, 2, 7, 4, 3, 7, P)
+    for x, z in ((1, 2), (5, 2), (1, 7), (5, 7)):
+        box(x, 0, z, x, 3, z, L)
+    g[(2, 3, 2)] = F; g[(3, 3, 7)] = F
+    for p in ((1, 3, 4), (5, 3, 4), (5, 3, 5)):
+        g[p] = "air"
+    g[(1, 3, 5)] = "potted_red_mushroom"
+    g[(3, 2, 6)] = "crafting_table"; g[(4, 2, 6)] = "cauldron"
+    g[(1, 2, 1)] = F; g[(5, 2, 1)] = F
+    ST = "spruce_stairs"
+    box(0, 4, 1, 6, 4, 1, ST); box(0, 4, 2, 0, 4, 7, ST); box(6, 4, 2, 6, 4, 7, ST); box(0, 4, 8, 6, 4, 8, ST)
+    mobs = [("witch", (2, 2, 5)), ("cat", (2, 2, 5))]
+    return g, mobs
+
+
+SH_STILTS = [(1, 2), (5, 2), (1, 7), (5, 7)]
+
+
+def swamp_hut_counts(data, n, bedrock=None, seed=1):
+    st = json.loads((data.base / "worldgen" / "structure" / "swamp_hut.json").read_text())
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "swamp_huts.json").read_text())
+    tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / "swamp_hut.json").read_text())["values"]
+    print(f"=== swamp_hut.json: {st['type']}, step {st['step']}")
+    for cat, o in st["spawn_overrides"].items():
+        print(f"    spawn_overrides {cat} ({o['bounding_box']}): " + ", ".join(f"{s['type']} x{s['count']} w{s['weight']}" for s in o["spawns"]))
+    pl = sset["placement"]
+    print(f"=== structure set: spacing {pl['spacing']}, separation {pl['separation']}, salt {pl['salt']}; its structures: "
+          + ", ".join(s["structure"] for s in sset["structures"]))
+    print("=== biomes: " + ", ".join(v.replace("minecraft:", "") for v in tag))
+    for t in ("cats_spawn_in", "cats_spawn_as_black", "on_swamp_hut_maps"):
+        print(f"=== tag worldgen/structure/{t}: " + ", ".join(json.loads((data.base / "tags" / "worldgen" / "structure" / f"{t}.json").read_text())["values"]))
+    # Every hut is the same but for the way it faces (its stilts' length is the ground's, not the hut's): built n times, turned.
+    rng, runs = random.Random(seed), []
+    for _ in range(n):
+        g, mobs = swamp_hut()
+        turn = rng.randrange(4)
+        t = Counter()
+        for (x, y, z), b in g.items():
+            if b != "air":
+                t[("block", b)] += 1
+        for m, _ in mobs:
+            t[("mob", m)] += 1
+        t[("faces", "NESW"[turn])] += 1
+        runs.append(t)
+    print_runs("swamp hut", runs)
+    g, mobs = swamp_hut()
+    solid = [p for p, b in g.items() if b != "air"]
+    print(f"\n=== its blocks span x {min(p[0] for p in solid)}–{max(p[0] for p in solid)}, y {min(p[1] for p in solid)}–{max(p[1] for p in solid)}, "
+          f"z {min(p[2] for p in solid)}–{max(p[2] for p in solid)}; the floor y 1 (its y 0 the first air over the ground's mean), the roof y 4")
+    print(f"=== stilts: {len(SH_STILTS)} corner logs filled down from y -1: each block the ground lies under y 0 adds {len(SH_STILTS)} oak logs "
+          "(over water 1 deep: the water's own block, so 4 more)")
+    print("=== the witch and the cat stand at " + ", ".join(f"{m} {p}" for m, p in mobs) + "; the piece's box (the spawn overrides') is 7x7x9, y 0 to 6")
+    if bedrock:
+        jbase = data.base
+        bbase = pathlib.Path(bedrock) / "behavior_pack"
+        for mob in ("witch", "cat"):
+            for ed, path, root in (("java", jbase / "loot_table" / "entities" / f"{mob}.json", jbase), ("bedrock", bbase / "loot_tables" / "entities" / f"{mob}.json", bbase)):
+                items, conv = mo_drops(path, ed == "java", root)
+                print(f"\n=== {mob}, {ed}: one kill by a player, without Looting [id, least–most, chance of any, mean]")
+                for name, d in sorted(items.items(), key=lambda kv: -(1 - kv[1].get(0, 0))):
+                    some = [k for k, q in d.items() if q > 1e-12 and k]
+                    print(f"  {name}: {min(some)}–{max(some)}, {1 - d.get(0, 0):.4f}, mean {sum(k * q for k, q in d.items()):.3f}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -3684,6 +3793,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--jungle-pyramid":
         jungle_pyramid_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--swamp-hut":
+        swamp_hut_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, bedrock=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

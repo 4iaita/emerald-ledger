@@ -559,7 +559,7 @@ a.mc-btn { text-decoration: none; }
 .stage[data-biome="taiga"], .stage[data-biome="village_taiga"], .stage[data-biome="trail_ruins"] { --sky: #6c90c6; --haze: #c8d8e6; }
 .stage[data-biome="shipwreck_beached"] { --sky: #78a7ff; --haze: #cfe2f3; }
 .stage[data-biome="jungle"], .stage[data-biome="jungle_pyramid"] { --sky: #5c9ce2; --haze: #c4e6c6; }
-.stage[data-biome="swamp"] { --sky: #5f7d97; --haze: #b1bd9f; }
+.stage[data-biome="swamp_hut"] { --sky: #5f7d97; --haze: #b1bd9f; }
 /* Flat blocky clouds on the armor stands' stage (a backdrop's are drawn with what moves in it: drawClouds), and the ground: the
    biome's top texture, darker toward the front. */
 .prop-stage::before {
@@ -770,8 +770,8 @@ a.mc-btn { text-decoration: none; }
 .stage[data-biome="plains_night"] { --sky: #0b1430; --haze: #33467a; }
 /* The other biomes' nights: the swamp's murky, the desert's a little warmer at the horizon, the snowy village's bright
    snow. */
-.stage[data-biome="swamp_night"] { --sky: #0b1622; --haze: #2d3e45; }
-.stage[data-biome="swamp_night"]::after { filter: brightness(.55) saturate(.8); }
+.stage[data-biome="swamp_hut_night"] { --sky: #0b1622; --haze: #2d3e45; }
+.stage[data-biome="swamp_hut_night"]::after { filter: brightness(.55) saturate(.8); }
 .stage[data-biome="desert_night"] { --sky: #0d1532; --haze: #4a4f78; }
 .stage[data-biome="desert_night"]::after { filter: brightness(.6) saturate(.75); }
 .stage[data-biome="snowy_night"] { --sky: #101a3c; --haze: #4c5d92; }
@@ -2212,6 +2212,7 @@ const BIOME_TINTS = {
   jungle: { foliage: "#30bb0b", grass: "#59c93c" },
   jungle_pyramid: { foliage: "#30bb0b", grass: "#59c93c" },
   swamp: { foliage: "#6a7039", grass: "#6a7039", water: "#617b64" },
+  swamp_hut: { foliage: "#6a7039", grass: "#6a7039", water: "#617b64" },
   // The wolf variants' wild biomes on the Mobs tab.
   badlands: { foliage: "#9e814d", grass: "#90814d" },
   // The goat's jagged peaks.
@@ -5467,7 +5468,7 @@ const groundArt = night => {
   // Only villages are BIOMES; the Mobs tab's cave, trial chamber, stronghold, deep dark, nether, End, the sea's structures, lush pool and flooded caves, the tadpole's swamp water, the wolves' wild
   // badlands, the mooshroom's mushroom fields and the goat's peaks have floors of their own.
   const name = (BIOMES.find(b => b.k === biome) || { ground: { village_plains: "grass_top", peaks: "snow",
-    mushroom_fields: "mycelium_top", badlands: "red_sand", mineshaft: "stone", mansion: "planks_dark_oak", trial_chamber: "tuff_bricks", stronghold: "stone_bricks", deep_dark: "deepslate_tiles", plains: "grass_top", cherry_grove: "grass_top", pale_garden: "pale_moss_block", dappled_forest: "grass_top", sulfur_caves: "sulfur", nether: "netherrack", nether_fortress: "nether_brick", bastion_remnant: "blackstone", end: "end_stone", pillager_outpost: "grass_top", village_desert: "sand", desert_pyramid: "sand", jungle_pyramid: "grass_top", village_savanna: "grass_top", village_taiga: "grass_top", village_snowy: "snow", shipwreck_beached: "sand", shipwreck_ocean: "sand", ocean_ruin_warm: "sand", ocean_ruin_cold: "gravel", ocean_monument: "sand", end_city: "end_stone", end_island: "end_stone", lush_pool: "clay", flooded_cave: "gravel", swamp_water: "mud" }[biome] || "stone" }).ground, tex = art(name);
+    mushroom_fields: "mycelium_top", badlands: "red_sand", mineshaft: "stone", mansion: "planks_dark_oak", trial_chamber: "tuff_bricks", stronghold: "stone_bricks", deep_dark: "deepslate_tiles", plains: "grass_top", cherry_grove: "grass_top", pale_garden: "pale_moss_block", dappled_forest: "grass_top", sulfur_caves: "sulfur", nether: "netherrack", nether_fortress: "nether_brick", bastion_remnant: "blackstone", end: "end_stone", pillager_outpost: "grass_top", village_desert: "sand", desert_pyramid: "sand", jungle_pyramid: "grass_top", swamp_hut: "grass_top", village_savanna: "grass_top", village_taiga: "grass_top", village_snowy: "snow", shipwreck_beached: "sand", shipwreck_ocean: "sand", ocean_ruin_warm: "sand", ocean_ruin_cold: "gravel", ocean_monument: "sand", end_city: "end_stone", end_island: "end_stone", lush_pool: "clay", flooded_cave: "gravel", swamp_water: "mud" }[biome] || "stone" }).ground, tex = art(name);
   if (!tex) return icon(`biome:${biome}`);
   return paint(16, name === "grass_top" ? multiplied(tex, BIOME_TINTS[biome].grass) : tex);
 };
@@ -8136,8 +8137,10 @@ const BACKDROPS = {
   // The swamp, the witch's and the black cat's, as the game builds it: flat and low, its ground a block high with pools of
   // gray-green water and lily pads in it; the witch's hut on its stilts in one, sugar cane on the shore beside it; a swamp
   // oak hung with vines and a small one; blue orchids (only swamps grow them), mushrooms and a
-  // firefly bush.
-  swamp: t => ({
+  // firefly bush. Named swamp_hut (2026-11-29, the user's wish): the Structures tab's Swamp Hut's too; its seed is the one it had as
+  // swamp (its place in BIOMES + 1), so its hills stay as they were.
+  swamp_hut: t => ({
+    seed: 7,
     moves: ["water"],
     leaves: 5, leavesLand: 1,
     hills: { top: grassyTop(t), fill: blockTex("dirt"), base: 2, rise: 0 },
@@ -8516,7 +8519,7 @@ function drawNight(ctx, { shade, moon = 0.75, stars = true }, width, horizon, si
 // blue under stars and the moon (the swamp's a murkier green-gray).
 const NIGHTS = {
   default: { night: { shade: "rgba(12, 20, 48, .45)", moon: 0.78 } },
-  swamp: { night: { shade: "rgba(10, 22, 30, .5)", moon: 0.7 } },
+  swamp_hut: { night: { shade: "rgba(10, 22, 30, .5)", moon: 0.7 } },
   snowy: { night: { shade: "rgba(14, 24, 60, .38)", moon: 0.74 } },
 };
 
@@ -8677,7 +8680,7 @@ function backdropView(canvas) {
     const dpr = Math.max(1, Math.min(3, Math.round(window.devicePixelRatio || 1)));
     canvas.width = w * dpr;
     canvas.height = h * dpr;
-    // A biome's night (swamp_night): its own scene if it has one (the plains', its windows lit), else the biome's under NIGHTS.
+    // A biome's night (swamp_hut_night): its own scene if it has one (the plains', its windows lit), else the biome's under NIGHTS.
     const base = biome.replace(/_night$/, ""), t = BIOME_TINTS[base];
     const scene = BACKDROPS[biome] ? BACKDROPS[biome](t) : { ...BACKDROPS[base](t), ...(base === biome ? {} : NIGHTS[base] || NIGHTS.default) };
     const snowy = base === "snowy" || Boolean(scene.snowy), mist = scene.mist || HAZE;
@@ -11809,7 +11812,7 @@ async function playerBust(who, size) {
 // (egg_<k> in art/); bedrockName where Bedrock calls it something else; dim, the dimension it lives in (nether or end; overworld if not
 // given); behavior, how it treats the player as the Minecraft Wiki classes it (neutral or aggressive, the wiki's hostile and
 // boss mobs; passive if not given); biome, the village biome its stage shows
-// (a BIOMES key, village, mushroom_fields, cave, mineshaft, mansion, trial_chamber, stronghold, deep_dark, nether, nether_fortress, bastion_remnant, end, end_city, pillager_outpost, end_island, ocean, lush_pool, flooded_cave or swamp_water, or one of plains, swamp, desert, snowy and ocean at night, with _night after it; plains if not given); glowing, its glow on all the time, for a mob that lights
+// (a BIOMES key but swamp, swamp_hut, village, mushroom_fields, cave, mineshaft, mansion, trial_chamber, stronghold, deep_dark, nether, nether_fortress, bastion_remnant, end, end_city, pillager_outpost, end_island, ocean, lush_pool, flooded_cave or swamp_water, or one of plains, swamp_hut, desert, snowy and ocean at night, with _night after it; plains if not given); glowing, its glow on all the time, for a mob that lights
 // itself; swim, floated in the middle of the water; zoom, drawn that many times the size that fits the stage, to scale
 // with a bigger mob; stand, bone poses for the stage where the pack's resting pose hides something
 // (bone -> { p: position, r: rotation }, as a look's pose).
@@ -11973,7 +11976,7 @@ const MOB_VARIANTS = {
     { k: "ragdoll", n: "Ragdoll", where: "Villages" },
     { k: "tabby", n: "Tabby", where: "Villages" },
     { k: "jellie", n: "Jellie", where: "Villages" },
-    { k: "black", n: "Black", where: "Swamp huts", biome: "swamp" },
+    { k: "black", n: "Black", where: "Swamp huts", biome: "swamp_hut" },
   ].map((v, i) => (i ? { ...v, skins: catSkins(v.k) } : v)),
   // The bee's moods (the pack's skins for q.is_angry): an angry bee's eyes turn red. Its nectar is a row of its own
   // (MOB_ROWS).
@@ -12002,7 +12005,7 @@ const MOB_VARIANTS = {
   // and the Halloween imp's too: the game makes a frog the kind for the biome its tadpole grew up in. Frogs spawn in
   // swamps (temperate) and mangrove swamps (warm); cold ones only come from tadpoles grown in cold biomes.
   frog: [
-    { k: "temperate", n: "Temperate", where: "Swamps", biome: "swamp" },
+    { k: "temperate", n: "Temperate", where: "Swamps", biome: "swamp_hut" },
     { k: "cold", n: "Cold", where: "Grown from tadpoles in cold biomes", biome: "snowy" },
     { k: "warm", n: "Warm", where: "Mangrove swamps", biome: "jungle" },
   ].map((v, i) => (i ? { ...v, skins: Object.fromEntries(["", "_baby", "_baby_imp", "_halloween"].map(s => [`new_frog${s}_1`, `new_frog_${v.k}${s}_1`])) } : v)),
@@ -12115,7 +12118,7 @@ const MOB_ROWS = {
       { k: "jungle", n: "Jungle", say: "from the jungle", where: "Born in a jungle", biome: "jungle", skins: villagerBiome("jungle") },
       { k: "savanna", n: "Savanna", say: "from the savanna", where: "Savanna villages", biome: "village_savanna", skins: { ...VILLAGER_DARK, ...villagerBiome("savanna") } },
       { k: "snow", n: "Snow", say: "from a snowy village", where: "Snowy villages (with the pack’s biome looks on, they’re Snowy)", biome: "village_snowy", skins: { ...VILLAGER_PALE, ...villagerBiome("snow") } },
-      { k: "swamp", n: "Swamp", say: "from the swamp", where: "Born in a swamp", biome: "swamp", skins: villagerBiome("swamp") },
+      { k: "swamp", n: "Swamp", say: "from the swamp", where: "Born in a swamp", biome: "swamp_hut", skins: villagerBiome("swamp") },
       { k: "taiga", n: "Taiga", say: "from the taiga", where: "Taiga villages", biome: "village_taiga", skins: { ...VILLAGER_PALE, ...villagerBiome("taiga") } },
     ] },
   ],
@@ -12234,7 +12237,7 @@ const mobBehavior = m => m.behavior || "passive";
 const MOBS = [
   { k: "armadillo", n: "Armadillo", biome: "savanna", stand: { body: { p: [0, 1, 0] } } }, { k: "bat", n: "Bat", biome: "cave", stand: lift(15) }, { k: "bee", n: "Bee", behavior: "neutral", stand: { body: { p: [0, 18, 0] } } },
   { k: "camel", n: "Camel", biome: "desert" }, { k: "cat", n: "Cat" }, { k: "chicken", n: "Chicken" },
-  { k: "cow", n: "Cow" }, { k: "donkey", n: "Donkey" }, { k: "fox", n: "Fox", behavior: "neutral", biome: "taiga" }, { k: "frog", n: "Frog", biome: "swamp" },
+  { k: "cow", n: "Cow" }, { k: "donkey", n: "Donkey" }, { k: "fox", n: "Fox", behavior: "neutral", biome: "taiga" }, { k: "frog", n: "Frog", biome: "swamp_hut" },
   { k: "goat", n: "Goat", behavior: "neutral", biome: "peaks" }, { k: "horse", n: "Horse" }, { k: "llama", n: "Llama", behavior: "neutral", biome: "savanna" },
   { k: "mooshroom", n: "Mooshroom", biome: "mushroom_fields" }, { k: "mule", n: "Mule" }, { k: "ocelot", n: "Ocelot", biome: "jungle" },
   { k: "panda", n: "Panda", behavior: "neutral", biome: "jungle", zoom: PANDA_ROOM }, { k: "parrot", n: "Parrot", biome: "jungle" }, { k: "pig", n: "Pig" },
@@ -12246,7 +12249,7 @@ const MOBS = [
   { k: "allay", n: "Allay", stand: lift(10) }, { k: "copper_golem", n: "Copper Golem" }, { k: "iron_golem", n: "Iron Golem", behavior: "neutral", biome: "village_plains" },
   { k: "snow_golem", n: "Snow Golem", biome: "snowy" }, { k: "villager", n: "Villager", biome: "village_plains" },
   { k: "wandering_trader", n: "Wandering Trader" },
-  { k: "bogged", n: "Bogged", behavior: "aggressive", biome: "swamp_night" }, { k: "breeze", n: "Breeze", behavior: "aggressive", biome: "trial_chamber" }, { k: "camel_husk", n: "Camel Husk", biome: "desert_night" },
+  { k: "bogged", n: "Bogged", behavior: "aggressive", biome: "swamp_hut_night" }, { k: "breeze", n: "Breeze", behavior: "aggressive", biome: "trial_chamber" }, { k: "camel_husk", n: "Camel Husk", biome: "desert_night" },
   { k: "cave_spider", n: "Cave Spider", behavior: "neutral", biome: "mineshaft" }, { k: "creaking", n: "Creaking", behavior: "aggressive", biome: "pale_garden_night" }, { k: "creeper", n: "Creeper", behavior: "aggressive", biome: "cave", zoom: CREEPER_ROOM },
   { k: "drowned", n: "Drowned", behavior: "neutral", biome: "ocean_ruin_cold", stand: lift(0.3) }, { k: "elder_guardian", n: "Elder Guardian", behavior: "aggressive", biome: "ocean_monument", swim: true, zoom: ELDER_ZOOM },
   { k: "evoker", n: "Evoker", behavior: "aggressive", biome: "mansion" }, { k: "guardian", n: "Guardian", behavior: "aggressive", biome: "ocean_monument", swim: true, zoom: GUARDIAN_ZOOM },
@@ -12254,7 +12257,7 @@ const MOBS = [
   { k: "pillager", n: "Pillager", behavior: "aggressive", biome: "pillager_outpost" }, { k: "ravager", n: "Ravager", behavior: "aggressive", biome: "village_plains" },
   { k: "silverfish", n: "Silverfish", behavior: "aggressive", biome: "stronghold" }, { k: "skeleton", n: "Skeleton", behavior: "aggressive", biome: "cave" },
   { k: "skeleton_horse", n: "Skeleton Horse", biome: "plains_night" }, { k: "slime", n: "Slime", behavior: "aggressive", biome: "cave", zoom: 1.8 }, { k: "sulfur_cube", n: "Sulfur Cube", biome: "sulfur_caves", zoom: 0.8 }, { k: "spider", n: "Spider", behavior: "neutral", biome: "cave", stand: lift(1.7) },
-  { k: "stray", n: "Stray", behavior: "aggressive", biome: "snowy_night" }, { k: "vex", n: "Vex", behavior: "aggressive", biome: "mansion", stand: { root: { p: [0, 10, 0] } } }, { k: "vindicator", n: "Vindicator", behavior: "aggressive", biome: "mansion" }, { k: "warden", n: "Warden", behavior: "aggressive", biome: "deep_dark" }, { k: "witch", n: "Witch", behavior: "aggressive", biome: "swamp_night" },
+  { k: "stray", n: "Stray", behavior: "aggressive", biome: "snowy_night" }, { k: "vex", n: "Vex", behavior: "aggressive", biome: "mansion", stand: { root: { p: [0, 10, 0] } } }, { k: "vindicator", n: "Vindicator", behavior: "aggressive", biome: "mansion" }, { k: "warden", n: "Warden", behavior: "aggressive", biome: "deep_dark" }, { k: "witch", n: "Witch", behavior: "aggressive", biome: "swamp_hut_night" },
   { k: "zombie", n: "Zombie", behavior: "aggressive", biome: "cave" }, { k: "zombie_horse", n: "Zombie Horse", biome: "plains_night" },
   { k: "zombie_nautilus", n: "Zombie Nautilus", behavior: "neutral", biome: "ocean_ruin_cold", stand: TURNED_ROUND, swim: true, zoom: NAUTILUS_ZOOM }, { k: "zombie_villager", n: "Zombie Villager", behavior: "aggressive", biome: "plains_night" },
   { k: "blaze", n: "Blaze", behavior: "aggressive", dim: "nether", biome: "nether_fortress", stand: { root: { p: [0, 8, 0] } } }, { k: "ghast", n: "Ghast", behavior: "aggressive", dim: "nether", biome: "nether", stand: { root: { p: [0, 15, 0] } } }, { k: "happy_ghast", n: "Happy Ghast", stand: { root: { p: [0, 64, 0] } }, zoom: HAPPY_GHAST_ZOOM }, { k: "hoglin", n: "Hoglin", behavior: "aggressive", dim: "nether", biome: "nether" },
@@ -13920,9 +13923,11 @@ function renderVillagers() {
   villagerView.show(biome.k, v.k, v.site);
   $("villager-art").setAttribute("aria-label", `${name} from ${article(biome.n)} ${biome.n.toLowerCase()} village, next to its ${v.site}. Drag or use the arrow keys to turn them.`);
   const stage = $("villager-stage");
-  stage.dataset.biome = biome.k;
-  stage.style.setProperty("--ground", `url('${groundArt(biome.k)}')`);
-  backdrop.show(biome.k);
+  // The swamp villager's stage is the swamp's scene, swamp_hut (the Swamp Hut's too).
+  const scene = biome.k === "swamp" ? "swamp_hut" : biome.k;
+  stage.dataset.biome = scene;
+  stage.style.setProperty("--ground", `url('${groundArt(scene)}')`);
+  backdrop.show(scene);
   const site = ICONS[`site:${v.site}`] ? `site:${v.site}` : null;
   $("villager-site").innerHTML = `${site ? `<span class="slot sm">${iconImg(site)}</span>` : ""}
     <span>Job site: <b>${esc(v.site)}</b>. An unemployed villager that claims one becomes ${article(name)} ${esc(name)}.</span>`;
@@ -14186,7 +14191,7 @@ let jebStep = 0;
 
 // The stage: the mob's own biome (its variant's, for one that has them), a name's own biome (biome: the cherry grove for
 // a Cherry look) and a snowy village for snowy names (at night for a mob that stands in a night), by day but for the
-// nights (plains_night, swamp_night...: the phantom's and the undead's), where glowing layers show. A name whose difference is a glow (night: glowing eyes) shows its glowing
+// nights (plains_night, swamp_hut_night...: the phantom's and the undead's), where glowing layers show. A name whose difference is a glow (night: glowing eyes) shows its glowing
 // layers all the same, so they can be seen against the day.
 function showOnStage() {
   const m = mobOf(mobTab.mob), t = currentTag(), variant = variantInfo();
@@ -19109,6 +19114,8 @@ const STRUCTURE_SCENES = {
   desert_pyramid: "desert_pyramid",
   // The jungle pyramid: its front close up, its doorway behind the mob.
   jungle_pyramid: "jungle_pyramid",
+  // The swamp hut: the swamp's scene (named swamp_hut for it), its hut on stilts over a pool.
+  swamp_hut: "swamp_hut",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -19128,7 +19135,7 @@ const ST_BLOCKS = {
  *     ([id, kind, least, most, chance]), for what's placed with the structure and not rolled (the end ship's elytra); note: the line
  *     under its list, if not the chance's; ed: only in that edition (the village's fisher cottage chest, Java's alone).
  *   lootFacts: [label, text] under the containers: what else can be had there (blocks of gold).
- *   mobs: { mob (MOBS' key), how, chance (how many of these structures have it, or how many it has), ed (only in that edition), near
+ *   mobs: { mob (MOBS' key), variant (MOB_VARIANTS' key, picked when it's opened in the Mobs tab), how, chance (how many of these structures have it, or how many it has), ed (only in that edition), near
  *     (it spawns there only as in the biome round it, not because of the structure: listed apart, under its own label) }.
  *   kinds: a structure made as one of several kinds (the bastion's four), each { k, n, icon, say } with its own loot, lootFacts, mobs
  *     and mobFacts where they differ: picked in the Structures section's dropdown, and laid over the structure's own.
@@ -19810,6 +19817,49 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's code (tools/structure-pieces.py --swamp-hut builds 2000 as SwampHutPiece does, from memory of that
+    // code: one piece, no templates, every hut the same but for the way it faces and its stilts' length); the witch's and the cat's drops
+    // from each edition's loot tables (the same in both). It has no container: its Loot is facts. Java's spawn_overrides make every monster
+    // in its box a witch and every animal a cat (black: tags cats_spawn_in and cats_spawn_as_black); Bedrock's from the wiki (one spawn
+    // spot, its cauldron's potions, the witch's 25% potion). Bedrock's hut is built by code that isn't in its files: shown as Java's. Its
+    // map: apprentice cartographers of the jungle, snow and taiga kinds in both (Java's villager_trade/cartographer/2, Bedrock's economy
+    // cartographer_trades mark variants 2, 4 and 6); no chest has one. Its biomes: Java's has_structure/swamp_hut; Bedrock's from the wiki.
+    k: "swamp_hut", n: "Swamp Hut", dim: "overworld", icon: "st:cauldron",
+    say: "A witch’s hut of spruce on oak log stilts in the swamp, with a witch and a black cat in it, a cauldron, a crafting table and a potted red mushroom: no chest, but every monster that spawns in it is a witch: the place for a witch farm.",
+    loot: [],
+    lootFacts: [
+      ["In the hut", both("A crafting table and an empty cauldron against the back wall, and a potted red mushroom on a window sill: break the pot and you get a flower pot and the mushroom.",
+        "A crafting table and a cauldron against the back wall, and a potted red mushroom on a window sill: break the pot and you get a flower pot and the mushroom. The cauldron holds 1 to 3 bottles of one potion: Healing or Poison (1 in 4 each), Swiftness (15%), Slowness, Weakness or Water Breathing (1 in 10 each) or Fire Resistance (1 in 20). Take them with empty bottles.")],
+      ["The witch", both("Killed by a player without Looting, every witch drops 4 to 8 redstone dust (about 6), and 1 to 3 times 0 to 2 of glowstone dust, sugar, a spider eye, a glass bottle, gunpowder or sticks (sticks twice as often): sticks in 33% of kills, each of the others in 18%. If it’s killed drinking a potion, 8.5% of the time that potion too. 5 experience.",
+        "Killed by a player without Looting, every witch drops 4 to 8 redstone dust (about 6), and 1 to 3 times 0 to 2 of glowstone dust, sugar, a spider eye, a glass bottle, gunpowder or sticks (sticks twice as often): sticks in 33% of kills, each of the others in 18%. If it’s killed drinking a potion, 25% of the time that potion too. 5 experience.")],
+      ["The black cat", "0 to 2 string (1 in 3 nothing). Better tamed: feed it raw cod or salmon. A tamed black cat looks the same, and keeps creepers and phantoms away."],
+      ["Its blocks", "84 spruce planks, 26 spruce stairs (the roof’s edge), 16 oak logs (its corners) and 4 more for every block its stilts reach down, 4 oak fences (two windows and the porch’s posts), a crafting table, a cauldron and the potted mushroom."],
+    ],
+    mobs: [
+      { mob: "witch", how: "One, placed in it as it’s made, standing inside. It never despawns. Not on Peaceful.", chance: "1" },
+      { mob: "cat", variant: "black", how: "One black cat, placed with the witch. It never despawns; tame it with raw cod or salmon.", chance: "1" },
+      { mob: "witch", how: both("Every monster that spawns in the hut’s box (7 by 9 blocks and 7 high, from its stilts’ tops to 2 over its roof) is a witch, alone: in the dark (light 0), not on Peaceful. Round it they’re rare, as in most of the Overworld.",
+        "They spawn at one spot inside, 2 blocks in front of the crafting table, alone: in the dark, not on Peaceful. Round it they’re rare, as in most of the Overworld."), chance: "Spawns" },
+      { mob: "cat", variant: "black", how: both("Every animal that spawns in its box is a black cat, on grass (so seldom: the hut’s floor is planks). And where no cat is within 16 blocks, a black cat comes back now and then, as a village’s cats do.",
+        "Every animal that spawns in its box is a black cat, on grass (so seldom: the hut’s floor is planks). And where no cat is within 16 blocks, a black cat comes back now and then, as a village’s cats do."), chance: "Respawns" },
+    ],
+    biomeMobs: { java: ["swamp"], bedrock: ["swamp"] },
+    mobFacts: [
+      ["Its own", "The witch and the black cat placed with it never despawn. Kill the witch and more come: every monster that spawns in the hut is one."],
+      ["The witch", `${MOB_INFO.witch.hp} health. It throws splash potions of Harming, Poison, Slowness and Weakness, and drinks Healing, Fire Resistance, Water Breathing and Swiftness to save itself; it takes 85% less damage from magic. Lightning turns a villager into one.`],
+      ["The share", "For what spawns round it: of the swamp’s spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: "Swamps: not mangrove swamps.",
+      height: "On the surface, at the average height of the ground under it, water counting as ground: so over a pool its stilts stand in the water, a block of air between the water and its floor. It’s 7 by 9 blocks and 5 high, a porch at its front; its 4 oak log stilts are filled down to the ground, however far.",
+      often: "The Overworld is split into regions of 32 by 32 chunks (512 blocks square), each with one try at a swamp hut in its first 24 by 24 chunks, so two are at least 8 chunks apart; the try fails where it isn’t swamp. So in a wide swamp there’s about one every 512 blocks.",
+      find: "A Swamp Hut Map leads to the nearest one: apprentice cartographers of the jungle, snow and taiga kinds can sell one, for 8 emeralds and a compass, up to 12 times before restocking (each offers 2 of the 8 trades of its level). No chest has one. Otherwise look over the swamp for a dark wooden hut on stilts over the water.",
+      danger: "The witch: its splash potions of Poison and Harming hurt from afar, Slowness and Weakness make it worse, and it heals itself; rush it or keep out of its throw. More witches spawn in the hut at night. Round it the swamp’s slimes on moonlit nights, and bogged, the poisonous skeletons.",
+      about: both("A witch farm: every monster that spawns in its box is a witch, so a dark platform over it (the box reaches 2 blocks over the roof) gives a steady supply of redstone, glowstone, sugar, spider eyes, gunpowder and glass bottles. A black cat to tame, and a red mushroom in a pot. 84 spruce planks and 26 spruce stairs to take.",
+        "A witch farm: witches spawn at one spot in it, so they can be collected there and dropped to a killing floor, for redstone, glowstone, sugar, spider eyes, gunpowder and glass bottles. The cauldron’s 1 to 3 potions. A black cat to tame, and a red mushroom in a pot. 84 spruce planks and 26 spruce stairs to take."),
+    },
+  },
+  {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
     // use_expansion_hack, the overgrown tower's 1 in 20 laid over the tower block by block, as if on flat land); the chest's loot from each
     // edition's own table; its only container is that chest (the user's choice: its features and blocks are told in facts, not boxes). Bedrock's layout isn't in its files: it's shown as
@@ -20349,7 +20399,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -20573,7 +20623,9 @@ const stFact = (label, text) => { const t = byEdition(text, stEdition()); return
 const stBoxes = s => (s.loot || []).filter(b => !b.ed || b.ed === stEdition());
 function lootSection(s) {
   const boxes = stBoxes(s);
-  if (!boxes.length) return `${stHead("loot")}<p class="mob-lead">It has no containers of its own.</p>`;
+  const facts = s.lootFacts ? `<dl class="fact-list">${s.lootFacts.map(([l, t]) => stFact(l, t)).join("")}</dl>` : "";
+  // No containers (the swamp hut): what's to be had there is its facts.
+  if (!boxes.length) return `${stHead("loot")}<p class="mob-lead">It has no containers of its own.</p>${facts}`;
   const box = boxes.find(b => b.k === st.box) || boxes[0];
   return `${stHead("loot", plural(boxes.length, "kind of container", "kinds of container"))}
     <div class="try-tags st-boxes" role="group" aria-label="Container">${boxes.map(b => `<button type="button" class="name-chip" data-box="${b.k}" aria-pressed="${b === box}">${iconImg(ST_BLOCKS[b.block])}${esc(b.n)}</button>`).join("")}</div>
@@ -20582,7 +20634,7 @@ function lootSection(s) {
       ${boxList(box)}
       <p class="st-note">${esc(box.note || `The chance is that one ${box.pick ? "reward" : "container"} has at least one; × is how many come together.`)}</p>
     </div>
-    ${s.lootFacts ? `<dl class="fact-list">${s.lootFacts.map(([l, t]) => stFact(l, t)).join("")}</dl>` : ""}`;
+    ${facts}`;
 }
 
 const mobKey = k => (MOBS.some(m => m.k === k) ? k : null);
@@ -20605,7 +20657,7 @@ function biomeRows(s) {
 // Its own rows, then the biome's, then its own near ones (a sunken shipwreck's Java zombie nautilus, after the drowned it carries).
 const stMobs = s => [...(s.mobs || []).filter(r => !r.near), ...biomeRows(s), ...(s.mobs || []).filter(r => r.near)].filter(r => mobKey(r.mob) && (!r.ed || r.ed === stEdition()));
 const stMobName = r => (r.baby ? `Baby ${mobName(mobOf(r.mob))}` : mobName(mobOf(r.mob)));
-const mobRow = r => `<li><button type="button" class="item-row st-mob" data-mob="${r.mob}"${r.baby ? ' data-baby="on"' : ""} title="Open the ${esc(stMobName(r))} in the Mobs tab">
+const mobRow = r => `<li><button type="button" class="item-row st-mob" data-mob="${r.mob}"${r.baby ? ' data-baby="on"' : ""}${r.variant ? ` data-variant="${r.variant}"` : ""} title="Open the ${esc(stMobName(r))} in the Mobs tab">
     ${plainSlot(mobIcon(mobOf(r.mob)), "sm")}<span class="item-name">${esc(stMobName(r))}<span class="sub">${esc(byEdition(r.how, stEdition()))}</span></span>${r.chance ? `<span class="item-chance">${esc(byEdition(r.chance, stEdition()))}</span>` : ""}</button></li>`;
 // Its own mobs (placed with it, from its spawners, or what it makes spawn) first, then those that spawn there only as in the biome round
 // it (near): two groups, each under its label, where it has both.
@@ -21006,6 +21058,8 @@ $("st-result").addEventListener("click", e => {
     showView();
     pickMob(m.dataset.mob, "");
     if (m.dataset.baby) document.querySelector('#age-try button[data-baby="on"]')?.click();
+    // A row's variant (the swamp hut's black cat) is picked as its button would pick it.
+    if (m.dataset.variant) document.querySelector(`#variant-try button[data-variant="${m.dataset.variant}"]`)?.click();
     window.scrollTo(0, 0);
   }
 });

@@ -1905,8 +1905,10 @@ const BACKDROPS = {
   // The swamp, the witch's and the black cat's, as the game builds it: flat and low, its ground a block high with pools of
   // gray-green water and lily pads in it; the witch's hut on its stilts in one, sugar cane on the shore beside it; a swamp
   // oak hung with vines and a small one; blue orchids (only swamps grow them), mushrooms and a
-  // firefly bush.
-  swamp: t => ({
+  // firefly bush. Named swamp_hut (2026-11-29, the user's wish): the Structures tab's Swamp Hut's too; its seed is the one it had as
+  // swamp (its place in BIOMES + 1), so its hills stay as they were.
+  swamp_hut: t => ({
+    seed: 7,
     moves: ["water"],
     leaves: 5, leavesLand: 1,
     hills: { top: grassyTop(t), fill: blockTex("dirt"), base: 2, rise: 0 },
@@ -2285,7 +2287,7 @@ function drawNight(ctx, { shade, moon = 0.75, stars = true }, width, horizon, si
 // blue under stars and the moon (the swamp's a murkier green-gray).
 const NIGHTS = {
   default: { night: { shade: "rgba(12, 20, 48, .45)", moon: 0.78 } },
-  swamp: { night: { shade: "rgba(10, 22, 30, .5)", moon: 0.7 } },
+  swamp_hut: { night: { shade: "rgba(10, 22, 30, .5)", moon: 0.7 } },
   snowy: { night: { shade: "rgba(14, 24, 60, .38)", moon: 0.74 } },
 };
 
@@ -2446,7 +2448,7 @@ function backdropView(canvas) {
     const dpr = Math.max(1, Math.min(3, Math.round(window.devicePixelRatio || 1)));
     canvas.width = w * dpr;
     canvas.height = h * dpr;
-    // A biome's night (swamp_night): its own scene if it has one (the plains', its windows lit), else the biome's under NIGHTS.
+    // A biome's night (swamp_hut_night): its own scene if it has one (the plains', its windows lit), else the biome's under NIGHTS.
     const base = biome.replace(/_night$/, ""), t = BIOME_TINTS[base];
     const scene = BACKDROPS[biome] ? BACKDROPS[biome](t) : { ...BACKDROPS[base](t), ...(base === biome ? {} : NIGHTS[base] || NIGHTS.default) };
     const snowy = base === "snowy" || Boolean(scene.snowy), mist = scene.mist || HAZE;

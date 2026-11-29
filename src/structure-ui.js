@@ -102,7 +102,9 @@ const stFact = (label, text) => { const t = byEdition(text, stEdition()); return
 const stBoxes = s => (s.loot || []).filter(b => !b.ed || b.ed === stEdition());
 function lootSection(s) {
   const boxes = stBoxes(s);
-  if (!boxes.length) return `${stHead("loot")}<p class="mob-lead">It has no containers of its own.</p>`;
+  const facts = s.lootFacts ? `<dl class="fact-list">${s.lootFacts.map(([l, t]) => stFact(l, t)).join("")}</dl>` : "";
+  // No containers (the swamp hut): what's to be had there is its facts.
+  if (!boxes.length) return `${stHead("loot")}<p class="mob-lead">It has no containers of its own.</p>${facts}`;
   const box = boxes.find(b => b.k === st.box) || boxes[0];
   return `${stHead("loot", plural(boxes.length, "kind of container", "kinds of container"))}
     <div class="try-tags st-boxes" role="group" aria-label="Container">${boxes.map(b => `<button type="button" class="name-chip" data-box="${b.k}" aria-pressed="${b === box}">${iconImg(ST_BLOCKS[b.block])}${esc(b.n)}</button>`).join("")}</div>
@@ -111,7 +113,7 @@ function lootSection(s) {
       ${boxList(box)}
       <p class="st-note">${esc(box.note || `The chance is that one ${box.pick ? "reward" : "container"} has at least one; × is how many come together.`)}</p>
     </div>
-    ${s.lootFacts ? `<dl class="fact-list">${s.lootFacts.map(([l, t]) => stFact(l, t)).join("")}</dl>` : ""}`;
+    ${facts}`;
 }
 
 const mobKey = k => (MOBS.some(m => m.k === k) ? k : null);
@@ -134,7 +136,7 @@ function biomeRows(s) {
 // Its own rows, then the biome's, then its own near ones (a sunken shipwreck's Java zombie nautilus, after the drowned it carries).
 const stMobs = s => [...(s.mobs || []).filter(r => !r.near), ...biomeRows(s), ...(s.mobs || []).filter(r => r.near)].filter(r => mobKey(r.mob) && (!r.ed || r.ed === stEdition()));
 const stMobName = r => (r.baby ? `Baby ${mobName(mobOf(r.mob))}` : mobName(mobOf(r.mob)));
-const mobRow = r => `<li><button type="button" class="item-row st-mob" data-mob="${r.mob}"${r.baby ? ' data-baby="on"' : ""} title="Open the ${esc(stMobName(r))} in the Mobs tab">
+const mobRow = r => `<li><button type="button" class="item-row st-mob" data-mob="${r.mob}"${r.baby ? ' data-baby="on"' : ""}${r.variant ? ` data-variant="${r.variant}"` : ""} title="Open the ${esc(stMobName(r))} in the Mobs tab">
     ${plainSlot(mobIcon(mobOf(r.mob)), "sm")}<span class="item-name">${esc(stMobName(r))}<span class="sub">${esc(byEdition(r.how, stEdition()))}</span></span>${r.chance ? `<span class="item-chance">${esc(byEdition(r.chance, stEdition()))}</span>` : ""}</button></li>`;
 // Its own mobs (placed with it, from its spawners, or what it makes spawn) first, then those that spawn there only as in the biome round
 // it (near): two groups, each under its label, where it has both.
@@ -535,6 +537,8 @@ $("st-result").addEventListener("click", e => {
     showView();
     pickMob(m.dataset.mob, "");
     if (m.dataset.baby) document.querySelector('#age-try button[data-baby="on"]')?.click();
+    // A row's variant (the swamp hut's black cat) is picked as its button would pick it.
+    if (m.dataset.variant) document.querySelector(`#variant-try button[data-variant="${m.dataset.variant}"]`)?.click();
     window.scrollTo(0, 0);
   }
 });

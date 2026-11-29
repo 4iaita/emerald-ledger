@@ -17,7 +17,7 @@
 .stage[data-biome="taiga"], .stage[data-biome="village_taiga"], .stage[data-biome="trail_ruins"] { --sky: #6c90c6; --haze: #c8d8e6; }
 .stage[data-biome="shipwreck_beached"] { --sky: #78a7ff; --haze: #cfe2f3; }
 .stage[data-biome="jungle"], .stage[data-biome="jungle_pyramid"] { --sky: #5c9ce2; --haze: #c4e6c6; }
-.stage[data-biome="swamp"] { --sky: #5f7d97; --haze: #b1bd9f; }
+.stage[data-biome="swamp_hut"] { --sky: #5f7d97; --haze: #b1bd9f; }
 /* Flat blocky clouds on the armor stands' stage (a backdrop's are drawn with what moves in it: drawClouds), and the ground: the
    biome's top texture, darker toward the front. */
 .prop-stage::before {

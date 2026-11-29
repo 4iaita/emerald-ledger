@@ -27,8 +27,8 @@
 .stage[data-biome="plains_night"] { --sky: #0b1430; --haze: #33467a; }
 /* The other biomes' nights: the swamp's murky, the desert's a little warmer at the horizon, the snowy village's bright
    snow. */
-.stage[data-biome="swamp_night"] { --sky: #0b1622; --haze: #2d3e45; }
-.stage[data-biome="swamp_night"]::after { filter: brightness(.55) saturate(.8); }
+.stage[data-biome="swamp_hut_night"] { --sky: #0b1622; --haze: #2d3e45; }
+.stage[data-biome="swamp_hut_night"]::after { filter: brightness(.55) saturate(.8); }
 .stage[data-biome="desert_night"] { --sky: #0d1532; --haze: #4a4f78; }
 .stage[data-biome="desert_night"]::after { filter: brightness(.6) saturate(.75); }
 .stage[data-biome="snowy_night"] { --sky: #101a3c; --haze: #4c5d92; }

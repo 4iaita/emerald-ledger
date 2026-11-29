@@ -48,6 +48,8 @@ const STRUCTURE_SCENES = {
   desert_pyramid: "desert_pyramid",
   // The jungle pyramid: its front close up, its doorway behind the mob.
   jungle_pyramid: "jungle_pyramid",
+  // The swamp hut: the swamp's scene (named swamp_hut for it), its hut on stilts over a pool.
+  swamp_hut: "swamp_hut",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -67,7 +69,7 @@ const ST_BLOCKS = {
  *     ([id, kind, least, most, chance]), for what's placed with the structure and not rolled (the end ship's elytra); note: the line
  *     under its list, if not the chance's; ed: only in that edition (the village's fisher cottage chest, Java's alone).
  *   lootFacts: [label, text] under the containers: what else can be had there (blocks of gold).
- *   mobs: { mob (MOBS' key), how, chance (how many of these structures have it, or how many it has), ed (only in that edition), near
+ *   mobs: { mob (MOBS' key), variant (MOB_VARIANTS' key, picked when it's opened in the Mobs tab), how, chance (how many of these structures have it, or how many it has), ed (only in that edition), near
  *     (it spawns there only as in the biome round it, not because of the structure: listed apart, under its own label) }.
  *   kinds: a structure made as one of several kinds (the bastion's four), each { k, n, icon, say } with its own loot, lootFacts, mobs
  *     and mobFacts where they differ: picked in the Structures section's dropdown, and laid over the structure's own.
@@ -749,6 +751,49 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's code (tools/structure-pieces.py --swamp-hut builds 2000 as SwampHutPiece does, from memory of that
+    // code: one piece, no templates, every hut the same but for the way it faces and its stilts' length); the witch's and the cat's drops
+    // from each edition's loot tables (the same in both). It has no container: its Loot is facts. Java's spawn_overrides make every monster
+    // in its box a witch and every animal a cat (black: tags cats_spawn_in and cats_spawn_as_black); Bedrock's from the wiki (one spawn
+    // spot, its cauldron's potions, the witch's 25% potion). Bedrock's hut is built by code that isn't in its files: shown as Java's. Its
+    // map: apprentice cartographers of the jungle, snow and taiga kinds in both (Java's villager_trade/cartographer/2, Bedrock's economy
+    // cartographer_trades mark variants 2, 4 and 6); no chest has one. Its biomes: Java's has_structure/swamp_hut; Bedrock's from the wiki.
+    k: "swamp_hut", n: "Swamp Hut", dim: "overworld", icon: "st:cauldron",
+    say: "A witch’s hut of spruce on oak log stilts in the swamp, with a witch and a black cat in it, a cauldron, a crafting table and a potted red mushroom: no chest, but every monster that spawns in it is a witch: the place for a witch farm.",
+    loot: [],
+    lootFacts: [
+      ["In the hut", both("A crafting table and an empty cauldron against the back wall, and a potted red mushroom on a window sill: break the pot and you get a flower pot and the mushroom.",
+        "A crafting table and a cauldron against the back wall, and a potted red mushroom on a window sill: break the pot and you get a flower pot and the mushroom. The cauldron holds 1 to 3 bottles of one potion: Healing or Poison (1 in 4 each), Swiftness (15%), Slowness, Weakness or Water Breathing (1 in 10 each) or Fire Resistance (1 in 20). Take them with empty bottles.")],
+      ["The witch", both("Killed by a player without Looting, every witch drops 4 to 8 redstone dust (about 6), and 1 to 3 times 0 to 2 of glowstone dust, sugar, a spider eye, a glass bottle, gunpowder or sticks (sticks twice as often): sticks in 33% of kills, each of the others in 18%. If it’s killed drinking a potion, 8.5% of the time that potion too. 5 experience.",
+        "Killed by a player without Looting, every witch drops 4 to 8 redstone dust (about 6), and 1 to 3 times 0 to 2 of glowstone dust, sugar, a spider eye, a glass bottle, gunpowder or sticks (sticks twice as often): sticks in 33% of kills, each of the others in 18%. If it’s killed drinking a potion, 25% of the time that potion too. 5 experience.")],
+      ["The black cat", "0 to 2 string (1 in 3 nothing). Better tamed: feed it raw cod or salmon. A tamed black cat looks the same, and keeps creepers and phantoms away."],
+      ["Its blocks", "84 spruce planks, 26 spruce stairs (the roof’s edge), 16 oak logs (its corners) and 4 more for every block its stilts reach down, 4 oak fences (two windows and the porch’s posts), a crafting table, a cauldron and the potted mushroom."],
+    ],
+    mobs: [
+      { mob: "witch", how: "One, placed in it as it’s made, standing inside. It never despawns. Not on Peaceful.", chance: "1" },
+      { mob: "cat", variant: "black", how: "One black cat, placed with the witch. It never despawns; tame it with raw cod or salmon.", chance: "1" },
+      { mob: "witch", how: both("Every monster that spawns in the hut’s box (7 by 9 blocks and 7 high, from its stilts’ tops to 2 over its roof) is a witch, alone: in the dark (light 0), not on Peaceful. Round it they’re rare, as in most of the Overworld.",
+        "They spawn at one spot inside, 2 blocks in front of the crafting table, alone: in the dark, not on Peaceful. Round it they’re rare, as in most of the Overworld."), chance: "Spawns" },
+      { mob: "cat", variant: "black", how: both("Every animal that spawns in its box is a black cat, on grass (so seldom: the hut’s floor is planks). And where no cat is within 16 blocks, a black cat comes back now and then, as a village’s cats do.",
+        "Every animal that spawns in its box is a black cat, on grass (so seldom: the hut’s floor is planks). And where no cat is within 16 blocks, a black cat comes back now and then, as a village’s cats do."), chance: "Respawns" },
+    ],
+    biomeMobs: { java: ["swamp"], bedrock: ["swamp"] },
+    mobFacts: [
+      ["Its own", "The witch and the black cat placed with it never despawn. Kill the witch and more come: every monster that spawns in the hut is one."],
+      ["The witch", `${MOB_INFO.witch.hp} health. It throws splash potions of Harming, Poison, Slowness and Weakness, and drinks Healing, Fire Resistance, Water Breathing and Swiftness to save itself; it takes 85% less damage from magic. Lightning turns a villager into one.`],
+      ["The share", "For what spawns round it: of the swamp’s spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: "Swamps: not mangrove swamps.",
+      height: "On the surface, at the average height of the ground under it, water counting as ground: so over a pool its stilts stand in the water, a block of air between the water and its floor. It’s 7 by 9 blocks and 5 high, a porch at its front; its 4 oak log stilts are filled down to the ground, however far.",
+      often: "The Overworld is split into regions of 32 by 32 chunks (512 blocks square), each with one try at a swamp hut in its first 24 by 24 chunks, so two are at least 8 chunks apart; the try fails where it isn’t swamp. So in a wide swamp there’s about one every 512 blocks.",
+      find: "A Swamp Hut Map leads to the nearest one: apprentice cartographers of the jungle, snow and taiga kinds can sell one, for 8 emeralds and a compass, up to 12 times before restocking (each offers 2 of the 8 trades of its level). No chest has one. Otherwise look over the swamp for a dark wooden hut on stilts over the water.",
+      danger: "The witch: its splash potions of Poison and Harming hurt from afar, Slowness and Weakness make it worse, and it heals itself; rush it or keep out of its throw. More witches spawn in the hut at night. Round it the swamp’s slimes on moonlit nights, and bogged, the poisonous skeletons.",
+      about: both("A witch farm: every monster that spawns in its box is a witch, so a dark platform over it (the box reaches 2 blocks over the roof) gives a steady supply of redstone, glowstone, sugar, spider eyes, gunpowder and glass bottles. A black cat to tame, and a red mushroom in a pot. 84 spruce planks and 26 spruce stairs to take.",
+        "A witch farm: witches spawn at one spot in it, so they can be collected there and dropped to a killing floor, for redstone, glowstone, sugar, spider eyes, gunpowder and glass bottles. The cauldron’s 1 to 3 potions. A black cat to tame, and a red mushroom in a pot. 84 spruce planks and 26 spruce stairs to take."),
+    },
+  },
+  {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
     // use_expansion_hack, the overgrown tower's 1 in 20 laid over the tower block by block, as if on flat land); the chest's loot from each
     // edition's own table; its only container is that chest (the user's choice: its features and blocks are told in facts, not boxes). Bedrock's layout isn't in its files: it's shown as
@@ -1288,7 +1333,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },

@@ -121,7 +121,7 @@ let jebStep = 0;
 
 // The stage: the mob's own biome (its variant's, for one that has them), a name's own biome (biome: the cherry grove for
 // a Cherry look) and a snowy village for snowy names (at night for a mob that stands in a night), by day but for the
-// nights (plains_night, swamp_night...: the phantom's and the undead's), where glowing layers show. A name whose difference is a glow (night: glowing eyes) shows its glowing
+// nights (plains_night, swamp_hut_night...: the phantom's and the undead's), where glowing layers show. A name whose difference is a glow (night: glowing eyes) shows its glowing
 // layers all the same, so they can be seen against the day.
 function showOnStage() {
   const m = mobOf(mobTab.mob), t = currentTag(), variant = variantInfo();
