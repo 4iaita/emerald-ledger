@@ -32,7 +32,7 @@ const BIOME_TINTS = {
   taiga: { foliage: "#68a464", grass: "#86b783" },
   village_taiga: { foliage: "#68a464", grass: "#86b783" },
   trail_ruins: { foliage: "#68a464", grass: "#86b783" },
-  // A beach's (the beached shipwreck's), and the ocean's water.
+  // A beach's (the beached shipwreck's), and the sea's water.
   shipwreck_beached: { foliage: "#77ab2f", grass: "#91bd59", water: "#3f76e4" },
   village_snowy: { foliage: "#60a17b", grass: "#80b497" },
   jungle: { foliage: "#30bb0b", grass: "#59c93c" },

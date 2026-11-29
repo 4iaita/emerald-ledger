@@ -26,15 +26,13 @@
 .stage[data-biome$="_night"]::after { filter: brightness(.62) saturate(.8) hue-rotate(8deg); }
 .stage[data-biome="plains_night"] { --sky: #0b1430; --haze: #33467a; }
 /* The other biomes' nights: the swamp's murky, the desert's a little warmer at the horizon, the snowy village's bright
-   snow, and the ocean's deep blue water with no clouds. */
+   snow. */
 .stage[data-biome="swamp_night"] { --sky: #0b1622; --haze: #2d3e45; }
 .stage[data-biome="swamp_night"]::after { filter: brightness(.55) saturate(.8); }
 .stage[data-biome="desert_night"] { --sky: #0d1532; --haze: #4a4f78; }
 .stage[data-biome="desert_night"]::after { filter: brightness(.6) saturate(.75); }
 .stage[data-biome="snowy_night"] { --sky: #101a3c; --haze: #4c5d92; }
 .stage[data-biome="snowy_night"]::after { filter: brightness(.72) saturate(.85); }
-.stage[data-biome="ocean_night"] { --sky: #0d3157; --haze: #031427; }
-.stage[data-biome="ocean_night"]::after { filter: brightness(.42) saturate(.6); }
 /* The pale garden's, where the creaking stands: its gray mist gone a cold blue-gray. */
 .stage[data-biome="pale_garden_night"] { --sky: #0e1424; --haze: #46505e; }
 .stage[data-biome="pale_garden_night"]::after { filter: brightness(.6) saturate(.7); }
@@ -52,8 +50,8 @@
 .stage[data-biome="end"], .stage[data-biome="end_city"], .stage[data-biome="end_island"] { --sky: #120c20; --haze: #2a2140; }
 .stage[data-biome="end"]::after, .stage[data-biome="end_city"]::after, .stage[data-biome="end_island"]::after { filter: brightness(.72) saturate(.8); }
 /* Underwater: bright near the surface, deep blue below, and the sand on the sea floor in shade. */
-.stage[data-biome="ocean"], .stage[data-biome="shipwreck_ocean"], .stage[data-biome="ocean_monument"] { --sky: #3a9ad8; --haze: #0f5487; }
-.stage[data-biome="ocean"]::after, .stage[data-biome="shipwreck_ocean"]::after, .stage[data-biome="ocean_monument"]::after { filter: brightness(.7) saturate(.7); }
+.stage[data-biome="shipwreck_ocean"], .stage[data-biome="ocean_monument"] { --sky: #3a9ad8; --haze: #0f5487; }
+.stage[data-biome="shipwreck_ocean"]::after, .stage[data-biome="ocean_monument"]::after { filter: brightness(.7) saturate(.7); }
 /* A warm ocean ruin: the warm ocean's clearer, greener water. */
 .stage[data-biome="ocean_ruin_warm"] { --sky: #3fb6d2; --haze: #13708a; }
 .stage[data-biome="ocean_ruin_warm"]::after { filter: brightness(.78) saturate(.75); }

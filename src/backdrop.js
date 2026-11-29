@@ -10,9 +10,8 @@
  * The cave and the nether, for the Mobs tab, aren't village biomes: a dark rock wall full of ore instead
  * of hills, a ceiling with stalactites or weeping vines, and lanterns or lava for light. Nor is the End: its outer
  * islands of end stone and chorus trees, an end city far off; an end city close by under the pack's End sky, its base floor close by, chorus trees beyond, far off a tower with a bridge out to an end
- * ship; and the dragon's own island, a ring of crystal-topped obsidian pillars. And the ocean is seen from
- * underwater: sand hills and a far monument, kelp and coral nearby, sunlight slanting down from the surface, bubbles.
- * So is a lush cave's pool, the axolotl's: under the water of one of its clay-lined pools, its clay bottom rising to mossy
+ * ship; and the dragon's own island, a ring of crystal-topped obsidian pillars. The ocean's structures are seen from
+ * underwater (a shipwreck, the ocean ruins, a monument: the sea's mobs stand on them). So is a lush cave's pool, the axolotl's: under the water of one of its clay-lined pools, its clay bottom rising to mossy
  * banks, big dripleaves growing up through the water and small ones on the bottom, the glow berries above the surface
  * lighting it warm.
  * So is the deep cave the glow squid swims in: dark rock streaked with glow lichen, lit only by that and sea pickles.
@@ -31,8 +30,7 @@
  * sculk sensors and shriekers, lit by soul lanterns and candles.
  * The plains have a night too, for the phantom and the undead horses and zombie villagers that come out at night: the
  * same hills and house darkened and blue under stars and the moon, its windows lit. So do the swamp (the bogged's and
- * the witch's), the desert (the husk's, the parched's and the camel husk's), the snowy village (the stray's) and the
- * ocean (the drowned's and the zombie nautilus's, seen from underwater: dim moonlight from a dark surface).
+ * the witch's), the desert (the husk's, the parched's and the camel husk's) and the snowy village (the stray's).
  * The biomes some name tags' looks come from have backdrops too: the cherry grove's pink trees on a mountain meadow, the
  * pale garden's moss-hung pale oaks, the dappled forest's orange, red and gold trees, and the sulfur caves' layers of
  * yellow sulfur and red cinnabar in a green fog, sulfur spikes and an acid-green pool.
@@ -947,16 +945,6 @@ const oceanMonument = (m => ({ ...m, legend: Object.fromEntries(Object.entries(m
   ? { ...spec, lamp: { size: 1.4, color: "205, 240, 235", strength: 0.35 } } : spec])) }))(pieceProp(MONUMENT_PIECE, MONUMENT_BLOCKS, [], undefined, { rooms: false }));
 // flows: it runs down (see drawLava).
 const lavafall = prop(Array(20).fill("L"), { L: blockTex("lava", null, { flows: true }) });
-const monument = prop([
-  "......PPPP......",
-  "....PPPLLPPP....",
-  "....PDDDDDDP....",
-  "..PPPPPPPPPPPP..",
-  "..PLDDLDDLDDLP..",
-  "PPPPPPPPPPPPPPPP",
-  "PDDP.DP..PD.PDDP",
-  "PDDP.DP..PD.PDDP",
-], { P: blockTex("prismarine_bricks"), D: blockTex("prismarine_dark"), L: blockTex("sea_lantern") });
 const kelp = height => prop(["B", ...Array(height - 2).fill("K"), "K"], { B: plantTex("kelp_top"), K: plantTex("kelp") });
 const bulbKelp = height => prop(["T", "B", ...Array(height - 2).fill("K")], { T: plantTex("kelp_bulb"), B: plantTex("kelp_top"), K: plantTex("kelp") });
 const tallSeagrass = prop(["T", "B"], { T: plantTex("tall_seagrass_top"), B: plantTex("tall_seagrass_bottom") });
@@ -1390,15 +1378,6 @@ const BACKDROPS = {
       [tallSeagrass, 6], [block("mud", [".B", "BB"]), 8], [plant("seagrass"), 11], [tallSeagrass, 13], [plant("seagrass"), 14], [tallSeagrass, 16], [block("clay", ["..B", "BBB"]), 18],
       [plant("seagrass"), 21], [tallSeagrass, 23]],
     seed: 31,
-  }),
-  ocean: () => ({
-    mist: { far: 0.62, near: 0.16 },
-    water: { sun: true },
-    hills: { top: blockTex("sand"), fill: blockTex("sand"), base: 2, rise: 4, landmarks: [[monument, 0.56]] },
-    near: [[kelp(9), -24], [bulbKelp(12), -23], [reef("red", "yellow", [".pf.", "pABq", "AABB"]), -20], [kelp(11), -17], [bulbKelp(8), -16],
-      [tallSeagrass, -14], [reef("pink", "blue", ["g..", "Bq.", "BAf"]), -12], [plant("seagrass"), -9], [bulbKelp(6), -8], [plant("seagrass"), -5],
-      [prop(["P"], { P: SEA_PICKLE }), -3], [plant("seagrass"), 4], [reef("yellow", "pink", [".q", "fB"]), 6], [tallSeagrass, 9], [bulbKelp(7), 11], [kelp(10), 12],
-      [reef("blue", "red", ["p.g.", "AABq", "AABB"]), 14], [bulbKelp(13), 18], [kelp(9), 19], [reef("red", "pink", ["fq", "AB"]), 21], [kelp(11), 24]],
   }),
   // An ocean shipwreck (the Structures tab's), seen from underwater as the ocean is: the ship upside down on the sand, seagrass under its
   // deck, kelp and seagrass past its bow; sand hills beyond, sunlight slanting down from the surface, bubbles.
@@ -2268,13 +2247,11 @@ function drawNight(ctx, { shade, moon = 0.75, stars = true }, width, horizon, si
 }
 
 // The other biomes' nights (desert_night...): what changes from the biome by day. Above water, everything darkened and
-// blue under stars and the moon (the swamp's a murkier green-gray); underwater, the ocean's, no sky to see but dim
-// moonlight slanting down from a dark surface.
+// blue under stars and the moon (the swamp's a murkier green-gray).
 const NIGHTS = {
   default: { night: { shade: "rgba(12, 20, 48, .45)", moon: 0.78 } },
   swamp: { night: { shade: "rgba(10, 22, 30, .5)", moon: 0.7 } },
   snowy: { night: { shade: "rgba(14, 24, 60, .38)", moon: 0.74 } },
-  ocean: { night: { shade: "rgba(4, 12, 36, .52)", stars: false }, water: { sun: true, shafts: 0.4, surface: "#3f6290" } },
 };
 
 // The blocks of a scene drawn from a texture that moves (its lava, its fires; or several, in a list: each cell has its name), for backdrop-motion.js: where they are
