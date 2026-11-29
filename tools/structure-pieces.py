@@ -8,6 +8,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --shipwreck [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --ocean-ruin [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --trail-ruins [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --desert-pyramid [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -51,6 +52,10 @@ src/structure-loot.js, also the chance a site of each kind has each find, in bot
 gravel turned to dirt, coarse dirt and suspicious gravel; mud bricks to packed mud), and counts its pieces (the tower, its top and
 additions, roads, decor, houses and their grouped rooms), the suspicious gravel of each table and where, how high its blocks reach
 against the ground, its blocks and its spread; given src/structure-loot.js, also the chance a ruin has each find, in both editions' tables.
+
+--desert-pyramid builds that many desert pyramids (2000) as Java's DesertPyramidPiece does (from memory of that code: see its
+section), and counts its chests, its suspicious sand (in the cellar and its collapsed roof), how far it's sunk and every block; given
+src/structure-loot.js, also the chance a pyramid has each find, in both editions' tables.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -3256,6 +3261,211 @@ def trail_ruin_counts(data, n, seed=1, loot=None):
             for p, i, k, q, which in sorted(out, key=lambda x: -x[0]):
                 print(f"  {i} {k} ({which}): a block {q:.1%}, a ruin {p:.1%}")
 
+
+# ---------- The desert pyramid: Java's DesertPyramidPiece ----------
+# The desert pyramid isn't a jigsaw and has no templates: Java's code builds it block by block, and its data are only the structure
+# (worldgen/structure/desert_pyramid: type desert_pyramid, no spawn_overrides), its set (desert_pyramids: spacing 32, separation 8) and
+# its biome tag (has_structure/desert_pyramid: desert). How it builds one, from memory of DesertPyramidStructure and DesertPyramidPiece
+# (not in the data, so not checked against them):
+#   - one piece, 21 by 21 and 15 high, facing one of the 4 ways (getRandomHorizontalDirection); its floor (y 0) is put at the lowest
+#     ground under it less 0 to 2 (updateHeightPositionToLowestGroundHeight(-nextInt(3))), and under its floor sandstone from 4 down,
+#     then each column filled down with sandstone to the ground (fillColumnDown: only over caves and ravines);
+#   - the pyramid: nine steps of sandstone (y 1 to 9), hollow; two towers at the front corners (5 by 5, 10 high, stairs round their tops)
+#     with their stairs up inside; the entrance between them (5 wide, 5 high, cut sandstone round the doorway) and corridors from it
+#     to the towers; the upper floor (y 4) over the hall with its hole in the middle; the side rooms filled; the side corridors (x 3-4
+#     and 16-17) with cut and chiseled sandstone pillars every other block; the windows; the towers' fronts and sides patterned in
+#     cut and chiseled sandstone and orange terracotta; on the floor (y 0) the wind rose: 12 orange terracotta round 1 blue;
+#   - the treasure room, under the wind rose: its walls of cut sandstone (y -14 to -11), a row of chiseled (-10), cut (-9) and
+#     sandstone up to -1; inside it 3 by 3 and 11 deep from the floor (-11 to -1), a stone pressure plate in the middle of its floor
+#     (-11) and 9 TNT under it (-13, a 3 by 3; -12 left as it is); four alcoves, one each way, with a chest in each (createChest,
+#     chests/desert_pyramid), 2 from the middle;
+#   - the cellar (addCellar, 1.20): a room round (16, -4, 13), at the back on one side, its walls a ring 7 by 7 of cut sandstone
+#     (y -3 and -1) and chiseled (-2) inside the pyramid's sandstone, 5 by 5 inside; buried stairs from the floor down to it
+#     (addCellarStairs, three sandstone stairs at (13..15, -1..-3, 17), plugged with sand: one block's sand or sandstone a coin toss);
+#     its 5 by 5 by 3 inside is all potential suspicious sand (placeSandBox); over it the floor is collapsed (placeCollapsedRoof): sand,
+#     one block of it, at random, the collapsed roof's suspicious sand (getRandomCollapsedRoofPos);
+#   - after it's placed (DesertPyramidStructure.afterPlace): the collapsed roof's block becomes suspicious sand, then the potential
+#     places are shuffled and the first min(their count, nextInt(5, 8)) of them become suspicious sand, the rest sand: so 5 to 7 in the
+#     cellar and 1 in its roof, 6 to 8 in all, each with archaeology/desert_pyramid. (The Minecraft Wiki: "Six to eight".)
+# Which cells of the cellar and its roof are sand is from memory and may be off by a block or two; the counts above don't hang on it.
+# Bedrock's pyramid is built by code that isn't in its files: the wiki gives no difference in its layout.
+DP_W = 21
+DP_TABLES = {"chest": "chests/desert_pyramid", "sand": "archaeology/desert_pyramid"}
+DP_BEDROCK = {"chests/desert_pyramid": "chests/desert_pyramid", "archaeology/desert_pyramid": "entities/desert_pyramid_brushable_block"}
+
+
+def desert_pyramid(rng):
+    """One desert pyramid as DesertPyramidPiece builds it, on level ground -> ({(x, y, z): block}, the chests, suspicious sand)."""
+    g = {}
+    w = d = DP_W
+
+    def box(x0, y0, z0, x1, y1, z1, edge, inner, skip_air=False):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                for z in range(z0, z1 + 1):
+                    if skip_air and g.get((x, y, z), "air") == "air":
+                        continue
+                    on_edge = x in (x0, x1) or y in (y0, y1) or z in (z0, z1)
+                    g[(x, y, z)] = edge if on_edge else inner
+
+    def put(b, x, y, z):
+        g[(x, y, z)] = b
+
+    S, CUT, CH, AIR, OT = "sandstone", "cut_sandstone", "chiseled_sandstone", "air", "orange_terracotta"
+    STAIR, SLAB = "sandstone_stairs", "sandstone_slab"
+    box(0, -4, 0, w - 1, 0, d - 1, S, S)
+    for i in range(1, 10):
+        box(i, i, i, w - 1 - i, i, d - 1 - i, S, S)
+        box(i + 1, i, i + 1, w - 2 - i, i, d - 2 - i, AIR, AIR)
+    for x0 in (0, w - 5):  # the towers
+        box(x0, 0, 0, x0 + 4, 9, 4, S, AIR)
+        box(x0 + 1, 10, 1, x0 + 3, 10, 3, S, S)
+        for x, z in ((x0 + 2, 0), (x0 + 2, 4), (x0, 2), (x0 + 4, 2)):
+            put(STAIR, x, 10, z)
+    box(8, 0, 0, 12, 4, 4, S, AIR)  # the entrance
+    box(9, 1, 0, 11, 3, 4, AIR, AIR)
+    for x, y in ((9, 1), (9, 2), (9, 3), (10, 3), (11, 3), (11, 2), (11, 1)):
+        put(CUT, x, y, 1)
+    box(4, 1, 1, 8, 3, 3, S, AIR)
+    box(4, 1, 2, 8, 2, 2, AIR, AIR)
+    box(12, 1, 1, 16, 3, 3, S, AIR)
+    box(12, 1, 2, 16, 2, 2, AIR, AIR)
+    box(5, 4, 5, w - 6, 4, d - 6, S, S)  # the upper floor, its hole
+    box(9, 4, 9, 11, 4, 11, AIR, AIR)
+    for x, z in ((8, 8), (12, 8), (8, 12), (12, 12)):
+        box(x, 1, z, x, 3, z, CUT, CUT)
+    box(1, 1, 5, 4, 4, 11, S, S)
+    box(w - 5, 1, 5, w - 2, 4, 11, S, S)
+    box(6, 7, 9, 6, 7, 11, S, S)
+    box(w - 7, 7, 9, w - 7, 7, 11, S, S)
+    box(5, 5, 9, 5, 7, 11, CUT, CUT)
+    box(w - 6, 5, 9, w - 6, 7, 11, CUT, CUT)
+    for x, y in ((5, 5), (5, 6), (6, 6), (w - 6, 5), (w - 6, 6), (w - 7, 6)):
+        put(AIR, x, y, 10)
+    box(2, 4, 4, 2, 6, 4, AIR, AIR)
+    box(w - 3, 4, 4, w - 3, 6, 4, AIR, AIR)
+    for x in (2, w - 3):
+        put(STAIR, x, 4, 5)
+        put(STAIR, x, 3, 4)
+    box(1, 1, 3, 2, 2, 3, S, S)
+    box(w - 3, 1, 3, w - 2, 2, 3, S, S)
+    put(S, 1, 1, 2); put(S, w - 2, 1, 2)
+    put(SLAB, 1, 2, 2); put(SLAB, w - 2, 2, 2)
+    put(STAIR, 2, 1, 2); put(STAIR, w - 3, 1, 2)
+    box(4, 3, 5, 4, 3, 17, S, S)
+    box(w - 5, 3, 5, w - 5, 3, 17, S, S)
+    box(3, 1, 5, 4, 2, 16, AIR, AIR)
+    box(w - 6, 1, 5, w - 5, 2, 16, AIR, AIR)
+    for z in range(5, 18, 2):
+        for x in (4, w - 5):
+            put(CUT, x, 1, z); put(CH, x, 2, z)
+    for x, z in ((10, 7), (10, 8), (9, 9), (11, 9), (8, 10), (12, 10), (7, 10), (13, 10), (9, 11), (11, 11), (10, 12), (10, 13)):
+        put(OT, x, 0, z)
+    put("blue_terracotta", 10, 0, 10)
+    for x in (0, w - 1):  # the towers' fronts and sides
+        for y, row in ((2, (CUT, OT, CUT)), (3, (CUT, OT, CUT)), (4, (OT, CH, OT)), (5, (CUT, OT, CUT)), (6, (OT, CH, OT)), (7, (OT, OT, OT)), (8, (CUT, CUT, CUT))):
+            for z, b in zip((1, 2, 3), row):
+                put(b, x, y, z)
+    for x in (2, w - 3):
+        for y, row in ((2, (CUT, OT, CUT)), (3, (CUT, OT, CUT)), (4, (OT, CH, OT)), (5, (CUT, OT, CUT)), (6, (OT, CH, OT)), (7, (OT, OT, OT)), (8, (CUT, CUT, CUT))):
+            for dx, b in zip((-1, 0, 1), row):
+                put(b, x + dx, y, 0)
+    box(8, 4, 0, 12, 6, 0, CUT, CUT)
+    put(AIR, 8, 6, 0); put(AIR, 12, 6, 0)
+    put(OT, 9, 5, 0); put(CH, 10, 5, 0); put(OT, 11, 5, 0)
+    # the treasure room
+    box(8, -14, 8, 12, -11, 12, CUT, CUT)
+    box(8, -10, 8, 12, -10, 12, CH, CH)
+    box(8, -9, 8, 12, -9, 12, CUT, CUT)
+    box(8, -8, 8, 12, -1, 12, S, S)
+    box(9, -11, 9, 11, -1, 11, AIR, AIR)
+    put("stone_pressure_plate", 10, -11, 10)
+    box(9, -13, 9, 11, -13, 11, "tnt", "tnt")
+    for (ax, az), (wx, wz) in (((8, 10), (7, 10)), ((12, 10), (13, 10)), ((10, 8), (10, 7)), ((10, 12), (10, 13))):
+        put(AIR, ax, -11, az); put(AIR, ax, -10, az)
+        put(CH, wx, -10, wz); put(CUT, wx, -11, wz)
+    chests = [(10 + dx, -11, 10 + dz) for dx, dz in ((0, -2), (2, 0), (0, 2), (-2, 0))]
+    for p in chests:
+        g[p] = "chest"
+    # the cellar
+    cx, cy, cz = 16, -4, 13
+    for i, y in enumerate((-1, -2, -3)):
+        put(STAIR, 13 + i, y, 17)
+    flag = rng.random() < 0.5
+    for x in range(cx - 4, cx + 1):
+        put("sand", x, cy + 4, cz + 4)
+    put("sand", cx - 2, cy + 3, cz + 4)
+    put("sand" if flag else S, cx - 1, cy + 3, cz + 4)
+    put(S if flag else "sand", cx, cy + 3, cz + 4)
+    put("sand", cx - 1, cy + 2, cz + 4); put(S, cx, cy + 2, cz + 4)
+    put("sand", cx, cy + 1, cz + 4)
+    for y, b in ((cy + 1, CUT), (cy + 2, CH), (-1, CUT)):
+        box(cx - 3, y, cz - 3, cx - 3, y, cz + 2, b, b, True)
+        box(cx + 3, y, cz - 3, cx + 3, y, cz + 2, b, b, True)
+        box(cx - 3, y, cz - 3, cx + 3, y, cz - 2, b, b, True)
+        box(cx - 3, y, cz + 3, cx + 3, y, cz + 3, b, b, True)
+    potential = [(x, y, z) for x in range(cx - 2, cx + 3) for y in range(cy + 1, cy + 4) for z in range(cz - 2, cz + 3)]
+    roof = [(x, 0, z) for x in range(cx - 2, cx + 3) for z in range(cz - 2, cz + 3) if g.get((x, 0, z)) == S]
+    for p in roof:
+        g[p] = "sand"
+    sus = [rng.choice(roof)]
+    rng.shuffle(potential)
+    k = min(len(potential), rng.randrange(5, 8))
+    sus += potential[:k]
+    for p in potential[k:]:
+        g[p] = "sand"
+    for p in sus:
+        g[p] = "suspicious_sand"
+    return g, chests, sus
+
+
+def desert_pyramid_counts(data, n, seed=1, loot=None):
+    st = json.loads((data.base / "worldgen" / "structure" / "desert_pyramid.json").read_text())
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "desert_pyramids.json").read_text())["placement"]
+    tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / "desert_pyramid.json").read_text())["values"]
+    print(f"=== desert_pyramid.json: {st['type']}, spawn_overrides {st['spawn_overrides']}, step {st['step']}")
+    print(f"=== structure set: spacing {sset['spacing']}, separation {sset['separation']}, salt {sset['salt']}")
+    print("=== biomes: " + ", ".join(v.replace("minecraft:", "") for v in tag))
+    rng, runs = random.Random(seed), []
+    for _ in range(n):
+        g, chests, sus = desert_pyramid(rng)
+        t = Counter()
+        t[("chests",)] = len(chests)
+        t[("suspicious sand",)] = len(sus)
+        t[("suspicious sand", "in the cellar")] = sum(1 for p in sus if p[1] < 0)
+        t[("suspicious sand", "in its collapsed roof")] = sum(1 for p in sus if p[1] == 0)
+        t[("sunk under the lowest ground",)] = rng.randrange(3)
+        for b in g.values():
+            if b != "air":
+                t[("block", b)] += 1
+        runs.append(t)
+    print_runs("desert pyramid", runs)
+    g = runs[0]
+    ys = [p[1] for p, b in desert_pyramid(random.Random(seed))[0].items() if b != "air"]
+    print(f"\n=== its blocks reach y {min(ys)} to {max(ys)} against its floor; the chests at y -11, the TNT at -13, the cellar -3 to -1")
+    if loot:
+        tables = {}
+        for line in pathlib.Path(loot).read_text().splitlines():
+            for jt, bt in DP_BEDROCK.items():
+                for ed, tb in (("java", jt), ("bedrock", bt)):
+                    if line.startswith(f'  "{tb}": ') and (ed, jt) not in tables:
+                        tables[(ed, jt)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        cnt = {"chests/desert_pyramid": lambda t: t[("chests",)], "archaeology/desert_pyramid": lambda t: t[("suspicious sand",)]}
+        for ed in ("java", "bedrock"):
+            print(f"\n=== desert pyramid, {ed}: the chance a pyramid has each find [id, kind]: a container's, and a pyramid's (all of that table)")
+            finds = defaultdict(dict)
+            for jt in DP_BEDROCK:
+                for r in tables.get((ed, jt), []):
+                    if r[1] != "*":
+                        finds[(r[0], r[1])][jt] = r[4]
+            out = []
+            for (i, k), per in finds.items():
+                miss = sum(math_prod((1 - q) ** cnt[jt](t) for jt, q in per.items()) for t in runs) / n
+                out.append((1 - miss, i, k, ", ".join(f"{jt.split('/')[0]} {q:.1%}" for jt, q in per.items())))
+            for p, i, k, by in sorted(out, key=lambda x: -x[0]):
+                print(f"  {i} {k}: {by}; a pyramid {p:.1%}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -3294,6 +3504,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--trail-ruins":
         trail_ruin_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--desert-pyramid":
+        desert_pyramid_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

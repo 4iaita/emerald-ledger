@@ -11,7 +11,7 @@
   background: linear-gradient(var(--sky), var(--haze) 78%);
   box-shadow: inset 2px 2px 0 var(--slot-lo), inset -2px -2px 0 var(--slot-hi);
 }
-.stage[data-biome="desert"], .stage[data-biome="village_desert"] { --sky: #7fb0ee; --haze: #f1dfb4; }
+.stage[data-biome="desert"], .stage[data-biome="village_desert"], .stage[data-biome="desert_pyramid"] { --sky: #7fb0ee; --haze: #f1dfb4; }
 .stage[data-biome="savanna"], .stage[data-biome="village_savanna"] { --sky: #79a9e6; --haze: #f0d29c; }
 .stage[data-biome="snowy"], .stage[data-biome="village_snowy"] { --sky: #9db6e4; --haze: #eef3fb; }
 .stage[data-biome="taiga"], .stage[data-biome="village_taiga"], .stage[data-biome="trail_ruins"] { --sky: #6c90c6; --haze: #c8d8e6; }

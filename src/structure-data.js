@@ -44,6 +44,8 @@ const STRUCTURE_SCENES = {
   "ocean_ruins/cold": "ocean_ruin_cold",
   // The trail ruins: its tower half dug out, a pit beside it.
   trail_ruins: "trail_ruins",
+  // The desert pyramid: its front close up, its doorway behind the mob.
+  desert_pyramid: "desert_pyramid",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -665,6 +667,46 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's code (tools/structure-pieces.py --desert-pyramid builds 2000 as DesertPyramidPiece and
+    // DesertPyramidStructure do, from memory of that code: one piece, no templates, its blocks counted as they end up on level ground);
+    // the finds from each edition's own tables (the same in both, as the pyramid's two tables are). Its suspicious sand: 5 to 7 among its
+    // cellar's sand (nextInt(5, 8)) and 1 in its collapsed roof, so 6 to 8, as the Minecraft Wiki says. Nothing is placed with it and
+    // spawn_overrides is empty: its mobs are the desert's. Bedrock's pyramid is built by code that isn't in its files: shown as Java's (the
+    // wiki gives no difference in its layout), but for how often (the wiki: more often in Bedrock, without numbers). Its map is in both
+    // editions' abandoned camp secret chests, 1 in 7 (Java's destination tag on_desert_pyramid_maps names only it); neither edition's
+    // cartographers sell one.
+    k: "desert_pyramid", n: "Desert Pyramid", dim: "overworld", icon: "st:tnt",
+    say: "A sandstone pyramid in the desert with a trapped treasure room under its floor: four chests over nine TNT, and a buried cellar of suspicious sand with four pottery sherds found nowhere else.",
+    loot: [
+      { k: "chest", n: "Chests", block: "chest", table: "chests/desert_pyramid",
+        where: "Four in every pyramid, in its treasure room 11 blocks under the middle of its floor: one in each of the room’s four alcoves, round the pressure plate. The chance is one chest’s." },
+      { k: "suspicious_sand", n: "Suspicious sand", block: "suspicious_sand", table: { java: "archaeology/desert_pyramid", bedrock: "entities/desert_pyramid_brushable_block" },
+        where: "6 to 8 a pyramid (a third each): 5 to 7 in its cellar, a room 5 by 5 under the back of its floor on one side, filled with sand; and 1 in the sand of the collapsed floor over the cellar, showing at the floor’s level.",
+        note: "Brushed, a block gives one find: the chance is that one block gives it. Mined, or broken as it falls, it gives nothing." },
+    ],
+    lootFacts: [
+      ["The trap", "Under the treasure room’s floor, 9 TNT in a 3 by 3, set off by the stone pressure plate in the middle of the floor. Mine the plate first and the TNT can be dug out and kept."],
+      ["The cellar", "Reached by sandstone stairs from the floor, buried in sand: dig down where the floor is sand, at the back on one side. Its walls are cut and chiseled sandstone, and it’s filled with sand, the suspicious sand among it."],
+      ["Blocks to take", "About 2,900 sandstone (its steps and walls, and the 5 layers of foundation under its floor), 240 cut sandstone, 63 chiseled sandstone, 54 orange terracotta and 1 blue (the wind rose in the middle of its floor and the stripes on its towers), 17 sandstone stairs, 2 sandstone slabs and about 100 sand."],
+    ],
+    mobs: [],
+    biomeMobs: { java: ["desert"], bedrock: ["desert"] },
+    mobFacts: [
+      ["None of its own", "No mob is placed with it, and it has no spawner: what’s there is what spawns in the desert round it."],
+      ["Inside", "Its treasure room is dark, so the desert’s monsters can spawn in it by day too (not husks, which spawn only on the surface); and a mob that spawns there can step on the plate and set off the TNT, chests and all."],
+      ["The share", "For what spawns round it: of the desert’s spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: "Deserts.",
+      height: "On the surface: its floor at the lowest ground under it, or 1 or 2 blocks lower (a third each), so among dunes much of it can be buried in sand, its top still showing. It’s 21 by 21 blocks, 10 high over its floor and its two towers 11. Under the floor its foundation of sandstone, 5 blocks deep, reaches down to the ground over a cave or ravine. The treasure room is 11 blocks under the floor, the TNT 13; the cellar 1 to 3.",
+      often: both("The Overworld is split into regions of 32 by 32 chunks (512 blocks square), each with one try at a desert pyramid in its first 24 by 24 chunks, so two are at least 8 chunks apart; the try fails where it isn’t desert. So in a wide desert there’s about one every 512 blocks.",
+        "They’re spread over deserts, more often than in Java: in a wide desert they’re closer together than one every 512 blocks."),
+      find: "A Desert Pyramid Map leads to the nearest one: an abandoned camp’s secret chest has one 1 time in 7. No cartographer sells one. Otherwise look over deserts for its two towers striped in orange terracotta, over the dunes.",
+      danger: "The TNT trap: step on the pressure plate in the middle of the treasure room and 9 TNT under it blow up the room, its chests and you. Don’t drop down the shaft onto it: dig down beside the shaft into the room, and mine the plate before you step on it. Husks: they don’t burn in the sun, so they’re about by day too, and their hits make you hungry. Suspicious sand: mined it gives nothing, and the cellar’s sand falls when you dig under it, breaking any suspicious sand that falls. Brush each block from beside or above.",
+      about: "The Archer, Miner, Prize and Skull pottery sherds, found nowhere else, each in 60.5% of pyramids (1 suspicious sand in 8 gives each). The Dune armor trim, found nowhere else: 2 at a time, in 46% of pyramids (1 chest in 7); 7 diamonds and a block of sandstone copy one. An enchanted golden apple in 9.3% of pyramids, golden apples and enchanted books in 63%, diamonds in 69% (chests and sand), emeralds in 81%; horse armor of copper and iron (each 53%), gold (39%) and diamond (22%). Gunpowder in nearly every one, and the trap’s 9 TNT.",
+    },
+  },
+  {
     // How many of each: from Java's pieces (tools/structure-pieces.py --outpost builds 5000 outposts as JigsawPlacement does, with its
     // use_expansion_hack, the overgrown tower's 1 in 20 laid over the tower block by block, as if on flat land); the chest's loot from each
     // edition's own table; its only container is that chest (the user's choice: its features and blocks are told in facts, not boxes). Bedrock's layout isn't in its files: it's shown as
@@ -1204,7 +1246,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -1290,7 +1332,7 @@ const LOOT_CUBES = {
   prismarine: ["prismarine_rough"], prismarine_bricks: [], dark_prismarine: ["prismarine_dark"], sea_lantern: [], wet_sponge: [],
   dark_oak_log: ["log_dark_oak", "log_dark_oak_top"],
   barrel: ["barrel_side", "barrel_top"], cactus: ["cactus_side", "cactus_top"], furnace: ["furnace_front", "furnace_top", "furnace_side"],
-  smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"], pumpkin: ["pumpkin_side", "pumpkin_top"],
+  sand: [], smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"], pumpkin: ["pumpkin_side", "pumpkin_top"],
 };
 // Items whose picture is called otherwise in art/.
 const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map",
