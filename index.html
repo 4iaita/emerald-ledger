@@ -7858,8 +7858,13 @@ const BACKDROPS = {
   // netherrack under it. Oaks either side, more on the far hills; leaves fall, as on the plains.
   ruined_portal: t => ({
     leaves: 5,
-    hills: { top: grassyTop(t), fill: blockTex("dirt"), base: 2, rise: 2, trees: [[oakTree(t), 0.1], [oakTree(t), 0.88]] },
-    near: [[oakTree(t), -16], [pieceProp(RUINED_PORTAL_PIECE, RUINED_PORTAL_BLOCKS, [], t.grass), -8], [oakTree(t), 11]],
+    // The hill line by hand: gentle steps rising behind the portal, level under the two far oaks (in the gaps between the near oaks
+    // and the portal: the waves' left a dip and spikes there, and the far oaks under the near ones' leaves).
+    hills: { top: grassyTop(t), fill: blockTex("dirt"), base: 2,
+      profile: [[0.112, 3], [0.288, 4], [0.368, 5], [0.624, 6], [0.704, 5], [0.832, 4], [0.912, 3], [1, 2]],
+      trees: [[oakTree(t), 0.176], [oakTree(t), 0.736]] },
+    // rooms: false: a block far behind a slab is the portal's own, out in the open, not a room (drawn dim, it shaded half a block).
+    near: [[oakTree(t), -16], [pieceProp(RUINED_PORTAL_PIECE, RUINED_PORTAL_BLOCKS, [], t.grass, { rooms: false }), -8], [oakTree(t), 11]],
   }),
   village_taiga: t => ({
     moves: ["torches", "wheat_crop", "campfire_fire", "smoke", "mist"],
