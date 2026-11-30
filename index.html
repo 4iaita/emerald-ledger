@@ -558,6 +558,7 @@ a.mc-btn { text-decoration: none; }
 .stage[data-biome="igloo"], .stage[data-biome="village_snowy"] { --sky: #9db6e4; --haze: #eef3fb; }
 .stage[data-biome="taiga"], .stage[data-biome="village_taiga"], .stage[data-biome="trail_ruins"] { --sky: #6c90c6; --haze: #c8d8e6; }
 .stage[data-biome="shipwreck_beached"] { --sky: #78a7ff; --haze: #cfe2f3; }
+.stage[data-biome="buried_treasure"] { --sky: #78a7ff; --haze: #cfe2f3; }
 .stage[data-biome="jungle"], .stage[data-biome="jungle_pyramid"] { --sky: #5c9ce2; --haze: #c4e6c6; }
 .stage[data-biome="swamp_hut"] { --sky: #5f7d97; --haze: #b1bd9f; }
 /* Flat blocky clouds on the armor stands' stage (a backdrop's are drawn with what moves in it: drawClouds), and the ground: the
@@ -2209,6 +2210,7 @@ const BIOME_TINTS = {
   trail_ruins: { foliage: "#68a464", grass: "#86b783" },
   // A beach's (the beached shipwreck's), and the sea's water.
   shipwreck_beached: { foliage: "#77ab2f", grass: "#91bd59", water: "#3f76e4" },
+  buried_treasure: { foliage: "#77ab2f", grass: "#91bd59", water: "#3f76e4" },
   village_snowy: { foliage: "#60a17b", grass: "#80b497" },
   igloo: { foliage: "#60a17b", grass: "#80b497" },
   jungle: { foliage: "#30bb0b", grass: "#59c93c" },
@@ -5472,7 +5474,7 @@ const groundArt = night => {
   // Only villages are BIOMES; the Mobs tab's cave, trial chamber, stronghold, deep dark, nether, End, the sea's structures, lush pool and flooded caves, the tadpole's swamp water, the wolves' wild
   // badlands, the mooshroom's mushroom fields and the goat's peaks have floors of their own.
   const name = (BIOMES.find(b => b.k === biome) || { ground: { village_plains: "grass_top", peaks: "snow",
-    mushroom_fields: "mycelium_top", badlands: "red_sand", mineshaft: "stone", mansion: "planks_dark_oak", trial_chamber: "tuff_bricks", stronghold: "stone_bricks", deep_dark: "deepslate_tiles", plains: "grass_top", cherry_grove: "grass_top", pale_garden: "pale_moss_block", dappled_forest: "grass_top", sulfur_caves: "sulfur", nether: "netherrack", nether_fortress: "nether_brick", bastion_remnant: "blackstone", end: "end_stone", pillager_outpost: "grass_top", village_desert: "sand", desert_pyramid: "sand", jungle_pyramid: "grass_top", ruined_portal: "netherrack", nether_fossil: "soul_sand", igloo: "snow", swamp_hut: "grass_top", village_savanna: "grass_top", village_taiga: "grass_top", village_snowy: "snow", shipwreck_beached: "sand", shipwreck_ocean: "sand", ocean_ruin_warm: "sand", ocean_ruin_cold: "gravel", ocean_monument: "sand", end_city: "end_stone", end_island: "end_stone", lush_pool: "clay", flooded_cave: "gravel", swamp_water: "mud" }[biome] || "stone" }).ground, tex = art(name);
+    mushroom_fields: "mycelium_top", badlands: "red_sand", mineshaft: "stone", mansion: "planks_dark_oak", trial_chamber: "tuff_bricks", stronghold: "stone_bricks", deep_dark: "deepslate_tiles", plains: "grass_top", cherry_grove: "grass_top", pale_garden: "pale_moss_block", dappled_forest: "grass_top", sulfur_caves: "sulfur", nether: "netherrack", nether_fortress: "nether_brick", bastion_remnant: "blackstone", end: "end_stone", pillager_outpost: "grass_top", village_desert: "sand", desert_pyramid: "sand", jungle_pyramid: "grass_top", ruined_portal: "netherrack", nether_fossil: "soul_sand", igloo: "snow", swamp_hut: "grass_top", village_savanna: "grass_top", village_taiga: "grass_top", village_snowy: "snow", shipwreck_beached: "sand", buried_treasure: "sandstone_top", shipwreck_ocean: "sand", ocean_ruin_warm: "sand", ocean_ruin_cold: "gravel", ocean_monument: "sand", end_city: "end_stone", end_island: "end_stone", lush_pool: "clay", flooded_cave: "gravel", swamp_water: "mud" }[biome] || "stone" }).ground, tex = art(name);
   if (!tex) return icon(`biome:${biome}`);
   return paint(16, name === "grass_top" ? multiplied(tex, BIOME_TINTS[biome].grass) : tex);
 };
@@ -6834,7 +6836,7 @@ const PIECE_TEX = { smooth_sandstone: "sandstone_top", cut_sandstone: "smooth_sa
   // the trail ruins'
   podzol: "podzol_side", bricks: "brick_block", brick: "brick_block", sweet_berry_bush: "berry_bush",
   // the ruined portal's
-  stone_brick: "stone_bricks", mossy_stone_brick: "mossy_stone_bricks", stone_brick_wall: "stone_bricks", mossy_stone_brick_wall: "mossy_stone_bricks", bone_block: "bone_block_side" };
+  stone_brick: "stone_bricks", chest: "chest_front", mossy_stone_brick: "mossy_stone_bricks", stone_brick_wall: "stone_bricks", mossy_stone_brick_wall: "mossy_stone_bricks", bone_block: "bone_block_side" };
 const pieceTex = n => PIECE_TEX[n] || n;
 const PIECE_SHADES = ["", "", "#ececec", "#d8d8d8", "#c0c0c0", "#aaaaaa", "#969696"], PIECE_INSIDE = "#8f7f6c";
 // A stair seen from the step's side, between x0 and x1: its upper half faces you as its lower one does, so it's lit the same, but
@@ -7169,6 +7171,14 @@ const TRAIL_RUIN_PIECE = { rows: [".AA.B..A..A...C........A...B..AA.", "DEDFDDFD
   behind: [".................................", ".................................", ".................................", "................G................", ".................G...............", "................M................", ".................................", ".................................", ".............NI....N.............", "................................."],
   behindDepth: [".................................", ".................................", ".................................", "................2................", ".................3...............", "................2................", ".................................", ".................................", ".............71....7.............", "................................."] };
 const trailRuin = pieceProp(TRAIL_RUIN_PIECE, TRAIL_RUIN_BLOCKS, [], BIOME_TINTS.taiga.grass, { rooms: false });
+// Generated by tools/village-pieces/buried_treasure.py 2 -6.
+const BURIED_TREASURE_BLOCKS = { A: "full:sand", B: "full:chest" };
+const BURIED_TREASURE_PIECE = { rows: ["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAA"],
+  depth: ["000003333333333333333333333300000", "000003333333333333333333333300000", "000000003333333333333333300000000"],
+  behind: [".................................", ".................................", "................................."],
+  behindDepth: [".................................", ".................................", "................................."] };
+// The buried treasure's pit (BURIED_TREASURE_PIECE): the beach dug down to its chest; the banks not yet dug nearer.
+const buriedTreasure = pieceProp(BURIED_TREASURE_PIECE, BURIED_TREASURE_BLOCKS, [], BIOME_TINTS.shipwreck_beached.grass, { rooms: false });
 // A desert pyramid (the Structures tab's), whole, from its front: its two towers with their striped fronts and stepped caps, the low
 // walls between them and the entrance, its doorway into the dim hall (a room), and its steps rising behind; built block by block
 // from the port of Java's DesertPyramidPiece in tools/structure-pieces.py, each block shaded by how far back it is (squeezed: 2
@@ -7831,6 +7841,16 @@ const BACKDROPS = {
       trees: [[oakTree(t), 0.72]],
       landmarks: [[outpostLogs, 0.4], [outpostTent, 0.53], [outpostCage, 0.65]] },
     near: [[outpostTower, -18.5], [outpostTargets, 9.5]],
+  }),
+  // The buried treasure (the Structures tab's), dug out (buriedTreasure): the pit's floor is the stage's, its far side the cut beach with
+  // the chest in it, left of the mob; turtle eggs and sugar cane on the banks, the sea beyond to the horizon.
+  buried_treasure: t => ({
+    moves: ["water", "sand"],
+    mist: { far: 0.3, near: 0.04 },
+    hills: { top: blockTex("sand"), fill: blockTex("sand"), base: 2 * BURIED_TREASURE_PIECE.rows.length + 1, rise: 0,
+      liquid: [2 * BURIED_TREASURE_PIECE.rows.length + 1, blockTex("water", "#3f76e4"), [], true] },
+    near: [[buriedTreasure, -16.5], [prop(["R", "R", ...BURIED_TREASURE_PIECE.rows.map(() => ".")], { R: plantTex("reeds", t.grass) }), -15.5],
+      [prop(["E", ...BURIED_TREASURE_PIECE.rows.map(() => ".")], { E: TURTLE_EGGS }), 13.5]],
   }),
   // A beached shipwreck (the Structures tab's): its hull run aground, half buried in the sand of a beach, its stern on the left; beyond,
   // the sea to the horizon.
@@ -19154,7 +19174,7 @@ const STRUCTURE_DIMS = [
 
 // Which background each dimension and structure (or kind of one) stands on: a scene of the Mobs tab's (BACKDROPS in
 // src/backdrop.js). plug(...) marks one that hasn't a scene of its own yet and borrows another; giving it its own scene is
-// adding that scene to BACKDROPS and changing its line here to the scene's name. The ruined portal's nether kind and the buried treasure are on one.
+// adding that scene to BACKDROPS and changing its line here to the scene's name. Only the ruined portal's nether kind is on one.
 const plug = biome => ({ biome, plug: true });
 const STRUCTURE_SCENES = {
   overworld: "plains", nether: "nether", end: "end",
@@ -19196,8 +19216,8 @@ const STRUCTURE_SCENES = {
   // the nether's scene, a plug.
   ruined_portal: "ruined_portal",
   "ruined_portal/nether": plug("nether"),
-  // The buried treasure: the beached shipwreck's beach, a plug (the user chose to keep it).
-  buried_treasure: plug("shipwreck_beached"),
+  // The buried treasure: a pit dug in a beach down to its chest, left of the mob (the user's pick of three depths).
+  buried_treasure: "buried_treasure",
   // The nether fossil: a soul sand valley, fossil_11's ribcage behind the mob (the user's pick of three).
   nether_fossil: "nether_fossil",
 };

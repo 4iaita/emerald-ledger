@@ -14,7 +14,7 @@ const STRUCTURE_DIMS = [
 
 // Which background each dimension and structure (or kind of one) stands on: a scene of the Mobs tab's (BACKDROPS in
 // src/backdrop.js). plug(...) marks one that hasn't a scene of its own yet and borrows another; giving it its own scene is
-// adding that scene to BACKDROPS and changing its line here to the scene's name. The ruined portal's nether kind and the buried treasure are on one.
+// adding that scene to BACKDROPS and changing its line here to the scene's name. Only the ruined portal's nether kind is on one.
 const plug = biome => ({ biome, plug: true });
 const STRUCTURE_SCENES = {
   overworld: "plains", nether: "nether", end: "end",
@@ -56,8 +56,8 @@ const STRUCTURE_SCENES = {
   // the nether's scene, a plug.
   ruined_portal: "ruined_portal",
   "ruined_portal/nether": plug("nether"),
-  // The buried treasure: the beached shipwreck's beach, a plug (the user chose to keep it).
-  buried_treasure: plug("shipwreck_beached"),
+  // The buried treasure: a pit dug in a beach down to its chest, left of the mob (the user's pick of three depths).
+  buried_treasure: "buried_treasure",
   // The nether fossil: a soul sand valley, fossil_11's ribcage behind the mob (the user's pick of three).
   nether_fossil: "nether_fossil",
 };
