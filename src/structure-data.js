@@ -14,7 +14,7 @@ const STRUCTURE_DIMS = [
 
 // Which background each dimension and structure (or kind of one) stands on: a scene of the Mobs tab's (BACKDROPS in
 // src/backdrop.js). plug(...) marks one that hasn't a scene of its own yet and borrows another; giving it its own scene is
-// adding that scene to BACKDROPS and changing its line here to the scene's name. Only the ruined portal's nether kind is on one.
+// adding that scene to BACKDROPS and changing its line here to the scene's name. None is on one now.
 const plug = biome => ({ biome, plug: true });
 const STRUCTURE_SCENES = {
   overworld: "plains", nether: "nether", end: "end",
@@ -52,14 +52,12 @@ const STRUCTURE_SCENES = {
   swamp_hut: "swamp_hut",
   // The igloo: the snowy plains' scene (named igloo for it), a small igloo on its left.
   igloo: "igloo",
-  // The ruined portal: a giant one close up, the mob in its frame (the user's pick of two), for every Overworld kind; the nether kind on
-  // the nether's scene, a plug.
+  // The ruined portal: portal_8 on the left (the user's ask for a smaller one), for every Overworld kind; the nether kind's in
+  // blackstone in the nether wastes.
   ruined_portal: "ruined_portal",
-  "ruined_portal/nether": plug("nether"),
+  "ruined_portal/nether": "ruined_portal_nether",
   // The buried treasure: a pit dug in a beach down to its chest, left of the mob (the user's pick of three depths).
   buried_treasure: "buried_treasure",
-  // The nether fossil: a soul sand valley, fossil_11's ribcage behind the mob (the user's pick of three).
-  nether_fossil: "nether_fossil",
   // The abandoned camp: a taiga camp's tent and cold campfire on the left (the user's pick of three).
   abandoned_camp: "abandoned_camp",
   // The dungeon: its room broken into from a cave, on the left (the user's pick of three).
@@ -74,7 +72,7 @@ const ST_BLOCKS = {
   chest_minecart: "st:chest_minecart", rail: "st:rail",
   gold_block: "st:gold_block", wet_sponge: "st:wet_sponge", prismarine_bricks: "st:prismarine_bricks", elder_guardian: "mob:elder_guardian",
   suspicious_sand: "st:suspicious_sand", suspicious_gravel: "st:suspicious_gravel",
-  bone_block: "st:bone_block", oxidized_copper_chest: "st:oxidized_copper_chest", item_frame: "st:item_frame", dragon_head: "st:dragon_head", diamond_block: "st:diamond_block", brewing_stand: "st:brewing_stand", furnace: "st:furnace",
+  oxidized_copper_chest: "st:oxidized_copper_chest", item_frame: "st:item_frame", dragon_head: "st:dragon_head", diamond_block: "st:diamond_block", brewing_stand: "st:brewing_stand", furnace: "st:furnace",
 };
 
 /* Each structure: its containers (loot), its mobs, and where it is.
@@ -1343,39 +1341,6 @@ const STRUCTURES = [
     },
   },
   {
-    // How many of each: from Java's templates and data (tools/structure-pieces.py --nether-fossil: the 14 templates of bone blocks, the
-    // structure (height uniform from Y 32 to 125, beard_thin), its set (nether_fossils: random_spread, spacing 2, separation 1) and its
-    // biome tag (soul_sand_valley); where it stands from memory of NetherFossilStructure: down from that height to the first air over a
-    // solid block, never at or under the lava sea's Y 32). Nothing in it is rolled: no container, no archaeology. The dried ghast beside
-    // 1 in 3 is the Minecraft Wiki's; bartering's 10 in 469 is both editions' files. Bedrock places it as a feature, not a structure (wiki).
-    k: "nether_fossil", n: "Nether Fossil", dim: "nether", icon: "st:bone_block",
-    say: "The bleached bones of something huge, lying in a soul sand valley: 5 to 26 bone blocks, and a dried ghast beside 1 in 3.",
-    loot: [
-      { k: "bones", n: "Placed with it", block: "bone_block", rows: [["bone_block", "", 5, 26, 1], ["dried_ghast", "", 1, 1, 1 / 3]],
-        where: "Nothing to open: what it’s made of. One of 14 shapes of bone blocks, from a 5-block rib to a 26-block skeleton 7 high, about 13 on average; and beside 1 fossil in 3, a dried ghast on the ground.",
-        note: "The chance is that a fossil has it. Bone blocks need a pickaxe (any); a dried ghast breaks by hand." },
-    ],
-    lootFacts: [
-      ["The bones", "Every block of it is placed: none rot away and none turn to ore, as the Overworld’s fossils do. Each bone block crafts into 9 bone meal: 45 to 234 a fossil, about 118."],
-      ["The dried ghast", "The only other way to get one is bartering: a piglin gives one for 1 in 47 gold ingots (10 in 469). Put in water, it comes back to life as a ghastling."],
-    ],
-    mobs: [],
-    biomeMobs: { java: ["soul_sand_valley"], bedrock: ["soul_sand_valley"] },
-    mobFacts: [
-      ["None of its own", "No mob is placed with it and it has no spawner: what comes round it is the soul sand valley’s."],
-      ["The ghastling", "The dried ghast becomes one: placed in water it takes about 20 minutes to wake. The ghastling grows into a happy ghast in 20 minutes more (snowballs speed it up), which carries up to four players once it wears a harness."],
-      ["The share", "For what spawns round it: of the soul sand valley’s spawns of the same kind, monsters with monsters, animals with animals."],
-    ],
-    where: {
-      biomes: "Soul sand valleys only.",
-      height: "Anywhere from just over the lava sea to near the ceiling: a height is picked from Y 32 to 125, every one as likely, and it goes down from there to the first floor it finds, of soul sand, soul soil or any solid block. So most stand on the valley’s floor, some on ledges and in hollows of its walls, and none at or under the lava sea (Y 32). The ground round it is shaped to it as it’s made.",
-      often: "Often: one is tried in every 2 by 2 chunks, and wherever that spot is a soul sand valley with a floor under it, there it is. In a valley they’re about 32 blocks apart.",
-      find: "Look for white bones on the soul sand: they stand out from far off in the valley’s blue haze. Two are never in the same 2 by 2 chunks, so they’re spread out evenly through the valley.",
-      danger: "The valley more than the fossil: ghasts over it, packs of skeletons, soul sand slowing you (Soul Speed boots help), and blue soul fire on its soul sand and soul soil. Its basalt pillars hide skeletons.",
-      about: "Bone meal: 9 a bone block, about 118 a fossil, for crops, trees and white dye. Dried ghasts, for a happy ghast to fly on: here or from bartering. Soul sand round it for nether wart and soul torches.",
-    },
-  },
-  {
     // How many of each: from Java's data and templates (tools/structure-pieces.py --abandoned-camp builds 2000 of each of its 18 structures
     // as JigsawPlacement does: a tent from its biome's 10, the campsite its connector leads to (45 shared, 4 the biome's own), the trees their
     // jigsaws grow; the set abandoned_camp: random_spread, spacing 37, separation 8; one biome tag each). Its containers' finds from each
@@ -1661,7 +1626,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:heart_of_the_sea": L("heart_of_the_sea"), "st:bone_block": C("bone_block_side", "bone_block_top"), "st:campfire": L("campfire"), "st:oxidized_copper_chest": C("oxidized_copper_chest_front", "oxidized_copper_chest_top", "oxidized_copper_chest_side"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:monster_spawner": C("mob_spawner"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:heart_of_the_sea": L("heart_of_the_sea"), "st:campfire": L("campfire"), "st:oxidized_copper_chest": C("oxidized_copper_chest_front", "oxidized_copper_chest_top", "oxidized_copper_chest_side"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:monster_spawner": C("mob_spawner"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -1710,7 +1675,7 @@ const LOOT_BEST = new Set(["enchanted_golden_apple", "wet_sponge", "heavy_core",
   "golden_apple", "flow_banner_pattern", "guster_banner_pattern", "piglin_banner_pattern", "ominous_trial_key", "trial_key", "totem_of_undying",
   "echo_shard", "sniffer_egg", "music_disc_pigstep", "music_disc_otherside", "music_disc_relic", "music_disc_precipice", "music_disc_creator",
   "music_disc_creator_music_box", "music_disc_13", "music_disc_cat", "music_disc_bounce", "disc_fragment_5", "goat_horn", "dragon_egg",
-  "lodestone", "spyglass", "dragon_head", "buried_treasure_map", "dried_ghast"]);
+  "lodestone", "spyglass", "dragon_head", "buried_treasure_map"]);
 const LOOT_FOOD = new Set(["apple", "baked_potato", "beef", "beetroot", "beetroot_soup", "bread", "cake", "carrot", "cod", "cooked_beef",
   "cooked_chicken", "cooked_cod", "cooked_porkchop", "cooked_salmon", "egg", "glow_berries", "golden_carrot", "honey_bottle", "melon_slice",
   "milk_bucket", "mutton", "poisonous_potato", "porkchop", "potato", "pumpkin_pie", "salmon", "spider_eye", "suspicious_stew",
@@ -1737,8 +1702,6 @@ const LOOT_MODELS = {
   sniffer_egg: { boxes: [{ b: [1, 0, 2, 15, 16, 14], faces: [["sniffer_egg_north", -1], ["sniffer_egg_top", -1, -2], ["sniffer_egg_east", -2]] }] },
   // The light weighted pressure plate: a plate of gold 14 by 14 and 1 high, as its block model is.
   light_weighted_pressure_plate: { boxes: [{ b: [1, 0, 1, 15, 1, 15], faces: [["gold_block"], ["gold_block"], ["gold_block"]] }] },
-  // The dried ghast as the Mobs tab draws its block (mob-info.js).
-  dried_ghast: DRIED_GHAST,
   oak_fence: { boxes: [[6, 0, 0, 10, 16, 4], [6, 0, 12, 10, 16, 16], [7, 12, 4, 9, 15, 12], [7, 6, 4, 9, 9, 12]].map(b => ({ b, faces: [["oak_planks"], ["oak_planks"], ["oak_planks"]] })) },
 };
 // Blocks drawn as cubes: [side, top, right side] textures, if not the block's own name for both.
@@ -1766,10 +1729,9 @@ const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden
 Object.assign(STRUCTURE_NAMES.items, { elytra: "Elytra", dragon_head: "Dragon Head", wooden_shovel: "Wooden Shovel", deepslate: "Deepslate", oak_fence: "Oak Fence",
   allium: "Allium", glass: "Glass", prismarine: "Prismarine", prismarine_bricks: "Prismarine Bricks", dark_prismarine: "Dark Prismarine",
   sea_lantern: "Sea Lantern", wet_sponge: "Wet Sponge", prismarine_shard: "Prismarine Shard", pufferfish: "Pufferfish", tropical_fish: "Tropical Fish",
-  tide_armor_trim_smithing_template: "Tide Armor Trim Template", dried_ghast: "Dried Ghast" });
+  tide_armor_trim_smithing_template: "Tide Armor Trim Template" });
 // A line under what an item is for, where its name doesn't say (searched too: "heart of the sea").
 const LOOT_SAY = { buried_treasure_map: "leads to the nearest buried treasure, with its heart of the sea", sniffer_egg: "hatches a sniffer, which digs up ancient seeds",
-  dried_ghast: "in water, wakes as a ghastling, which grows into a happy ghast",
   abandoned_camp_map: "leads to the nearest abandoned camp in another biome", straw_bed: "sleep in it to skip a night, without setting your spawn",
   white_cushion: "place it to sit on" };
 const LOOT_SHINES = new Set(["enchanted_book", "enchanted_golden_apple", "experience_bottle"]);
