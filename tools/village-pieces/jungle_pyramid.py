@@ -7,7 +7,7 @@ templates: it's built in code, and the port is from memory of it):
 What it shows: the whole front, 12 blocks wide and 10 high over its floor, which stands a block over the ground (the stage's), as the
 game puts it on the first air over the ground: its entrance steps in front of that floor, the ground floor's doorway, the upper
 storey's front wall with its window and the blocks set out from it, the roof stepping back to its ridge. Every cobblestone is plain or
-mossy as the port picks it (seed SEED). The doorway and the window look into the temple: drawn as a room (room: token), dim. Each
+mossy as the port picks it (seed SEED). The doorway and the window look into the temple: drawn dim (dim: token, one even shadow: a room's, by block, framed each block, which the user saw). Each
 column's frontmost block shaded by its depth from the floor's front (DEPTH_STEP blocks a shade: it's only 7 deep from the front, so a block each). The stairs' facings aren't the
 port's (it keeps only names): the entrance steps rise toward the door and the ridge's stairs rise toward the ridge, as the game's do.
 --png draws it flat, a pixel a block, to look at.
@@ -54,10 +54,10 @@ def scene():
     d = gen.pieces({"temple": ["", "N", None, 0]}, pathlib.Path("."))
     p = d["pieces"]["temple"]
     legend = d["legend"]
-    room = next((k for k, v in legend.items() if v == "room:mossy_cobblestone"), None)
+    room = next((k for k, v in legend.items() if v == "dim:mossy_cobblestone"), None)
     if room is None:
         room = gen.LETTERS[len(legend)]
-        legend[room] = "room:mossy_cobblestone"
+        legend[room] = "dim:mossy_cobblestone"
     rows, depth = [list(r) for r in p["rows"]], [list(r) for r in p["depth"]]
     for r, row in enumerate(depth):
         for c, ch in enumerate(row):
@@ -85,7 +85,7 @@ if __name__ == "__main__":
                 if ch != ".":
                     t = d["legend"][ch].split(":")
                     k = 1 - 0.08 * int(dd)
-                    col = colors.get(t[1] if t[0] != "room" else "room", (255, 0, 255))
+                    col = colors.get(t[1] if t[0] != "dim" else "room", (255, 0, 255))
                     if t[0] == "stair": col = (200, 60, 60)
                     im.putpixel((c, r), tuple(int(v * k) for v in col))
         im.resize((im.width * 16, im.height * 16), Image.NEAREST).save(sys.argv[sys.argv.index("--png") + 1])
