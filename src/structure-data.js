@@ -60,6 +60,8 @@ const STRUCTURE_SCENES = {
   buried_treasure: "buried_treasure",
   // The nether fossil: a soul sand valley, fossil_11's ribcage behind the mob (the user's pick of three).
   nether_fossil: "nether_fossil",
+  // The abandoned camp: a taiga camp's tent and cold campfire on the left (the user's pick of three).
+  abandoned_camp: "abandoned_camp",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -70,7 +72,7 @@ const ST_BLOCKS = {
   chest_minecart: "st:chest_minecart", rail: "st:rail",
   gold_block: "st:gold_block", wet_sponge: "st:wet_sponge", prismarine_bricks: "st:prismarine_bricks", elder_guardian: "mob:elder_guardian",
   suspicious_sand: "st:suspicious_sand", suspicious_gravel: "st:suspicious_gravel",
-  bone_block: "st:bone_block", item_frame: "st:item_frame", dragon_head: "st:dragon_head", diamond_block: "st:diamond_block", brewing_stand: "st:brewing_stand", furnace: "st:furnace",
+  bone_block: "st:bone_block", oxidized_copper_chest: "st:oxidized_copper_chest", item_frame: "st:item_frame", dragon_head: "st:dragon_head", diamond_block: "st:diamond_block", brewing_stand: "st:brewing_stand", furnace: "st:furnace",
 };
 
 /* Each structure: its containers (loot), its mobs, and where it is.
@@ -146,6 +148,10 @@ const RP_ABOUT = both("An early portal to the Nether: a few obsidian short, and 
 const RP_DANGER = "Its lava, in 2 portals in 3, often under or beside the netherrack: keep a water bucket. Magma blocks burn to stand on, unless you sneak. A buried one lies among caves, in the dark.";
 const RP_OFTEN = "The Overworld and the Nether are each split into regions of 40 by 40 chunks (640 blocks square), each with one try at a ruined portal in its first 25 by 25 chunks, so two are at least 15 chunks apart. The try takes whichever of the seven kinds has the biome at the spot (they’re tried in a random order), and fails only in the deep dark. So there’s about one every 640 blocks, nearly everywhere.";
 const RP_FIND = " No map, trade or chest leads to one, in either edition.";
+// The abandoned camps' biomes: Java's has_structure/abandoned_camp_* (one each), the same 18 as Bedrock's has_structure_abandoned_camp.
+const ABANDONED_CAMP_BIOMES = ["forest", "birch_forest", "old_growth_birch_forest", "flower_forest", "dappled_forest", "windswept_forest", "taiga", "snowy_taiga",
+  "old_growth_pine_taiga", "old_growth_spruce_taiga", "sparse_jungle", "bamboo_jungle", "cherry_grove", "meadow", "pale_garden", "savanna", "swamp", "wooded_badlands"];
+
 function rpKind(k, n, icon, o) {
   return {
     k, n, icon, ...(o.dim ? { dim: o.dim } : {}), say: o.say,
@@ -1368,6 +1374,45 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's data and templates (tools/structure-pieces.py --abandoned-camp builds 2000 of each of its 18 structures
+    // as JigsawPlacement does: a tent from its biome's 10, the campsite its connector leads to (45 shared, 4 the biome's own), the trees their
+    // jigsaws grow; the set abandoned_camp: random_spread, spacing 37, separation 8; one biome tag each). Its containers' finds from each
+    // edition's own tables (the same three in both; Bedrock's secret chest gives more ingots and maps, its saddles come 1 or 2). Bedrock's
+    // biomes are its own files' (has_structure_abandoned_camp, the same 18); its layout isn't in its files: shown as Java's. From the
+    // Minecraft Wiki: camps lie at the same places in both editions; cushions and straw beds. No villager sells a camp map (Java's
+    // villager_trade, Bedrock's trading files): only the common chest has one. spawn_overrides are empty.
+    k: "abandoned_camp", n: "Abandoned Camp", dim: "overworld", icon: "st:campfire",
+    say: "A tent of white wool and the cold campfire it was pitched by, left behind in a forest, taiga, jungle, savanna or swamp: straw beds, cushions round the fire, a chest or barrel of travelling gear, a map to another camp, and now and then a secret chest buried under the campsite.",
+    loot: [
+      { k: "common", n: "Chest", block: "chest", table: "chests/abandoned_camp_common_chest",
+        where: "In 76% of camps, about 1 a camp (up to 5): in the tent in half of them, at the campsite in half. Every one holds a map to another camp." },
+      { k: "barrel", n: "Barrel", block: "barrel", table: "barrels/abandoned_camp_barrel",
+        where: "In 78% of camps, about 1.3 a camp (up to 6): in the tent in 53% of them, at the campsite in 52%. Food, string and wheat, and now and then a cushion or straw beds." },
+      { k: "secret", n: "Secret chest", block: "oxidized_copper_chest", table: "chests/abandoned_camp_secret_chest",
+        where: "In 38% of camps, never more than one: an oxidized copper chest buried a block or two under the campsite, most often under its gravel, a barrel or chest, or the campfire itself. Dig round the fire." },
+    ],
+    lootFacts: [
+      ["Placed with it", "A tent roofed with about 43 white wool stairs on fences of the biome’s wood, and in it 1 or 2 straw beds (97% of camps; up to 4); a crafting table in 18%. At the campsite a campfire, never lit, with 1 to 3 cushions round it in any of 16 colors (every camp); an oxidized copper lantern in 15%, an oxidized copper golem statue in 5%, and cobwebs in 36% (about 12 where there are any)."],
+      ["The camp map", "Every chest holds one, to the nearest camp of one of 8 kinds (bamboo jungle, birch forest, cherry grove, dappled forest, flower forest, pale garden, swamp or windswept forest), each as likely, never its own biome’s; if none is near enough the map isn’t there. So one camp leads to the next."],
+      ["Straw beds", "Sleep in one to skip the night without setting your spawn there; it falls apart when you get up. In the Nether or the End it breaks without exploding."],
+    ],
+    mobs: [],
+    biomeMobs: { java: ABANDONED_CAMP_BIOMES, bedrock: ABANDONED_CAMP_BIOMES },
+    mobFacts: [
+      ["None of its own", "No mob is placed with it and it has no spawner: what comes round it is its biome’s."],
+      ["Its cushions", "Not mobs: things to sit on, placed round the campfire. Anything but a player that hits one breaks it, and it drops itself."],
+      ["The share", "For what spawns round it: of its 18 biomes’ spawns of the same kind, monsters with monsters, animals with animals."],
+    ],
+    where: {
+      biomes: "Eighteen biomes, one kind of camp each: forests (forest, birch, old growth birch, flower and dappled forests, windswept forests), taigas (taiga, snowy taiga, old growth pine and spruce taigas), jungles (sparse and bamboo jungles), cherry groves, meadows, the pale garden, savannas, swamps and wooded badlands.",
+      height: "On the surface, at the ground’s height where its tent stands, the ground shaped round it. The tent is 8 by 8 (some 6 wide); a dirt path joins it to the campsite beside it, 10 by 10. In 8% of camps the campsite is the biome’s own (its own trees, flowers and look, some over 20 blocks across); the rest have one of 45 shared ones.",
+      often: "The Overworld is split into regions of 37 by 37 chunks (592 blocks square), each with one try at a camp in its first 29 by 29 chunks, so two are at least 8 chunks apart. Where that spot is one of its 18 biomes there’s a camp, of that biome’s kind; elsewhere none. Camps lie at the same places in both editions.",
+      find: "A camp map leads to the nearest camp of its kind: one is in every camp’s chest, so one camp leads to another. No villager sells one. Otherwise look through the forests and taigas for a small white tent, its roof of wool stairs, by a dead campfire.",
+      danger: "Little: cobwebs at some campsites, and its biome’s mobs at night. The campfire is out, but lit it burns.",
+      about: "Early gear: copper armor and tools, a bow, a spyglass, a saddle and shears in its chests. The secret chest: a diamond, iron, gold and copper, potions (Healing, Leaping, Night Vision, Swiftness) and a map to one of 7 structures (an ancient city, trial chambers, a mineshaft, a desert or jungle pyramid, warm ocean ruins, a woodland mansion). Straw beds to skip a night, cushions to sit on, and its camp maps to the next camp.",
+    },
+  },
+  {
     // CITY_SHIP: how many cities have an end ship (Java's EndCityPieces, 20,000 built): what's always in a ship is shown as the chance a city has it.
     k: "end_city", n: "End City", dim: "end", icon: "st:purpur_block",
     say: "Towers and houses of purpur on the End’s outer islands, guarded by shulkers, with loot chests at the top, and now and then an end ship moored beside it with an elytra.",
@@ -1568,7 +1613,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:heart_of_the_sea": L("heart_of_the_sea"), "st:bone_block": C("bone_block_side", "bone_block_top"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:heart_of_the_sea": L("heart_of_the_sea"), "st:bone_block": C("bone_block_side", "bone_block_top"), "st:campfire": L("campfire"), "st:oxidized_copper_chest": C("oxidized_copper_chest_front", "oxidized_copper_chest_top", "oxidized_copper_chest_side"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },
@@ -1661,7 +1706,7 @@ const LOOT_CUBES = {
   sand: [], smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"], pumpkin: ["pumpkin_side", "pumpkin_top"],
 };
 // Items whose picture is called otherwise in art/.
-const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map",
+const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map", woodland_mansion_map: "woodland_explorer_map",
   netherite_upgrade_smithing_template: "netherite_upgrade", diamond_spear: "spear", iron_chain: "chain", soul_torch: "soul_torch_carried",
   rail: "rail_carried", powered_rail: "powered_rail_carried", detector_rail: "detector_rail_carried", activator_rail: "activator_rail_carried",
   buried_mineshaft_map: "mineshaft_explorer_map", allium: "flower_allium", dark_oak_sapling: "sapling_dark_oak",
@@ -1676,7 +1721,9 @@ Object.assign(STRUCTURE_NAMES.items, { elytra: "Elytra", dragon_head: "Dragon He
   tide_armor_trim_smithing_template: "Tide Armor Trim Template", dried_ghast: "Dried Ghast" });
 // A line under what an item is for, where its name doesn't say (searched too: "heart of the sea").
 const LOOT_SAY = { buried_treasure_map: "leads to the nearest buried treasure, with its heart of the sea", sniffer_egg: "hatches a sniffer, which digs up ancient seeds",
-  dried_ghast: "in water, wakes as a ghastling, which grows into a happy ghast" };
+  dried_ghast: "in water, wakes as a ghastling, which grows into a happy ghast",
+  abandoned_camp_map: "leads to the nearest abandoned camp in another biome", straw_bed: "sleep in it to skip a night, without setting your spawn",
+  white_cushion: "place it to sit on" };
 const LOOT_SHINES = new Set(["enchanted_book", "enchanted_golden_apple", "experience_bottle"]);
 // Potions' colors (the Potions tab's), by their potion id without strong_ or long_.
 const lootPotion = v => (v.match(/(?:^|\+)potion:(?:strong_|long_)?([a-z_]+)/) || [])[1];

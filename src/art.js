@@ -30,6 +30,8 @@ const BIOME_TINTS = {
   savanna: { foliage: "#aea42a", grass: "#bfb755" },
   snowy: { foliage: "#60a17b", grass: "#80b497" },
   taiga: { foliage: "#68a464", grass: "#86b783" },
+  // The abandoned camp's: a taiga's.
+  abandoned_camp: { foliage: "#68a464", grass: "#86b783" },
   village_taiga: { foliage: "#68a464", grass: "#86b783" },
   trail_ruins: { foliage: "#68a464", grass: "#86b783" },
   // A beach's (the beached shipwreck's), and the sea's water.

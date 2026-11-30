@@ -15,6 +15,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --ruined-portal [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --buried-treasure <bedrock-samples> [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --nether-fossil <bedrock-samples>
+    python3 tools/structure-pieces.py <java data> --abandoned-camp [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -89,6 +90,11 @@ can hold a buried treasure map has one.
 --nether-fossil reads its structure, set and biome tag and its 14 templates (structure/nether_fossils/fossil_1..14), works out where
 and how often one is tried as NetherFossilStructure does (from memory of that code: see its section), and gives each template's bone
 blocks and their mean (a template picked evenly), what they craft into, and both editions' piglin bartering chance of a dried ghast.
+
+--abandoned-camp reads its 18 structures (one a biome), their set and biome tags, builds that many camps (2000) of each as --counts does
+(see its section): a tent, the campsite joined to it and the trees their jigsaws grow; and counts its containers by loot table and by
+tent or campsite, its cushions (entities) and their colors, beds, campfires, trees and every block; given src/structure-loot.js, also the
+chance a camp has each find, in both editions' tables, and the camp maps its common chest gives.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -4318,6 +4324,109 @@ def nether_fossil_counts(data, bedrock):
                           f"one in {total / w:.0f} gold ingots on average")
 
 
+# ---------- The abandoned camps: 18 jigsaw structures, one a biome ----------
+# Java 26.3's data: worldgen/structure/abandoned_camp_<biome> (jigsaw, size 2, max_distance_from_center 80, use_expansion_hack,
+# beard_thin, start projected to WORLD_SURFACE_WG, no spawn_overrides), each in its biome tag has_structure/abandoned_camp_<biome>
+# (one biome each), all 18 in one set (abandoned_camp: random_spread, spacing 37, separation 8, every structure weight 1). Its pools:
+# abandoned_camp/tent/<biome> (10 tents) is the start; a tent's connector jigsaw leads to abandoned_camp/camp/<biome> (45 campsites shared
+# by every biome, camp/default, and 4 of the biome's own); tents and campsites have jigsaws into abandoned_camp/trees/<tree> (a feature:
+# the biome's tree, grown where the jigsaw is). Built as the other jigsaws are (build, as if on flat land), from memory of
+# JigsawPlacement. From memory of the code, not the data: a set with several structures tries them in turn at its one spot a region,
+# so whichever's biome is there is made (ChunkGenerator.createStructures); a FeaturePoolElement's own jigsaw is named minecraft:bottom,
+# so the tree jigsaws whose target is minecraft:down (70 of them) never grow a tree; a jigsaw's final_state replaces it.
+# The cushions are entities saved in the campsites (minecraft:cushion, each a dye color): they're counted from the templates.
+
+def abandoned_camp_counts(data, n, seed=1, loot=None):
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "abandoned_camp.json").read_text())
+    pl = sset["placement"]
+    print(f"=== structure set: {pl['type']}, spacing {pl['spacing']}, separation {pl['separation']}, salt {pl['salt']}; "
+          f"{len(sset['structures'])} structures, weights {sorted({s['weight'] for s in sset['structures']})}")
+    print(f"  one try in each region of {pl['spacing']} by {pl['spacing']} chunks ({pl['spacing'] * 16} blocks square), "
+          f"in its first {pl['spacing'] - pl['separation']} by {pl['spacing'] - pl['separation']} chunks: two are at least {pl['separation']} chunks apart")
+    kinds = [s["structure"].replace("minecraft:abandoned_camp_", "") for s in sset["structures"]]
+    down = Counter()
+    rng = random.Random(seed)
+    all_runs, by_kind = [], {}
+    for kind in kinds:
+        st = json.loads((data.base / "worldgen" / "structure" / f"abandoned_camp_{kind}.json").read_text())
+        tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / f"abandoned_camp_{kind}.json").read_text())["values"]
+        if kind == kinds[0]:
+            print(f"=== each structure (as {kind}'s): {st['type']}, size {st['size']}, max_distance_from_center {st['max_distance_from_center']}, "
+                  f"expansion {st.get('use_expansion_hack')}, {st['terrain_adaptation']}, start {st['start_height']} projected to "
+                  f"{st.get('project_start_to_heightmap')}, spawn_overrides {st['spawn_overrides']}, step {st['step']}")
+        start = data.pool(st["start_pool"].replace("minecraft:", ""))
+        camp_pool = data.pool(f"abandoned_camp/camp/{kind}")
+        own = sum(e["weight"] for e in camp_pool["elements"] if f"/camp/{kind}/" in e["element"]["location"])
+        total = sum(e["weight"] for e in camp_pool["elements"])
+        print(f"--- {kind}: biomes {', '.join(v.replace('minecraft:', '') for v in tag)}; {len(start['elements'])} tents; campsites {total - own} shared + {own} its own")
+        for e in start["elements"] + camp_pool["elements"]:
+            for loc in elements(data, e["element"]):
+                for j in data.piece(loc)["jigsaws"]:
+                    if j["pool"].startswith("abandoned_camp/trees/") and j["target"] == "minecraft:down":
+                        down[(kind, j["pool"].rsplit("/", 1)[1])] += 1
+        runs = []
+        for _ in range(n):
+            el = rng.choices([e["element"] for e in start["elements"]], [e["weight"] for e in start["elements"]])[0]
+            placed = build(data, el, st["size"], st["max_distance_from_center"], rng, expansion=st.get("use_expansion_hack", False))
+            t = Counter()
+            for loc, el2, d in placed:
+                if loc.startswith("feature:"):
+                    t[("tree", loc[8:])] += 1
+                    t[("trees",)] += 1
+                    continue
+                part = "tent" if "/tent/" in loc else "campsite"
+                t[(part,)] += 1
+                if part == "campsite":
+                    t[("campsite", "its own" if f"/camp/{kind}/" in loc else "shared")] += 1
+                pc = data.piece(loc)
+                for (b, table), k in pc["containers"].items():
+                    t[("container", table)] += k
+                    t[("container", table, "in the " + part)] += k
+                    t[("container", table, "as " + b)] += k
+                for b, k in Counter(template_blocks(data, loc).values()).items():
+                    t[("block", b)] += k
+                for ent in nbt(data.base / "structure" / f"{loc}.nbt").get("entities", []) if pc["mobs"] else []:
+                    e2 = ent["nbt"]
+                    t[("entity", e2.get("id", "?").replace("minecraft:", ""))] += 1
+                    if e2.get("color"):
+                        t[("cushion color", e2["color"])] += 1
+            t[("bed",)] = t[("block", "straw_bed")] / 2
+            runs.append(t)
+        by_kind[kind] = runs
+        all_runs += runs
+        for key in [("container", "chests/abandoned_camp_common_chest"), ("container", "barrels/abandoned_camp_barrel"),
+                    ("container", "chests/abandoned_camp_secret_chest"), ("entity", "cushion"), ("bed",), ("trees",), ("campsite",)]:
+            v = [t[key] for t in runs]
+            print(f"    {' · '.join(key)}: mean {sum(v) / n:.2f}, {min(v):g}–{max(v):g}, in {sum(1 for x in v if x) / n:.1%}")
+        trees = Counter()
+        for t in runs:
+            for k, v in t.items():
+                if k[0] == "tree":
+                    trees[k[1]] += v
+        print(f"    trees a camp: {', '.join(f'{k} {v / n:.2f}' for k, v in trees.most_common())}")
+    print(f"\n=== tree jigsaws with target minecraft:down (never grow a tree): {sum(down.values())}, {dict(down)}")
+    print_runs("every kind together", all_runs)
+    if loot:
+        text = pathlib.Path(loot).read_text()
+        java, bedrock = text.split("\n bedrock: {", 1)
+        tables = ["chests/abandoned_camp_common_chest", "barrels/abandoned_camp_barrel", "chests/abandoned_camp_secret_chest"]
+        rows = {}
+        for ed, part in (("java", java), ("bedrock", bedrock)):
+            for line in part.splitlines():
+                for tb in tables:
+                    if line.startswith(f'  "{tb}": '):
+                        rows[(ed, tb)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        for ed in ("java", "bedrock"):
+            print(f"\n=== {ed}: the chance a camp has at least one of each find (every kind together; [id, kind])")
+            finds = {}
+            for tb in tables:
+                for r in rows[(ed, tb)]:
+                    finds.setdefault((r[0], r[1]), []).append((tb, r[4]))
+            for (item, kind), src in finds.items():
+                share = 1 - sum(math_prod((1 - q) ** t[("container", tb)] for tb, q in src) for t in all_runs) / len(all_runs)
+                print(f"  {item} {kind}: {share:.1%}")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -4377,6 +4486,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--nether-fossil":
         nether_fossil_counts(d, sys.argv[3])
+        sys.exit()
+    if sys.argv[2] == "--abandoned-camp":
+        abandoned_camp_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

@@ -309,6 +309,11 @@ FILES = {
     "pumpkin_face_off": "blocks/pumpkin_face_off",
     # The End's far end gateway.
     "end_gateway": "blocks/end_gateway",
+    # The abandoned camps (the Structures tab): their maps, the barrel's cushion and straw bed, the secret chest's explorer maps and its block.
+    "abandoned_camp_map": "items/map_abandoned_campsite", "white_cushion": "items/white_cushion", "straw_bed": "items/straw_bed",
+    "buried_ancient_city_map": "items/map_ancient_city", "desert_pyramid_map": "items/map_desert_pyramid", "jungle_pyramid_map": "items/map_jungle_temple",
+    "warm_ocean_ruins_map": "items/map_warm_ocean_ruins", "oxidized_copper_chest_front": "blocks/oxidized_copper_chest_inventory_front",
+    "oxidized_copper_chest_side": "blocks/oxidized_copper_chest_inventory_side", "oxidized_copper_chest_top": "blocks/oxidized_copper_chest_inventory_top",
     **{f"{k}_carried": f"blocks/carried/{k}_carried" for k in ("mushroom_brown", "mushroom_red", "crimson_fungus", "warped_fungus", "torch", "soul_torch", "copper_torch", "redstone_torch")},
 }
 # Animated block textures, a strip of frames top to bottom: only their first frame is kept.
@@ -444,6 +449,17 @@ def dried_ghast_faces(elements, textures):
                 if out[face].getpixel(at)[3] == 0:
                     out[face].putpixel(at, px)
     return out
+
+
+def import_cushions(out):
+    """A cushion as the abandoned camp's background draws it, side on: the entity's texture (entity/cushion/<color>_cushion, a box 16 by
+    4 by 16, its front side at 16, 16) cut to that side, 16 wide and 4 high, at the bottom of a 16 by 16 picture."""
+    from PIL import Image
+    for c in ("cyan",):
+        src = Image.open(pack / f"entity/cushion/{c}_cushion.png").convert("RGBA")
+        img = Image.new("RGBA", (16, 16))
+        img.paste(src.crop((16, 16, 32, 20)), (0, 12))
+        img.save(out / f"cushion_{c}.png")
 
 
 def import_dried_ghast(out):
@@ -656,6 +672,7 @@ def main():
     import_leather_tunic(out)
     import_slot_sword(out)
     import_dried_ghast(out)
+    import_cushions(out)
     import_effects(out)
     import_firework_star(out)
     import_firework_particles(out)
