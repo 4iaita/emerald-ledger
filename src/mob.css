@@ -6,6 +6,9 @@
 .mob-panel .stage { height: 300px; }
 /* In the cave there's no sky to see: a dark haze over the far rock and no clouds. */
 .stage[data-biome="cave"] { --sky: #0b0b10; --haze: #0d0d13; }
+/* A dungeon: as dark as the cave. */
+.stage[data-biome="dungeon"] { --sky: #0b0b10; --haze: #0d0d13; }
+.stage[data-biome="dungeon"]::after { filter: brightness(.55) saturate(.8); }
 /* The mineshaft's cave: as dark as the cave, no clouds. */
 .stage[data-biome="mineshaft"] { --sky: #0b0b10; --haze: #0d0d13; }
 /* Inside a woodland mansion: no sky, a dim haze over the far wall, and a dark oak floor in the torchlight. */

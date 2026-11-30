@@ -62,6 +62,8 @@ const STRUCTURE_SCENES = {
   nether_fossil: "nether_fossil",
   // The abandoned camp: a taiga camp's tent and cold campfire on the left (the user's pick of three).
   abandoned_camp: "abandoned_camp",
+  // The dungeon: its room broken into from a cave, on the left (the user's pick of three).
+  dungeon: "dungeon",
 };
 const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
 
@@ -1413,6 +1415,52 @@ const STRUCTURES = [
     },
   },
   {
+    // How many of each: from Java's data and code (tools/structure-pieces.py --dungeon: the monster_room feature's two placements, 10 tries
+    // a chunk from Y 0 up and 4 from Y -58 to -1, in every Overworld biome's features; 100,000 rooms built as MonsterRoomFeature does, from
+    // memory, in stone with 1 to 5 openings: their sizes, chests and blocks, and the chance a dungeon has each find). The spawner's mob from
+    // memory of the code (skeleton, zombie, zombie, spider). Its chest is chests/simple_dungeon in both editions (the same rows). It's a
+    // feature, not a structure: no structure set, no spawn_overrides. From the Minecraft Wiki: Bedrock's zombie spawners make a zombie
+    // villager 1 time in 20, and Bedrock's can stand above sea level; the spawner's range, timing and experience (Monster Spawner page).
+    k: "dungeon", n: "Dungeon", dim: "overworld", icon: "st:monster_spawner",
+    say: "A small room of cobblestone and mossy cobblestone off a cave, with a monster spawner in the middle (zombies, skeletons or spiders) and one or two chests against its walls: name tags, horse armor, music discs and golden apples.",
+    loot: [
+      { k: "chest", n: "Chest", block: "chest", table: "chests/simple_dungeon",
+        where: "Against its walls, on the floor: 2 chests in 62% of dungeons, 1 in 34%, none in 4% (two tries, each up to 3 spots that touch exactly one wall). Now and then the two stand side by side." },
+    ],
+    lootFacts: [
+      ["The spawner", "In the middle of every one. It can’t be taken, even with Silk Touch: mined with any pickaxe it gives 15 to 43 experience. Kept, it makes an experience farm."],
+      ["Its blocks", "About 120 cobblestone in its walls and 48 mossy cobblestone, 3 floor blocks in 4: an early source of mossy cobblestone. Its ceiling is whatever rock was there."],
+    ],
+    mobs: [
+      { mob: "zombie", how: both("From its spawner, in 1 dungeon in 2: in complete darkness, up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it.",
+        "From its spawner, in 1 dungeon in 2: in complete darkness, up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it. 1 in 20 of them is a zombie villager."), chance: "1 in 2" },
+      { mob: "zombie_villager", ed: "bedrock", how: "From a zombie spawner: 1 in 20 of the zombies it makes.", chance: "Zombie spawners" },
+      { mob: "skeleton", how: "From its spawner, in 1 dungeon in 4: in complete darkness, up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it.", chance: "1 in 4" },
+      { mob: "spider", how: "From its spawner, in 1 dungeon in 4: in complete darkness, up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it.", chance: "1 in 4" },
+      { near: true, mob: "zombie", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 5 of its monster spawns, 2 to 4 together."), chance: "Common" },
+      { near: true, mob: "skeleton", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 6 of its monster spawns, 1 or 2 together."), chance: "Common" },
+      { near: true, mob: "creeper", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
+      { near: true, mob: "spider", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
+      { near: true, mob: "bat", how: both("In the dark caves round it below sea level: in light 3 or less (7 around Halloween), on stone, deepslate or tuff.", "In the dark caves round it: in light 4 or less, on stone, deepslate or tuff."), chance: "Caves" },
+      { near: true, mob: "enderman", how: both("In the dark, as in the cave round it: 1 in 50 of its monster spawns, 1 to 4 together.", "In the dark, as in the cave round it: 1 in 50 of its monster spawns, 1 or 2 together."), chance: "Rare" },
+      { near: true, mob: "witch", how: "In the dark, as in the cave round it: 1 in 100 of its monster spawns, alone.", chance: "Rare" },
+    ],
+    mobFacts: [
+      ["The spawner", "Its mob is picked as it’s made: zombies 1 time in 2, skeletons or spiders 1 in 4 each. They only spawn in complete darkness, so one torch beside it stops it; or break it with a pickaxe."],
+      ["A mob farm", "Kept and lit only when you want it, it’s an early experience farm: zombies and skeletons burn in the sun, and skeletons drop bones and arrows, spiders string and spider eyes."],
+      ["No spawns of its own", "Apart from its spawner, what comes is the cave round it: its biome’s monsters in the dark. Even in mushroom fields, where no monster spawns on its own, its spawner works."],
+    ],
+    where: {
+      biomes: both("Every Overworld biome, the deep dark and mushroom fields too: a dungeon is a feature of the rock, made wherever the room fits.",
+        "Every Overworld biome, the deep dark and mushroom fields too: a dungeon is a feature of the rock, made wherever the room fits. In Bedrock it can stand above sea level, in a cliff or out in the open."),
+      height: "Underground, from the bottom of the world (Y −58) to the top: it’s tried at heights picked evenly from Y 0 up (10 tries a chunk) and from Y −58 to −1 (4 tries), so most are under the surface, many below Y 0. The room inside is 5 or 7 blocks by 5 or 7 (each as likely) and 4 high, in walls of cobblestone, on a floor mostly of mossy cobblestone.",
+      often: "Each chunk gets 14 tries, and a try only makes a room where its whole floor and ceiling are solid rock and its walls have 1 to 5 openings at floor level: so only beside a cave or another hollow, and most tries fail. So they’re common where caves are many, and there are none in solid rock.",
+      find: "No map or trade leads to one. Explore caves and listen: a dungeon’s mobs groan and rattle behind the rock. Look for mossy cobblestone in a cave’s wall or floor, and for the spawner’s small flames. Mining deep, below Y 0, you’ll break into them now and then.",
+      danger: "Its spawner: up to 4 mobs at a time while you’re near, more as you fight. Light it at once (a torch on it or beside it), or break it, then loot the chests. And the cave round it.",
+      about: "Name tags (36% of dungeons), horse armor (copper, iron, gold and diamond), golden apples (28%) and enchanted golden apples (4%), Music Discs 13 and cat (28% each) and otherside (4%), enchanted books (20%); bones, gunpowder, rotten flesh and string in 70%. Mossy cobblestone, and a spawner for an experience farm.",
+    },
+  },
+  {
     // CITY_SHIP: how many cities have an end ship (Java's EndCityPieces, 20,000 built): what's always in a ship is shown as the chance a city has it.
     k: "end_city", n: "End City", dim: "end", icon: "st:purpur_block",
     say: "Towers and houses of purpur on the End’s outer islands, guarded by shulkers, with loot chests at the top, and now and then an end ship moored beside it with an elytra.",
@@ -1613,7 +1661,7 @@ const ST_ART = {
   "st:snow": C("snow"), "st:spruce_log": C("log_spruce", "log_spruce_top"),
   "st:oak_boat": L("oak_boat"), "st:kelp": L("kelp_item"), "st:sand": C("sand"),
   "st:suspicious_sand": C("suspicious_sand"), "st:suspicious_gravel": C("suspicious_gravel"), "st:chiseled_sandstone": C("chiseled_sandstone", "sandstone_top"),
-  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:heart_of_the_sea": L("heart_of_the_sea"), "st:bone_block": C("bone_block_side", "bone_block_top"), "st:campfire": L("campfire"), "st:oxidized_copper_chest": C("oxidized_copper_chest_front", "oxidized_copper_chest_top", "oxidized_copper_chest_side"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
+  "st:tnt": C("tnt_side", "tnt_top"), "st:mossy_cobblestone": C("mossy_cobblestone"), "st:cauldron": HOLLOW("cauldron_side", "cauldron_inner", "cauldron_top"), "st:ice": C("ice"), "st:heart_of_the_sea": L("heart_of_the_sea"), "st:bone_block": C("bone_block_side", "bone_block_top"), "st:campfire": L("campfire"), "st:oxidized_copper_chest": C("oxidized_copper_chest_front", "oxidized_copper_chest_top", "oxidized_copper_chest_side"), "st:crying_obsidian": C("crying_obsidian"), "st:obsidian": C("obsidian"), "st:sandstone": C("sandstone_normal", "sandstone_top"), "st:vine": L("vine_carried"), "st:lily_pad": L("lily_pad_item"), "st:stone": C("stone"), "st:magma_block": C("magma"), "st:iron_chain": L("chain"), "st:monster_spawner": C("mob_spawner"), "st:mossy_stone_bricks": C("mossy_stone_bricks"), "st:orange_glazed_terracotta": C("orange_glazed_terracotta"),
   "st:reinforced_deepslate": C("reinforced_deepslate"), "st:dark_oak_log": C("log_dark_oak", "log_dark_oak_top"), "st:diamond_block": C("diamond_block"), "st:chest_minecart": L("chest_minecart"), "st:rail": L("rail_carried"), "st:furnace": C("furnace_front", "furnace_top", "furnace_side"),
   // The end portal frame: 13 texels tall, its sides' top 3 rows clear.
   "st:end_portal_frame": { boxes: [{ b: [0, 0, 0, 16, 13, 16], faces: [["end_portal_frame"], ["end_portal_frame_top"], ["end_portal_frame"]] }] },

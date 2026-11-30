@@ -16,6 +16,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --buried-treasure <bedrock-samples> [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --nether-fossil <bedrock-samples>
     python3 tools/structure-pieces.py <java data> --abandoned-camp [how many] [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --dungeon [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -95,6 +96,10 @@ blocks and their mean (a template picked evenly), what they craft into, and both
 (see its section): a tent, the campsite joined to it and the trees their jigsaws grow; and counts its containers by loot table and by
 tent or campsite, its cushions (entities) and their colors, beds, campfires, trees and every block; given src/structure-loot.js, also the
 chance a camp has each find, in both editions' tables, and the camp maps its common chest gives.
+
+--dungeon reads the monster room's two placed features (how many tries a chunk, at which heights) and which biomes have them, and
+builds that many rooms (100000) as Java's MonsterRoomFeature does (from memory: see its section) in solid stone with 1 to 5 openings,
+and counts their sizes, chests, spawners' mobs and blocks; given src/structure-loot.js, also the chance a dungeon has each find.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -4427,6 +4432,97 @@ def abandoned_camp_counts(data, n, seed=1, loot=None):
                 print(f"  {item} {kind}: {share:.1%}")
 
 
+
+# ---------- The dungeon (monster room): a feature, not a structure ----------
+# Java 26.3's data: worldgen/feature/monster_room (type monster_room, no config) placed twice, placed_feature/monster_room (count 10,
+# in_square, Y uniform from 0 to the top) and monster_room_deep (count 4, from 6 over the bottom to Y -1), each in the biomes that list
+# it. From memory of MonsterRoomFeature, not the data: radii xr, zr each nextInt(2) + 2, so the room inside is 5 or 7 by 5 or 7 and 4
+# high (Y 0 to 3 over its origin), walls, floor (-1) and ceiling (4) round it; it's made only where every floor and ceiling block is solid
+# and 1 to 5 wall spots at floor level are air with air over them (its openings: so it's always on a cave). Then, from the top down, the
+# inside becomes cave air (but a chest or spawner); a wall or floor block over something not solid becomes air; any other solid one
+# becomes cobblestone, or on the floor mossy cobblestone 3 times in 4. The ceiling is left as it was. Two chests are tried, each up to
+# 3 times at a random spot inside on the floor (x within xr, z within zr of the middle): it goes where that's air with a solid block on
+# exactly one of its four sides (a chest counts as solid), its table chests/simple_dungeon. The spawner goes in the middle, its mob
+# picked from [skeleton, zombie, zombie, spider]. How the terrain cuts its openings isn't modelled: here 1 to 5 (evenly) wall spots,
+# picked at random, are open 2 high, as a cave running past would leave them.
+
+def dungeon_room(rng):
+    xr, zr = rng.randrange(2) + 2, rng.randrange(2) + 2
+    solid = {}
+    for x in range(-xr - 1, xr + 2):
+        for z in range(-zr - 1, zr + 2):
+            for y in range(-2, 6):
+                solid[(x, y, z)] = True
+    wall = [(x, z) for x in range(-xr - 1, xr + 2) for z in range(-zr - 1, zr + 2) if abs(x) == xr + 1 or abs(z) == zr + 1]
+    for x, z in rng.sample(wall, rng.randint(1, 5)):
+        solid[(x, 0, z)] = solid[(x, 1, z)] = False
+    blocks = Counter()
+    for x in range(-xr - 1, xr + 2):
+        for y in range(3, -2, -1):
+            for z in range(-zr - 1, zr + 2):
+                inside = abs(x) <= xr and abs(z) <= zr and y != -1
+                if inside:
+                    solid[(x, y, z)] = False
+                elif not solid[(x, y - 1, z)]:
+                    solid[(x, y, z)] = False
+                elif solid[(x, y, z)]:
+                    blocks["mossy_cobblestone" if y == -1 and rng.randrange(4) != 0 else "cobblestone"] += 1
+    chests = []
+    for _ in range(2):
+        for _ in range(3):
+            x, z = rng.randrange(xr * 2 + 1) - xr, rng.randrange(zr * 2 + 1) - zr
+            if not solid[(x, 0, z)]:
+                sides = sum(solid[(x + dx, 0, z + dz)] for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                if sides == 1:
+                    solid[(x, 0, z)] = True
+                    chests.append((x, z))
+                    break
+    mob = ["skeleton", "zombie", "zombie", "spider"][rng.randrange(4)]
+    return (xr * 2 + 1, zr * 2 + 1), chests, mob, blocks
+
+
+def dungeon_counts(data, n, seed=1, loot=None):
+    for name in ("monster_room", "monster_room_deep"):
+        pf = json.loads((data.base / "worldgen" / "placed_feature" / f"{name}.json").read_text())
+        say = []
+        for m in pf["placement"]:
+            if m["type"].endswith("count"):
+                say.append(f"{m['count']} tries a chunk")
+            if m["type"].endswith("height_range"):
+                h = m["height"]
+                say.append(f"Y {h['type'].replace('minecraft:', '')} from {h['min_inclusive']} to {h['max_inclusive']}")
+        print(f"=== placed_feature/{name}: feature {pf['feature']}, " + ", ".join(say))
+    biomes = sorted(p.stem for p in (data.base / "worldgen" / "biome").glob("*.json") if '"minecraft:monster_room"' in p.read_text())
+    others = sorted(p.stem for p in (data.base / "worldgen" / "biome").glob("*.json") if p.stem not in biomes)
+    print(f"=== biomes with it: {len(biomes)}; without: {', '.join(others)}")
+    rng = random.Random(seed)
+    sizes, nchests, mobs, side, blocks = Counter(), Counter(), Counter(), 0, Counter()
+    for _ in range(n):
+        size, chests, mob, b = dungeon_room(rng)
+        sizes[size] += 1
+        nchests[len(chests)] += 1
+        mobs[mob] += 1
+        blocks.update(b)
+        if len(chests) == 2 and abs(chests[0][0] - chests[1][0]) + abs(chests[0][1] - chests[1][1]) == 1:
+            side += 1
+    print(f"\n=== {n} rooms (inside sizes, x by z; 4 high):")
+    for k, v in sorted(sizes.items()):
+        print(f"  {k[0]} x {k[1]}: {v / n:.1%}")
+    print("=== chests: " + ", ".join(f"{k}: {v / n:.1%}" for k, v in sorted(nchests.items()))
+          + f"; mean {sum(k * v for k, v in nchests.items()) / n:.2f}; two side by side {side / n:.1%}")
+    print("=== spawner: " + ", ".join(f"{k} {v / n:.1%}" for k, v in mobs.most_common()))
+    print("=== blocks a room (mean): " + ", ".join(f"{k} {v / n:.1f}" for k, v in blocks.most_common()))
+    if loot:
+        text = pathlib.Path(loot).read_text()
+        for ed in ("java", "bedrock"):
+            part = text[text.index(f"{ed}:"):] if f"{ed}:" in text else text
+            line = next(l for l in part.splitlines() if '"chests/simple_dungeon"' in l)
+            rows = json.loads(line.split(":", 1)[1].strip().rstrip(","))
+            print(f"=== {ed}: the chance a dungeon has each find (its {sum(k * v for k, v in nchests.items()) / n:.2f} chests a room)")
+            for item, kind, lo, hi, p in rows:
+                share = sum(v * (1 - (1 - p) ** k) for k, v in nchests.items()) / n
+                print(f"  {item} {kind}: {share:.1%}")
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -4489,6 +4585,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--abandoned-camp":
         abandoned_camp_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 2000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--dungeon":
+        dungeon_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 100000, loot=sys.argv[4] if len(sys.argv) > 4 else None)
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)
