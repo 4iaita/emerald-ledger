@@ -14,6 +14,7 @@ mobs (the entities saved in the piece), its notable blocks, and the pools its ji
     python3 tools/structure-pieces.py <java data> --igloo [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --ruined-portal [how many] [src/structure-loot.js]
     python3 tools/structure-pieces.py <java data> --buried-treasure <bedrock-samples> [src/structure-loot.js]
+    python3 tools/structure-pieces.py <java data> --nether-fossil <bedrock-samples>
     python3 tools/structure-pieces.py <java data> --village [how many] [src/structure-loot.js] [kinds, by commas] [how many abandoned]
     python3 tools/structure-pieces.py --stronghold [how many]
     python3 tools/structure-pieces.py --mineshaft [how many]
@@ -84,6 +85,10 @@ frequency, chunk by chunk), places the chest in a few kinds of shore column as B
 its section), and gives, from both editions' own loot tables (chests/buried_treasure, Bedrock's chests/buriedtreasure), how many of
 each find a chest holds on average and, given src/structure-loot.js, the chance each find is in it and the chance each container that
 can hold a buried treasure map has one.
+
+--nether-fossil reads its structure, set and biome tag and its 14 templates (structure/nether_fossils/fossil_1..14), works out where
+and how often one is tried as NetherFossilStructure does (from memory of that code: see its section), and gives each template's bone
+blocks and their mean (a template picked evenly), what they craft into, and both editions' piglin bartering chance of a dried ghast.
 
 --stronghold and --mineshaft build that many (5000) as Java's StrongholdPieces and MineshaftPieces do, from memory of that code (see
 their sections), and count what's in them. They need no files.
@@ -4249,6 +4254,70 @@ def buried_treasure_counts(data, bedrock, loot=None):
                         print(f"=== {ed} {name}: a buried treasure map {r[4]:.1%}")
 
 
+# ---------- The nether fossil: Java's NetherFossilStructure and NetherFossilPieces ----------
+# Fourteen templates (structure/nether_fossils/fossil_1..14), bone blocks only; its data are the structure (worldgen/structure/
+# nether_fossil.json: height uniform from Y 32 to 2 under the top, terrain_adaptation beard_thin, no spawn_overrides), its set
+# (nether_fossils: random_spread, spacing 2, separation 1) and its biome tag (soul_sand_valley). How the code uses them, from memory
+# of NetherFossilStructure and NetherFossilPieces (not in the data, so not checked against them; the Minecraft Wiki's Nether Fossil
+# page agrees on the 14 templates and their bone block counts and that none of their blocks decay):
+#   - random_spread tries one chunk in each 2 by 2 (its offset is nextInt(spacing - separation) = nextInt(1), so always the first:
+#     both chunk coordinates even); in it a block at random (x and z nextInt(16)) and a height from the structure's provider;
+#   - from that height it goes down the column (of the terrain before any structure) to the first air over soul sand or a block with
+#     a sturdy top, and gives up at the Nether's sea level (32, the lava sea's top); the biome there must be a soul sand valley;
+#   - one template picked evenly, turned at random, placed with only structure blocks and air ignored: every bone block is placed.
+# The dried ghast beside 1 in 3 is the wiki's (Java 1.21.6), not the files'; Bedrock places them as a feature, not a structure (wiki).
+
+def nether_fossil_counts(data, bedrock):
+    st = json.loads((data.base / "worldgen" / "structure" / "nether_fossil.json").read_text())
+    sset = json.loads((data.base / "worldgen" / "structure_set" / "nether_fossils.json").read_text())
+    tag = json.loads((data.base / "tags" / "worldgen" / "biome" / "has_structure" / "nether_fossil.json").read_text())["values"]
+    noise = json.loads((data.base / "worldgen" / "noise_settings" / "nether.json").read_text())
+    print(f"=== nether_fossil.json: {st['type']}, spawn_overrides {st['spawn_overrides']}, step {st['step']}, "
+          f"terrain_adaptation {st.get('terrain_adaptation')}")
+    h = st["height"]
+    top = noise["noise"]["min_y"] + noise["noise"]["height"] - 1
+    lo, hi = h["min_inclusive"], h["max_inclusive"]
+    lo = lo.get("absolute", None) if "absolute" in lo else top - lo["below_top"]
+    hi = hi["absolute"] if "absolute" in hi else top - hi["below_top"]
+    print(f"=== height: {h['type']}, Y {lo} to {hi} (the Nether's generation top is {top}, its sea level {noise['sea_level']})")
+    pl = sset["placement"]
+    print(f"=== structure set: {pl['type']}, spacing {pl['spacing']}, separation {pl['separation']}, salt {pl['salt']}")
+    print(f"  one try in each {pl['spacing']} by {pl['spacing']} chunks ({pl['spacing'] ** 2} chunks, {(pl['spacing'] * 16) ** 2} square blocks); "
+          f"its offset has {pl['spacing'] - pl['separation']} choice(s)")
+    print("=== biomes: " + ", ".join(v.replace("minecraft:", "") for v in tag))
+    counts, sizes = [], []
+    for i in range(1, 15):
+        t = nbt(data.base / "structure" / "nether_fossils" / f"fossil_{i}.nbt")
+        pal = t["palette"]
+        c = Counter()
+        for b in t["blocks"]:
+            stt = pal[b["state"]]
+            c[stt.get("Name", stt.get("id", "")).replace("minecraft:", "")] += 1
+        n = sum(v for k, v in c.items() if k not in ("air", "structure_void"))
+        others = {k: v for k, v in c.items() if k not in ("air", "structure_void", "bone_block")}
+        counts.append(n)
+        sizes.append(t["size"])
+        print(f"  fossil_{i}: {t['size'][0]} x {t['size'][1]} high x {t['size'][2]}, {c['bone_block']} bone blocks"
+              f"{', and ' + str(others) if others else ''}, {len(t.get('entities', []))} entities")
+    mean = sum(counts) / len(counts)
+    print(f"\n=== bone blocks: {min(counts)} to {max(counts)}, {mean:.1f} on average (a template picked evenly); "
+          f"tallest {max(s[1] for s in sizes)}, widest {max(max(s[0], s[2]) for s in sizes)}")
+    print(f"  crafted into bone meal (9 a block): {min(counts) * 9} to {max(counts) * 9}, {mean * 9:.0f} on average")
+    print(f"  with a dried ghast (the wiki's 1 in 3): {1 / 3:.1%}")
+    rec = json.loads((data.base / "recipe" / "bone_meal_from_bone_block.json").read_text())
+    print(f"  Java's recipe bone_meal_from_bone_block: {rec['result']}")
+    tables = {"java": json.loads((data.base / "loot_table" / "gameplay" / "piglin_bartering.json").read_text()),
+              "bedrock": json.loads((pathlib.Path(bedrock) / "behavior_pack" / "loot_tables" / "entities" / "piglin_barter.json").read_text())}
+    for ed, t in tables.items():
+        for pool in t["pools"]:
+            total = sum(e.get("weight", 1) for e in pool["entries"])
+            for e in pool["entries"]:
+                if e.get("name", "").endswith("dried_ghast"):
+                    w = e.get("weight", 1)
+                    print(f"=== {ed} bartering: a dried ghast {w} in {total} ({w / total:.2%}); "
+                          f"one in {total / w:.0f} gold ingots on average")
+
+
 def math_prod(xs):
     out = 1.0
     for x in xs:
@@ -4305,6 +4374,9 @@ if __name__ == "__main__":
         sys.exit()
     if sys.argv[2] == "--buried-treasure":
         buried_treasure_counts(d, sys.argv[3], loot=sys.argv[4] if len(sys.argv) > 4 else None)
+        sys.exit()
+    if sys.argv[2] == "--nether-fossil":
+        nether_fossil_counts(d, sys.argv[3])
         sys.exit()
     if sys.argv[2] == "--end-city":
         end_city_counts(d, int(sys.argv[3]) if len(sys.argv) > 3 else 20000)

@@ -16,7 +16,7 @@ CH = {"spruce_log": "Z", "spruce_planks": "P", "cobblestone": "C", "mossy_cobble
       "dirt_path": "p", "spruce_fence": "|", "cobblestone_wall": "#", "spruce_wood": "W", "bookshelf": "B", "smooth_sandstone": "S",
       "cut_sandstone": "C", "sand": "a", "sandstone": "s", "terracotta": "T", "water": "~", "bell": "B", "torch": "i", "wall_torch": "i",
       "jungle_door": "D", "potted_cactus": "c", "potted_dead_bush": "d", "cactus": "K", "hay_block": "H", "composter": "o", "wheat": "w",
-      "farmland": "f", "packed_ice": "I", "blue_ice": "b", "snow_block": "N", "snow": "n", "stripped_spruce_wood": "W", "stripped_spruce_log": "L", "lantern": "l", "stone_bricks": "K", "diorite": "R", "light_gray_wool": "w"}
+      "farmland": "f", "packed_ice": "I", "blue_ice": "b", "snow_block": "N", "snow": "n", "stripped_spruce_wood": "W", "stripped_spruce_log": "L", "lantern": "l", "stone_bricks": "K", "diorite": "R", "light_gray_wool": "w", "bone_block": "#"}
 
 
 def show(path, side):

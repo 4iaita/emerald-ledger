@@ -302,7 +302,7 @@ FILES = {
     # art/spectral_arrow.png isn't the pack's (Bedrock has no spectral arrows): it's Java 26.3's own item/spectral_arrow.png
     # (misode/mcmeta, 26.3-assets), copied by hand, so it isn't listed here.
     # The bastion remnant's background and the crimson forest round it.
-    "basalt_side": "blocks/basalt_side", "chain1": "blocks/chain1", "chain2": "blocks/chain2",
+    "basalt_side": "blocks/basalt_side", "soul_soil": "blocks/soul_soil", "soul_fire": "blocks/soul_fire_0", "chain1": "blocks/chain1", "chain2": "blocks/chain2",
     "crimson_stem_side": "blocks/huge_fungus/crimson_log_side", "nether_wart_block": "blocks/nether_wart_block", "shroomlight": "blocks/shroomlight",
     "weeping_vines": "blocks/weeping_vines", "weeping_vines_plant": "blocks/weeping_vines_plant",
     # The pillager outpost's practice targets: a carved pumpkin's face.
@@ -312,7 +312,7 @@ FILES = {
     **{f"{k}_carried": f"blocks/carried/{k}_carried" for k in ("mushroom_brown", "mushroom_red", "crimson_fungus", "warped_fungus", "torch", "soul_torch", "copper_torch", "redstone_torch")},
 }
 # Animated block textures, a strip of frames top to bottom: only their first frame is kept.
-FIRST_FRAME = {"campfire_fire", "sculk", "fire", "pumpkin_face_on", "crimson_stem_side", "end_gateway", "prismarine_rough"}
+FIRST_FRAME = {"campfire_fire", "sculk", "fire", "soul_fire", "pumpkin_face_on", "crimson_stem_side", "end_gateway", "prismarine_rough"}
 for color in COLORS:
     pack_color = "silver" if color == "light_gray" else color
     FILES[f"{color}_dye"] = f"items/dye_powder_{DYE_FILES.get(color, color)}"
@@ -529,7 +529,7 @@ def import_slot_sword(out):
 
 # Whole animated textures (art/frames/), as [file in the pack, the piece to cut out of it]: the moving backdrops draw every
 # frame (see src/backdrop-motion.js).
-FRAMES = {"lava_still": ("blocks/lava_still", None), "lava_flow": ("blocks/lava_flow", None), "fire": ("blocks/fire_0", None), "sculk": ("blocks/sculk", None), "campfire_fire": ("blocks/campfire", None),
+FRAMES = {"lava_still": ("blocks/lava_still", None), "lava_flow": ("blocks/lava_flow", None), "fire": ("blocks/fire_0", None), "sculk": ("blocks/sculk", None), "campfire_fire": ("blocks/campfire", None), "soul_fire": ("blocks/soul_fire_0", None),
           "gold_ore": ("blocks/gold_ore", None), "nether_gold_ore": ("blocks/nether_gold_ore", None), "diamond_ore": ("blocks/diamond_ore", None), "redstone_ore": ("blocks/redstone_ore", None),
           "lantern_block": ("blocks/lantern", None), "soul_lantern_block": ("blocks/soul_lantern", None),
           "leaf_tinted": ("full-pack/subpacks/SP2/textures/particle/biome_tinted_leaves_atlas", None), "leaf_pale_oak": ("full-pack/subpacks/SP2/textures/particle/pale_oak_leaves_atlas", None),
