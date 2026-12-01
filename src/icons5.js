@@ -106,15 +106,17 @@ for (const metal of ["Iron", "Chainmail", "Diamond", "Stone", "Golden"]) {
 
 // The shield has no item picture: the game draws its model (a 12×22 plate and its handle) in the inventory as well, so its icon
 // comes from the model's texture, in art/ as 16×16 pieces (SHIELD_PIECES in import_textures.py).
-// As scene boxes (villager.js). lit: light of its own, as item-stage.js gives its items.
+// As scene boxes (villager.js). lit: light of its own, as item-stage.js gives its items; up: how far over the ground; glintAt: enchanted,
+// its shimmer that many seconds in (itemGlint in src/item-stage.js), by the texture's texels.
 const SHIELD_CUBES = [{ lo: [-6, 0, -0.5], hi: [6, 22, 0.5], uv: [0, 0] }, { lo: [-1, 8, 0.5], hi: [1, 14, 6.5], uv: [26, 0] }];
 const shieldTexel = (s, t) => { const px = art(`shield_${s >> 4}_${t >> 4}`); return px && px[(t & 15) * 16 + (s & 15)]; };
-function shieldBoxes(lit) {
+function shieldBoxes(lit, up = 0, glintAt = null) {
   return SHIELD_CUBES.map(({ lo, hi, uv }) => {
-    const place = ([x, y, z]) => [x, y + GROUND - 22, z], size = hi.map((v, i) => v - lo[i]);
+    const place = ([x, y, z]) => [x, y + GROUND - 22 - up, z], size = hi.map((v, i) => v - lo[i]);
     return { lo: place(lo), hi: place(hi), color: (axis, side, fx, fy, fz) => {
-      const k = skinTexel(uv, size, FACES[axis][side], fx, fy, fz) / 4, p = shieldTexel(k % 64, Math.floor(k / 64));
-      return p ? lit + (p[0] << 16 | p[1] << 8 | p[2]) : -1;
+      const k = skinTexel(uv, size, FACES[axis][side], fx, fy, fz) / 4, s = k % 64, t = Math.floor(k / 64), p = shieldTexel(s, t);
+      const rgb = p && (p[0] << 16 | p[1] << 8 | p[2]);
+      return p ? lit + (glintAt === null ? rgb : itemGlint(rgb, s / 2, t / 2, glintAt)) : -1;
     } };
   });
 }

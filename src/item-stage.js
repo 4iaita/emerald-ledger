@@ -5,12 +5,20 @@
 // An item's picture (icons' 16×16 pixels, null where it's clear) as scene boxes standing in the middle of the scene, its lowest pixel
 // up over the ground: a flat box for its front and back, and a little box for each pixel at an edge.
 // It's lit more evenly than a mob is (ITEM_LIT, as light of its own), or its picture's colors would look dull.
+// glintAt: enchanted, the mobs' shimmer (glintOf in src/mobs.js) that many seconds in, its bands as far apart as on a 32-texel picture.
 const ITEM_LIT = 170 * EMITS;
-function itemBoxes(px, up) {
+const itemGlint = (rgb, x, y, t) => {
+  const g = glintOf(x * 2, y * 2, t), add = (c, i) => Math.min(255, Math.round(c + GLINT_COLOR[i] * g));
+  return add(rgb >> 16 & 255, 0) << 16 | add(rgb >> 8 & 255, 1) << 8 | add(rgb & 255, 2);
+};
+function itemBoxes(px, up, glintAt = null) {
   const rows = [...Array(16).keys()].filter(y => px.slice(y * 16, y * 16 + 16).some(Boolean));
   if (!rows.length) return [];
   const bottom = rows[rows.length - 1] + 1, top = GROUND - up - bottom;
-  const color = (x, y) => { const p = x >= 0 && x < 16 && y >= 0 && y < 16 ? px[y * 16 + x] : null; return p ? ITEM_LIT + (p[0] << 16 | p[1] << 8 | p[2]) : -1; };
+  const color = (x, y) => {
+    const p = x >= 0 && x < 16 && y >= 0 && y < 16 ? px[y * 16 + x] : null, rgb = p && (p[0] << 16 | p[1] << 8 | p[2]);
+    return p ? ITEM_LIT + (glintAt === null ? rgb : itemGlint(rgb, x, y, glintAt)) : -1;
+  };
   const boxes = [{ lo: [-8, top, -0.5], hi: [8, top + 16, 0.5], color: (axis, side, fx, fy) => (axis === 2 ? color(Math.floor(fx * 16), Math.floor(fy * 16)) : -1) }];
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
     const c = color(x, y);
@@ -25,7 +33,7 @@ function itemBoxes(px, up) {
 const ITEM_FPS = 30, ITEM_MAX_SCALE = 9, ITEM_UP = 5, ITEM_BOB = 1.2, ITEM_SWAY = 0.4, ITEM_YAW = 0.2, SWIRLS = 9, SWIRL_SECONDS = 1.6;
 function itemScene(canvas, { onTurn = () => {}, swirl: swirlSrc } = {}) {
   const ctx = canvas.getContext("2d"), swirls = new Image(), tintedSwirls = {};
-  let px = null, color = null, yaw = ITEM_YAW, frame = 0, dragX = null, last = 0, clock = 0;
+  let px = null, model = null, glint = false, color = null, yaw = ITEM_YAW, frame = 0, dragX = null, last = 0, clock = 0;
   if (swirlSrc) {
     swirls.onload = () => redraw();
     swirls.src = swirlSrc;
@@ -51,12 +59,13 @@ function itemScene(canvas, { onTurn = () => {}, swirl: swirlSrc } = {}) {
     const dpr = dragX !== null ? 1 : Math.max(1, Math.min(2, Math.round(window.devicePixelRatio || 1)));
     canvas.width = w * dpr;
     canvas.height = h * dpr;
-    if (!px) return;
-    const still = calmMotion(), t = still ? 0 : clock;
+    if (!px && !model) return;
+    const still = calmMotion(), t = still ? 0 : clock, tall = model ? model.height : 16;
     const up = ITEM_UP + (1 + Math.sin(t * 1.8)) * ITEM_BOB, turned = yaw + (dragX === null ? Math.sin(t * 0.9) * ITEM_SWAY : 0);
-    const scale = Math.min(ITEM_MAX_SCALE, (h - MOB_FEET_UP - 24) / (16 + ITEM_UP + 2 * ITEM_BOB), (w - 40) / 18);
+    const scale = Math.min(ITEM_MAX_SCALE, (h - MOB_FEET_UP - 24) / (tall + ITEM_UP + 2 * ITEM_BOB), (w - 40) / 18);
     const view = { yaw: turned, pitch: STAGE_PITCH, scale: scale * dpr, center: [0, GROUND, 0], origin: [canvas.width / 2, canvas.height - MOB_FEET_UP * dpr] };
-    const out = renderScene(itemBoxes(px, up), { ...view, width: canvas.width, height: canvas.height, shadows: [[0, 0, 5.5 - (up - ITEM_UP) * 0.4]] });
+    const glintAt = glint ? t : null, boxes = model ? model.boxes(up, glintAt) : itemBoxes(px, up, glintAt);
+    const out = renderScene(boxes, { ...view, width: canvas.width, height: canvas.height, shadows: [[0, 0, 5.5 - (up - ITEM_UP) * 0.4]] });
     ctx.putImageData(new ImageData(out, canvas.width, canvas.height), 0, 0);
     const sheet = color && !still && swirlsIn(color);
     if (!sheet) return;
@@ -73,7 +82,7 @@ function itemScene(canvas, { onTurn = () => {}, swirl: swirlSrc } = {}) {
   const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
   const step = now => {
     requestAnimationFrame(step);
-    if (!canvas.clientWidth || document.hidden || !px || calmMotion() || now - last < 1000 / ITEM_FPS - 2) return;
+    if (!canvas.clientWidth || document.hidden || !(px || model) || calmMotion() || now - last < 1000 / ITEM_FPS - 2) return;
     clock += Math.min(0.1, (now - last) / 1000);
     last = now;
     redraw();
@@ -100,12 +109,15 @@ function itemScene(canvas, { onTurn = () => {}, swirl: swirlSrc } = {}) {
     turnBy(by);
   });
   return {
-    // name: the item's icon (its picture must be 16×16); swirl: the color of the swirls round it, or none.
-    show(name, swirl = null) {
-      const spec = ICONS[name];
-      const pixels = spec.gen ? spec.gen() : spec.layers ? artPixels(spec) : fromTemplate(spec);
+    // name: the item's icon (its picture must be 16×16), or a model of its own ({ boxes(up, glintAt), height }); swirl: the color
+    // of the swirls round it, or none; enchanted: whether it shimmers.
+    show(name, swirl = null, enchanted = false) {
+      model = typeof name === "object" ? name : null;
+      const spec = model ? null : ICONS[name];
+      const pixels = !spec ? [] : spec.gen ? spec.gen() : spec.layers ? artPixels(spec) : fromTemplate(spec);
       px = pixels.length === 256 ? pixels : null;
       color = swirl;
+      glint = enchanted;
       redraw();
     },
     turnBack() { yaw = ITEM_YAW; redraw(); },

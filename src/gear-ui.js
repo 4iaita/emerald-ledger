@@ -1,7 +1,7 @@
 /* ---------- Equipment ----------
  * Every item the enchantments go on (ITEMS in src/solver.js), in any material it comes in, put on the player on the stage
  * (src/player.js); each one's anvil plan is one of its sections (src/anvil-ui.js), and what the enchanting table offers it another (src/table-ui.js). The picked item is the plan's (state.item), so
- * both are always about the same one.
+ * both are always about the same one, as are the Anvil and Enchanting tabs (src/anvil-tab.js, src/table-tab.js), which renderGear draws again with it.
  */
 // The material picked last (an item without it comes in diamond), which section each worn thing shows (sections: a slot ->
 // a GEAR_SECTIONS key), what's put on (set: a slot -> an item, its material, its trim (a TRIMS key; on leather in Bedrock one of the
@@ -434,7 +434,7 @@ function renderGearResult() {
     const item = gearItem(w.k), mat = w.mat, on = shownGearSection(item, slot), name = wornName(w);
     drawingSlot = slot;
     const body = { about: gearAbout, materials: gearMaterials, enchants: gearEnchants, table: tableSection, craft: gearCraft, repair: gearRepair, find: gearFind,
-      anvil: () => `${gearHead("anvil", item, edition)}${anvilSection()}` }[on](item, mat);
+      anvil: () => `${gearHead("anvil", item, edition)}${anvilSection("gear")}` }[on](item, mat);
     return `
     <article class="gear-block" data-block="${slot}" aria-labelledby="gear-${slot}-name"${item.k === state.item ? ' aria-current="true"' : ""}>
       <div class="res-top">
@@ -498,6 +498,8 @@ function renderGear() {
   renderGearResult();
   renderGearSearch();
   showGear();
+  renderAnvilTab();
+  renderTableTab();
   save();
   saveGear();
 }
@@ -631,22 +633,9 @@ $("gear-result").addEventListener("keydown", e => {
   e.preventDefault();
   pickGearSection(slot, list[to % n][0]);
 });
-$("gear-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) anvilRulesOpen = e.target.open; }, true);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderGear(); });
 
 $("gear-search").value = gear.query;
 gearView.turnBack();
 renderGear();
 window.addEventListener("hashchange", drawSkins);
-
-// The Anvil Planner is a section of this tab: an old bookmark of it (#anvil) opens that.
-function openAnvil() {
-  if (location.hash !== "#anvil") return;
-  history.replaceState(null, "", "#equipment");
-  showView();
-  gear.sections[slotOf(currentItem())] = "anvil";
-  if (!isWorn(currentItem())) return pickGear(state.item);
-  renderGear();
-}
-window.addEventListener("hashchange", openAnvil);
-openAnvil();

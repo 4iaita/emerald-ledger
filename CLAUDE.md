@@ -1,8 +1,8 @@
-# Survival Toolkit: working on the Mobs, Structures, Trades, Equipment, Potions, Banners, Fireworks, Decorated Pots and Armor Stands tabs
+# Survival Toolkit: working on the Mobs, Structures, Trades, Equipment, Anvil, Enchanting, Potions, Banners, Fireworks, Decorated Pots and Armor Stands tabs
 
 Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is at the end ("The Mobs tab's controls and facts",
 "Finding what's unused"). For the Structures tab, read "The Structures tab" (its backgrounds are the Mobs tab's, in "Gallery numbers");
-for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
+for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Anvil and Enchanting tabs, "The Anvil and Enchanting tabs"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
 tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Armor Stands tab, "Armor Stands, section by section".
 
 The user reviews the mob stage backgrounds by number (`#24 · village_plains`) from a numbered gallery, then asks for changes
@@ -669,7 +669,7 @@ It loads last and uses the Banners tab's `.bn-steps`, and the Potions tab's `cou
 - New icons in `FILES` (copied alone): the 22 sherds heartbreak's didn't cover, `suspicious_sand` and `suspicious_gravel` (the pack's `_0`), and
   the trial pots' finds art/ lacked (`trial_key`, `music_disc_creator_music_box`, `emerald_block`, `diamond_block`). A prefix match on
   `suspicious_` also caught `suspicious_stew` when copying: check `git status` on `art/` after copying by a pattern.
-- Eight tabs make the tab bar wrap to two rows at about 1300 pixels wide.
+- The tab bar wraps: with eleven tabs (2026-12-01) it's two rows from 1024 pixels wide up, three at 768, six at phone width.
 
 ## No commands, no notes on missing Bedrock info
 
@@ -682,7 +682,7 @@ Say what's unchecked here, in CLAUDE.md, and to the user, not on the page.
 
 ## The Equipment tab
 
-Was the Anvil Planner (`#anvil` still opens its Anvil plan section). It's laid out as the Potions tab is. The user chose it
+Was the Anvil Planner (`#anvil` now opens the Anvil tab: see "The Anvil and Enchanting tabs"). It's laid out as the Potions tab is. The user chose it
 to be about items (a sword, in any material), over a tab about enchantments, as the plan is made for one item. On the stage the player wears the
 set (2026-11-25: not the item's icon anymore); see "The player on the stage".
 
@@ -695,7 +695,7 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   material picked last, for what's put on next. Each item keeps its own plan, by edition (`gear.plans`).
 - The panel under the stage is a block for each thing on, in two groups (Armor, and Weapons and tools for both hands), each the last put on first (`on` in `gear.set`, kept while only its material or costume
   changes), each with its own sections (`gear.sections`, by slot), as the user asked; Your set (`gearSet`) is over them all. Picking a block's section picks its
-  item. There's one anvil plan, so only the picked item's block shows it.
+  item. Only the picked item's block shows its anvil plan (`state.picked`); the Anvil tab shows any item's (`planOf`).
 - Your set (`gearSet`) adds up what's worn from `gearStats`, so a new stat there goes into it by its label.
 - Every section of Equipment, Potions and Mobs keeps the same column, with the search beside it: the user didn't want the anvil plan wider than the
   others. So it's stacked: the books as cards (two columns where there's room), the options, then the plan. Make a new tool fit the column too.
@@ -727,7 +727,7 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
 
 ### The Enchanting table section (2026-11-26)
 
-- A section of each worn thing beside Anvil plan (the user chose it over a tab of its own). `src/table-data.js`: the maths and the facts
+- A section of each worn thing beside Anvil plan (the user chose it over a tab of its own then; since 2026-12-01 it's also the Enchanting tab). `src/table-data.js`: the maths and the facts
   (`TABLE_FACTS`); `src/table-ui.js`: the section (`tbl`, saved as `table-v1`: bookshelves, item or book, the slot looked at, its level, and the
   enchantment wanted for each item). `table-data.js` and `table-book.js` load after `gear-data.js`, `table-ui.js` after `anvil-ui.js`.
 - "How the table works" shows only the edition picked, never one compared with the other (the user had a "Java and Bedrock" fact taken out,
@@ -827,6 +827,33 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
 - `renderScene` draws rows without glass, beams or doorways face by face (`plainRow`, `plainFace`), reading the texels itself where a box has `paint` (`modelBoxes`): 5 to 7
   times as fast as a ray for each pixel (an iron golem at 2×: 186 ms to 28), and the same to the pixel (670 looks, two views each, compared 2026-11-25). A change to
   `modelBoxes`' `color` must go in `paint` too, and the other way round.
+
+## The Anvil and Enchanting tabs
+
+The Equipment tab's Anvil plan and Enchanting table sections, each also as a tab of its own (2026-12-01; the user's choices, one question
+at a time): both sections stay on Equipment too; each tab's stage is its item hovering, as the Potions tab's (`itemScene`); `#anvil` opens
+the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchanting tab, its nav button "Enchanting".
+
+- `src/anvil-tab.js` (after `anvil-ui.js`) and `src/table-tab.js` (after `table-ui.js`), `src/anvil.html` and `src/enchanting.html`. Both load
+  before `gear-ui.js`, so they use its helpers only at call time; `renderGear` draws both again (for the edition).
+- `itemTab(pre, key, redraw)` is what they share: the item picker, the material row and the search, and the tab's own pick, saved under
+  `anvil-tab-v1` and `enchanting-tab-v1` ({ item, the material picked last }). Each tab picks its item on its own, not the Equipment tab's
+  (`state.item`): the user had them synced at first and asked for that sync gone.
+- An item has one anvil plan wherever it shows: `planOf(k)` is `state.picked` for the Equipment tab's item, else `gear.plans` (by edition,
+  as `openGear` keeps them; a first one is a full set); `setPlan` replaces one. `planFor(root)` says what a copy of the section is about.
+  `anvilSection(pre)` prefixes its ids (`gear-`, `anvil-`); `renderEnchants` and `renderPlan` fill every copy with its own (cached by its
+  choices); the options (goal, anvil uses, Creative) are the same for all, and a change sets the other copy's controls too.
+- The Enchanting tab shares `tbl` (`table-v1`: bookshelves, item or book, slot, level, wanted enchantments) with Equipment's section;
+  `hearTable(root)` hears both panels, `redrawTable` draws both. It's worked out only while it shows (`tableStale`, drawn on hashchange).
+  Its "Plan it on the anvil" puts the enchantment in that item's plan and opens the Anvil tab on it (`anvilTab.pick`, then `showView`
+  before focusing: hashchange comes later). `drawingSlot` is `"enchanting"` there, for its ids.
+- The stage: an enchanted item shimmers (`itemScene`'s `show(name, swirl, enchanted)`, `itemGlint`: the mobs' `glintOf` at twice the
+  texels); the shield, which has no flat picture, hovers as its model (`SHIELD_HOVER`, `shieldBoxes(lit, up, glintAt)`); the Enchanting
+  tab shows a book when that's in the table or the item can't go in.
+- Checked 2026-12-01 against the committed page: 996 plans (every item, material and edition, six option sets; `planHtml(ctx)`) and
+  15,936 table sections (every item, material, 0 to 15 bookshelves, item or book, slot, edition) identical; the tabs kept apart (picking
+  in one leaves the others), a shared item's plan the same in both copies; no console errors, no sideways scroll at 390.
+- Told the user and left: the section says "won't take a elytra" (as on Equipment).
 
 ## Finding what's unused
 

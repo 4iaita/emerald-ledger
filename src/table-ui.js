@@ -1,7 +1,8 @@
 /* ---------- Enchanting table ----------
  * The Equipment tab's Enchanting table section: what the table offers an item in its material (or a book) with the bookshelves
  * picked, slot by slot, and how to get an enchantment from it (the maths is src/table-data.js). The tab (src/gear-ui.js) puts it on
- * the page as one of each worn thing's sections; its controls are heard on the tab's panel, as the anvil plan's are.
+ * the page as one of each worn thing's sections, and src/table-tab.js as the Enchanting tab; its controls are heard on each tab's panel,
+ * as the anvil plan's are.
  */
 // The bookshelves, whether a book is in the table instead, the slot looked at and the level it shows (0: any), and the
 // enchantment wanted for each item ([key, level]).
@@ -167,44 +168,67 @@ function tableSection(item, mat) {
     <dl class="fact-list">${TABLE_FACTS.map(([label, text]) => potionFact(label, forEdition(text))).join("")}</dl>`;
 }
 
-// Its controls, on the tab's panel (the section is drawn anew with it).
+// Its controls, heard on each panel it's drawn on (the section is drawn anew with it): the Equipment tab's, where it's about the
+// block's worn thing, and the Enchanting tab's (src/table-tab.js), about the item it picked. Both are drawn again after a change.
 const redrawTable = sel => {
   saveTable();
   renderGearResult();
+  renderTableTab();
   if (sel) refocus(sel);
 };
-$("gear-result").addEventListener("click", e => {
-  const block = e.target.closest("[data-block]"), at = block ? `[data-block="${block.dataset.block}"] ` : "";
-  const shelf = e.target.closest("button[data-tshelf]"), book = e.target.closest("button[data-tbook]"), slot = e.target.closest("button[data-tslot]");
-  const lv = e.target.closest("button[data-tlv]"), anvil = e.target.closest("button[data-tanvil]");
-  if (shelf) {
-    tbl.shelves = Math.max(0, Math.min(TABLE_MAX_SHELVES, tbl.shelves + +shelf.dataset.tshelf));
-    redrawTable(`${at}button[data-tshelf="${shelf.dataset.tshelf}"]:not(:disabled), ${at}.stepper button:not(:disabled)`);
-  } else if (book) {
-    tbl.book = book.dataset.tbook === "1";
-    redrawTable(`${at}button[data-tbook="${book.dataset.tbook}"]`);
-  } else if (slot) {
-    tbl.slot = +slot.dataset.tslot;
-    tbl.lv = 0;
-    redrawTable(`${at}button[data-tslot="${slot.dataset.tslot}"]`);
-  } else if (lv) {
-    tbl.lv = +lv.dataset.tlv;
-    redrawTable(`${at}button[data-tlv="${lv.dataset.tlv}"]`);
-  } else if (anvil && block) {
-    // Puts the wanted enchantment in the item's anvil plan (instead of what clashes with it) and opens the plan.
-    const k = anvil.dataset.tanvil, s = block.dataset.block;
-    gear.sections[s] = "anvil";
-    openGear(gear.set[s].k);
-    for (const o of Object.keys(state.picked)) if (conflicts(o, k)) delete state.picked[o];
-    state.picked[k] = +anvil.dataset.tl;
-    renderGear();
-    refocus(`#gear-${s}-tab-anvil`);
-  }
-});
-$("gear-result").addEventListener("change", e => {
-  const sel = e.target.closest("select[data-twant]"), block = e.target.closest("[data-block]");
-  if (!sel || !block) return;
-  const item = gearItem(gear.set[block.dataset.block].k), [k, l] = tableWanted(item);
-  tbl.want[item.k] = sel.dataset.twant === "k" ? [sel.value, ENCH[sel.value].max] : [k, +sel.value];
-  redrawTable(`[data-block="${block.dataset.block}"] select[data-twant="${sel.dataset.twant}"]`);
-});
+function hearTable(root) {
+  const where = e => {
+    const block = e.target.closest("[data-block]");
+    if (block) { const w = gear.set[block.dataset.block]; return { block: block.dataset.block, at: `[data-block="${block.dataset.block}"] `, k: w.k, mat: w.mat }; }
+    const [k, mat] = tableTab.picked();
+    return { at: `#${root.id} `, k, mat };
+  };
+  root.addEventListener("click", e => {
+    const { block, at } = where(e);
+    const shelf = e.target.closest("button[data-tshelf]"), book = e.target.closest("button[data-tbook]"), slot = e.target.closest("button[data-tslot]");
+    const lv = e.target.closest("button[data-tlv]"), anvil = e.target.closest("button[data-tanvil]");
+    if (shelf) {
+      tbl.shelves = Math.max(0, Math.min(TABLE_MAX_SHELVES, tbl.shelves + +shelf.dataset.tshelf));
+      redrawTable(`${at}button[data-tshelf="${shelf.dataset.tshelf}"]:not(:disabled), ${at}.stepper button:not(:disabled)`);
+    } else if (book) {
+      tbl.book = book.dataset.tbook === "1";
+      redrawTable(`${at}button[data-tbook="${book.dataset.tbook}"]`);
+    } else if (slot) {
+      tbl.slot = +slot.dataset.tslot;
+      tbl.lv = 0;
+      redrawTable(`${at}button[data-tslot="${slot.dataset.tslot}"]`);
+    } else if (lv) {
+      tbl.lv = +lv.dataset.tlv;
+      redrawTable(`${at}button[data-tlv="${lv.dataset.tlv}"]`);
+    } else if (anvil) {
+      // Puts the wanted enchantment in the item's anvil plan (instead of what clashes with it) and opens the plan: the block's
+      // Anvil plan section on the Equipment tab; from the Enchanting tab, the Anvil tab, on this item.
+      const k = anvil.dataset.tanvil, { k: key, mat } = where(e);
+      if (block) {
+        gear.sections[block] = "anvil";
+        openGear(key);
+      }
+      const picked = planOf(key);
+      for (const o of Object.keys(picked)) if (conflicts(o, k)) delete picked[o];
+      picked[k] = +anvil.dataset.tl;
+      if (block) {
+        renderGear();
+        refocus(`#gear-${block}-tab-anvil`);
+      } else {
+        anvilTab.pick(key, mat);
+        saveGear();
+        location.hash = "#anvil";
+        showView();
+        refocus(`#anvil-result .ench[data-ench="${k}"]`);
+      }
+    }
+  });
+  root.addEventListener("change", e => {
+    const sel = e.target.closest("select[data-twant]");
+    if (!sel) return;
+    const { at, k: key, mat } = where(e), item = gearItem(key), [k, l] = tableWanted(item, mat);
+    tbl.want[item.k] = sel.dataset.twant === "k" ? [sel.value, ENCH[sel.value].max] : [k, +sel.value];
+    redrawTable(`${at}select[data-twant="${sel.dataset.twant}"]`);
+  });
+}
+hearTable($("gear-result"));
