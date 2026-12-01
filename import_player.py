@@ -509,6 +509,50 @@ def armor():
     worn["elytra"] = {"slot": "chest", "layers": [["elytra", "player_elytra"]]}
 
 
+# The pack's Armour Shimmer (its setting, which starts on: the page always draws it): on diamond, iron, gold and copper armor that
+# isn't enchanted, three render controllers after the armor's own. The armor writes 2 in the stencil wherever it's drawn; then a band
+# (a plane 8 wide, turned to face the camera and 45 degrees round, about as tall as the piece, at its height, sliding across it as the
+# camera turns: v.hhaihd, v.hbjwtp, v.nlcpwq) writes 16 wherever no armor is drawn; then the piece's parts again, a little bigger, in
+# one flat color, unlit: the darker where the band isn't, the lighter (with a few planes more) where it is, only where no armor is
+# drawn. So it's an outline in the armor's own color, round its edges and round what shows through it, with a glint running along it.
+# A worn thing's "shimmer": [the model, its texture (the darker color), the lighter color, [the band's height, how far it slides either
+# way, how tall it is (of 48)]].
+SHIMMER = "oreville_ans:nrfgyi"
+SHIMMER_SIZE = 64
+
+
+def shimmer():
+    for mat in ("diamond", "iron", "golden", "copper"):
+        for piece in SLOTS:
+            att = f"minecraft:{mat}_{piece}.player"
+            d = atts[att]
+            on = [rcs[next(iter(rc))] for rc in d["render_controllers"] if isinstance(rc, dict) and SHIMMER in next(iter(rc.values()))]
+            assert len(on) == 3 and all("!v.is_enchanted" in next(iter(rc.values())) for rc in d["render_controllers"] if isinstance(rc, dict) and SHIMMER in json.dumps(rc)), att
+            models_of, colors = [], []
+            for rc in on[1:]:
+                g = json.loads(json.dumps(geos[d["geometry"][rc["geometry"].split(".")[1]]]))
+                hidden = [p for rule in rc.get("part_visibility", []) for p, v in rule.items() if v is False]
+                g["bones"] = [b for b in g["bones"] if not any(fnmatch.fnmatchcase(b["name"], p) for p in hidden)]
+                assert all(r[2] <= SHIMMER_SIZE and r[3] <= SHIMMER_SIZE for b in g["bones"] for c in b.get("cubes", []) for r in cube_rects(c)), att
+                g["description"].update(texture_width=SHIMMER_SIZE, texture_height=SHIMMER_SIZE)
+                gear_model("shimmer", g, ARMOR_BONES)
+                models_of.append(gear_models.pop("shimmer"))
+                colors.append(Image.open(im.texture_file(d["textures"][rc["textures"][0].split(".")[1]])).convert("RGBA").getpixel((0, 0))[:3])
+            # The dark and the light are one model (the light's few planes more are the ones the dark hides), so it's drawn once and
+            # colored by the band; gold's are diamond's, kept once.
+            assert models_of[0] == models_of[1], att
+            key = next((k for k, m in gear_models.items() if k.startswith("shimmer_") and m == models_of[0]), f"shimmer_{sum(k.startswith('shimmer_') for k in gear_models)}")
+            gear_models[key] = models_of[0]
+            tex = f"player_shimmer_{mat}"
+            textures[tex] = Image.new("RGBA", (SHIMMER_SIZE, SHIMMER_SIZE), (*colors[0], 255))
+            out = [key, tex, "#%02x%02x%02x" % colors[1]]
+            line = next(s for s in d["scripts"]["pre_animation"] if "v.hbjwtp=" in s and "camera_rotation" in s)
+            at = lambda v: re.search(rf"v\.{v}=(-?[\d.]+)", line).group(1)
+            assert at("dvtnwm") == at("tumkda") == "0", att
+            assert re.search(r"v\.hbjwtp=[\d.]+\*Math\.sin\(q\.camera_rotation\(0\)\*3\+q\.camera_rotation\(1\)\*2\)", line), att
+            worn[f"{mat}_{piece}"]["shimmer"] = [*out, [float(at("hhaihd")), float(at("hbjwtp")), float(at("nlcpwq"))]]
+
+
 # The pack's costumes: leather armor with one of these trims on is drawn as one (its setting, ltqtrn, starts on). All of them are cubes
 # of the leather piece's own model, beside the leather's (d62l96j*), and all on its one sheet. The trim's texture is laid over that,
 # white at half strength on every costume but its own, which leaves those out (the game drops what's under half); the leather itself is
@@ -610,14 +654,16 @@ def trims():
     return {"key": list(TRIM_KEY), "palettes": palettes}
 
 
-def posed(att, keys, slot="main_hand"):
-    """The pose the attachable's animations (its own keys) hold its bones in, in third person."""
+def posed(att, keys, slot="main_hand", three_d=False):
+    """The pose the attachable's animations (its own keys) hold its bones in, in third person; three_d, with the pack's 3D Tools
+    setting on (THREE_D), which some of them read."""
     d = atts[att]
     out = {}
+    setting = lambda name, *_: 1.0 if three_d and name == THREE_D else 0.0
     for key in keys:
         anim = anims[d["animations"][key]]
         for bone, channels in anim["bones"].items():
-            env = im.Env({**im.queries(""), "life_time": 0.0, "anim_time": 0.0}, v={"wtlyok": 1.0, "evlypi": "jhotdc"}, c={"item_slot": slot, "is_first_person": 0.0})
+            env = im.Env({**im.queries(""), "life_time": 0.0, "anim_time": 0.0, "is_pack_setting_enabled": setting}, v={"wtlyok": 1.0, "evlypi": "jhotdc"}, c={"item_slot": slot, "is_first_person": 0.0})
             for ch, k in (("rotation", "r"), ("position", "p"), ("scale", "s")):
                 if ch in channels and "relative_to" not in channels:
                     v = [round(x, 3) for x in im.channel_at(channels[ch], 0.0, env)]
@@ -683,12 +729,39 @@ def held():
     # rod, and the pack only moves the hand's bone (chkdiy). Java's own transform of a rod in the hand (item/handheld_rod).
     gear_models["fishing_rod"], size = rod_model()
     worn["fishing_rod"] = {"slot": "main", "layers": [["fishing_rod", "art:fishing_rod"]], "stance": "plain", "pose": {"rod": {"s": [size] * 3}}}
+    for kind in TOOLS + ("spear",):
+        for mat in TOOL_MATS:
+            three_d(f"{mat}_{kind}", "default", "default", ["lftgaq", "inugyd"] if kind == "spear" else ["ahdzzx" if kind == "shovel" else "sclurs"])
+    three_d("bow", "nszjak", "nszjak", ["wield"])
+    three_d("crossbow", "bveokf", "bveokf", ["wield_third_person"])
     # The shield: the game's own model (bedrock-samples, models/entity/shield.geo.json), in the left hand.
     shield = {"description": {"texture_width": 64, "texture_height": 64}, "bones": [{"name": "shield", "pivot": [1, 15.5, 3], "cubes": [
         {"origin": [0, 25, 0], "size": [2, 6, 6], "uv": [26, 0]}, {"origin": [-5, 17, -1], "size": [12, 22, 1], "uv": [0, 0]}]}]}
     gear_model("shield", shield, {"shield": "leftitem"}, {"shield": NO_PARENT})
     copy("textures/entity/shield", "shield")
     worn["shield"] = {"slot": "off", "layers": [["shield", "player_shield"]], "pose": posed("minecraft:shield", ["third_person"], "off_hand")}
+
+
+# The pack's 3D Tools (its setting, which starts off; the page's Flat / 3D row under the stage): a model of its own for each sword, axe,
+# pickaxe, shovel, hoe and spear (the attachable's default geometry and texture, on the pack's big sheets) and for the bow and crossbow
+# (the ones their render controllers pick with the setting on), hung from the same bone as the flat picture, in the pose the
+# attachable's animations give with the setting on (a sword at 0.9 its size and a pixel nearer, a spear at half the flat one's). A
+# worn thing's "d3": its layers and pose then. The pack's own enchanted look (its outline and glint) isn't drawn, as for the flat ones.
+THREE_D = "oreville_ans:jlfjfs"
+
+
+def three_d(key, geo, tex, keys):
+    att = f"minecraft:{key}"
+    d = atts[att]
+    picks = [json.dumps(rcs[rc if isinstance(rc, str) else next(iter(rc))]) for rc in d["render_controllers"]]
+    assert any(THREE_D in p and f"Geometry.{geo}" in p for p in picks), att
+    g = geos[d["geometry"][geo]]
+    bound = [b for b in g["bones"] if b.get("binding")]
+    assert len(bound) == 1, att
+    name = bound[0]["name"].lower()
+    g = crop(g, d["textures"][tex], f"{key}_3d")
+    gear_model(f"{key}_3d", g, {name: "rightitem"}, {name: [0, 0, 0] if bound[0].get("parent") else NO_PARENT}, keep=lambda n: n != "root")
+    worn[key]["d3"] = {"layers": [[f"{key}_3d", f"player_{key}_3d"]], "pose": posed(att, keys, three_d=True)}
 
 
 def rod_model():
@@ -729,6 +802,7 @@ def main():
         models[f"player_{key}"] = skeleton(g)
     people = skins()
     armor()
+    shimmer()
     costumes()
     trimmed = trims()
     held()

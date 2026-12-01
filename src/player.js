@@ -52,10 +52,11 @@ async function gearModel(body, key, texture) {
 }
 
 // A worn thing as playerLook takes it: its GEAR_WORN key, then what's on it, each after a "+": "trim=<trim>.<a TRIM_COLORS palette>",
-// "dye=<a DYES color>", "banner=<a designKey>" (the Banners tab's design, on a shield) and "glint" when it's enchanted.
+// "dye=<a DYES color>", "banner=<a designKey>" (the Banners tab's design, on a shield), "glint" when it's enchanted and "3d" for the
+// pack's 3D model of a tool (its GEAR_WORN entry's d3).
 function wornParts(look) {
   const [key, ...more] = look.split("+"), part = name => (more.find(m => m.startsWith(`${name}=`)) || "").slice(name.length + 1) || null;
-  return { key, trim: part("trim"), dye: part("dye"), banner: part("banner"), glint: more.includes("glint") };
+  return { key, trim: part("trim"), dye: part("dye"), banner: part("banner"), glint: more.includes("glint"), d3: more.includes("3d") };
 }
 // A texture the page makes from one of the pack's, kept with the rest (mobTextures) under its own name, which it returns.
 function madeTexture(name, from, make) {
@@ -103,6 +104,22 @@ function unshelled(id) {
   return out;
 }
 
+// Its armor shimmer's rim (a MOB_MODELS key) loses what's round that cube with it: on that bone, the rim's parts that reach out more than
+// a little past the 5-wide cube that stays (in the armor's model, armor), as the rim round it is only a fraction of a pixel out.
+function unshelledRim(id, armor) {
+  const out = `${id}/unshelled`;
+  if (!MOB_MODELS[out]) {
+    const left = b => b[1] >= 0 && /:(leftarm|d62l96j2)$/.test(b[0]), [tw, th, bones] = MOB_MODELS[id];
+    const kept = MOB_MODELS[armor][2].filter(left).flatMap(b => b[4]).find(c => c[3] === 5 && c[4] === 5 && c[5] === 5);
+    const near = c => {
+      const g = (c[7] && c[7].inflate) || 0;
+      return [0, 1, 2].every(k => c[k] - g >= kept[k] - 0.35 && c[k] + c[k + 3] + g <= kept[k] + kept[k + 3] + 0.35);
+    };
+    MOB_MODELS[out] = kept ? [tw, th, bones.map(b => (left(b) ? [...b.slice(0, 4), b[4].filter(near)] : b))] : MOB_MODELS[id];
+  }
+  return out;
+}
+
 // A Morph whose head reaches out through a helmet's outer shell where the pack leaves it (Echo's hood, a 9-wide cube round its
 // 8-wide head, shows through the gaps in every helmet's top): that cube is left out under a helmet, as the user asked. Morph ->
 // [bone, the cube's width]. A MOB_MODELS key.
@@ -137,19 +154,28 @@ async function playerLook(who, set, fresh = []) {
     const crossed = on.main.key === "mace" && on.off.key === "shield", padded = (slot, id) => (crossed && slot === "chest" ? unshelled(id) : id);
     for (const slot of PLAYER_SLOTS.filter(shows)) {
       // Leather in its dye, everything enchanted shimmering (flags.glint), and a trim drawn over the armor where they meet, glowing.
-      const { trim, dye, banner, glint } = on[slot];
-      for (const [model, texture, flags] of worn(slot).layers) {
+      // A tool in the pack's 3D model, if asked for. Armor (what isn't held) and its trim are what the armor shimmer goes round.
+      const { trim, dye, banner, glint, d3 } = on[slot], held = slot === "main" || slot === "off", thing = d3 && worn(slot).d3 ? worn(slot).d3 : worn(slot);
+      let piece = null;
+      for (const [model, texture, flags] of thing.layers) {
         const tex = dye && texture === "player_armor_leather" ? dyedLeather(dye) : banner && texture === "player_shield" ? bannerShield(banner) : texture;
         const made = await gearModel(body, model, tex), id = made && await drawnModel(made, tex);
         if (!id) return null;
-        layers.push([padded(slot, id), [tex], [], { ...flags, held: slot === "main" || slot === "off" ? 1 : 0, ...(glint ? { glint: 1 } : {}) }]);
-        for (const [bone, p] of Object.entries(worn(slot).pose || {})) pose[`${model}:${bone}`] = p;
+        piece = piece || id;
+        layers.push([padded(slot, id), [tex], [], { ...flags, held: held ? 1 : 0, ...(held ? {} : { armor: 1 }), ...(glint ? { glint: 1 } : {}) }]);
+        for (const [bone, p] of Object.entries(thing.pose || {})) pose[`${model}:${bone}`] = p;
       }
       if (trim && worn(slot).trim) {
         const [pattern, palette] = trim.split("."), tex = trimTexture(pattern, palette, slot === "legs");
         const made = await gearModel(body, worn(slot).trim, tex), id = made && await drawnModel(made, tex, 1);
         if (!id) return null;
-        layers.push([padded(slot, id), [tex], [], { lit: 1, over: 1 }]);
+        layers.push([padded(slot, id), [tex], [], { lit: 1, over: 1, armor: 1 }]);
+      }
+      // The pack's armor shimmer (shimmerOver in src/mobs.js), but on what's enchanted, as the pack has it.
+      if (worn(slot).shimmer && !glint) {
+        const [model, tex, light, band] = worn(slot).shimmer, made = await gearModel(body, model, tex);
+        if (!made) return null;
+        layers.push([crossed && slot === "chest" ? unshelledRim(made, piece) : made, [tex], [], { rim: 1, band: [...band, light] }]);
       }
     }
     playerLooks[key] = { names: [], scale: skin.scale || 1, layers, pose, acts: skin.acts || null, framed: PLAYER_FRAME };
@@ -159,7 +185,8 @@ async function playerLook(who, set, fresh = []) {
   const stance = (worn("main") && worn("main").stance) || "empty", off = `${stance}_off`;
   const moves = PLAYER_STANCES[set.off && PLAYER_STANCES[off] ? off : stance].flatMap(k => PLAYER_MOVES[k]);
   const pops = fresh.filter(slot => GEAR_POPS[slot] && shows(slot)).map(slot => ({ ...GEAR_POPS[slot],
-    bones: Object.fromEntries([...worn(slot).layers.map(([model]) => model), ...(on[slot].trim && worn(slot).trim ? [worn(slot).trim] : [])]
+    bones: Object.fromEntries([...worn(slot).layers.map(([model]) => model), ...(on[slot].trim && worn(slot).trim ? [worn(slot).trim] : []),
+      ...(worn(slot).shimmer && !on[slot].glint ? [worn(slot).shimmer[0]] : [])]
       .flatMap(model => Object.entries(GEAR_POPS[slot].bones).map(([bone, ch]) => [`${model}:${bone}`, ch]))) }));
   playerLooks[key].motions = [...starting(moves, fresh.includes("main")), ...starting(pops, true), ...(skin.loops || [])];
   return key;

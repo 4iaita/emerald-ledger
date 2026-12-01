@@ -7,7 +7,8 @@
 // a GEAR_SECTIONS key), what's put on (set: a slot -> an item, its material, its trim (a TRIMS key; on leather in Bedrock one of the
 // COSTUMES is that costume) and the trim's material, its dye (leather's), whether it's enchanted (glint) and when it went on), who wears
 // it (a PLAYER_SKINS key), and for a shield whether it has the Banners tab's banner on (banner: it follows that tab, as the user chose), the trim material picked last (trimMat) and the enchantments picked for the items that aren't the plan's now (plans).
-const gear = { mat: "diamond", sections: {}, query: "", who: "steve", set: null, plans: {}, trimMat: "gold" };
+// d3: tools are held as the pack's 3D models (its 3D Tools setting, which starts off, as here), not as flat pictures.
+const gear = { mat: "diamond", sections: {}, query: "", who: "steve", set: null, plans: {}, trimMat: "gold", d3: false };
 const GEAR_KEY = "equipment-v2";
 // The set used to start full, so one saved back then (equipment-v1) may be nobody's pick: it starts over, the rest is kept.
 const savedGear = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; } };
@@ -17,6 +18,7 @@ if (!PLAYER_SKINS[gear.who]) gear.who = "steve";
 if (!gear.plans || typeof gear.plans !== "object") gear.plans = {};
 if (!gear.sections || typeof gear.sections !== "object") gear.sections = {};
 if (!TRIM_MATERIALS[gear.trimMat]) gear.trimMat = "gold";
+if (gear.d3 !== true) gear.d3 = false;
 const saveGear = () => { try { localStorage.setItem(GEAR_KEY, JSON.stringify(gear)); } catch (_) {} };
 
 // Where things go: each slot, its name, and what an empty one puts on when it's picked.
@@ -104,8 +106,10 @@ gearStage.style.setProperty("--ground", `url('${groundArt("plains")}')`);
 const shownSkin = () => (!PLAYER_SKINS[gear.who].pack || packOn() ? gear.who : "steve");
 // A worn thing's GEAR_WORN key.
 const wornKey = w => (w ? `${w.mat ? `${w.mat}_` : ""}${w.k}${costumeOf(w) ? `_${w.trim}` : ""}` : null);
-// And as playerLook takes it (src/player.js): that key, with what's on it.
-const wornLook = w => (w ? [wornKey(w), w.trim && !costumeOf(w) ? `trim=${w.trim}.${trimPalette(w)}` : "", w.dye && !costumeOf(w) ? `dye=${w.dye}` : "", w.banner ? `banner=${shieldDesign()}` : "", w.glint ? "glint" : ""].filter(Boolean).join("+") : null);
+// Whether a worn thing has the pack's 3D model.
+const hasD3 = w => Boolean(w && GEAR_WORN[wornKey(w)] && GEAR_WORN[wornKey(w)].d3);
+// And as playerLook takes it (src/player.js): that key, with what's on it, and the 3D model if it's picked.
+const wornLook = w => (w ? [wornKey(w), w.trim && !costumeOf(w) ? `trim=${w.trim}.${trimPalette(w)}` : "", w.dye && !costumeOf(w) ? `dye=${w.dye}` : "", w.banner ? `banner=${shieldDesign()}` : "", w.glint ? "glint" : "", gear.d3 && hasD3(w) ? "3d" : ""].filter(Boolean).join("+") : null);
 // A shield takes the Banners tab's banner as it is now (src/banner-art.js), in the edition picked.
 const canBanner = item => item.k === "shield";
 const shieldDesign = () => designKey(bnr, bnEdition());
@@ -223,6 +227,10 @@ function renderLooks() {
     + `<a class="name-chip gear-banner-edit" href="#banners">Change it in the Banners tab</a>`;
   $("gear-glint-bar").hidden = none;
   $("gear-glint").innerHTML = none ? "" : chip("glint", "", "Not enchanted", !w.glint) + chip("glint", "on", "Enchanted", Boolean(w.glint));
+  // A tool's model: the flat picture, or the pack's 3D one (for every tool, as the pack's setting is).
+  const models = !none && hasD3(w);
+  $("gear-model-bar").hidden = !models;
+  $("gear-model").innerHTML = !models ? "" : chip("d3", "", "Flat", !gear.d3) + chip("d3", "on", "3D", gear.d3);
 }
 
 function renderGearPicker() {
@@ -600,6 +608,14 @@ for (const [id, attr, change] of [["gear-trim", "pattern", v => ({ trim: v })], 
   if (!b) return;
   pickGear(state.item, null, change(b.dataset[attr]));
   refocus(`#${id} button[data-${attr}="${b.dataset[attr]}"]`);
+});
+// Tools flat or in 3D.
+$("gear-model").addEventListener("click", e => {
+  const b = e.target.closest("button[data-d3]");
+  if (!b || Boolean(b.dataset.d3) === gear.d3) return;
+  gear.d3 = Boolean(b.dataset.d3);
+  renderGear();
+  refocus(`#gear-model button[data-d3="${b.dataset.d3}"]`);
 });
 // Everything worn enchanted, or none of it.
 $("gear-wear").addEventListener("click", e => {

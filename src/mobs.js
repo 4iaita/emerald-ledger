@@ -128,6 +128,8 @@ function faceRect(uv, size, face) {
 // far along it's faded, from 0.5 (gone) to 1.5. It's left out of the model's bounds.
 // rim, an outline the game draws only where the mob itself isn't (a stencil), glowing: the allay's, its parts again a
 // little bigger in one bright color, so it shows as a thin lit edge round the mob.
+// armor, what writes the stencil the player's armor shimmer is drawn round (a worn piece and its trim); band, a rim that's the shimmer
+// (see shimmerOver): [the band's height, how far it slides, how tall it is, the lighter color].
 const SHEER_FINE = 4;
 // The bones the pack's animations turn to face the camera, for the glow panels under them.
 const GLOW_TURNS = /^fsdyhky\d*$/i;
@@ -141,6 +143,30 @@ function glintOf(px, py, t) {
     return Math.max(0, 1 - Math.abs(f - 0.5) * 4);
   };
   return Math.min(1, 0.04 + 0.42 * wave(band) + 0.2 * wave(band * 2.3 + 0.37));
+}
+// The player's armor shimmer, as the pack draws it (shimmer() in import_player.py): its rims, a worn piece's parts again a little bigger
+// in one flat color, show only where no armor is drawn and nothing is in front of them; in the lighter color where a band crosses (a
+// strip 8 pixels wide, turned 45 degrees, at the piece's height, which slides across as the player is turned), the darker elsewhere.
+const shimmerBand = ([height, slide, tall, light], toScene, size) => ({ at: toScene([0, height, 0]), slide: slide * size, long: 24 * tall * size, wide: 4 * size, light: hex(light) });
+function shimmerOver(px, seen, armor, shines, scene, rise = 0) {
+  const n = scene.width * scene.height, cam = camera(scene), on = new Float32Array(n).fill(Infinity), at = new Float32Array(n).fill(Infinity);
+  if (armor.length) renderScene(armor, { ...scene, depth: on });
+  const color = renderScene(shines, { ...scene, depth: at });
+  // The pack slides it by the camera's turn: twice the turn round and three times the turn down, in degrees.
+  const turn = (3 * (scene.pitch || 0) - 2 * scene.yaw) / RAD, k = Math.SQRT1_2;
+  const bands = [...new Map(shines.map(m => [m.band.at.join(), m.band])).values()].map(b => {
+    const [x, y] = cam.project([b.at[0], b.at[1] - rise, b.at[2]]);
+    return { x, y, shift: b.slide * Math.sin(turn * RAD) * cam.scale, wide: b.wide * cam.scale, long: b.long * cam.scale, light: b.light };
+  });
+  for (let i = 0; i < n; i++) {
+    if (!(at[i] < seen[i]) || (on[i] < Infinity && on[i] <= seen[i] + 1e-3)) continue;
+    const qx = i % scene.width, qy = (i - qx) / scene.width;
+    const band = bands.find(b => {
+      const r = qx - b.x, u = b.y - qy;
+      return Math.abs((r + u) * k - b.shift) <= b.wide && Math.abs((u - r) * k) <= b.long;
+    });
+    px.set(band ? [...band.light, 255] : color.subarray(i * 4, i * 4 + 4), i * 4);
+  }
 }
 function modelBoxes(model, tex, rules, { size = 1, at = [0, 0, 0], pose = {}, flip = null, flags = {}, tint = null, clock = null, dim = 1, glintAt = 0 } = {}) {
   const [tw, th, bones] = model, kx = tex.w / tw, ky = tex.h / th;
@@ -257,7 +283,7 @@ function modelBoxes(model, tex, rules, { size = 1, at = [0, 0, 0], pose = {}, fl
         },
       };
       out.push({
-        lo, hi, glow: glow || Boolean(flags.rim) || Boolean(flags.bare), rim: Boolean(flags.rim), room: flags.room ? model : null, portal: Boolean(flags.portal), shell, inside, glass, culled, over: Boolean(flags.over), held: Boolean(flags.held), buried: Boolean(flags.buried), beam: Boolean(beam), bones: [...own, ...chainOf(i), ...upsideDown], paint,
+        lo, hi, glow: glow || Boolean(flags.rim) || Boolean(flags.bare), rim: Boolean(flags.rim), armor: Boolean(flags.armor), band: flags.band ? shimmerBand(flags.band, toScene, size) : null, room: flags.room ? model : null, portal: Boolean(flags.portal), shell, inside, glass, culled, over: Boolean(flags.over), held: Boolean(flags.held), buried: Boolean(flags.buried), beam: Boolean(beam), bones: [...own, ...chainOf(i), ...upsideDown], paint,
         color(axis, side, fx, fy, fz) {
           if (flipped[axis]) side = 1 - side;
           if (flipped[0]) fx = 0.9999 - fx;
@@ -687,9 +713,12 @@ function mobScene(canvas, tag, { onTurn = () => {}, yaw: startYaw = 0.6 } = {}) 
     const emitted = blooms && !same ? new Uint8ClampedArray(scene.width * scene.height * 4) : null;
     // A prop's parts hide its soft glows where they're in front of them (a coffin's door).
     const depth = same ? base.depth : flies || (grounded && (boxes.soft || []).length) ? new Float32Array(scene.width * scene.height).fill(Infinity) : null;
-    const px = same ? base.px.slice() : renderScene(placed.filter(m => !m.shell && !m.rim), { ...scene, emitted, depth, shadows: lies ? [] : [[mid[0], mid[2], shadow]] });
+    // The player's armor shimmer needs to know how near what's drawn is.
+    const shines = same ? [] : placed.filter(m => m.band), seen = depth || (shines.length ? new Float32Array(scene.width * scene.height).fill(Infinity) : null);
+    const px = same ? base.px.slice() : renderScene(placed.filter(m => !m.shell && !m.rim), { ...scene, emitted, depth: seen, shadows: lies ? [] : [[mid[0], mid[2], shadow]] });
+    if (shines.length) shimmerOver(px, seen, placed.filter(m => m.armor), shines, scene, rise);
     // Rims only show where the mob isn't drawn (they may go over its shadow).
-    const rims = same ? [] : placed.filter(m => m.rim);
+    const rims = same ? [] : placed.filter(m => m.rim && !m.band);
     if (rims.length) {
       const rp = renderScene(rims, scene);
       for (let i = 3; i < px.length; i += 4) if (rp[i] && px[i] < 255) px.set(rp.subarray(i - 3, i + 1), i - 3);

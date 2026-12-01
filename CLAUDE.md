@@ -785,8 +785,22 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   the Eye's was missing the stronghold library, where every chest has one).
 - Stances: the pack's own third person controllers (njvelc for what's held, knoyhk for a spear), at a standstill: `this` is 0, `q.modified_move_speed` 0. What's keyframed
   plays once as it's taken in hand (a loop's `once` and `at`) and holds its end; armor pops on (`GEAR_POPS`). The pack's stances and armor are used in Java too.
-- Tools are the game's flat pictures: the pack's 3D ones are a setting that starts off. Not done, and told to the user: the pack's armor shimmer
-  and the 3D tools.
+- Tools are the game's flat pictures, or the pack's 3D models (its 3D Tools setting, `oreville_ans:jlfjfs`, which starts off): the user chose a
+  Flat / 3D row under the stage (`gear.d3`, saved, starting Flat, one choice for every tool), shown for what has one (`hasD3`). `three_d` in
+  `import_player.py` gives a worn thing a `d3` (its layers and pose: the attachable's default geometry and texture, cropped off the pack's big
+  sheets, or the bow's and crossbow's own; `posed(..., three_d=True)` reads the setting in their animations: a sword 0.9 its size, a spear half
+  the flat one's). 44 things: swords, axes, pickaxes, shovels, hoes and spears in every material, the bow and the crossbow (the mace, trident
+  and the rest were models already). `wornLook` adds `+3d`. From the side they lie where the flat ones do; from the front the sword points
+  straight on and the crossbow hangs lower, as the pack has them.
+- The armor shimmer (2026-12-02, the pack's Armour Shimmer, `oreville_ans:nrfgyi`, which starts on): always drawn, on diamond, iron, gold and
+  copper armor, but not on a piece that's enchanted (the glint instead, as the pack has it: the user's choices). The pack draws it with
+  stencils: the armor writes 2 where it's drawn, a band plane writes 16 where no armor is, then the piece's parts again a little bigger in one
+  unlit color, darker out of the band and lighter in it, only where no armor is drawn. So it's an outline round the armor's edges (and round
+  what shows through it, the face in a helmet), with a glint sliding along it as the player turns. `shimmer()` in `import_player.py` (one rim
+  model a piece: the dark and light are the same model; the band's height, slide and size from the attachable's pre_animation); a worn
+  thing's `shimmer`; drawn by `shimmerOver` in `src/mobs.js` (layers flagged `rim` with a `band`; what's worn but not held and its trim are
+  flagged `armor`, the stencil). It costs 3 renders a frame, about 9 ms at 1× headless. With the mace and shield the outer shoulder pad's rim
+  goes with the cube (`unshelledRim`).
 - Trims, dye and enchantment (2026-11-26) are a worn thing's `trim` (a `TRIMS` key) and `trimMat`, `dye` and `glint`, set in the rows under the stage
   (`renderLooks`) for the picked item; `wornLook` passes them to `playerLook` as `key+trim=<trim>.<palette>+dye=<color>+glint` (`wornParts`). A costume is just
   leather with that trim in Bedrock (`costumeOf`); it draws no trim or dye. In Java the same trim is drawn as a trim.
