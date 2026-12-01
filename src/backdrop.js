@@ -1518,7 +1518,7 @@ const BACKDROPS = {
     hills: { top: blockTex("end_stone"), fill: blockTex("end_stone"), base: 1, rise: 0,
       profile: [[0.42, 2], [0.48, 3], [0.55, 4], [0.62, 3], [0.7, 2], [0.78, 3], [0.86, 4], [0.93, 3], [1, 2]],
       trees: [[chorusTrees[0], 0.47], [chorusTrees[2], 0.64]] },
-    // The far city at five pixels a block, nearer than the End's (#36) was, its end rods' light waxing and waning.
+    // The far city at five pixels a block, nearer than the End's (`end`) was, its end rods' light waxing and waning.
     distant: [[farEndCityRods, 0, 3.2, 5]],
     near: [[endCityBase, 9]],
     // The end rods on the tower's roof give off a pale light.

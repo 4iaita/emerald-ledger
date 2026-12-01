@@ -8,13 +8,14 @@ import importlib.util
 import pathlib
 import sys
 
+# tools/structure-pieces.py, loaded once for every script here (its name has a dash, so it can't be imported).
 _spec = importlib.util.spec_from_file_location("structure_pieces", pathlib.Path(__file__).resolve().parent.parent / "structure-pieces.py")
-_sp = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_sp)
+sp = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(sp)
 
 
 def load(path):
-    t = _sp.nbt(path)
+    t = sp.nbt(path)
     pal = t["palette"] if "palette" in t else t["palettes"][0]
     blocks = {}
     for b in t["blocks"]:

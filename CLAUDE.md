@@ -1,7 +1,8 @@
-# Survival Toolkit: working on the Mobs, Equipment, Potions, Banners, Fireworks, Decorated Pots and Armor Stands tabs
+# Survival Toolkit: working on the Mobs, Structures, Equipment, Potions, Banners, Fireworks, Decorated Pots and Armor Stands tabs
 
 Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is at the end ("The Mobs tab's controls and facts",
-"Finding what's unused"). For the Equipment tab, read "The Equipment tab"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
+"Finding what's unused"). For the Structures tab, read "The Structures tab" (its backgrounds are the Mobs tab's, in "Gallery numbers");
+for the Equipment tab, read "The Equipment tab"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
 tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Armor Stands tab, "Armor Stands, section by section".
 
 The user reviews the mob stage backgrounds by number (`#24 · village_plains`) from a numbered gallery, then asks for changes
@@ -221,6 +222,12 @@ stair get none (the game's snow needs a whole top face; caps floated over the ho
   pieces on the page if they're ever regenerated.
 - New block shapes go in `gen.py`'s `token` and `pieceBlock` together (the taiga's added `trap:` and `campfire`); new names in `PIECE_TEX`.
   A kind passes its grass color to `pieceProp` (else the savanna's).
+- The structures' one-piece scenes (shipwreck, ocean ruin, trail ruin, pyramids, ruined portal, buried treasure, camp, dungeon) share
+  `make.py`'s helpers: `from_blocks` (gen.pieces reads a world built in code), `letter` (a token's legend letter, added if new),
+  `squeeze` and `reshade` (the depth digits), `emit_one` (`<NAME>_PIECE`, not a table) and `preview` (`--png`); and `pieces.sp`,
+  `tools/structure-pieces.py` loaded once (its ports: `sp.desert_pyramid`, `sp.RP_BLACKSTONE`...). Each script's command line is in its
+  header and over its tables in src/backdrop.js. After changing what they share, run every one and diff with the page's tables: all 19
+  gave exactly the page's (2026-12-01).
 
 The grove, the snowy, old growth pine and spruce taigas, the savanna plateau, the sparse and bamboo jungles, the
 forest and the mangrove swamp were dropped (2026-11-21) as near copies: their mobs use snowy, taiga, savanna, jungle
@@ -419,6 +426,72 @@ Left still: the End's sky, the nether's magma and light.
   isn't repeated from Spawns.
 - The unpacked Actions & Stuff pack is `../textures/full-pack`. `src/mob-models.js` is generated; change it through the import
   scripts (they only write with `--write`).
+
+## The Structures tab
+
+Built one structure at a time with the user (2026-11-27 to 12-01): every structure in Java 26.3 and Bedrock, and the Dungeon (a feature, the
+user's pick of one with loot). The Nether Fossil was added and removed at the user's wish ("not needed"); the desert well and the bonus chest
+could be offered next. Each structure is shown in the dimension it's in, with four sections: Structures (the dimension's list, kinds in a
+dropdown), Loot, Mobs and Where it is; with no structure picked, a dimension's Structures and Mobs (every biome's spawns).
+
+- `src/structure-data.js`: the dimensions, `STRUCTURE_SCENES`, the icons (`ST_ART`, `ST_BLOCKS`), `STRUCTURES` (its header comment says
+  each field: `loot` boxes, `lootFacts`, `mobs` rows, `kinds`, `where`), the dimensions' facts (`DIM_GROUPS`, `DIM_HOW`, `DIM_FACTS`) and how
+  loot rows are grouped, named and drawn (`LOOT_*`, `lootIcon`). Shared text is built by helpers above `STRUCTURES` (`villageMobs`,
+  `rpKind`, `nearMonsters` for the Overworld's monsters as near rows, `slimeChunks`, `trailBrushed`...): a new structure reuses them.
+- `src/structure-ui.js`: the tab (`st`, saved as `structures-v1`). `src/structure-loot.js` is written by `tools/structure-loot.py` (every
+  table's rows, exact; its header says how), `src/dimension-spawns.js` by `tools/dimension-spawns.py` (each biome's spawns, both editions):
+  don't edit them.
+- `tools/structure-pieces.py` works out what isn't in a table: which containers, spawners and mobs a structure has and how often, by
+  building thousands as Java does, one mode a structure (`--village`, `--dungeon`...; its header lists them). Jigsaw structures are walked
+  from their templates (`build`, with Java's use_expansion_hack); the rest are ports of Java's piece code from memory (stronghold,
+  mineshaft, mansion, monument, pyramids, swamp hut, igloo, shipwreck, ocean ruin, buried treasure, dungeon), checked against the wiki's
+  counts where it has them. Given `src/structure-loot.js` a mode prints each find's chance a structure has it (`loot_tables` reads it).
+- Sources: Java's files (misode/mcmeta `26.3-data`: structure, structure_set, has_structure tags, templates, loot, spawn_overrides,
+  trial_spawner) and Bedrock's (Mojang/bedrock-samples: loot tables, spawn rules); the wiki only for what neither has. Fetch them as
+  `tools/structure-loot.py`'s header says. Where Bedrock's facts can't be found, Java's are shown with no note (see "No commands, no notes").
+
+### Adding a structure (the steps the sessions followed)
+
+1. Read its files in both editions and its wiki page (the web-fetch agent); ask the user, one question at a time with options, how to
+   split it (kinds or one structure: the shipwreck's and ocean ruins' two kinds, the ruined portal's seven, the abandoned camp's 18 as one)
+   and which boxes its Loot has (a chest; brushed blocks; a box of rows for what's placed with it and not rolled; or none, as the swamp hut).
+2. Add a mode to `tools/structure-pieces.py` and put its figures in the entry (`where`, `lootFacts`, mob rows' `how` and `chance`).
+3. Mobs: its own rows first (placed with it, its spawners, what it makes spawn), then the biome's: `biomeMobs` ({java, bedrock} biome
+   lists, rows made from `dimension-spawns.js` by `biomeRows`; `water: true` for a sunken one) or `near: true` rows. A row can carry `ed`
+   (one edition), `variant` (picked in the Mobs tab), `baby`.
+4. An icon (`st:<block>` in `ST_ART`; new textures in `import_textures.py`'s `FILES`, copied alone, not by running it whole), and
+   `LOOT_CUBES`, `LOOT_MODELS`, `LOOT_ART`, `LOOT_SAY` for any find drawn or named otherwise. No find may fall back to the book.
+5. Its background: offer the user two or three takes, drawn side by side, then build the one picked (see "Gallery numbers": every
+   structure's is generated from Java's templates or its port by a script in `tools/village-pieces/`). Add it to `STRUCTURE_SCENES`
+   (`"<key>/<kind>"` for a kind's own), capture it, and renumber the gallery if the order moved.
+6. Check every section, kind and edition in a headless Chrome: no console errors, no "undefined", "NaN" or "null", no book stand-ins, no
+   sideways scroll at phone width, search finds it, a mob row opens the Mobs tab.
+
+### Lessons per structure
+
+- Every structure has its own background now; none borrows one (the `plug()` that marked a borrowed one was removed 2026-12-01).
+  Some reuse a Mobs tab scene by name: the end city, ancient city (`deep_dark`), stronghold, mineshaft, mansion, the plains village
+  (`village_plains`); the swamp hut and igloo use the swamp's and snowy plains' scenes, renamed `swamp_hut` and `igloo` (their huts are
+  still the invented ones: told the user). `swamp` and `snowy` stay `BIOMES` (villager) keys; the Villager Trades stage maps them.
+- Mobs are grouped "Its own" and "From the biome round it" when a structure has both (the user's ask).
+- The outpost's Loot is the watchtower chest only (the user's choice); its features and blocks are facts.
+- The village: five kinds, each its own scene but plains; houses whose entrance jigsaw is 2+ blocks up never fit on level ground (listed in
+  `--village`'s output); the snowy shepherd's never generates (its jigsaw says `buidling_entrance`). A kind can carry `biomeMobs`.
+- The shipwreck: two kinds, ocean and beached; shapes and woods are facts. The ocean ruins: warm and cold, a cold ruin is three
+  templates laid over one another sharing each block's integrity float.
+- The trail ruins: its suspicious gravel comes out of each piece's processors; the road (11 to 18 down) can't be in the stage.
+- The desert pyramid's cellar, the jungle pyramid, swamp hut, igloo, buried treasure and dungeon are ports from memory: their exact cells
+  are recalled, not read.
+- The ruined portal: seven kinds sharing the chest and a Gold blocks box; a kind with `dim` (the nether one) lists the structure in that
+  dimension too (`stDims`, `kindsIn`). Bedrock's underground Y is shown as Java's -49 (the wiki's Y 15 looks old): told the user.
+- The abandoned camp: three boxes (chest 76% of camps, barrel 78%, secret chest 38%); tree jigsaws targeting `minecraft:down` never grow.
+- The dungeon: Bedrock's zombie villager from a zombie spawner is an `ed: "bedrock"` row; it has cave near rows and no `biomeMobs`.
+- Told the user and left: the Mobs tab's jungle temple has mossy stone bricks (the real one has none); the Potions tab calls the igloo's
+  potion "Always" (it's in half the igloos).
+- The dimension picker is a world list, each dimension's square its scene drawn once off screen (`dimThumb`), the user's pick.
+- The cleanup of 2026-12-01 changed nothing on the page (every view's text, the evaluated data and all 53 backgrounds compared): it took
+  out `plug()`, four tables of `dimension-spawns.js` nothing read (`tools/dimension-spawns.py` now prints them for the hand-written facts),
+  `art/soul_soil.png`, and shared the helpers above.
 
 ## The Potions tab
 

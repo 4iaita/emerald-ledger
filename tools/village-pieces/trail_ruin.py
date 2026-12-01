@@ -22,7 +22,6 @@ two suspicious gravel blocks show (where they land is the processors' random pic
 The templates' stairs are saved with the shapes the game gives them and their walls joined (every stair checked with shipwreck.py's
 stair_shape, 2026-11-29), so nothing is settled here.
 """
-import importlib.util
 import pathlib
 import random
 import sys
@@ -31,11 +30,8 @@ here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 import gen  # noqa: E402
 import pieces  # noqa: E402
-from make import emit  # noqa: E402
-
-_spec = importlib.util.spec_from_file_location("structure_pieces", here.parent / "structure-pieces.py")
-sp = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(sp)
+from make import emit_one, from_blocks, reshade  # noqa: E402
+from pieces import sp  # noqa: E402
 
 SEED = 33   # picked so that two of the tower's suspicious gravel blocks are among what shows (most seeds show one or none)
 UNDER = 15          # the tower's bottom under the ground's top block
@@ -120,16 +116,13 @@ def scene(data, n=3, side="E"):
                 if (x, ground + 1, z) not in world:
                     world[(x, ground + 1, z)] = (plants[i], {})
     ys = [p[1] for p in world]
-    gen.load = lambda path: ((big, max(ys) + 1, big), world)  # noqa: E731
+    from_blocks((big, max(ys) + 1, big), world)
     gen.SKIP.discard("ladder")
     d = gen.pieces({"ruin": ["", side, [c0, c0 + WIDE], ground + FLOOR]}, pathlib.Path("."))
     # gen.pieces measures depth from the nearest block: the banks (0); the pit's far side is 2 behind them, the tower's walls 3 to 5
     # (and the earth behind the tower's box 9). Shaded so, the three came out one flat wall, the pit not reading as one: the far side
     # is drawn in the pit's shade (FACE) and the tower nearer (TOWER_NEARER), standing out of it, as the warm ocean ruin's hall was.
-    shade = lambda ch: ch if ch in ".0" else str(FACE) if ch == "2" else str(max(1, int(ch) - TOWER_NEARER))  # noqa: E731
-    w = d["pieces"]["ruin"]
-    for key in ("depth", "behindDepth"):
-        w[key] = ["".join(shade(ch) for ch in row) for row in w[key]]
+    reshade(d["pieces"]["ruin"], lambda ch: ch if ch == "0" else str(FACE) if ch == "2" else str(max(1, int(ch) - TOWER_NEARER)))
     return d
 
 
@@ -137,5 +130,4 @@ if __name__ == "__main__":
     a = sys.argv
     d = scene(a[1], int(a[2]) if len(a) > 2 else 3, a[3] if len(a) > 3 else "E")
     name = "TRAIL_RUIN"
-    print(emit(d, name).replace(f"const {name}_PIECES = {{\n  ruin: ", f"const {name}_PIECE = ").replace(" },\n};", " };")
-          .replace("\n    depth:", "\n  depth:").replace("\n    behind:", "\n  behind:").replace("\n    behindDepth:", "\n  behindDepth:"))
+    print(emit_one(d, name, "ruin"))

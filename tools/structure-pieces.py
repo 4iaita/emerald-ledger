@@ -567,6 +567,19 @@ def template_blocks(data, loc):
     return out
 
 
+def loot_tables(path):
+    """src/structure-loot.js's tables, each edition's from its own section: {(edition, table): rows}, a row [id, kind, least, most,
+    chance] (see tools/structure-loot.py)."""
+    out, part = {}, None
+    for line in pathlib.Path(path).read_text().splitlines():
+        if line.startswith(" java: {") or line.startswith(" bedrock: {"):
+            part = line.split(":")[0].strip()
+        elif part and line.startswith('  "'):
+            k, v = line.split(": ", 1)
+            out[(part, json.loads(k))] = json.loads(v.rstrip().rstrip(","))
+    return out
+
+
 def outpost_counts(data, n, seed=1, loot=None):
     st = json.loads((data.base / "worldgen" / "structure" / "pillager_outpost.json").read_text())
     start = data.pool(st["start_pool"].replace("minecraft:", ""))["elements"][0]["element"]
@@ -619,8 +632,7 @@ def outpost_counts(data, n, seed=1, loot=None):
         if v:
             print(f"  {' · '.join(k)}: [{v[len(v) // 20]:g}, {v[19 * len(v) // 20]:g}, {len(v) / n:.3f}], mean where any {sum(v) / len(v):.2f}")
     if loot:
-        rows = [json.loads(line.split(": ", 1)[1].rstrip().rstrip(",")) for line in pathlib.Path(loot).read_text().splitlines()
-                if line.startswith('  "chests/pillager_outpost": ')]
+        rows = [loot_tables(loot)[(ed, "chests/pillager_outpost")] for ed in ("java", "bedrock")]
         print("\n=== an outpost's chests: the chance it has at least one [id, kind, java, bedrock]")
         for row in rows[0]:
             other = next((r for r in rows[1] if r[0] == row[0]), None)
@@ -1771,8 +1783,7 @@ def mansion_counts(data, n, seed=1, loot=None):
     print_runs("woodland mansion", runs)
     if loot:
         # Each find's chance that a mansion has one, in either edition: 1 − the mean over the mansions of (1 − its chance a chest) ** chests.
-        tables = [json.loads(line.split(": ", 1)[1].rstrip().rstrip(",")) for line in pathlib.Path(loot).read_text().splitlines()
-                  if line.startswith('  "chests/woodland_mansion": ')]
+        tables = [loot_tables(loot)[(ed, "chests/woodland_mansion")] for ed in ("java", "bedrock")]
         print("\n=== a mansion's chests: the chance it has at least one (java, bedrock)")
         for row in tables[0]:
             other = next((r for r in tables[1] if r[0] == row[0]), None)
@@ -2813,10 +2824,9 @@ def village_tally(data, placed, boxes):
 def village_counts(data, n, seed=1, loot=None, kinds=VILLAGE_KINDS, abandoned=None):
     tables = {}
     if loot:
-        for line in pathlib.Path(loot).read_text().splitlines():
-            if line.startswith('  "chests/village/'):
-                k, v = line.split(": ", 1)
-                tables.setdefault(json.loads(k).rsplit("/", 1)[1], []).append(json.loads(v.rstrip().rstrip(",")))
+        for (_, tb), rows in loot_tables(loot).items():
+            if tb.startswith("chests/village/"):
+                tables.setdefault(tb.rsplit("/", 1)[1], []).append(rows)
     for kind in kinds:
         st = json.loads((data.base / "worldgen" / "structure" / f"village_{kind}.json").read_text())
         pool = data.pool(st["start_pool"].replace("minecraft:", ""))
@@ -2920,14 +2930,7 @@ def shipwreck_counts(data, n, seed=1, loot=None):
     for k in names:
         t = temps[k]
         print(f"  {k}: {t['size']}, {dict(t['markers'])}, {sum(t['palettes'][0].values())} blocks, {['/'.join(w) for w in t['woods']]}")
-    tables = {}
-    if loot:
-        for line in pathlib.Path(loot).read_text().splitlines():
-            for ed, names_ in (("java", SHIPWRECK_CHESTS.values()), ("bedrock", SHIPWRECK_BEDROCK.values())):
-                for tb in names_:
-                    if line.startswith(f'  "{tb}": ') and (ed, tb) not in tables:
-                        tables[(ed, tb)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
-                        break
+    tables = loot_tables(loot) if loot else {}
     for kind, pool in (("ocean", SHIPWRECK_OCEAN), ("beached", SHIPWRECK_BEACHED)):
         rng, runs = random.Random(seed), []
         for _ in range(n):
@@ -3114,14 +3117,7 @@ def ocean_ruin_counts(data, n, seed=1, loot=None):
     for k in names:
         t = temps[k]
         print(f"  {k}: {t['size']}, { {m: len(v) for m, v in t['marks'].items()} }, {dict(Counter(t['cells'].values()).most_common())}")
-    tables = {}
-    if loot:
-        for line in pathlib.Path(loot).read_text().splitlines():
-            for ed, names_ in (("java", RUIN_TABLES.values()), ("bedrock", RUIN_BEDROCK.values())):
-                for tb in names_:
-                    if line.startswith(f'  "{tb}": ') and (ed, tb) not in tables:
-                        tables[(ed, tb)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
-                        break
+    tables = loot_tables(loot) if loot else {}
     for kind in ("warm", "cold"):
         rng = random.Random(seed)
         runs = [ruin_site(temps, kind, rng) for _ in range(n)]
@@ -3293,12 +3289,8 @@ def trail_ruin_counts(data, n, seed=1, loot=None):
                 bl[k[1]] += v
     print(f"\n=== blocks, mean a ruin: {', '.join(f'{b} {v / n:.1f}' for b, v in bl.most_common())}")
     if loot:
-        tables = {}
-        for line in pathlib.Path(loot).read_text().splitlines():
-            for jt, bt in TRAIL_BEDROCK.items():
-                for ed, tb in (("java", jt), ("bedrock", bt)):
-                    if line.startswith(f'  "{tb}": ') and (ed, jt) not in tables:
-                        tables[(ed, jt)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        all_ = loot_tables(loot)
+        tables = {(ed, jt): all_[(ed, tb)] for jt, bt in TRAIL_BEDROCK.items() for ed, tb in (("java", jt), ("bedrock", bt)) if (ed, tb) in all_}
         for ed in ("java", "bedrock"):
             print(f"\n=== trail ruins, {ed}: the chance a ruin has each find [id, kind]: its chance a block, and a ruin's (all its blocks of that table)")
             out = []
@@ -3494,12 +3486,8 @@ def desert_pyramid_counts(data, n, seed=1, loot=None):
     ys = [p[1] for p, b in desert_pyramid(random.Random(seed))[0].items() if b != "air"]
     print(f"\n=== its blocks reach y {min(ys)} to {max(ys)} against its floor; the chests at y -11, the TNT at -13, the cellar -3 to -1")
     if loot:
-        tables = {}
-        for line in pathlib.Path(loot).read_text().splitlines():
-            for jt, bt in DP_BEDROCK.items():
-                for ed, tb in (("java", jt), ("bedrock", bt)):
-                    if line.startswith(f'  "{tb}": ') and (ed, jt) not in tables:
-                        tables[(ed, jt)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        all_ = loot_tables(loot)
+        tables = {(ed, jt): all_[(ed, tb)] for jt, bt in DP_BEDROCK.items() for ed, tb in (("java", jt), ("bedrock", bt)) if (ed, tb) in all_}
         cnt = {"chests/desert_pyramid": lambda t: t[("chests",)], "archaeology/desert_pyramid": lambda t: t[("suspicious sand",)]}
         for ed in ("java", "bedrock"):
             print(f"\n=== desert pyramid, {ed}: the chance a pyramid has each find [id, kind]: a container's, and a pyramid's (all of that table)")
@@ -3661,14 +3649,8 @@ def jungle_pyramid_counts(data, n, seed=1, loot=None):
     ys = [p[1] for p, b in g.items() if b != "air"]
     print(f"\n=== its blocks reach y {min(ys)} to {max(ys)} against its floor (y 0); the chests and the tripwires at y -3, the dispensers -2")
     if loot:
-        tables, part = {}, None
-        for line in pathlib.Path(loot).read_text().splitlines():
-            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
-                part = line.split(":")[0].strip()
-            for jt, bt in JP_TABLES.items():
-                for ed, tb in (("java", jt), ("bedrock", bt)):
-                    if part == ed and line.startswith(f'  "{tb}": ') and (ed, jt) not in tables:
-                        tables[(ed, jt)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        all_ = loot_tables(loot)
+        tables = {(ed, jt): all_[(ed, tb)] for jt, bt in JP_TABLES.items() for ed, tb in (("java", jt), ("bedrock", bt)) if (ed, tb) in all_}
         cnt = {"chests/jungle_temple": lambda t: t[("chests",)], "chests/jungle_temple_dispenser": lambda t: t[("dispensers",)]}
         for ed in ("java", "bedrock"):
             print(f"\n=== jungle pyramid, {ed}: the chance a temple has each find [id, kind]: a container's, and a temple's (all of that table)")
@@ -3881,12 +3863,7 @@ def igloo_counts(data, n, seed=1, loot=None):
     with_b = [t for t in runs if t[("basement",)]]
     print_runs("igloo with a basement", with_b)
     if loot:
-        tables, part = {}, None
-        for line in pathlib.Path(loot).read_text().splitlines():
-            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
-                part = line.split(":")[0].strip()
-            if part and line.startswith('  "chests/igloo_chest": ') and part not in tables:
-                tables[part] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        tables = {ed: rows for (ed, t), rows in loot_tables(loot).items() if t == "chests/igloo_chest"}
         share = len(with_b) / n
         for ed in ("java", "bedrock"):
             print(f"\n=== igloo, {ed}: the chance a chest has each find, and an igloo (a basement {share:.1%} of the time, one chest in it)")
@@ -4132,12 +4109,7 @@ def ruined_portal_counts(data, n, seed=1, loot=None):
     print_runs("Bedrock's frames (crying 20%), ruined_portal", runs)
     RP_CRYING[0] = 0.15
     if loot:
-        tables, part = {}, None
-        for line in pathlib.Path(loot).read_text().splitlines():
-            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
-                part = line.split(":")[0].strip()
-            if part and line.startswith('  "chests/ruined_portal": ') and part not in tables:
-                tables[part] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        tables = {ed: rows for (ed, t), rows in loot_tables(loot).items() if t == "chests/ruined_portal"}
         for ed in ("java", "bedrock"):
             print(f"\n=== ruined portal, {ed}: the chance its chest (one in every portal) has each find")
             for r in sorted(tables.get(ed, []), key=lambda r: -r[4]):
@@ -4239,15 +4211,9 @@ def buried_treasure_counts(data, bedrock, loot=None):
         for k, v in m.most_common():
             print(f"  {k}: {v:.2f}")
     if loot:
-        rows, part = {}, None
         want = {"chests/buried_treasure", "chests/buriedtreasure", "chests/shipwreck_map", "chests/shipwreck",
                 "chests/underwater_ruin_small", "chests/underwater_ruin_big"}
-        for line in pathlib.Path(loot).read_text().splitlines():
-            if line.startswith(" java: {") or line.startswith(" bedrock: {"):
-                part = line.split(":")[0].strip()
-            name = line.strip().split('": ')[0].strip('"')
-            if part and name in want:
-                rows[(part, name)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        rows = {k: v for k, v in loot_tables(loot).items() if k[1] in want}
         for (ed, name), rs in sorted(rows.items()):
             if "treasure" in name:
                 print(f"\n=== {ed} {name}: the chance a chest has each find")
@@ -4343,15 +4309,8 @@ def abandoned_camp_counts(data, n, seed=1, loot=None):
     print(f"\n=== tree jigsaws with target minecraft:down (never grow a tree): {sum(down.values())}, {dict(down)}")
     print_runs("every kind together", all_runs)
     if loot:
-        text = pathlib.Path(loot).read_text()
-        java, bedrock = text.split("\n bedrock: {", 1)
         tables = ["chests/abandoned_camp_common_chest", "barrels/abandoned_camp_barrel", "chests/abandoned_camp_secret_chest"]
-        rows = {}
-        for ed, part in (("java", java), ("bedrock", bedrock)):
-            for line in part.splitlines():
-                for tb in tables:
-                    if line.startswith(f'  "{tb}": '):
-                        rows[(ed, tb)] = json.loads(line.split(": ", 1)[1].rstrip().rstrip(","))
+        rows = loot_tables(loot)
         for ed in ("java", "bedrock"):
             print(f"\n=== {ed}: the chance a camp has at least one of each find (every kind together; [id, kind])")
             finds = {}
@@ -4444,11 +4403,9 @@ def dungeon_counts(data, n, seed=1, loot=None):
     print("=== spawner: " + ", ".join(f"{k} {v / n:.1%}" for k, v in mobs.most_common()))
     print("=== blocks a room (mean): " + ", ".join(f"{k} {v / n:.1f}" for k, v in blocks.most_common()))
     if loot:
-        text = pathlib.Path(loot).read_text()
+        tables = loot_tables(loot)
         for ed in ("java", "bedrock"):
-            part = text[text.index(f"{ed}:"):] if f"{ed}:" in text else text
-            line = next(l for l in part.splitlines() if '"chests/simple_dungeon"' in l)
-            rows = json.loads(line.split(":", 1)[1].strip().rstrip(","))
+            rows = tables[(ed, "chests/simple_dungeon")]
             print(f"=== {ed}: the chance a dungeon has each find (its {sum(k * v for k, v in nchests.items()) / n:.2f} chests a room)")
             for item, kind, lo, hi, p in rows:
                 share = sum(v * (1 - (1 - p) ** k) for k, v in nchests.items()) / n

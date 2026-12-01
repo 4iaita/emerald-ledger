@@ -35,7 +35,7 @@ here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 import gen  # noqa: E402
 import pieces  # noqa: E402
-from make import emit  # noqa: E402
+from make import emit_one, letter, reshade  # noqa: E402
 
 
 SEED = 1
@@ -62,14 +62,10 @@ def ruin(data, template="big_warm_4", side="N", low=1):
     gen.SHAPED_BEHIND = True
     d = gen.pieces({"ruin": [f"underwater_ruin/{template}.nbt", side, None, low]}, pathlib.Path(data) / "data/minecraft/structure")
     if NEARER.get(template):
-        near = lambda c: c if c in ".0" or int(c) <= 1 else str(max(1, int(c) - NEARER[template]))  # noqa: E731
-        w = d["pieces"]["ruin"]
-        for key in ("depth", "behindDepth"):
-            w[key] = ["".join(near(c) for c in row) for row in w[key]]
+        reshade(d["pieces"]["ruin"], lambda c: c if int(c) <= 1 else str(max(1, int(c) - NEARER[template])))
     if template in ROOMS:
         w = d["pieces"]["ruin"]
-        room = gen.LETTERS[len(d["legend"])]
-        d["legend"][room] = f"room:{ROOMS[template]}"
+        room = letter(d["legend"], f"room:{ROOMS[template]}")
         rows = w["rows"]
         holes = [(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "." and "." != row[:c].strip(".")[-1:] != ""
                  and row[c + 1:].strip(".") and any(rows[q][c] != "." for q in range(r))]
@@ -87,5 +83,4 @@ if __name__ == "__main__":
     a = sys.argv
     d = ruin(a[1], a[2] if len(a) > 2 else "big_warm_4", a[3] if len(a) > 3 else "N", int(a[4]) if len(a) > 4 else 1)
     name = a[5] if len(a) > 5 else "WARM_RUIN"
-    print(emit(d, name).replace(f"const {name}_PIECES = {{\n  ruin: ", f"const {name}_PIECE = ").replace(" },\n};", " };")
-          .replace("\n    depth:", "\n  depth:").replace("\n    behind:", "\n  behind:").replace("\n    behindDepth:", "\n  behindDepth:"))
+    print(emit_one(d, name, "ruin"))

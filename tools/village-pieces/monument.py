@@ -10,7 +10,6 @@ Between its pillars, under it, its shadow (a room: token) rather than the water 
 entrance's recess and the far walls read as further off. All its blocks are whole: nothing is drawn behind them.
 --png draws it flat, a pixel a block, to look at.
 """
-import importlib.util
 import json
 import pathlib
 import random
@@ -18,9 +17,8 @@ import sys
 from collections import Counter
 
 here = pathlib.Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("structure_pieces", here.parent / "structure-pieces.py")
-sp = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(sp)
+sys.path.insert(0, str(here))
+from pieces import sp  # noqa: E402
 
 TEX = {sp.MO_GRAY: "full:prismarine_rough", sp.MO_LIGHT: "full:prismarine_bricks", sp.MO_BLACK: "full:prismarine_dark",
        sp.MO_LAMP: "full:sea_lantern", sp.MO_SPONGE: "full:wet_sponge", sp.MO_GOLD: "full:gold_block", "room": "room:prismarine_bricks"}
@@ -116,7 +114,7 @@ if __name__ == "__main__":
     rows, depth, wings = front(seed, pillars)
     if "--png" in sys.argv:
         from PIL import Image
-        colors = {"A": (99, 156, 151), "B": (99, 171, 158), "C": (51, 92, 75), "D": (220, 235, 230), "E": (195, 195, 60), "F": (250, 210, 60)}
+        colors = {"A": (99, 156, 151), "B": (99, 171, 158), "C": (51, 92, 75), "D": (220, 235, 230), "E": (195, 195, 60), "F": (250, 210, 60), "G": (40, 60, 70)}
         im = Image.new("RGB", (len(rows[0]), len(rows)), (20, 60, 120))
         for r, (row, drow) in enumerate(zip(rows, depth)):
             for c, (ch, d) in enumerate(zip(row, drow)):

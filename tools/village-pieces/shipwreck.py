@@ -29,7 +29,7 @@ here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 import gen  # noqa: E402
 import pieces  # noqa: E402
-from make import emit  # noqa: E402
+from make import emit_one, letter  # noqa: E402
 
 STEP = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
 CCW = {"north": "west", "west": "south", "south": "east", "east": "north"}
@@ -104,8 +104,7 @@ def wreck(data, template="rightsideup_full", low=4):
     gen.SHAPED_BEHIND = True
     d = gen.pieces({"wreck": [f"shipwreck/{template}.nbt", "E", None, low]}, pathlib.Path(data) / "data/minecraft/structure")
     w = d["pieces"]["wreck"]
-    room = gen.LETTERS[len(d["legend"])]
-    d["legend"][room] = "room:oak_planks"
+    room = letter(d["legend"], "room:oak_planks")
     put = lambda key, r, c, v: w[key].__setitem__(r, w[key][r][:c] + v + w[key][r][c + 1:])  # noqa: E731
     for r, c in OPENINGS.get((template, low), []):
         assert w["rows"][r][c] == ".", (r, c)
@@ -122,5 +121,4 @@ if __name__ == "__main__":
     a = sys.argv
     d = wreck(a[1], a[2] if len(a) > 2 else "rightsideup_full", int(a[3]) if len(a) > 3 else 4)
     name = a[4] if len(a) > 4 else "WRECK"
-    print(emit(d, name).replace(f"const {name}_PIECES = {{\n  wreck: ", f"const {name}_PIECE = ").replace(" },\n};", " };")
-          .replace("\n    depth:", "\n  depth:").replace("\n    behind:", "\n  behind:").replace("\n    behindDepth:", "\n  behindDepth:"))
+    print(emit_one(d, name, "wreck"))

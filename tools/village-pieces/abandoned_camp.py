@@ -18,8 +18,8 @@ import sys
 here = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 import gen  # noqa: E402
-from make import emit  # noqa: E402
-from pieces import load, _sp as sp  # noqa: E402
+from make import emit, letter, squeeze  # noqa: E402
+from pieces import load, sp  # noqa: E402
 
 DEPTH_STEP = 2
 CW = {"north": "east", "east": "south", "south": "west", "west": "north"}
@@ -103,10 +103,7 @@ def scene(data, tent, campsite, which, side):
     # windows' rule: never hollow; a room's block edges made it a grid). Each row between its two roof stairs, where nothing whole is in front.
     t = d["pieces"]["tent"]
     legend = d["legend"]
-    room = next((k for k, v in legend.items() if v == "under:white_wool"), None)
-    if room is None:
-        room = gen.LETTERS[len(legend)]
-        legend[room] = "under:white_wool"
+    room = letter(legend, "under:white_wool")
     whole = lambda ch: ch != "." and (legend[ch].startswith("full:") or legend[ch].startswith("under:"))  # noqa: E731
     for i, row in enumerate(t["rows"]):
         stairs = [c for c, ch in enumerate(row) if ch != "." and legend[ch].startswith("stair:")]
@@ -124,10 +121,8 @@ def scene(data, tent, campsite, which, side):
     for p in d["pieces"].values():
         for k in p:
             p[k] = ["." * len(p[k][0])] * (h - len(p[k])) + p[k]
-    step = lambda ch: ch if ch == "." else str(min(6, (int(ch) + DEPTH_STEP - 1) // DEPTH_STEP))  # noqa: E731
     for p in d["pieces"].values():
-        p["depth"] = ["".join(step(ch) for ch in row) for row in p["depth"]]
-        p["behindDepth"] = ["".join(step(ch) for ch in row) for row in p["behindDepth"]]
+        squeeze(p, DEPTH_STEP)
     return d
 
 

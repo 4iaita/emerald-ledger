@@ -1,5 +1,5 @@
 // Screenshots of the Mobs tab's stage backgrounds, the mob hidden, one per background, numbered as the gallery numbers
-// them (#1 savanna ... #45 shipwreck_beached): in the order the mobs, their variants, rows and name tags first show each background (each
+// them (#1 savanna ... #53 ruined_portal_nether): in the order the mobs, their variants, rows and name tags first show each background (each
 // night one right after its day one), then
 // those only the Structures tab shows.
 //   node tools/backdrops/capture.mjs <out-dir> [biome,biome,...]

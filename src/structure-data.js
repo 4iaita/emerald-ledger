@@ -13,9 +13,7 @@ const STRUCTURE_DIMS = [
 ];
 
 // Which background each dimension and structure (or kind of one) stands on: a scene of the Mobs tab's (BACKDROPS in
-// src/backdrop.js). plug(...) marks one that hasn't a scene of its own yet and borrows another; giving it its own scene is
-// adding that scene to BACKDROPS and changing its line here to the scene's name. None is on one now.
-const plug = biome => ({ biome, plug: true });
+// src/backdrop.js), by its key, or "<key>/<kind>" for a kind with a scene of its own.
 const STRUCTURE_SCENES = {
   overworld: "plains", nether: "nether", end: "end",
   trial_chambers: "trial_chamber",
@@ -63,7 +61,7 @@ const STRUCTURE_SCENES = {
   // The dungeon: its room broken into from a cave, on the left (the user's pick of three).
   dungeon: "dungeon",
 };
-const sceneOf = k => { const s = STRUCTURE_SCENES[k]; return s ? (typeof s === "string" ? s : s.biome) : null; };
+const sceneOf = k => STRUCTURE_SCENES[k] || null;
 
 // The containers' blocks, as icons.
 const ST_BLOCKS = {
@@ -214,6 +212,31 @@ const trailBrushed = (k, n, table, where) => ({ k, n, block: "suspicious_gravel"
   where, note: "Brushed, a block gives one find: the chance is that one block gives it. Mined, or broken as it falls, it gives nothing." });
 const TRAIL_BIOMES = ["taiga", "snowy_taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "old_growth_birch_forest", "jungle"];
 
+// The Overworld's monsters, as near rows of a structure they spawn in only as in the biome (or cave) round it: Java's and Bedrock's
+// share of its monster spawns and group, and the label. lead starts each line ("In the dark, as in the biome round it"), end is a
+// sentence after it (" Not in its box."), more a sentence after one mob's, common the label of the common ones.
+const NEAR_MONSTERS = {
+  zombie: ["about 1 in 5 of its monster spawns, in groups of 4", "1 in 5 of its monster spawns, 2 to 4 together", "Common"],
+  skeleton: ["about 1 in 5 of its monster spawns, in groups of 4", "1 in 6 of its monster spawns, 1 or 2 together", "Common"],
+  creeper: ["about 1 in 5 of its monster spawns, in groups of 4", "1 in 5 of its monster spawns, alone", "Common"],
+  spider: ["about 1 in 5 of its monster spawns, in groups of 4", "1 in 5 of its monster spawns, alone", "Common"],
+  enderman: ["1 in 50 of its monster spawns, 1 to 4 together", "1 in 50 of its monster spawns, 1 or 2 together", "Rare"],
+  zombie_villager: ["1 in 100 of its monster spawns, alone", null, "Rare"],
+  witch: ["1 in 100 of its monster spawns, alone", "1 in 100 of its monster spawns, alone", "Rare"],
+};
+const nearMonsters = (lead, mobs, { end = "", more = {}, common = "Common" } = {}) => mobs.map(mob => {
+  const [java, bedrock, chance] = NEAR_MONSTERS[mob], say = x => `${lead}: ${x}.${more[mob] || ""}${end}`;
+  // Bedrock's zombie villagers aren't a spawn of their own: they're 1 in 20 of its zombies.
+  const how = bedrock === null ? both(say(java), "In the dark: 1 in 20 of the zombies that spawn.") : java === bedrock ? say(java) : both(say(java), say(bedrock));
+  return { near: true, mob, how, chance: chance === "Common" ? common : chance };
+});
+// Slimes and the drowned under a structure that reaches down into slime chunks and dripstone caves (the stronghold, the mineshaft).
+const slimeChunks = name => ({ near: true, mob: "slime", how: both(`Only where the ${name} is in a slime chunk (1 in 10), below Y 40, in any light.`,
+  `Only where the ${name} is in a slime chunk, below Y 40, in any light.`), chance: "Slime chunks" });
+const dripstoneDrowned = name => ({ near: true, mob: "drowned", how: `In water, in the dark, where the ${name} is in dripstone caves: 1 in 6 of their monster spawns.`,
+  chance: "Dripstone caves" });
+const IN_BIOME = "In the dark, as in the biome round it";
+
 const CITY_SHIP = 0.533;
 const CITY_CENTRE_2 = 1 / 3;
 const STRUCTURES = [
@@ -338,15 +361,8 @@ const STRUCTURES = [
     ],
     mobs: [
       { mob: "silverfish", how: "From the spawner on the portal room’s stairs, and out of the infested stone bricks in its walls when they’re mined: about 1,000 a stronghold.", chance: "Spawner" },
-      { near: true, mob: "zombie", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, 2 to 4 together."), chance: "Common" },
-      { near: true, mob: "skeleton", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 6 of its monster spawns, 1 or 2 together."), chance: "Common" },
-      { near: true, mob: "creeper", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
-      { near: true, mob: "spider", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
-      { near: true, mob: "slime", how: both("Only where the stronghold is in a slime chunk (1 in 10), below Y 40, in any light.", "Only where the stronghold is in a slime chunk, below Y 40, in any light."), chance: "Slime chunks" },
-      { near: true, mob: "enderman", how: both("In the dark, as in the biome round it: 1 in 50 of its monster spawns, 1 to 4 together.", "In the dark, as in the biome round it: 1 in 50 of its monster spawns, 1 or 2 together."), chance: "Rare" },
-      { near: true, mob: "zombie_villager", how: both("In the dark, as in the biome round it: 1 in 100 of its monster spawns, alone.", "In the dark: 1 in 20 of the zombies that spawn."), chance: "Rare" },
-      { near: true, mob: "witch", how: "In the dark, as in the biome round it: 1 in 100 of its monster spawns, alone.", chance: "Rare" },
-      { near: true, mob: "drowned", how: "In water, in the dark, where the stronghold is in dripstone caves: 1 in 6 of their monster spawns.", chance: "Dripstone caves" },
+      ...nearMonsters(IN_BIOME, ["zombie", "skeleton", "creeper", "spider"]), slimeChunks("stronghold"),
+      ...nearMonsters(IN_BIOME, ["enderman", "zombie_villager", "witch"]), dripstoneDrowned("stronghold"),
     ],
     mobFacts: [
       ["No spawns of its own", "The stronghold doesn’t change what spawns: the biome round it, often a cave biome at that depth, spawns its monsters in the dark on its floors, as in any cave. In the deep dark nothing does. Bats don’t spawn on stone bricks, only in caves cutting through."],
@@ -390,17 +406,11 @@ const STRUCTURES = [
     mobs: [
       { mob: "cave_spider", how: both("From the spawners in its spider corridors, in complete darkness: up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it. And where it’s in sulfur caves, in the dark, alone: 1 in 16 of their monster spawns.",
         "From the spawners in its spider corridors, in complete darkness: up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it. And where it’s in sulfur caves, in the dark, alone: 1 in 22 of their monster spawns."), chance: "Spawners" },
-      { near: true, mob: "zombie", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, 2 to 4 together."), chance: "Common" },
-      { near: true, mob: "skeleton", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 6 of its monster spawns, 1 or 2 together."), chance: "Common" },
-      { near: true, mob: "creeper", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
-      { near: true, mob: "spider", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4. Not in sulfur caves.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, alone. Not in sulfur caves."), chance: "Common" },
+      ...nearMonsters(IN_BIOME, ["zombie", "skeleton", "creeper", "spider"], { more: { spider: " Not in sulfur caves." } }),
       { near: true, mob: "bat", how: both("In its dark corridors below sea level, as in any cave: in light 3 or less (7 around Halloween), on stone, deepslate or tuff.", "In its dark corridors, as in any cave: in light 4 or less, on stone, deepslate or tuff."), chance: "Caves" },
-      { near: true, mob: "slime", how: both("Only where the mineshaft is in a slime chunk (1 in 10), below Y 40, in any light.", "Only where the mineshaft is in a slime chunk, below Y 40, in any light."), chance: "Slime chunks" },
+      slimeChunks("mineshaft"),
       { near: true, mob: "sulfur_cube", how: both("Where it’s in sulfur caves, in the dark: about 1 in 3 of their monster spawns, 2 to 4 together.", "Where it’s in sulfur caves, in any light, on Peaceful too: about 1 in 3 of their monster spawns, 2 to 4 together."), chance: "Sulfur caves" },
-      { near: true, mob: "enderman", how: both("In the dark, as in the biome round it: 1 in 50 of its monster spawns, 1 to 4 together.", "In the dark, as in the biome round it: 1 in 50 of its monster spawns, 1 or 2 together."), chance: "Rare" },
-      { near: true, mob: "zombie_villager", how: both("In the dark, as in the biome round it: 1 in 100 of its monster spawns, alone.", "In the dark: 1 in 20 of the zombies that spawn."), chance: "Rare" },
-      { near: true, mob: "witch", how: "In the dark, as in the biome round it: 1 in 100 of its monster spawns, alone.", chance: "Rare" },
-      { near: true, mob: "drowned", how: "In water, in the dark, where the mineshaft is in dripstone caves: 1 in 6 of their monster spawns.", chance: "Dripstone caves" },
+      ...nearMonsters(IN_BIOME, ["enderman", "zombie_villager", "witch"]), dripstoneDrowned("mineshaft"),
     ],
     mobFacts: [
       ["No spawns of its own", "The mineshaft doesn’t change what spawns: the biome round it, often a cave biome at that depth, spawns its monsters in the dark of its corridors, as in any cave. Where it reaches the deep dark nothing does."],
@@ -448,13 +458,9 @@ const STRUCTURES = [
       { mob: "allay", how: "Held in the large jail’s four cells: each cell half the times has 1 to 3. 57% of mansions have a large jail and 55% some allays, about 6 where they do.", chance: "55%" },
       { mob: "spider", how: both("From the spawner in the spider room (1 mansion in 7): up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it. And in the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.",
         "From the spawner in the spider room (1 mansion in 7): up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it. And in the dark, as in the biome round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
-      { near: true, mob: "zombie", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, 2 to 4 together."), chance: "Common" },
-      { near: true, mob: "skeleton", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 6 of its monster spawns, 1 or 2 together."), chance: "Common" },
-      { near: true, mob: "creeper", how: both("In the dark, as in the biome round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the biome round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
+      ...nearMonsters(IN_BIOME, ["zombie", "skeleton", "creeper"]),
       { mob: "silverfish", how: "Out of the fake End portal room’s 24 infested cobblestone (1 mansion in 16), when its trap goes off, or when they’re mined without Silk Touch.", chance: "6%" },
-      { near: true, mob: "enderman", how: both("In the dark, as in the biome round it: 1 in 50 of its monster spawns, 1 to 4 together.", "In the dark, as in the biome round it: 1 in 50 of its monster spawns, 1 or 2 together."), chance: "Rare" },
-      { near: true, mob: "zombie_villager", how: both("In the dark, as in the biome round it: 1 in 100 of its monster spawns, alone.", "In the dark: 1 in 20 of the zombies that spawn."), chance: "Rare" },
-      { near: true, mob: "witch", how: "In the dark, as in the biome round it: 1 in 100 of its monster spawns, alone.", chance: "Rare" },
+      ...nearMonsters(IN_BIOME, ["enderman", "zombie_villager", "witch"]),
     ],
     mobFacts: [
       ["What it’s made with", "Its vindicators, evokers and allays come with it and stay: they never despawn, even far from you. No illager spawns there again: once they’re killed, it’s only the dark forest’s or pale garden’s monsters, in its dark rooms and corridors."],
@@ -1024,12 +1030,7 @@ const STRUCTURES = [
         "At a few spots by the tower: 1 to 4 columns 8 blocks apart, by which way its door faces, on the highest free block up to 18 blocks over its bottom floor, with a clear space 2 by 2 by 2. At most 8 at a time, in block light 8 or less, so by day too; not on Peaceful. 6% are captains."), chance: both("Spawns", "Up to 8") },
       { mob: "allay", how: "Placed as it’s made: 2 in each allay cage, behind its fences. 80% of outposts have an allay cage, about 1.9 where they do (1 to 4), so about 4 allays. They never despawn.", chance: "80%" },
       { mob: "iron_golem", how: "Placed as it’s made: 1 in each iron golem cage. 79% of outposts have one, about 1.9 where they do (1 to 4). It punches pillagers through the fences, and fights them once let out. It never despawns.", chance: "79%" },
-      { near: true, mob: "zombie", how: both("Round it in the dark, as in the biome: about 1 in 5 of its monster spawns, in groups of 4. Not in its box.", "Round it in the dark, as in the biome: 1 in 5 of its monster spawns, 2 to 4 together. Not in its box."), chance: "Round it" },
-      { near: true, mob: "skeleton", how: both("Round it in the dark, as in the biome: about 1 in 5 of its monster spawns, in groups of 4. Not in its box.", "Round it in the dark, as in the biome: 1 in 6 of its monster spawns, 1 or 2 together. Not in its box."), chance: "Round it" },
-      { near: true, mob: "creeper", how: both("Round it in the dark, as in the biome: about 1 in 5 of its monster spawns, in groups of 4. Not in its box.", "Round it in the dark, as in the biome: 1 in 5 of its monster spawns, alone. Not in its box."), chance: "Round it" },
-      { near: true, mob: "spider", how: both("Round it in the dark, as in the biome: about 1 in 5 of its monster spawns, in groups of 4. Not in its box.", "Round it in the dark, as in the biome: 1 in 5 of its monster spawns, alone. Not in its box."), chance: "Round it" },
-      { near: true, mob: "enderman", how: both("Round it in the dark, as in the biome: 1 in 50 of its monster spawns, 1 to 4 together. Not in its box.", "Round it in the dark, as in the biome: 1 in 50 of its monster spawns, 1 or 2 together. Not in its box."), chance: "Rare" },
-      { near: true, mob: "witch", how: "Round it in the dark, as in the biome: 1 in 100 of its monster spawns, alone. Not in its box.", chance: "Rare" },
+      ...nearMonsters("Round it in the dark, as in the biome", ["zombie", "skeleton", "creeper", "spider", "enderman", "witch"], { end: " Not in its box.", common: "Round it" }),
     ],
     mobFacts: [
       ["Only pillagers", "Inside its box pillagers take the place of every other monster, by day and by night: the biome’s monsters spawn only round it (husks too in deserts, strays in snowy plains). Its animals still spawn there, as in the biome."],
@@ -1402,13 +1403,9 @@ const STRUCTURES = [
       { mob: "zombie_villager", ed: "bedrock", how: "From a zombie spawner: 1 in 20 of the zombies it makes.", chance: "Zombie spawners" },
       { mob: "skeleton", how: "From its spawner, in 1 dungeon in 4: in complete darkness, up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it.", chance: "1 in 4" },
       { mob: "spider", how: "From its spawner, in 1 dungeon in 4: in complete darkness, up to 4 at a time every 10 to 40 seconds while you’re within 16 blocks, until 6 are round it.", chance: "1 in 4" },
-      { near: true, mob: "zombie", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 5 of its monster spawns, 2 to 4 together."), chance: "Common" },
-      { near: true, mob: "skeleton", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 6 of its monster spawns, 1 or 2 together."), chance: "Common" },
-      { near: true, mob: "creeper", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
-      { near: true, mob: "spider", how: both("In the dark, as in the cave round it: about 1 in 5 of its monster spawns, in groups of 4.", "In the dark, as in the cave round it: 1 in 5 of its monster spawns, alone."), chance: "Common" },
+      ...nearMonsters("In the dark, as in the cave round it", ["zombie", "skeleton", "creeper", "spider"]),
       { near: true, mob: "bat", how: both("In the dark caves round it below sea level: in light 3 or less (7 around Halloween), on stone, deepslate or tuff.", "In the dark caves round it: in light 4 or less, on stone, deepslate or tuff."), chance: "Caves" },
-      { near: true, mob: "enderman", how: both("In the dark, as in the cave round it: 1 in 50 of its monster spawns, 1 to 4 together.", "In the dark, as in the cave round it: 1 in 50 of its monster spawns, 1 or 2 together."), chance: "Rare" },
-      { near: true, mob: "witch", how: "In the dark, as in the cave round it: 1 in 100 of its monster spawns, alone.", chance: "Rare" },
+      ...nearMonsters("In the dark, as in the cave round it", ["enderman", "witch"]),
     ],
     mobFacts: [
       ["The spawner", "Its mob is picked as it’s made: zombies 1 time in 2, skeletons or spiders 1 in 4 each. They only spawn in complete darkness, so one torch beside it stops it; or break it with a pickaxe."],

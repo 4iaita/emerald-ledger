@@ -302,7 +302,7 @@ FILES = {
     # art/spectral_arrow.png isn't the pack's (Bedrock has no spectral arrows): it's Java 26.3's own item/spectral_arrow.png
     # (misode/mcmeta, 26.3-assets), copied by hand, so it isn't listed here.
     # The bastion remnant's background and the crimson forest round it.
-    "basalt_side": "blocks/basalt_side", "soul_soil": "blocks/soul_soil", "soul_fire": "blocks/soul_fire_0", "chain1": "blocks/chain1", "chain2": "blocks/chain2",
+    "basalt_side": "blocks/basalt_side", "soul_fire": "blocks/soul_fire_0", "chain1": "blocks/chain1", "chain2": "blocks/chain2",
     "crimson_stem_side": "blocks/huge_fungus/crimson_log_side", "nether_wart_block": "blocks/nether_wart_block", "shroomlight": "blocks/shroomlight",
     "weeping_vines": "blocks/weeping_vines", "weeping_vines_plant": "blocks/weeping_vines_plant",
     # The pillager outpost's practice targets: a carved pumpkin's face.
