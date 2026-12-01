@@ -1,9 +1,9 @@
-# Survival Toolkit: working on the Mobs, Structures, Trades, Equipment, Anvil, Enchanting, Potions, Banners, Fireworks, Decorated Pots and Armor Stands tabs
+# Survival Toolkit: working on the Mobs, Structures, Trades, Equipment, Anvil, Enchanting, Potions, Banners, Fireworks, Decorated Pots, Beacon and Armor Stands tabs
 
 Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is at the end ("The Mobs tab's controls and facts",
 "Finding what's unused"). For the Structures tab, read "The Structures tab" (its backgrounds are the Mobs tab's, in "Gallery numbers");
 for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Anvil and Enchanting tabs, "The Anvil and Enchanting tabs"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
-tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Armor Stands tab, "Armor Stands, section by section".
+tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Beacon tab, "The Beacon tab"; for the Armor Stands tab, "Armor Stands, section by section".
 
 The user reviews the mob stage backgrounds by number (`#24 · village_plains`) from a numbered gallery, then asks for changes
 one at a time. This is how to do that quickly.
@@ -669,7 +669,43 @@ It loads last and uses the Banners tab's `.bn-steps`, and the Potions tab's `cou
 - New icons in `FILES` (copied alone): the 22 sherds heartbreak's didn't cover, `suspicious_sand` and `suspicious_gravel` (the pack's `_0`), and
   the trial pots' finds art/ lacked (`trial_key`, `music_disc_creator_music_box`, `emerald_block`, `diamond_block`). A prefix match on
   `suspicious_` also caught `suspicious_stew` when copying: check `git status` on `art/` after copying by a pattern.
-- The tab bar wraps: with eleven tabs (2026-12-01) it's two rows from 1024 pixels wide up, three at 768, six at phone width.
+- The tab bar wraps: with twelve tabs (2026-12-02) it's two rows from 1024 pixels wide up, three at 768, six at phone width.
+
+## The Beacon tab
+
+A beacon planner (2026-12-02), laid out as the Decorated Pots tab is, with its stage (`.prop-stage`). The user's choices, one question at a
+time: all three parts (the pyramid's layers and their blocks, the powers, a glass stack and the beam's color); the stage the pyramid in 3D
+with its beam; each layer its own block. `src/beacon-data.js`: the numbers and facts; `src/beacon-ui.js`: the tab (`bcn`, saved as
+`beacon-v1`: tier, each layer's block top first, primary, secondary `regeneration` or `two`, the glass bottom first, section, search).
+`#beacon` opens it, between Decorated Pots and Trades.
+
+- The stage (`beaconScene`, `beaconBoxes`): a box a layer, its block's texture tiled by where a point is (`texelAt`: blocks on the grid, edges
+  at whole blocks from the ground and half blocks either side of the middle); the beacon is Java's model (a glass shell, obsidian 12×3×12, the
+  core 10×11×10, glowing); glass boxes over it (`glass`, `culled`; faces between two of the same glass left out); the beam as Java's
+  BeaconRenderer draws it, from memory: a glowing core 0.4 of a block across in the pack's `beacon_beam` (the pack's is tinted, so its
+  brightness is used, 0.7 to 1, times the color) and a still glow (`beam`) half a block across, a box each per block in its color so far. It's
+  framed for the widest the pyramid gets as it turns. The beam moves (the user's ask): the core turns 45 degrees a second and its texture,
+  repeating every 0.4 block, scrolls up 4 times its height a second (Java's numbers, from memory). The whole scene takes up to 75 ms at
+  2× (4 layers), so each frame (20 a second) draws only the beam's strip again (`beamStrip`): checked to be the full picture's pixels exactly,
+  and nothing outside it changes. Still with less motion, and with tinted glass (no beam).
+- The nav button's ICONS key `ui:beacon` is in `src/icons5.js` (the core as a cube); `beacon-ui.js` swaps in `bcn:beacon`, the model drawn as
+  an inventory block.
+- From the games' files (Java 26.3, misode/mcmeta `26.3-data`; Bedrock, bedrock-samples): the base blocks (`tags/block/beacon_base_blocks`),
+  the payment items (`tags/item/beacon_payment_items`), both the same in both editions, and the recipe (`recipe/beacon.json`,
+  `recipes/beacon.json`: the same shape). There's no beam-blocker tag in 26.3.
+- From the wiki (Beacon, Tinted Glass, Nether Star, read 2026-12-02): blocks per tier (9, 34, 83, 164), the range (Java 20/30/40/50; Bedrock
+  a block more north and west: 21/31/41/51), durations (Java 11/13/15/17 s, Bedrock 10/12/14/16), powers by tier, reapplied every 4 s to
+  players only, the color formula (each glass averaged with the beam so far; the first stained glass gives its own), tinted glass stopping
+  the beam, bedrock not blocking it, beam height and view distance by edition, update timing by edition, a beacon coloring another beam as
+  white glass (Java only), the nether star (despawn differs by edition).
+- Not in any file, and told the user: the glass colors are the dyes' (the Dye page's, the same list for both editions; the wiki has no
+  Bedrock list); the effects' one-line descriptions (Speed 20%, Haste 20%, Resistance 20%, Strength +3, Regeneration every 2.5 s) are
+  recalled. Hardness and blast resistance aren't on the wiki page: left out. The glass stack is capped at 8 here (`BEACON_MAX_GLASS`).
+- New textures (in `FILES`, copied alone): `beacon`, `beacon_beam` (from `entity/`), `netherite_block`, `tinted_glass` and the stained glass
+  the trail ruins hadn't brought (`glass_white`, `glass_silver`, `glass_gray`, `glass_black`, `glass_brown`, `glass_lime`, `glass_green`,
+  `glass_cyan`); `haste` added to `EFFECTS` (`art/effects/haste.png`).
+- Checked in a headless Chrome: 5,040 renders (every tier, primary, secondary, seven glass stacks, section, edition) and the search: no
+  errors, no "undefined"/"NaN"/"null", no icon falling back to the book; no sideways scroll at 390; the tab bar at 1400, 1024, 768, 390.
 
 ## No commands, no notes on missing Bedrock info
 

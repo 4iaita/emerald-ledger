@@ -13,7 +13,7 @@ head = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Survival Toolkit</title>
-<meta name="description" content="Equipment guide, anvil enchanting planner, enchanting table odds, potion guide with brewing plans, banner designer with loom plans, firework designer with crafting plans, decorated pot designer with where to find every sherd, trade guide for every mob that trades, mobs and name tag secrets, and armor stand props for Minecraft, Java and Bedrock.">
+<meta name="description" content="Equipment guide, anvil enchanting planner, enchanting table odds, potion guide with brewing plans, banner designer with loom plans, firework designer with crafting plans, decorated pot designer with where to find every sherd, beacon planner with its pyramid, powers and beam color, trade guide for every mob that trades, mobs and name tag secrets, and armor stand props for Minecraft, Java and Bedrock.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -28,12 +28,12 @@ body { margin: 0; }
 
 def build_page():
     body = read("body.html")
-    for part in ("gear.html", "anvil.html", "enchanting.html", "potion.html", "banner.html", "firework.html", "pot.html", "trade.html", "mob.html", "structure.html", "prop.html"):
+    for part in ("gear.html", "anvil.html", "enchanting.html", "potion.html", "banner.html", "firework.html", "pot.html", "beacon.html", "trade.html", "mob.html", "structure.html", "prop.html"):
         body = body.replace(f"<!-- {part} -->\n", read(part))
     scripts = ["brew-data.js", "potion-data.js", "art.js", "icons.js", "icons2.js", "icons3.js", "icons4.js", "icons5.js", "gear-data.js", "table-data.js", "table-book.js",
                "villager.js", "backdrop-motion.js", "backdrop.js", "trade-tables.js", "trade-data.js", "mob-models.js", "player-models.js", "particles.js", "mobs.js", "player.js", "mob-data.js", "mob-info.js", "tag-data.js", "tag-data-more.js", "prop-data.js", "prop-data-more.js",
-               "ui.js", "tabs.js", "trade-rows.js", "mob-ui.js", "trade-ui.js", "item-stage.js", "potion-ui.js", "prop-ui.js", "anvil-ui.js", "anvil-tab.js", "table-ui.js", "table-tab.js", "banner-data.js", "banner-art.js", "gear-ui.js", "banner-ui.js", "firework-data.js", "firework-show.js", "firework-ui.js", "pot-data.js", "pot-ui.js", "structure-loot.js", "dimension-spawns.js", "structure-data.js", "structure-ui.js"]
-    out = (head + read("style.css") + read("gear.css") + read("potion.css") + read("banner.css") + read("firework.css") + read("pot.css") + read("trade.css") + read("mob.css") + read("structure.css") + read("prop.css") + "</style>\n</head>\n<body>\n" + body +
+               "ui.js", "tabs.js", "trade-rows.js", "mob-ui.js", "trade-ui.js", "item-stage.js", "potion-ui.js", "prop-ui.js", "anvil-ui.js", "anvil-tab.js", "table-ui.js", "table-tab.js", "banner-data.js", "banner-art.js", "gear-ui.js", "banner-ui.js", "firework-data.js", "firework-show.js", "firework-ui.js", "pot-data.js", "pot-ui.js", "beacon-data.js", "beacon-ui.js", "structure-loot.js", "dimension-spawns.js", "structure-data.js", "structure-ui.js"]
+    out = (head + read("style.css") + read("gear.css") + read("potion.css") + read("banner.css") + read("firework.css") + read("pot.css") + read("beacon.css") + read("trade.css") + read("mob.css") + read("structure.css") + read("prop.css") + "</style>\n</head>\n<body>\n" + body +
            '\n<script id="solver">\n' + read("solver.js") + "</script>\n<script>\n" +
            art_script() + "\n" + effects_script() + "\n" + frames_script() + "\n" + skins_script() + "\n" + mob_skins_script() + "\n" + banners_script() + "\n" + pots_script() + "\n" + "\n".join(read(f) for f in scripts) +
            "</script>\n</body>\n</html>\n")

@@ -1,5 +1,5 @@
 /* ---------- Tool tabs ---------- */
-const VIEWS = ["equipment", "anvil", "enchanting", "potions", "banners", "fireworks", "pots", "trading", "mobs", "structures", "armorstands"];
+const VIEWS = ["equipment", "anvil", "enchanting", "potions", "banners", "fireworks", "pots", "beacon", "trading", "mobs", "structures", "armorstands"];
 function showView() {
   const current = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "equipment";
   for (const v of VIEWS) {

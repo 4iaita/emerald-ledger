@@ -277,6 +277,9 @@ FILES = {
     "furnace_front": "blocks/furnace_front_off", "furnace_side": "blocks/furnace_side", "furnace_top": "blocks/furnace_top", "soul_lantern": "items/soul_lantern",
     "white_candle": "items/candles/white_candle", "orange_candle": "items/candles/orange_candle", "rail_carried": "blocks/carried/rail_carried", "heartbreak_pottery_sherd": "items/heartbreak_pottery_sherd",
     "rose_bush_carried": "blocks/carried/rose_bush_carried", "beehive_front": "blocks/beehive_front", "beehive_side": "blocks/beehive_side", "beehive_top": "blocks/beehive_top",
+    # The Beacon tab: the beacon, its beam, netherite and tinted glass, and the stained glass the trail ruins' panes didn't bring
+    "beacon": "blocks/beacon", "beacon_beam": "entity/beacon_beam", "netherite_block": "blocks/netherite_block", "tinted_glass": "blocks/tinted_glass",
+    **{f"glass_{c}": f"blocks/glass_{c}" for c in ("white", "silver", "gray", "black", "brown", "lime", "green", "cyan")},
     "spyglass": "items/spyglass", "web_carried": "blocks/carried/web_carried",
     # The mineshaft's (the Structures tab)
     "powered_rail_carried": "blocks/carried/powered_rail_carried", "detector_rail_carried": "blocks/carried/detector_rail_carried",
@@ -579,7 +582,7 @@ for k, (bottle, arrow) in POTIONS.items():
     FILES[f"arrow_{k}"] = f"items/tipped_arrow_{arrow}"
 # The effects' icons (18x18, copied whole to art/effects/) and the swirls that rise from whoever has one (eight frames side by side).
 EFFECTS = ["speed", "jump_boost", "strength", "regeneration", "fire_resistance", "water_breathing", "night_vision", "invisibility",
-           "slow_falling", "slowness", "resistance", "poison", "weakness", "wind_charged", "weaving", "oozing", "infested"]
+           "slow_falling", "slowness", "resistance", "poison", "weakness", "wind_charged", "weaving", "oozing", "infested", "haste"]
 
 
 def import_effects(out):
