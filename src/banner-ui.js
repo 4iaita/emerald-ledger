@@ -230,6 +230,23 @@ function shieldStep(no) {
       </div>
     </li>`;
 }
+// Bedrock: the same layer in a crafting table, its grid beside the loom's row (BANNER_GRIDS).
+function bannerCraftStep([k, c], i) {
+  if (bnEdition() !== "bedrock") return "";
+  const item = bannerPattern(k).item, made = item && BANNER_ITEMS[item].made, rows = BANNER_GRIDS[k] || (made && "...|IDB|...");
+  if (!rows) return "";
+  const dye = titled(c) + " Dye", n = bannerGridDyes(k), anywhere = !BANNER_GRIDS[k], banner = bannerUpTo(i);
+  const cell = ch => ch === "D" ? plainSlot(bnIcon(`bn:dye:${c}`), "sm") : ch === "B" ? `<span class="slot sm bn-cell">${bannerImg(banner, "bn-pic gr")}</span>`
+    : ch === "I" ? (made[1] === "bn:gapple" ? glintSlot : plainSlot)(bnIcon(made[1]), "sm") : '<span class="slot sm"></span>';
+  return `
+      <div class="bn-craft">
+        <div class="arrow-craft"><div class="craft-grid">${rows.replace(/\|/g, "").split("").map(cell).join("")}</div>${iconImg("ui:arrow")}${bnSlot(bannerUpTo(i + 1))}</div>
+        <div class="what">
+          <div><span class="lbl">Or in a crafting table:</span> ${anywhere ? `${esc(dye)} and ${esc(made[0])}, anywhere in the grid with the banner` : `${n} ${esc(dye)} laid out as shown${k === "border" ? ", the banner in the middle" : ", the banner in any empty slot"}`}</div>
+          ${anywhere ? `<div><span class="lbl">Used up:</span> the ${esc(made[0])} too <span class="sub">(the loom keeps its banner pattern)</span></div>` : ""}
+        </div>
+      </div>`;
+}
 const shieldNeed = need => need("shield", "Shield", 1, "× 1, without patterns: 6 planks and an iron ingot");
 const shieldRules = () => [SHIELD_FACTS.shield, SHIELD_FACTS.apply, SHIELD_FACTS.only, SHIELD_FACTS.repair];
 function bannerLoom() {
@@ -256,7 +273,7 @@ function bannerLoom() {
         <div><span class="lbl">Pattern:</span> ${esc(patternName(l[0]))} <span class="sub">(${esc(lowerFirst(bannerPattern(l[0]).say))})</span></div>
         <div><span class="lbl">Dye:</span> ${esc(titled(l[1]))} Dye</div>
         ${item ? `<div><span class="lbl">Banner pattern:</span> ${esc(patternItemName(item))} <span class="sub">(kept)</span></div>` : ""}
-      </div>
+      </div>${bannerCraftStep(l, i)}
     </li>`;
   }), ...(onShield() ? [shieldStep(bnr.layers.length + 2)] : [])].join("");
   return `${bannerHead("loom", plural(bnr.layers.length + (onShield() ? 2 : 1), "step"))}

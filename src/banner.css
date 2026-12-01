@@ -38,6 +38,10 @@
 .mc-tooltip li.bn-tip-layer { color: #aaaaaa; font-weight: 600; }
 .mc-tooltip .tname.bn-uncommon { color: #ffff55; }
 .bn-steps .brew-row { flex-wrap: wrap; }
+.bn-craft { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--panel-lo); }
+.bn-craft .arrow-craft { flex-wrap: wrap; }
+.bn-cell.slot { display: flex; align-items: center; justify-content: center; }
+.bn-pic.gr { width: 14px; height: 28px; }
 .bn-recipe { display: flex; align-items: center; gap: 2px; flex: none; }
 .bn-used { background: var(--picked); }
 #view-banners .item-list.wide { grid-template-columns: minmax(0, 1fr); }

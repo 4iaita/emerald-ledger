@@ -558,9 +558,14 @@ tab draws then), not even with `typeof`.
 - The ominous banner: in Java eight layers on white (`OMINOUS_LAYERS`); in Bedrock an item of its own, drawn as the pack's picture with no layers (`ownOminous`).
 - Checked against the games' files: names, the pattern items' recipes, which patterns need an item (Java's tag `banner_pattern/no_item_required`), the
   Snout (bastion_other 9/89), Flow (ominous vault 0.75 × 2/10) and Guster (vault 0.25 × 2/12) chances, and the master cartographer's Globe (8 emeralds),
-  the same in both editions. From the wiki only: Bedrock's crafting-table patterns (their recipes aren't in bedrock-samples, so the page doesn't list them),
-  the layer limits, copying, washing, shields, maps and the ominous banner's rules.
-- Not done, and could be offered: Bedrock's crafting-table recipes.
+  the same in both editions. From the wiki only: Bedrock's crafting-table patterns, the layer limits, copying, washing, shields, maps and the ominous
+  banner's rules.
+- Bedrock's crafting-table patterns (2026-12-01, the user's pick: beside each loom step): in Bedrock each Loom plan step also shows its crafting
+  grid (`bannerCraftStep`, `BANNER_GRIDS` in `src/banner-data.js`); the needs list stays the loom's. The grids are from the wiki's source of
+  Banner/Banner_pattern_crafting_recipes (`?action=raw`: each `{{Crafting}}` gives its cells; `fixed=1 notfixed=the banner`, so the dyes' shape is
+  fixed and the banner may go in any empty slot, but for the Bordure, round it). They're in the game's code: bedrock-samples has only the banner
+  pattern items' recipes (`banner_pattern_*.json`). The six patterns with a made banner pattern take a dye and what it's made from, shapeless, and
+  that's used up; Globe, Snout, Flow and Guster have no grid.
 
 ### On a shield (2026-11-26)
 

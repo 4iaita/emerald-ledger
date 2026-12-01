@@ -464,6 +464,10 @@ a.mc-btn { text-decoration: none; }
 .mc-tooltip li.bn-tip-layer { color: #aaaaaa; font-weight: 600; }
 .mc-tooltip .tname.bn-uncommon { color: #ffff55; }
 .bn-steps .brew-row { flex-wrap: wrap; }
+.bn-craft { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--panel-lo); }
+.bn-craft .arrow-craft { flex-wrap: wrap; }
+.bn-cell.slot { display: flex; align-items: center; justify-content: center; }
+.bn-pic.gr { width: 14px; height: 28px; }
 .bn-recipe { display: flex; align-items: center; gap: 2px; flex: none; }
 .bn-used { background: var(--picked); }
 #view-banners .item-list.wide { grid-template-columns: minmax(0, 1fr); }
@@ -16253,6 +16257,22 @@ const BANNER_GROUPS = [["stripes", "Stripes"], ["halves", "Halves and corners"],
 const BANNER_ROW = Object.fromEntries([["base", 0], ...BANNER_PATTERNS.map((p, i) => [p.k, i + 1])]);
 const bannerPattern = k => BANNER_PATTERNS.find(p => p.k === k);
 
+// Bedrock only: a pattern can also be added in a crafting table (Minecraft Wiki, Banner/Banner pattern crafting recipes; they're in the
+// game's code, not in bedrock-samples). The grid, rows top first: D a dye (all of one color), B the banner, which may go in any empty
+// slot instead. A pattern that needs a banner pattern takes what that's made from instead (its made[0]), with one dye, anywhere in the
+// grid, and it's used up. Globe, Snout, Flow and Guster can't be: their banner patterns aren't made.
+const BANNER_GRIDS = {
+  square_bottom_left: "...|...|DB.", square_bottom_right: "...|...|.BD", square_top_left: "D..|...|.B.", square_top_right: "..D|...|.B.",
+  stripe_bottom: "...|.B.|DDD", stripe_top: "DDD|...|.B.", stripe_left: "D..|D..|DB.", stripe_right: "..D|..D|.BD", stripe_center: ".D.|.DB|.D.",
+  stripe_middle: "...|DDD|.B.", stripe_downright: "D..|.D.|.BD", stripe_downleft: "..D|.D.|DB.", small_stripes: "D.D|D.D|.B.",
+  cross: "D.D|.D.|DBD", straight_cross: ".D.|DDD|BD.", triangle_bottom: "...|.D.|DBD", triangle_top: "D.D|.D.|.B.",
+  triangles_bottom: "...|DBD|.D.", triangles_top: ".D.|D.D|.B.",
+  diagonal_left: "DD.|D..|.B.", diagonal_up_right: ".B.|..D|.DD", diagonal_up_left: ".B.|D..|DD.", diagonal_right: ".DD|..D|.B.",
+  circle: "...|.D.|.B.", rhombus: ".D.|DBD|.D.", half_vertical: "DD.|DDB|DD.", half_horizontal: "DDD|DDD|.B.",
+  half_vertical_right: ".DD|BDD|.DD", half_horizontal_bottom: ".B.|DDD|DDD", border: "DDD|DBD|DDD", gradient: "DBD|.D.|.D.", gradient_up: ".D.|.D.|DBD",
+};
+const bannerGridDyes = k => (BANNER_GRIDS[k] ? BANNER_GRIDS[k].split("D").length - 1 : 1);
+
 // The banner pattern items. icon: its art; made: its shapeless recipe, with paper (the same in both editions), or from: where it's
 // found, with its chance (the same in both editions: the loot tables and trades match). rarity as the game colors its name.
 const BANNER_ITEMS = {
@@ -16281,7 +16301,7 @@ const BANNER_FACTS = {
   banner: "Craft one from 6 wool of one color and a stick, as a sign is laid out. Its color is the wool’s, and can’t be changed after. They stack to 16.",
   loom: "Craft a loom from 2 string over 2 planks. It’s a shepherd’s job site block.",
   how: both("Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before.",
-    "Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before. Most patterns can also be added in a crafting table, with the dye laid out in the pattern’s shape; a loom takes only one dye."),
+    "Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before. Most patterns can also be added in a crafting table, with the dye laid out in the pattern’s shape (up to 8 of it; a loom takes only one), or with the dye and what the banner pattern is made from, which is used up. Globe, Snout, Flow and Guster need a loom."),
   limit: both("A loom adds up to 6 layers. With commands a banner can have more (16 show), but the tooltip lists only the first 6.",
     "A loom adds up to 6 layers, and that’s the most a banner can have: commands can’t add more."),
   wash: "Use the banner on a cauldron with water in it to wash off its last layer.",
@@ -17328,6 +17348,23 @@ function shieldStep(no) {
       </div>
     </li>`;
 }
+// Bedrock: the same layer in a crafting table, its grid beside the loom's row (BANNER_GRIDS).
+function bannerCraftStep([k, c], i) {
+  if (bnEdition() !== "bedrock") return "";
+  const item = bannerPattern(k).item, made = item && BANNER_ITEMS[item].made, rows = BANNER_GRIDS[k] || (made && "...|IDB|...");
+  if (!rows) return "";
+  const dye = titled(c) + " Dye", n = bannerGridDyes(k), anywhere = !BANNER_GRIDS[k], banner = bannerUpTo(i);
+  const cell = ch => ch === "D" ? plainSlot(bnIcon(`bn:dye:${c}`), "sm") : ch === "B" ? `<span class="slot sm bn-cell">${bannerImg(banner, "bn-pic gr")}</span>`
+    : ch === "I" ? (made[1] === "bn:gapple" ? glintSlot : plainSlot)(bnIcon(made[1]), "sm") : '<span class="slot sm"></span>';
+  return `
+      <div class="bn-craft">
+        <div class="arrow-craft"><div class="craft-grid">${rows.replace(/\|/g, "").split("").map(cell).join("")}</div>${iconImg("ui:arrow")}${bnSlot(bannerUpTo(i + 1))}</div>
+        <div class="what">
+          <div><span class="lbl">Or in a crafting table:</span> ${anywhere ? `${esc(dye)} and ${esc(made[0])}, anywhere in the grid with the banner` : `${n} ${esc(dye)} laid out as shown${k === "border" ? ", the banner in the middle" : ", the banner in any empty slot"}`}</div>
+          ${anywhere ? `<div><span class="lbl">Used up:</span> the ${esc(made[0])} too <span class="sub">(the loom keeps its banner pattern)</span></div>` : ""}
+        </div>
+      </div>`;
+}
 const shieldNeed = need => need("shield", "Shield", 1, "× 1, without patterns: 6 planks and an iron ingot");
 const shieldRules = () => [SHIELD_FACTS.shield, SHIELD_FACTS.apply, SHIELD_FACTS.only, SHIELD_FACTS.repair];
 function bannerLoom() {
@@ -17354,7 +17391,7 @@ function bannerLoom() {
         <div><span class="lbl">Pattern:</span> ${esc(patternName(l[0]))} <span class="sub">(${esc(lowerFirst(bannerPattern(l[0]).say))})</span></div>
         <div><span class="lbl">Dye:</span> ${esc(titled(l[1]))} Dye</div>
         ${item ? `<div><span class="lbl">Banner pattern:</span> ${esc(patternItemName(item))} <span class="sub">(kept)</span></div>` : ""}
-      </div>
+      </div>${bannerCraftStep(l, i)}
     </li>`;
   }), ...(onShield() ? [shieldStep(bnr.layers.length + 2)] : [])].join("");
   return `${bannerHead("loom", plural(bnr.layers.length + (onShield() ? 2 : 1), "step"))}

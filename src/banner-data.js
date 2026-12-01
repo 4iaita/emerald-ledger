@@ -61,6 +61,22 @@ const BANNER_GROUPS = [["stripes", "Stripes"], ["halves", "Halves and corners"],
 const BANNER_ROW = Object.fromEntries([["base", 0], ...BANNER_PATTERNS.map((p, i) => [p.k, i + 1])]);
 const bannerPattern = k => BANNER_PATTERNS.find(p => p.k === k);
 
+// Bedrock only: a pattern can also be added in a crafting table (Minecraft Wiki, Banner/Banner pattern crafting recipes; they're in the
+// game's code, not in bedrock-samples). The grid, rows top first: D a dye (all of one color), B the banner, which may go in any empty
+// slot instead. A pattern that needs a banner pattern takes what that's made from instead (its made[0]), with one dye, anywhere in the
+// grid, and it's used up. Globe, Snout, Flow and Guster can't be: their banner patterns aren't made.
+const BANNER_GRIDS = {
+  square_bottom_left: "...|...|DB.", square_bottom_right: "...|...|.BD", square_top_left: "D..|...|.B.", square_top_right: "..D|...|.B.",
+  stripe_bottom: "...|.B.|DDD", stripe_top: "DDD|...|.B.", stripe_left: "D..|D..|DB.", stripe_right: "..D|..D|.BD", stripe_center: ".D.|.DB|.D.",
+  stripe_middle: "...|DDD|.B.", stripe_downright: "D..|.D.|.BD", stripe_downleft: "..D|.D.|DB.", small_stripes: "D.D|D.D|.B.",
+  cross: "D.D|.D.|DBD", straight_cross: ".D.|DDD|BD.", triangle_bottom: "...|.D.|DBD", triangle_top: "D.D|.D.|.B.",
+  triangles_bottom: "...|DBD|.D.", triangles_top: ".D.|D.D|.B.",
+  diagonal_left: "DD.|D..|.B.", diagonal_up_right: ".B.|..D|.DD", diagonal_up_left: ".B.|D..|DD.", diagonal_right: ".DD|..D|.B.",
+  circle: "...|.D.|.B.", rhombus: ".D.|DBD|.D.", half_vertical: "DD.|DDB|DD.", half_horizontal: "DDD|DDD|.B.",
+  half_vertical_right: ".DD|BDD|.DD", half_horizontal_bottom: ".B.|DDD|DDD", border: "DDD|DBD|DDD", gradient: "DBD|.D.|.D.", gradient_up: ".D.|.D.|DBD",
+};
+const bannerGridDyes = k => (BANNER_GRIDS[k] ? BANNER_GRIDS[k].split("D").length - 1 : 1);
+
 // The banner pattern items. icon: its art; made: its shapeless recipe, with paper (the same in both editions), or from: where it's
 // found, with its chance (the same in both editions: the loot tables and trades match). rarity as the game colors its name.
 const BANNER_ITEMS = {
@@ -89,7 +105,7 @@ const BANNER_FACTS = {
   banner: "Craft one from 6 wool of one color and a stick, as a sign is laid out. Its color is the wool’s, and can’t be changed after. They stack to 16.",
   loom: "Craft a loom from 2 string over 2 planks. It’s a shepherd’s job site block.",
   how: both("Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before.",
-    "Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before. Most patterns can also be added in a crafting table, with the dye laid out in the pattern’s shape; a loom takes only one dye."),
+    "Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before. Most patterns can also be added in a crafting table, with the dye laid out in the pattern’s shape (up to 8 of it; a loom takes only one), or with the dye and what the banner pattern is made from, which is used up. Globe, Snout, Flow and Guster need a loom."),
   limit: both("A loom adds up to 6 layers. With commands a banner can have more (16 show), but the tooltip lists only the first 6.",
     "A loom adds up to 6 layers, and that’s the most a banner can have: commands can’t add more."),
   wash: "Use the banner on a cauldron with water in it to wash off its last layer.",
