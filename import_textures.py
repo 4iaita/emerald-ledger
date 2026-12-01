@@ -312,7 +312,10 @@ FILES = {
     # The abandoned camps (the Structures tab): their maps, the barrel's cushion and straw bed, the secret chest's explorer maps and its block.
     "abandoned_camp_map": "items/map_abandoned_campsite", "white_cushion": "items/white_cushion", "straw_bed": "items/straw_bed",
     "buried_ancient_city_map": "items/map_ancient_city", "desert_pyramid_map": "items/map_desert_pyramid", "jungle_pyramid_map": "items/map_jungle_temple",
-    "warm_ocean_ruins_map": "items/map_warm_ocean_ruins", "oxidized_copper_chest_front": "blocks/oxidized_copper_chest_inventory_front",
+    "warm_ocean_ruins_map": "items/map_warm_ocean_ruins",
+    # The Trades tab: the cartographers' village and swamp hut maps.
+    **{f"{k}_village_map": f"items/map_{k}_village" for k in ("taiga", "snowy", "savanna", "plains", "desert")}, "swamp_hut_map": "items/map_swamp_hut",
+    "cooked_mutton": "items/mutton_cooked", "cooked_rabbit": "items/rabbit_cooked", "oxidized_copper_chest_front": "blocks/oxidized_copper_chest_inventory_front",
     "oxidized_copper_chest_side": "blocks/oxidized_copper_chest_inventory_side", "oxidized_copper_chest_top": "blocks/oxidized_copper_chest_inventory_top",
     **{f"{k}_carried": f"blocks/carried/{k}_carried" for k in ("mushroom_brown", "mushroom_red", "crimson_fungus", "warped_fungus", "torch", "soul_torch", "copper_torch", "redstone_torch")},
 }

@@ -1,57 +1,42 @@
-  <section id="view-trading" aria-label="Villager Trades" hidden>
-    <p class="view-intro">Pick a villager to see everything it buys and sells at each level, or search for an item to find who trades it.</p>
+  <section id="view-trading" aria-label="Trades" hidden>
+    <p class="view-intro">Every mob that trades, and what it gives you. Pick a villager’s job, the wandering trader, a piglin or a cat to see all it trades, or search for an item to find who has it.</p>
 
-    <section class="panel villager-panel" aria-label="Villager">
+    <section class="panel villager-panel" aria-label="Trader">
       <div class="villager-scene">
-        <div class="stage" id="villager-stage" data-biome="plains">
-          <canvas class="stage-backdrop" id="villager-backdrop" aria-hidden="true"></canvas>
-          <canvas class="stage-scene" id="villager-art" tabindex="0" role="img"></canvas>
-          <span class="nametag" id="villager-tag"></span>
+        <div class="stage" id="trade-stage" data-biome="village_plains">
+          <canvas class="stage-backdrop" id="trade-backdrop" aria-hidden="true"></canvas>
+          <canvas class="stage-scene" id="trade-art" tabindex="0" role="img"></canvas>
+          <span class="nametag" id="trade-tag" hidden></span>
           <span class="stage-hint" aria-hidden="true">
             <svg viewBox="0 0 11 5" width="22" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h1v1H2zM1 1h1v1H1zM0 2h11v1H0zM1 3h1v1H1zM2 4h1v1H2zM8 0h1v1H8zM9 1h1v1H9zM9 3h1v1H9zM8 4h1v1H8z"/></svg>
             Drag to turn
           </span>
         </div>
-        <div class="biome-bar">
-          <div class="biome-label">
-            <span class="cat-label" id="biome-label">Village biome</span>
-            <span class="biome-name" id="biome-name"></span>
-          </div>
-          <div class="hotbar" id="biomes" role="group" aria-labelledby="biome-label"></div>
-        </div>
       </div>
 
       <div class="villager-pick">
-        <h2 id="profession-label">Villager</h2>
-        <div class="prof-grid" id="villagers" role="group" aria-labelledby="profession-label"></div>
-        <p class="site-line" id="villager-site"></p>
+        <div class="panel-head">
+          <h2 id="trader-name"></h2>
+        </div>
+        <div class="cat-label">Villagers</div>
+        <div class="prof-grid" id="trade-jobs" role="group" aria-label="Villager job"></div>
+        <div class="cat-label">Other traders</div>
+        <div class="prof-grid" id="trade-others" role="group" aria-label="Other traders"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel result trade-result" id="trade-result"></article>
+      <article class="panel result mob-result" id="trade-result"></article>
 
       <div class="trade-side">
         <section class="panel">
           <h2><label for="trade-search">Find a trade</label></h2>
           <div class="search-box">
             <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
-            <input type="search" class="mc-input" id="trade-search" placeholder="Mending, Bell, Golden Carrot…" autocomplete="off" spellcheck="false">
+            <input type="search" class="mc-input" id="trade-search" placeholder="Mending, Bell, Ender Pearl…" autocomplete="off" spellcheck="false">
           </div>
           <div class="search-results" id="trade-results" aria-live="polite"></div>
         </section>
-
-        <details class="panel rules">
-          <summary>How trading works</summary>
-          <ul>
-            <li>A villager gets its profession from the job site block it claims, such as a Lectern for a Librarian. Nitwits never trade.</li>
-            <li>Trading gives the villager experience. Each time it levels up (Novice, Apprentice, Journeyman, Expert, Master) it unlocks trades from the next level, and the badge on its belt changes from stone to iron, gold, emerald and diamond.</li>
-            <li>A villager offers only some of each level’s trades. Java picks two at random when a level lists more; Bedrock fills each trade slot from its own pool.</li>
-            <li>Each trade can be used a limited number of times, then it locks until the villager restocks at its job site block, up to twice a day.</li>
-            <li>Prices go up when a trade is used a lot or villagers are hurt, and go down after you cure a zombie villager or while you have Hero of the Village.</li>
-            <li>Enchanted book prices depend on the enchantment and its level. Mending and other treasure enchantments cost more.</li>
-          </ul>
-        </details>
       </div>
     </div>
   </section>

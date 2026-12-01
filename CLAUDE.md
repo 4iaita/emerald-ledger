@@ -1,8 +1,8 @@
-# Survival Toolkit: working on the Mobs, Structures, Equipment, Potions, Banners, Fireworks, Decorated Pots and Armor Stands tabs
+# Survival Toolkit: working on the Mobs, Structures, Trades, Equipment, Potions, Banners, Fireworks, Decorated Pots and Armor Stands tabs
 
 Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is at the end ("The Mobs tab's controls and facts",
 "Finding what's unused"). For the Structures tab, read "The Structures tab" (its backgrounds are the Mobs tab's, in "Gallery numbers");
-for the Equipment tab, read "The Equipment tab"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
+for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
 tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Armor Stands tab, "Armor Stands, section by section".
 
 The user reviews the mob stage backgrounds by number (`#24 · village_plains`) from a numbered gallery, then asks for changes
@@ -257,8 +257,7 @@ rows (`MOB_ROWS`), and on name tags in `src/tag-data*.js`.
 - `art/`: the 16×16 textures the page embeds (a taller one is animation frames; the first frame is used). Add one by
   copying it from `../textures/blocks/` and registering it in `import_textures.py` (`FILES`) so a re-import keeps it.
 
-The Villager Trades tab's link (`#trading`) opens the villager in the Mobs tab (`openVillagerTrades` in `src/mob-ui.js`), so its own stage
-isn't seen. A `_night` biome reuses its day scene unless it has its own (the plains',
+A `_night` biome reuses its day scene unless it has its own (the plains',
 the pale garden's).
 
 ## How a scene is built
@@ -472,7 +471,7 @@ dropdown), Loot, Mobs and Where it is; with no structure picked, a dimension's S
 - Every structure has its own background now; none borrows one (the `plug()` that marked a borrowed one was removed 2026-12-01).
   Some reuse a Mobs tab scene by name: the end city, ancient city (`deep_dark`), stronghold, mineshaft, mansion, the plains village
   (`village_plains`); the swamp hut and igloo use the swamp's and snowy plains' scenes, renamed `swamp_hut` and `igloo` (their huts are
-  still the invented ones: told the user). `swamp` and `snowy` stay `BIOMES` (villager) keys; the Villager Trades stage maps them.
+  still the invented ones: told the user). `swamp` and `snowy` stay `BIOMES` (villager) keys (the busts and `villagerSkin`).
 - Mobs are grouped "Its own" and "From the biome round it" when a structure has both (the user's ask).
 - The outpost's Loot is the watchtower chest only (the user's choice); its features and blocks are facts.
 - The village: five kinds, each its own scene but plains; houses whose entrance jigsaw is 2+ blocks up never fit on level ground (listed in
@@ -492,6 +491,38 @@ dropdown), Loot, Mobs and Where it is; with no structure picked, a dimension's S
 - The cleanup of 2026-12-01 changed nothing on the page (every view's text, the evaluated data and all 53 backgrounds compared): it took
   out `plug()`, four tables of `dimension-spawns.js` nothing read (`tools/dimension-spawns.py` now prints them for the hand-written facts),
   `art/soul_soil.png`, and shared the helpers above.
+
+## The Trades tab
+
+Replaced the Villager Trades tab (2026-12-01; it was the wiki's tables of 2026-11-03, never checked). `#trading` opens it, its nav button is
+"Trades". The user's choices, one question at a time: every mob that trades plus the gifts (villagers by job, the wandering trader, piglin
+barters, cats' morning gifts, Hero of the Village gifts); laid out as the Mobs tab (a stage, a picker, sections, the search beside); the Mobs
+tab's Trades sections stay, on the same data.
+
+- `tools/trades.py` writes `src/trade-tables.js` (`TRADE_TABLES`, don't edit it): from Java 26.3 (misode/mcmeta `26.3-data`: `trade_set/<job>/level_N`,
+  its `villager_trade` tag and files, `trade_set/wandering_trader`, `loot_table/gameplay/piglin_bartering`, `cat_morning_gift`,
+  `hero_of_the_village/*`, the `potion/tradeable` tag) and Bedrock 1.26.60 (bedrock-samples `trading/economy_trades/*`, the tables
+  `villager_v2` and the wandering trader use, not the old `trading/*.json`; `loot_tables/entities/piglin_barter`, `cat_gift`). Its header
+  has the command. Java's `trade_rebalance` experiment is left out.
+- A villager's trades are worked out per village kind (Java's `merchant_predicate` villager/variant, Bedrock's `is_mark_variant` filters:
+  0 plains, 1 desert, 2 jungle, 3 savanna, 4 snow, 5 swamp, 6 taiga), then merged, `kinds` on those only some kinds offer. Java's rows that
+  sell every color one by one are one row (`of`, `each`); a Bedrock choice is one row (`of`, `one`; `at` says which item it is).
+  Bedrock lists the master librarian's red candle 3 times of 4 (`dup`: "Comes up 3 times in 4").
+- Prices from what's enchanted: gear is its price plus 5 to 19 (the enchanting levels), a book 5–64 (2 + 3 a level + 0 to 4 + 10 a level,
+  doubled for treasure, at most 64; Bedrock's `enchant_book_for_trading` has the same numbers). Bedrock's banner and bed data values are
+  colors (0 black ... 15 white); its plain `banner` is black.
+- The tab (`src/trade-ui.js`, after `mob-ui.js`; `trade.html`, `trade.css`): its own `mobScene` and backdrop. The user had the village
+  selector taken out (2026-12-01): a villager stands in the plains village, and the trades that hang on the kind (the cartographer's maps
+  and banners, the fisherman's boat) are one row each with a button for each item and which villages have it (`villagerLevels`,
+  `variantPick` in `src/trade-rows.js`). The Mobs tab's villager still has its biome row, so its Trades section is filtered by kind
+  (`jobLevels`). Sections: a job's Trades and Gifts, the trader's Trades, the piglin's Barters, the cat's Gifts.
+- `src/trade-rows.js` (before `mob-ui.js`): drawing a trade, shared by the Trades tab, the Mobs tab and the Equipment tab's Sold by
+  (`gearSales`). `src/trade-data.js`: job names, sites and tips, leather's dye kinds, tipped and stew kinds by edition, `VILLAGE_KINDS`.
+- From the wiki only: Hero of the Village gifts are Java only (Bedrock: a discount, the wandering trader's too), the gift timing and the
+  discount. Not checked, and shown for both: the stew's effects (Java's list), "7 mornings in 10" for the cat's gift.
+- New icons (copied alone, in `FILES`): the five village maps and the swamp hut map, cooked mutton and rabbit.
+- To check it: in a headless Chrome, every job, trader, section, variant button and edition, at 1400 and 390 wide: no errors, no
+  "undefined"/"NaN"/"null", no book or gray stand-in icons (the librarian's own icon is the book: not one), no sideways scroll.
 
 ## The Potions tab
 
@@ -848,7 +879,7 @@ More facts the first two sections found:
 - A variant can have an `anim` of its own (None for none), and `ownFit` to be framed at its own size. A kind without acts or turns plays its
   `spawn` when its variant is picked. A prop lower than `PROP_FLAT` lies flat: no shadow, its slot picture drawn from higher up.
 - Order the variants as the user wants, not as the pack does: the carpets start with the rug, the pack's second.
-- `boxModel`'s `shift` raises an icon (positive is up). The Villager Trades tab still draws carpets as whole wool blocks; changing
+- `boxModel`'s `shift` raises an icon (positive is up). The Trades tab still draws carpets as whole wool blocks; changing
   that was offered, and the user chose to leave it.
 
 What Presents found:

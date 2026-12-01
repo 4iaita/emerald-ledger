@@ -406,9 +406,9 @@ function gearRepair(item, mat) {
 // Where to find: the places and mobs that have it ready-made, and who sells it.
 function gearSales(name) {
   const sold = (t, icon, who) => ([name, `Enchanted ${name}`].includes(t.gives.name)
-    ? [{ icon, n: who, what: `${t.wants.map(amount).join(" + ")}${t.gives.name === name ? (t.note ? `, ${t.note}` : "") : ", enchanted"}` }] : []);
-  return [...VILLAGERS.flatMap(v => v.trades.flatMap((list, i) => list.flatMap(t => sold(t, `site:${v.site}`, `${villagerName(v)}, ${LEVELS[i].toLowerCase()}`)))),
-    ...MOB_TRADES.wandering_trader.pools.flatMap(p => p.trades.map(parseTrade).flatMap(t => sold({ ...t, note: "" }, "src:trader", "Wandering trader")))];
+    ? [{ icon, n: who, what: `${t.wants.map(amount).join(" + ")}${t.gives.name === name ? "" : ", enchanted"}${t.kinds ? ` (${kindList(t.kinds).toLowerCase()} villagers)` : ""}` }] : []);
+  return [...VILLAGERS.flatMap(v => jobAll(v.k).flatMap((list, i) => list.flatMap(t => sold(t, `site:${v.site}`, `${villagerName(v)}, ${LEVELS[i].toLowerCase()}`)))),
+    ...wandererPools().flatMap(p => p.trades.flatMap(t => sold(t, "src:trader", "Wandering trader")))];
 }
 function gearFind(item, mat) {
   // Places first, the likeliest first, then the mobs.

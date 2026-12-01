@@ -510,7 +510,7 @@ function jobTradeSection(m) {
     const site = (VILLAGERS.find(w => w.k === x.k) || {}).site;
     return `<button type="button" class="name-chip job-chip" data-job="${x.k}" aria-pressed="${x.k === job}"${site ? ` title="Job site: ${esc(site)}"` : ""}>${site && ICONS[`site:${site}`] ? iconImg(`site:${site}`) : ""}${esc(x.n)}</button>`;
   }).join("")}</div>`;
-  const biome = { snow: "snowy" }[rowKind(rowsOf(m.k)[0]).k] || rowKind(rowsOf(m.k)[0]).k;
+  const biome = rowKind(rowsOf(m.k)[0]).k;
   if (!v) {
     const why = job === "nitwit" ? "A nitwit never takes a job, so it never trades."
       : "An unemployed villager doesn't trade until it takes a job: put a job site block near it.";
@@ -519,18 +519,12 @@ function jobTradeSection(m) {
       <p class="mob-lead">${why} Pick a job above to see its trades.</p>
       ${how}`;
   }
-  const all = v.trades.flat(), earn = all.filter(isEarn).length;
-  const offers = list => list.length === 1 ? "One trade" : list.length === 2 ? "Offers both"
-    : state.edition === "java" ? `Offers 2 of these ${list.length} at random` : `Offers some of these ${list.length} at random`;
-  return `${sectionHead("mob-section-title", "ui:emerald", "Trades", `${esc(villagerName(v))} · ${plural(all.length, "trade")}, ${earn} paying emeralds`)}
+  const levels = jobLevels(v.k, biome), all = levels.flat().flatMap(g => g.trades), earn = all.filter(isEarn).length;
+  return `${sectionHead("mob-section-title", "ui:emerald", "Trades", `${esc(villagerName(v))} · ${plural(tradeCount(all), "trade")}, ${earn} paying emeralds`)}
     ${jobs}
     ${jobSite(v.site, `Job site: <b>${esc(v.site)}</b>. An unemployed villager that claims one becomes ${article(villagerName(v))} ${esc(villagerName(v))}.`)}
     <p class="mob-lead">${esc(v.tip)}</p>
-    ${v.trades.map((list, i) => `
-      <section class="lvl">
-        <div class="lvl-head">${levelBadge(i, "h4")}<span class="lvl-note">${offers(list)}</span></div>
-        <ul class="trades">${list.map((t, j) => tradeRow(t, "", `mob-${v.k}-${i}-${j}`, biome)).join("")}</ul>
-      </section>`).join("")}
+    ${jobLevelsHtml(levels, "", `mob-${v.k}`)}
     ${how}`;
 }
 
@@ -539,17 +533,10 @@ const tradeHow = t => `<dl class="fact-list"><div class="fact-row"><dt>How it wo
 
 // The wandering trader's trades: each pool it picks from, its trades drawn as on the Villager Trades tab.
 function poolTradeSection(m) {
-  // A trade of any wood (or color, tree, coral) is that many trades to pick from.
-  const count = list => list.reduce((sum, x) => sum + (EACH_KIND.has(x.gives.name) ? KINDS[x.gives.name].list.length : 1), 0);
-  const t = MOB_TRADES[m.k], pools = t.pools.map(pool => ({ ...pool, list: pool.trades.map(parseTrade) }));
-  pools.forEach(pool => { pool.count = count(pool.list); });
-  const offers = pools.reduce((sum, pool) => sum + pool.picks, 0), all = pools.reduce((sum, pool) => sum + pool.count, 0);
+  const t = MOB_TRADES[m.k], pools = wandererPools();
+  const offers = pools.reduce((sum, p) => sum + p.pick, 0), all = pools.reduce((sum, p) => sum + tradeCount(p.trades), 0);
   return `${sectionHead("mob-section-title", t.icon, "Trades", `${offers} offers, picked from ${all} trades`)}
-    ${pools.map((pool, i) => `
-      <section class="lvl">
-        <div class="lvl-head"><h4 class="pool-name">${esc(pool.n)}</h4><span class="lvl-note">Offers ${pool.picks} of these ${pool.count} at random</span></div>
-        <ul class="trades">${pool.list.map((x, j) => tradeRow(x, "", `mob-${m.k}-${i}-${j}`)).join("")}</ul>
-      </section>`).join("")}
+    ${poolsHtml(pools, "", `mob-${m.k}`)}
     ${tradeHow(t)}`;
 }
 
@@ -557,15 +544,11 @@ function poolTradeSection(m) {
 function tradeSection(m) {
   if (MOB_TRADES[m.k].byJob) return jobTradeSection(m);
   if (MOB_TRADES[m.k].pools) return poolTradeSection(m);
-  const t = MOB_TRADES[m.k], table = t.table.filter(([, , , , ed]) => !ed || ed === state.edition);
-  const total = table.reduce((sum, [, , w]) => sum + w, 0);
-  const pct = w => { const v = (100 * w) / total; return `${v < 10 ? v.toFixed(1) : Math.round(v)}%`; };
-  return `${sectionHead("mob-section-title", t.icon, "Trades", `Barters ${plural(table.length, "item")} for a ${t.gives.toLowerCase()}`)}
+  const t = MOB_TRADES[m.k], rows = TRADE_TABLES[state.edition].barter;
+  return `${sectionHead("mob-section-title", t.icon, "Trades", `Barters ${plural(rows.length, "item")} for a ${t.gives.toLowerCase()}`)}
     ${itemList([t.gives], "Give it")}
     <div class="cat-label trade-label">Get one of these</div>
-    <ul class="item-list">${[...table].sort((a, b) => b[2] - a[2]).map(([item, count, w, note]) => `<li class="item-row">${infoSlot(item)}
-      <span class="item-name">${esc(item)}${note ? `<span class="sub">${esc(note)}</span>` : ""}</span>
-      <span class="item-count">${esc(count)}</span><span class="item-chance">${pct(w)}</span></li>`).join("")}</ul>
+    ${chanceList(rows)}
     <dl class="fact-list"><div class="fact-row"><dt>How it works</dt><dd><ul class="fact-points">${t.how.map(h => `<li>${esc(h)}</li>`).join("")}</ul></dd></div></dl>`;
 }
 
@@ -871,13 +854,7 @@ $("mob-result").addEventListener("click", e => {
   if (b) pickSection(b.dataset.section);
   const job = e.target.closest("button[data-job]");
   if (job && pickVariant(job.dataset.job)) refocus(`#mob-result button[data-job="${mobVariant}"]`);
-  const more = e.target.closest("button[data-kinds]");
-  if (!more) return;
-  const id = more.dataset.kinds, open = !openKinds.has(id);
-  if (open) openKinds.add(id);
-  else openKinds.delete(id);
-  more.setAttribute("aria-expanded", open);
-  $(`kinds-${id}`).hidden = !open;
+  kindsToggle(e);
 });
 $("mob-result").addEventListener("keydown", e => {
   if (!e.target.closest("[role=tab]")) return;
@@ -897,16 +874,11 @@ $("mob-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rul
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderMobs(); });
 
 // Cycling drop slots step to their next example every second and a half, unless the reader asks for less motion
-// (then they keep the first). So do the villager's trade slots of items that come in several kinds (data-cycle: their
-// icon keys, as on the Villager Trades tab).
+// (then they keep the first). Trade slots of items that come in several kinds step on their own (src/trade-rows.js).
 let mobCycleStep = 0;
 setInterval(() => {
   if (calmMotion() || document.hidden || $("view-mobs").hidden) return;
   mobCycleStep++;
-  for (const slot of document.querySelectorAll("#mob-result [data-cycle]")) {
-    const keys = slot.dataset.cycle.split("|");
-    slot.querySelector("img").src = icon(keys[mobCycleStep % keys.length]);
-  }
   for (const slot of document.querySelectorAll("#mob-result [data-examples]")) {
     const list = slot.dataset.examples.split("|"), at = (Number(slot.dataset.at) + 1) % list.length;
     slot.dataset.at = at;
@@ -934,22 +906,3 @@ $("mob-search").value = mobTab.query;
 fitClimate();
 renderMobs();
 
-// The Villager Trades tab now opens here: #trading (its tab's link, or an old bookmark) becomes the Mobs tab with the
-// villager picked and its Trades tab open. A villager picked from another mob starts on the job last seen on the
-// Villager Trades tab.
-function openVillagerTrades() {
-  if (location.hash !== "#trading") return;
-  // The Mobs tab shows first: hidden, its stage has no size, and its background wouldn't be redrawn for the villager.
-  history.replaceState(null, "", "#mobs");
-  showView();
-  if (mobTab.mob !== "villager") {
-    pickMob("villager", "");
-    pickVariant(trade.villager);
-  }
-  mobTab.section = "trade";
-  renderMobResult();
-  saveMobTab();
-  $("mob-result").scrollIntoView({ block: "start" });
-}
-window.addEventListener("hashchange", openVillagerTrades);
-openVillagerTrades();

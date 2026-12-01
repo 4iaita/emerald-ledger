@@ -200,3 +200,12 @@
   .lvl.flash .trades { animation: flash 1.2s ease-out; }
   @keyframes flash { from { outline: 3px solid var(--yellow); outline-offset: 3px; } to { outline: 3px solid transparent; outline-offset: 3px; } }
 }
+/* The Trades tab's picker: the jobs, then the other traders, a gap between. */
+#trade-others { margin-bottom: 0; }
+#view-trading .villager-pick .prof-grid + .cat-label { margin-top: 14px; }
+#view-trading .group-note { margin: 10px 0 6px 2px; font-size: 13px; opacity: .8; }
+/* A trade whose item hangs on the villager's village kind: a button for each item, and which villagers have it. */
+.trade .variant-row { grid-column: 1 / -1; margin-top: 8px; }
+.trade .variant-row .try-tags { gap: 6px; }
+.trade .variant-row .name-chip.hit { outline: 2px solid var(--gold, #f2c335); }
+.trade .variant-note { margin: 6px 0 0; font-size: 13px; opacity: .85; }

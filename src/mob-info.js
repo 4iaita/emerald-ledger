@@ -337,72 +337,24 @@ const MOB_DIMENSIONS = {
   happy_ghast: ["overworld", "nether"],
 };
 
-// Trading, for the mobs that trade with players. icon: the tab's. A barter: what to give (gives), and what comes back
-// (table: [item, how many, weight, note, edition]: weight out of the table's total, so its chance; edition when only one
-// edition has it). byJob: the trades are the picked profession's, from the Villager Trades tab's VILLAGERS. how: how it
-// works. The Mobs tab shows a Trades section only for these.
+// Trading, for the mobs that trade with players. icon: the tab's. A barter: what to give (gives); what comes back is
+// TRADE_TABLES' barter. byJob: the trades are the picked profession's; pools: the wandering trader's. how: how it works.
+// The Mobs tab shows a Trades section only for these (the Trades tab has them all).
 const MOB_TRADES = {
   villager: { icon: "ui:emerald", byJob: true, how: [
     "A villager offers a few of its level's trades. Trading gives it experience, and each new level adds trades from the next list.",
     "It restocks up to twice a day while it can reach its job site. A trade used too often locks until then.",
     "Curing a zombie villager or having Hero of the Village lowers prices; hurting villagers raises them.",
   ] },
-  // The wandering trader's 9 offers: from each pool, picks of its trades at random (each wood, color, sapling and coral
-  // its own trade). Trades as the Villager Trades tab writes them ("wants > gives # note"); the note says how many times
-  // it trades before locking for good. Java and Bedrock share the table.
-  wandering_trader: { icon: "ui:emerald", pools: [
-    { n: "Buys from you", picks: 2, trades: [
-      "Hay Bale > Emerald # 2 in stock", "Water Bottle > Emerald # 2 in stock", "4 Baked Potato > Emerald # 2 in stock",
-      "Milk Bucket > 2 Emerald # 2 in stock", "Water Bucket > 2 Emerald # 2 in stock", "Fermented Spider Eye > 3 Emerald # 2 in stock",
-    ] },
-    { n: "Special", picks: 2, trades: [
-      "Emerald > Packed Ice # 6 in stock", "Emerald > 4 Gunpowder # 2 in stock", "Emerald > 8 Log # any one wood, each its own offer · 4 in stock",
-      "3 Emerald > 3 Podzol # 6 in stock", "5 Emerald > Potion of Invisibility # lasts 8 minutes · 1 in stock", "6 Emerald > Blue Ice # 6 in stock",
-      "6–20 Emerald > Enchanted Iron Pickaxe # random enchantments; the price goes up with them · 1 in stock",
-    ] },
-    { n: "Ordinary", picks: 5, trades: [
-      ...["Fern", "Dandelion", "Poppy", "Allium", "Azure Bluet", "Red Tulip", "Orange Tulip", "White Tulip", "Pink Tulip", "Oxeye Daisy",
-        "Cornflower", "Wheat Seeds", "Beetroot Seeds", "Pumpkin Seeds", "Melon Seeds", "Wildflowers", "Tall Dry Grass"].map(n => `Emerald > ${n} # 12 in stock`),
-      "Emerald > Sugar Cane # 8 in stock", "Emerald > Blue Orchid # 8 in stock", "Emerald > Lily of the Valley # 7 in stock",
-      "Emerald > Open Eyeblossom # 7 in stock", "Emerald > Pumpkin # 4 in stock", "Emerald > Name Tag # 5 in stock",
-      "Emerald > 3 Dye # any one color, each its own offer · 12 in stock", "Emerald > 3 Vines # 4 in stock", "Emerald > 3 Pale Hanging Moss # 4 in stock",
-      "Emerald > 3 Brown Mushroom # 4 in stock", "Emerald > 3 Red Mushroom # 4 in stock", "Emerald > 3 Shelf Mushroom # 12 in stock",
-      "Emerald > 5 Lily Pad # 2 in stock", "Emerald > 2 Small Dripleaf # 5 in stock", "Emerald > 8 Sand # 8 in stock", "Emerald > 4 Red Sand # 6 in stock",
-      "Emerald > 2 Pointed Dripstone # 5 in stock", "Emerald > 2 Rooted Dirt # 5 in stock", "Emerald > 2 Moss Block # 5 in stock",
-      "Emerald > 2 Pale Moss Block # 5 in stock", "Emerald > 2 Sulfur Spike # 5 in stock",
-      "2 Emerald > Golden Dandelion # 12 in stock", "2 Emerald > Sea Pickle # 5 in stock", "2 Emerald > Glowstone # 5 in stock",
-      "3 Emerald > Bucket of Tropical Fish # 4 in stock", "3 Emerald > Bucket of Pufferfish # 4 in stock", "3 Emerald > Kelp # 12 in stock",
-      "3 Emerald > Cactus # 8 in stock", "3 Emerald > Coral Block # any one coral, each its own offer · 8 in stock", "4 Emerald > Firefly Bush # 12 in stock",
-      "5 Emerald > Slimeball # 5 in stock", "5 Emerald > Sapling # any one tree, each its own offer · 8 in stock", "5 Emerald > Nautilus Shell # 5 in stock",
-    ] },
-  ], how: [
+  // The wandering trader's offers: its pools (TRADE_TABLES' wanderer, src/trade-tables.js).
+  wandering_trader: { icon: "ui:emerald", pools: true, how: [
     "It offers 9 trades: 2 of the things it buys, 2 special ones and 5 ordinary ones, each picked at random.",
     "A trade locks for good once it's used up: wandering traders never restock, level up or change their prices.",
     "It appears now and then near a player or a village bell with two trader llamas, and leaves after 40–60 minutes.",
     "It drinks a potion of invisibility at dusk and milk at dawn.",
   ] },
-  piglin: { icon: "drop:Gold Ingot", gives: "Gold Ingot", table: [
-    ["Enchanted Book", "1", 5, "Soul Speed, any level"],
-    ["Iron Boots", "1", 8, "Soul Speed, any level"],
-    ["Splash Potion of Fire Resistance", "1", 8],
-    ["Potion of Fire Resistance", "1", 8],
-    ["Water Bottle", "1", 10],
-    ["Iron Nugget", "10–36", 10],
-    ["Ender Pearl", "2–4", 10],
-    ["Dried Ghast", "1", 10],
-    ["String", "3–9", 20],
-    ["Nether Quartz", "5–12", 20],
-    ["Obsidian", "1", 40],
-    ["Crying Obsidian", "1–3", 40],
-    ["Fire Charge", "1", 40],
-    ["Leather", "2–4", 40],
-    ["Soul Sand", "2–8", 40],
-    ["Nether Brick", "2–8", 40],
-    ["Spectral Arrow", "6–12", 40, "", "java"],
-    ["Arrow", "6–12", 40, "", "bedrock"],
-    ["Gravel", "8–16", 40],
-    ["Blackstone", "8–16", 40],
-  ], how: [
+  // The piglin's barters: TRADE_TABLES' barter.
+  piglin: { icon: "drop:Gold Ingot", gives: "Gold Ingot", how: [
     "Throw a gold ingot near an adult piglin, or use one on it. It looks at the ingot for 6 seconds, then throws you one barter.",
     "One ingot buys one barter. A piglin takes its next ingot after about 6 seconds on Java, 8 on Bedrock.",
     "Wear at least one piece of gold armor, or piglins attack you on sight.",
@@ -555,14 +507,6 @@ const TRADER_ICONS = {
   ...Object.fromEntries(CORALS.map(([n, f]) => [`${n} Coral Block`, C_(`${f}_coral_block`, `${f}_coral_block`)])),
 };
 for (const [name, spec] of Object.entries(TRADER_ICONS)) if (!TRADE_ICONS[name] && spec && (spec.layers || spec.cube ? artReady(spec) : true)) TRADE_ICONS[name] = spec;
-// The trader's items whose every kind is an offer of its own (each wood, color, tree and coral), for counting them.
-const EACH_KIND = new Set(["Log", "Sapling", "Dye", "Coral Block"]);
-Object.assign(KINDS, {
-  Log: { noun: "woods", list: WOODS.map(w => ({ name: `${w} Log`, short: w })) },
-  Sapling: { noun: "trees", list: WOODS.map(w => (w === "Mangrove" ? { name: "Mangrove Propagule", short: "Mangrove", detail: "A propagule" } : { name: `${w} Sapling`, short: w })) },
-  Dye: { noun: "colors", list: colorKinds("Dye") },
-  "Coral Block": { noun: "corals", list: CORALS.map(([n]) => ({ name: `${n} Coral Block`, short: n })) },
-});
 
 // Items shown with the enchantment shimmer.
 const INFO_GLINT = new Set(["Enchanted Book", "Iron Boots", "Enchanted Golden Apple"]);
