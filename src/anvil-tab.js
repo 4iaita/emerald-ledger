@@ -3,17 +3,19 @@
  * hovering on the stage as the Potions tab's potions do, shimmering once it has a book, the items to pick, and the plan. It picks
  * its item on its own, not the Equipment tab's (the user's wish), but an item's plan is the same on both (planOf). renderGear
  * (src/gear-ui.js) draws it again with its own, for the edition. It loads before gear-ui.js, whose helpers it uses only once that's run.
- * itemTab is what it shares with the Enchanting tab (src/table-tab.js): the item picker, the material row and the search.
+ * itemTab is what it shares with the Enchanting tab (src/table-tab.js): the item picker, the material row, the search and the two sub-tabs,
+ * the tab's own section and Good to know (its rules, which the Equipment tab's copy only links to).
  */
 
 // A tab about an item it picks itself (saved under key: the item, and the material picked last): its stage (an itemScene on
 // <pre>-art in <pre>-stage), its picker (<pre>-picker, <pre>-name), material row (<pre>-mat, <pre>-mat-bar) and search (<pre>-search,
-// <pre>-results). render() draws the last three; picked() is [item key, its material or null]; redraw() draws the whole tab.
+// <pre>-results). render() draws the last three; picked() is [item key, its material or null]; section() is "plan" or "uses" (Good to
+// know, saved with the item); redraw() draws the whole tab.
 function itemTab(pre, key, redraw) {
   const stage = $(`${pre}-stage`), view = itemScene($(`${pre}-art`), { onTurn: () => stage.classList.add("turned") });
   stage.style.setProperty("--ground", `url('${groundArt("plains")}')`);
   let query = "";
-  const sel = { item: "sword", mat: "diamond" };
+  const sel = { item: "sword", mat: "diamond", section: "plan" };
   try { const saved = JSON.parse(localStorage.getItem(key)); if (saved && ITEMS.some(i => i.k === saved.item)) Object.assign(sel, saved); } catch (_) {}
   if (!MATERIALS[sel.mat]) sel.mat = "diamond";
   const keep = () => { try { localStorage.setItem(key, JSON.stringify(sel)); } catch (_) {} };
@@ -83,7 +85,21 @@ function itemTab(pre, key, redraw) {
     refocus(`#${pre}-results button[data-item="${sel.item}"][data-mat="${b.dataset.mat}"]`);
   });
   $(`${pre}-search`).addEventListener("input", e => { query = e.target.value; renderSearch(); });
-  return { view, render, pick, picked };
+  // Its sub-tabs: the tab's own section ("plan") and Good to know ("uses").
+  const section = () => (sel.section === "uses" ? "uses" : "plan");
+  const showSection = s => {
+    sel.section = s;
+    keep();
+    redraw();
+    refocus(`#${pre}-tab-${section()}`);
+  };
+  hearSubTabs($(`${pre}-result`), () => ["plan", "uses"], section, showSection);
+  // Opens it on an item and a section, from another tab (howLink): the item stays put if it's the one picked.
+  const open = (k, mat, s) => {
+    sel.section = s;
+    pick(k, mat);
+  };
+  return { view, render, pick, picked, section, open };
 }
 
 const anvilTab = itemTab("anvil", "anvil-tab-v1", () => renderAnvilTab());
@@ -112,8 +128,11 @@ const itemTabTitle = (item, mat, slot) => `
 function renderAnvilTab() {
   const [k, mat] = anvilTab.picked(), item = gearItem(k);
   anvilTab.render();
+  const on = anvilTab.section();
   $("anvil-result").innerHTML = `${itemTabTitle(item, mat, anvilTitleSlot(item, mat))}
-    <section class="mob-section" aria-label="Anvil plan">${anvilSection("anvil")}</section>`;
+    ${subTabs("anvil", [["plan", "Anvil plan", "ui:anvil"], GOOD_TO_KNOW], on, "Anvil")}
+    <section class="mob-section" id="anvil-section" role="tabpanel" aria-labelledby="anvil-tab-${on}">${on === "plan" ? anvilSection("anvil")
+      : `${sectionHead("anvil-uses-title", "ui:book", "Good to know")}${howItWorks("How the cost is calculated", ANVIL_RULES, true)}`}</section>`;
   renderEnchants();
   renderPlan();
   showAnvilTab();

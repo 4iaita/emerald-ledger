@@ -217,7 +217,6 @@ function bannerAbout() {
 }
 
 // Loom plan: what it takes, then each layer as the loom adds it.
-let bannerRulesOpen = false;
 // With the shield shown, a last step puts the banner on a shield in a crafting grid.
 function shieldStep(no) {
   return `
@@ -248,7 +247,7 @@ function bannerCraftStep([k, c], i) {
       </div>`;
 }
 const shieldNeed = need => need("shield", "Shield", 1, "× 1, without patterns: 6 planks and an iron ingot");
-const shieldRules = () => [SHIELD_FACTS.shield, SHIELD_FACTS.apply, SHIELD_FACTS.only, SHIELD_FACTS.repair];
+const shieldRules = () => [["Shield", SHIELD_FACTS.shield], ["Putting it on", SHIELD_FACTS.apply], ["Which shields", SHIELD_FACTS.only], ["Shield repairs", SHIELD_FACTS.repair]];
 function bannerLoom() {
   const need = (icon, name, n, sub) => `<div class="need-item">${countSlot(icon, n)}<span>${esc(name)}<span class="sub">${sub}</span></span></div>`;
   if (bnr.ominous) return onShield()
@@ -286,10 +285,8 @@ function bannerLoom() {
     </div>
     <ol class="steps bn-steps">${steps}</ol>
     <div class="final">${bannerTooltip()}</div>
-    <details class="rules tag-rules"${bannerRulesOpen ? " open" : ""}>
-      <summary>How the loom works${onShield() ? ", and the shield" : ""}</summary>
-      <ul>${[BANNER_FACTS.banner, BANNER_FACTS.loom, bnForEdition(BANNER_FACTS.how), bnForEdition(BANNER_FACTS.limit), BANNER_FACTS.wash, ...(onShield() ? shieldRules() : [])].map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    </details>`;
+    ${howItWorks(`How the loom works${onShield() ? ", and the shield" : ""}`, [["Banner", BANNER_FACTS.banner], ["Loom", BANNER_FACTS.loom], ["Using it", bnForEdition(BANNER_FACTS.how)],
+      ["Layers", bnForEdition(BANNER_FACTS.limit)], ["Washing", BANNER_FACTS.wash], ...(onShield() ? shieldRules() : [])])}`;
 }
 
 // Banner patterns: the ten items, how each is made or found; the banner's own first.
@@ -454,7 +451,6 @@ $("banner-result").addEventListener("keydown", e => {
   e.preventDefault();
   pickBannerSection(BANNER_SECTIONS[to % n][0]);
 });
-$("banner-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) bannerRulesOpen = e.target.open; }, true);
 $("banner-search").addEventListener("input", e => { bnr.query = e.target.value; renderBannerSearch(); saveBanner(); });
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderBanner(); });
 

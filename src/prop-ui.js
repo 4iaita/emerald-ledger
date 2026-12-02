@@ -1,5 +1,5 @@
 /* ---------- Armor stand props ---------- */
-const stand = { prop: "white_wool" };
+const stand = { prop: "white_wool", query: "" };
 const STAND_KEY = "armor-stands-v1";
 try { Object.assign(stand, JSON.parse(localStorage.getItem(STAND_KEY) || "{}")); } catch (_) {}
 if (!PROP_LOOKS[stand.prop]) stand.prop = "white_wool";
@@ -62,17 +62,57 @@ function showProp(squish = false) {
   propView.show(`prop:${p.k}`, row ? propRow * (kinds ? kinds.length : 1) + propVariant : propVariant, { squish });
 }
 
+// Another prop starts as it comes: its first variant (or the one given), facing the way they all start (as another mob does), or its
+// own (yaw).
+function pickProp(k, variant = 0) {
+  if (k === stand.prop && variant === propVariant) return;
+  const turn = k !== stand.prop;
+  stand.prop = k;
+  propVariant = variant;
+  propRow = turn ? 0 : propRow;
+  if (turn) propView.turnBack(propOf(stand.prop).yaw);
+  for (const x of $("props").querySelectorAll("button[data-prop]")) x.setAttribute("aria-pressed", x.dataset.prop === stand.prop);
+  showProp(!turn);
+  renderPropSearch();
+  saveStand();
+}
 $("props").addEventListener("click", e => {
   const b = e.target.closest("button[data-prop]");
-  if (!b || b.dataset.prop === stand.prop) return;
-  stand.prop = b.dataset.prop;
-  // Another prop starts as it comes: its first variant, facing the way they all start (as another mob does), or its own (yaw).
-  propVariant = propRow = 0;
-  propView.turnBack(propOf(stand.prop).yaw);
-  for (const x of $("props").querySelectorAll("button[data-prop]")) x.setAttribute("aria-pressed", x.dataset.prop === stand.prop);
-  showProp();
-  saveStand();
+  if (b) pickProp(b.dataset.prop);
 });
+
+// The search: props by their item, what they are, their section, or a variant's name; picking one shows it (in that variant).
+function propHits(q) {
+  const has = s => s.toLowerCase().includes(q);
+  return PROP_GROUPS.flatMap(g => g.items.filter(x => PROP_LOOKS[x.k]).map(x => {
+    const kinds = PROP_VARIANTS[x.k] || [], v = kinds.findIndex(has);
+    const rank = has(x.n) ? 0 : v >= 0 ? 1 : has(x.what) ? 2 : has(g.n) ? 3 : -1;
+    return { x, g, rank, v: rank === 1 ? v : 0, deal: `${g.n} · ${rank === 1 ? kinds[v] : x.what.split(". ")[0].replace(/\.$/, "")}` };
+  })).filter(h => h.rank >= 0).sort((a, b) => a.rank - b.rank);
+}
+function renderPropSearch() {
+  const q = stand.query.trim().toLowerCase(), box = $("prop-results");
+  if (!q) {
+    box.innerHTML = `<p class="choice-hint">Type an item (“wool”), a prop (“snow globe”) or a section (“Halloween”), then pick it to put it on the stand.</p>`;
+    return;
+  }
+  const hits = propHits(q);
+  box.innerHTML = hits.length
+    ? hits.map(({ x, v, deal }) => `
+      <button type="button" class="search-hit" data-prop="${x.k}" data-variant="${v}"${x.k === stand.prop && v === propVariant ? ' aria-current="true"' : ""}>
+        <span class="slot sm"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="32" height="32"></span>
+        <span><span class="who">${esc(x.n)}</span><span class="deal">${esc(deal)}</span></span>
+      </button>`).join("")
+    : `<p class="choice-hint">No prop is anything like “${esc(stand.query.trim())}”.</p>`;
+}
+$("prop-results").addEventListener("click", e => {
+  const b = e.target.closest("button[data-prop]");
+  if (!b) return;
+  pickProp(b.dataset.prop, Number(b.dataset.variant) || 0);
+  refocus(`#prop-results button[data-prop="${b.dataset.prop}"][data-variant="${b.dataset.variant}"]`);
+});
+$("prop-search").addEventListener("input", e => { stand.query = e.target.value; renderPropSearch(); saveStand(); });
+$("prop-search").value = stand.query;
 $("prop-variant-try").addEventListener("click", e => {
   const b = e.target.closest("button[data-variant]");
   if (!b || Number(b.dataset.variant) === propVariant) return;
@@ -89,6 +129,10 @@ $("prop-row-try").addEventListener("click", e => {
 });
 window.addEventListener("hashchange", drawPropPictures);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderProps(); });
+
+// Good to know: how props work, then the stand itself (howItWorks).
+$("stand-facts").innerHTML = howItWorks("How props work", PROP_RULES) + howItWorks("The armor stand", STAND_RULES);
+renderPropSearch();
 
 propView.turnBack(propOf(stand.prop).yaw);
 renderProps();

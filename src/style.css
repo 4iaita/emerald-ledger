@@ -237,10 +237,10 @@ h1 { font: 600 clamp(28px, 4.4vw, 42px)/1.05 var(--font-pixel); color: var(--whi
 .empty p { margin: 0; max-width: 34ch; font-weight: 600; }
 
 /* Rules */
-details.rules { margin-top: 20px; }
-details.rules summary { cursor: pointer; font: 600 18px/1.2 var(--font-pixel); color: var(--ink); }
-details.rules ul { padding-left: 20px; margin: 10px 0 0; max-width: 78ch; }
-details.rules li { margin: 6px 0; }
-details.rules code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; background: var(--well); padding: 1px 4px; }
+/* How something works (howItWorks in src/ui.js): a heading over fact rows, at the end of the section it explains, on every tab. */
+.how-label { margin: 14px 0 6px !important; }
+.how-link { margin-top: 14px; }
+.how-link .link-btn { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.how-list code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; background: var(--well); padding: 1px 4px; }
 
 /* Credits */

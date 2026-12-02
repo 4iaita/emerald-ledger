@@ -103,8 +103,6 @@
 /* Trades beside a search column that stays in view; on phones the search comes first. */
 .trade-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; margin-top: 20px; }
 .trade-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
-.trade-side details.rules { margin-top: 0; }
-.trade-side details.rules ul { font-size: 14px; }
 @media (max-width: 880px) {
   .trade-grid { grid-template-columns: minmax(0, 1fr); }
   .trade-side { position: static; order: -1; }

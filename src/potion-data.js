@@ -236,11 +236,11 @@ const FORM_FACTS = {
   arrow: { n: "Tipped arrow", text: "Gives the effect to what it hits, for an eighth of the time. Infinity doesn’t save tipped arrows." },
 };
 const BREW_RULES = [
-  ["", "Each step puts one ingredient in the top slot and brews up to three bottles below it. A step takes 20 seconds and uses one charge of fuel; one blaze powder gives 20 charges."],
-  ["", "Craft a brewing stand from a blaze rod and 3 cobblestone (blackstone or cobbled deepslate works too), or find one in a village church, an igloo’s basement or an end city ship."],
-  ["", "Most potions start as an Awkward Potion: water bottles brewed with nether wart. Weakness is the exception and starts straight from water bottles."],
-  ["", "Redstone Dust makes the effect last longer. Glowstone Dust makes it stronger but shorter. A potion takes one or the other, not both."],
-  ["", "A Fermented Spider Eye corrupts a potion into another one, such as Swiftness into Slowness or Night Vision into Invisibility."],
-  ["", "Gunpowder turns a potion into a splash potion with the same duration. Dragon’s Breath turns a splash potion into a lingering one, whose cloud gives a quarter of the duration."],
-  ["bedrock", "On Bedrock, extended Regeneration and Poison last 2:00 instead of Java’s 1:30, and Poison II lasts 0:22 instead of 0:21."],
+  ["", "Each step", "Each step puts one ingredient in the top slot and brews up to three bottles below it. A step takes 20 seconds and uses one charge of fuel; one blaze powder gives 20 charges."],
+  ["", "Brewing stand", "Craft a brewing stand from a blaze rod and 3 cobblestone (blackstone or cobbled deepslate works too), or find one in a village church, an igloo’s basement or an end city ship."],
+  ["", "Awkward Potion", "Most potions start as an Awkward Potion: water bottles brewed with nether wart. Weakness is the exception and starts straight from water bottles."],
+  ["", "Redstone and glowstone", "Redstone Dust makes the effect last longer. Glowstone Dust makes it stronger but shorter. A potion takes one or the other, not both."],
+  ["", "Fermented spider eye", "A Fermented Spider Eye corrupts a potion into another one, such as Swiftness into Slowness or Night Vision into Invisibility."],
+  ["", "Splash and lingering", "Gunpowder turns a potion into a splash potion with the same duration. Dragon’s Breath turns a splash potion into a lingering one, whose cloud gives a quarter of the duration."],
+  ["bedrock", "Bedrock’s times", "On Bedrock, extended Regeneration and Poison last 2:00 instead of Java’s 1:30, and Poison II lasts 0:22 instead of 0:21."],
 ];

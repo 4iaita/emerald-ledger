@@ -341,26 +341,11 @@ const MOB_DIMENSIONS = {
 // TRADE_TABLES' barter. byJob: the trades are the picked profession's; pools: the wandering trader's. how: how it works.
 // The Mobs tab shows a Trades section only for these (the Trades tab has them all).
 const MOB_TRADES = {
-  villager: { icon: "ui:emerald", byJob: true, how: [
-    "A villager offers a few of its level's trades. Trading gives it experience, and each new level adds trades from the next list.",
-    "It restocks up to twice a day while it can reach its job site. A trade used too often locks until then.",
-    "Curing a zombie villager or having Hero of the Village lowers prices; hurting villagers raises them.",
-  ] },
+  villager: { icon: "ui:emerald", byJob: true },
   // The wandering trader's offers: its pools (TRADE_TABLES' wanderer, src/trade-tables.js).
-  wandering_trader: { icon: "ui:emerald", pools: true, how: [
-    "It offers 9 trades: 2 of the things it buys, 2 special ones and 5 ordinary ones, each picked at random.",
-    "A trade locks for good once it's used up: wandering traders never restock, level up or change their prices.",
-    "It appears now and then near a player or a village bell with two trader llamas, and leaves after 40–60 minutes.",
-    "It drinks a potion of invisibility at dusk and milk at dawn.",
-  ] },
+  wandering_trader: { icon: "ui:emerald", pools: true },
   // The piglin's barters: TRADE_TABLES' barter.
-  piglin: { icon: "drop:Gold Ingot", gives: "Gold Ingot", how: [
-    "Throw a gold ingot near an adult piglin, or use one on it. It looks at the ingot for 6 seconds, then throws you one barter.",
-    "One ingot buys one barter. A piglin takes its next ingot after about 6 seconds on Java, 8 on Bedrock.",
-    "Wear at least one piece of gold armor, or piglins attack you on sight.",
-    "Baby piglins take the gold and keep it. Piglin brutes and zombified piglins don't barter.",
-    "Hit a piglin while it looks at the ingot and it keeps the gold without bartering.",
-  ] },
+  piglin: { icon: "drop:Gold Ingot", gives: "Gold Ingot" },
 };
 
 // Taming, for the mobs that can be tamed: items (what tames it, or helps; label says which), how, and what a tamed one

@@ -155,3 +155,27 @@ const PROP_ROWS = {
 // How to switch, where it isn't by changing the stand's pose.
 const PROP_SWITCH = Object.fromEntries(["twisting_vines", "weeping_vines"].map(k => [k, "Place the stand diagonally for the big one."]));
 for (const k of ["brown_mushroom", "red_mushroom", "crimson_fungus", "warped_fungus"]) PROP_SWITCH[k] = "Place the stand diagonally for a cluster.";
+
+// The Armor Stands tab's Good to know (Bedrock: the props are Actions & Stuff's). How props work is from the pack's own how-to-play
+// (texts/en_US.lang, orevilleANSFeatures.prop) and what the props here do; the stand itself from the Minecraft Wiki (Armor Stand,
+// read 2026-12-02), Bedrock's.
+const PROP_RULES = [
+  ["Naming", "Name the stand §§ (two section signs) or Prop with a name tag or in an anvil, or with a command if cheats are on."],
+  ["Its hand", "Put one of the items above in the stand’s hand: it shows as the prop instead of being held."],
+  ["Variants", "Crouch and use the stand to change its pose: a prop with variants shows the next one."],
+  ["Punching", "Interactive props play an animation when punched or used: the snow globes shake, the piñatas swing, the vampire wakes."],
+  ["Placed diagonally", "Some props look different on a stand placed at 45 degrees: the candy canes grow big."],
+  ["Leather boots", "Leather boots on the stand change some props by their color: the stockings, and a banner in its hand becomes a flag."],
+  ["Only looks", "Actions & Stuff is a resource pack: a prop changes only how the stand looks, not what it does or drops."],
+];
+const STAND_RULES = [
+  ["Crafting", "6 sticks and a smooth stone slab on a crafting table. They stack to 64."],
+  ["Wearing", "It wears armor, mob heads, carved pumpkins and elytra: use one on it to put it on, or swap it for what’s there; use it with an empty hand to take it off. Anything else goes in its hand."],
+  ["Off hand", "Only a dispenser puts a shield in its off hand, and that comes back only when the stand is broken."],
+  ["Poses", "13 poses: crouch and use it to go through them (the Pose button on a phone). Redstone power picks one by its strength."],
+  ["Placing", "It faces one of 8 directions, and needs room clear of blocks and other entities."],
+  ["Breaking", "Punch it twice quickly: it drops itself and everything on it. Blown up, or hit by a firework, it isn’t dropped as an item."],
+  ["Fire and lava", "Lava, fire, a campfire or a harming effect topples it: it vanishes, and what it held drops only now and then, badly worn."],
+  ["Moving it", "Pistons, flowing water, fishing rods and hits move it, and it can sit in a minecart. It can’t be leashed or ride a boat."],
+  ["Names", "Named Dinnerbone or Grumm, it stands upside down."],
+];

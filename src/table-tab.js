@@ -12,8 +12,11 @@ function renderTableTab() {
   const [k, mat] = tableTab.picked(), item = gearItem(k), book = tbl.book || !tableKeys(item).length;
   tableTab.render();
   drawingSlot = "enchanting";
+  const on = tableTab.section();
   $("enchanting-result").innerHTML = `${itemTabTitle(item, mat, plainSlot(gearIcon(item, mat)))}
-    <section class="mob-section" aria-label="Enchanting table">${tableSection(item, mat)}</section>`;
+    ${subTabs("enchanting", [["plan", "Enchanting table", "ui:table"], GOOD_TO_KNOW], on, "Enchanting")}
+    <section class="mob-section" id="enchanting-section" role="tabpanel" aria-labelledby="enchanting-tab-${on}">${on === "plan" ? tableSection(item, mat)
+      : `${sectionHead("enchanting-uses-title", "ui:book", "Good to know")}${tableRules()}`}</section>`;
   tableTab.view.show(book ? "ui:book" : hoverOf(item, mat));
   $("enchanting-art").setAttribute("aria-label", `${book ? "A book" : gearName(item, mat)}, as it goes in the table. Drag or use the arrow keys to turn it.`);
 }

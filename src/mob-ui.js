@@ -394,22 +394,17 @@ function tagRow(t) {
   </li>`;
 }
 
-// How name tags work, under a mob's names: the game's rules, then the pack's on Bedrock. Whether it's open is kept
-// across re-renders (picking a name redraws the section).
+// How name tags work, under a mob's names: the game's rules, then the pack's on Bedrock ([edition, label, text]).
 const TAG_RULES = [
-  ["", "Craft a name tag from paper and an iron, gold or copper nugget, or find one in dungeon and mineshaft chests, while fishing, or for sale from a wandering trader."],
-  ["", "Rename it in an anvil, which costs 1 level, then use it on the mob. The tag is used up, and a named mob no longer despawns (wandering traders still do)."],
-  ["", "The game’s own names are case sensitive: Toast works, toast doesn’t."],
-  ["bedrock", "Actions &amp; Stuff takes its names with a capital first letter or all in lower case."],
-  ["bedrock", "Actions &amp; Stuff is a resource pack, so its names only change looks. A mob that looks like a baby is still grown up, with a grown mob’s health, size and drops."],
-  ["bedrock", "The pack also gives some looks to a few mobs at random. It picks again each time the mob loads, so name it to keep the look."],
-  ["bedrock", "The pack’s names here are from Actions &amp; Stuff 1.9, read from the pack itself."],
+  ["", "Getting one", "Craft a name tag from paper and an iron, gold or copper nugget, or find one in dungeon and mineshaft chests, while fishing, or for sale from a wandering trader."],
+  ["", "Naming", "Rename it in an anvil, which costs 1 level, then use it on the mob. The tag is used up, and a named mob no longer despawns (wandering traders still do)."],
+  ["", "Capitals", "The game’s own names are case sensitive: Toast works, toast doesn’t."],
+  ["bedrock", "The pack’s capitals", "Actions &amp; Stuff takes its names with a capital first letter or all in lower case."],
+  ["bedrock", "Only looks", "Actions &amp; Stuff is a resource pack, so its names only change looks. A mob that looks like a baby is still grown up, with a grown mob’s health, size and drops."],
+  ["bedrock", "Random looks", "The pack also gives some looks to a few mobs at random. It picks again each time the mob loads, so name it to keep the look."],
+  ["bedrock", "Pack version", "The pack’s names here are from Actions &amp; Stuff 1.9, read from the pack itself."],
 ];
-let tagRulesOpen = false;
-const tagRules = () => `<details class="rules tag-rules"${tagRulesOpen ? " open" : ""}>
-    <summary>How name tags work</summary>
-    <ul>${TAG_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, text]) => `<li>${text}</li>`).join("")}</ul>
-  </details>`;
+const tagRules = () => howItWorks("How name tags work", TAG_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, text]), true);
 
 // A mob's name tags section: every name that does something to it, the game's first, then the pack's.
 function tagSection(m) {
@@ -504,7 +499,7 @@ const jobSite = (site, text) => `<div class="job-site"><span class="slot sm">${I
 // site block. The kind its village gives (a boat's wood) is marked by the biome picked on the stage.
 function jobTradeSection(m) {
   const job = (variantInfo() || {}).k, v = VILLAGERS.find(x => x.k === job);
-  const how = tradeHow(MOB_TRADES[m.k]);
+  const how = tradeHow(job && isJob(job) ? job : "farmer");
   // A button for each job (the stage's Variant buttons, with each one's job site block).
   const jobs = `<div class="job-picker" role="group" aria-label="Job">${MOB_VARIANTS[m.k].map(x => {
     const site = (VILLAGERS.find(w => w.k === x.k) || {}).site;
@@ -528,8 +523,8 @@ function jobTradeSection(m) {
     ${how}`;
 }
 
-// The "How it works" row under a mob's trades.
-const tradeHow = t => `<dl class="fact-list"><div class="fact-row"><dt>How it works</dt><dd><ul class="fact-points">${t.how.map(h => `<li>${esc(h)}</li>`).join("")}</ul></dd></div></dl>`;
+// How trading with it works: a link to the Trades tab's Good to know, on that trader (who: a villager's job, or the mob).
+const tradeHow = who => howLink("trading", who === "piglin" ? "How bartering works" : "How trading works", `data-who="${who}"`);
 
 // The wandering trader's trades: each pool it picks from, its trades drawn as on the Villager Trades tab.
 function poolTradeSection(m) {
@@ -537,7 +532,7 @@ function poolTradeSection(m) {
   const offers = pools.reduce((sum, p) => sum + p.pick, 0), all = pools.reduce((sum, p) => sum + tradeCount(p.trades), 0);
   return `${sectionHead("mob-section-title", t.icon, "Trades", `${offers} offers, picked from ${all} trades`)}
     ${poolsHtml(pools, "", `mob-${m.k}`)}
-    ${tradeHow(t)}`;
+    ${tradeHow(m.k)}`;
 }
 
 // Trades: what to give it, then everything it can give back, most likely first, with each one's chance.
@@ -549,7 +544,7 @@ function tradeSection(m) {
     ${itemList([t.gives], "Give it")}
     <div class="cat-label trade-label">Get one of these</div>
     ${chanceList(rows)}
-    <dl class="fact-list"><div class="fact-row"><dt>How it works</dt><dd><ul class="fact-points">${t.how.map(h => `<li>${esc(h)}</li>`).join("")}</ul></dd></div></dl>`;
+    ${tradeHow(m.k)}`;
 }
 
 // Breeding: what to feed it, or how more of it come about when it can't be bred.
@@ -870,7 +865,6 @@ $("mob-results").addEventListener("click", e => {
 });
 $("mob-search").addEventListener("input", e => { mobTab.query = e.target.value; renderMobSearch(); saveMobTab(); });
 // The name tag rules remember being opened (toggle doesn't bubble, so it's caught on the way down).
-$("mob-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) tagRulesOpen = e.target.open; }, true);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderMobs(); });
 
 // Cycling drop slots step to their next example every second and a half, unless the reader asks for less motion

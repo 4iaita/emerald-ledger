@@ -164,9 +164,11 @@ function tableSection(item, mat) {
     <div class="mob-stats table-slots" role="group" aria-label="The slots">${slots.map((x, i) => tableSlotBox(i, x)).join("")}</div>
     ${s.empty >= 1 - 5e-7 ? `<p class="mob-lead">This slot is always empty with ${plural(tbl.shelves, "bookshelf", "bookshelves")}.</p>` : tableOffers(what, book, s)}
     ${tableGet(item, mat)}
-    <div class="cat-label gear-label">How the table works</div>
-    <dl class="fact-list">${TABLE_FACTS.map(([label, text]) => potionFact(label, forEdition(text))).join("")}</dl>`;
+    ${drawingSlot === "enchanting" ? "" : howLink("enchanting", "How the table works", `data-item="${item.k}" data-mat="${mat || ""}"`)}`;
 }
+
+// How the table works: the Enchanting tab's Good to know.
+const tableRules = () => howItWorks("How the table works", TABLE_FACTS.map(([label, text]) => [label, forEdition(text)]));
 
 // Its controls, heard on each panel it's drawn on (the section is drawn anew with it): the Equipment tab's, where it's about the
 // block's worn thing, and the Enchanting tab's (src/table-tab.js), about the item it picked. Both are drawn again after a change.

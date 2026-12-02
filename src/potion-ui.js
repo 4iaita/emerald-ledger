@@ -132,7 +132,6 @@ function potionVersions(p) {
 }
 
 // Brewing: the plan for the picked version. Whether its rules are open is kept across re-renders.
-let brewRulesOpen = false;
 function potionBrewing(p) {
   const plan = brewPlan(p, brew), arrows = brew.form === "arrow", fx = pickedFx();
   const perBatch = Math.min(brew.count, BOTTLES_PER_BATCH), final = pickedState(), alt = forEdition(BREW_ALT[p.k]);
@@ -198,10 +197,7 @@ function potionBrewing(p) {
       </div>
     </div>
     ${alt ? `<dl class="fact-list">${potionFact("Another way", alt)}</dl>` : ""}
-    <details class="rules tag-rules"${brewRulesOpen ? " open" : ""}>
-      <summary>How brewing works</summary>
-      <ul>${BREW_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, text]) => `<li>${text}</li>`).join("")}</ul>
-    </details>`;
+    ${howItWorks("How brewing works", BREW_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, text]), true)}`;
 }
 
 // Ingredients: what the picked version takes, each with where it comes from.
@@ -339,7 +335,6 @@ $("potion-result").addEventListener("keydown", e => {
   e.preventDefault();
   pickPotionSection(list[to % n][0]);
 });
-$("potion-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) brewRulesOpen = e.target.open; }, true);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderBrew(); });
 
 $("potion-search").value = brew.query;

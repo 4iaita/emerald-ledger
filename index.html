@@ -253,11 +253,11 @@ h1 { font: 600 clamp(28px, 4.4vw, 42px)/1.05 var(--font-pixel); color: var(--whi
 .empty p { margin: 0; max-width: 34ch; font-weight: 600; }
 
 /* Rules */
-details.rules { margin-top: 20px; }
-details.rules summary { cursor: pointer; font: 600 18px/1.2 var(--font-pixel); color: var(--ink); }
-details.rules ul { padding-left: 20px; margin: 10px 0 0; max-width: 78ch; }
-details.rules li { margin: 6px 0; }
-details.rules code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; background: var(--well); padding: 1px 4px; }
+/* How something works (howItWorks in src/ui.js): a heading over fact rows, at the end of the section it explains, on every tab. */
+.how-label { margin: 14px 0 6px !important; }
+.how-link { margin-top: 14px; }
+.how-link .link-btn { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.how-list code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; background: var(--well); padding: 1px 4px; }
 
 /* Credits */
 
@@ -667,8 +667,6 @@ a.mc-btn { text-decoration: none; }
 /* Trades beside a search column that stays in view; on phones the search comes first. */
 .trade-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; margin-top: 20px; }
 .trade-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
-.trade-side details.rules { margin-top: 0; }
-.trade-side details.rules ul { font-size: 14px; }
 @media (max-width: 880px) {
   .trade-grid { grid-template-columns: minmax(0, 1fr); }
   .trade-side { position: static; order: -1; }
@@ -954,8 +952,6 @@ button.name-chip[aria-pressed="true"] { background: var(--btn-on); box-shadow: i
 .job-site { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .job-site b { font-weight: 800; }
 .pool-name { margin: 0; font: 600 17px/1.1 var(--font-pixel); color: var(--ink); }
-.fact-points { margin: 0; padding-left: 18px; }
-.fact-points li + li { margin-top: 4px; }
 .xp-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; font: 600 15px/1 var(--font-pixel);
   background: var(--well); box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi); }
 .xp-row b { margin-left: auto; font-weight: 600; font-size: 18px; color: var(--xp-shadow); }
@@ -988,8 +984,6 @@ button.name-chip[aria-pressed="true"] { background: var(--btn-on); box-shadow: i
 
 /* Search hits: the mob's egg, then the name and what it does. */
 .search-hit[aria-current="true"] { background: var(--picked); }
-.tag-rules { margin-top: 14px; }
-.tag-rules ul { font-size: 14px; }
 .search-hit .slot.sm { width: 36px; height: 36px; }
 .search-hit .slot.sm .ico { width: 26px; height: 26px; }
 .search-hit .name-chip { font-size: 13px; padding: 2px 6px 4px; }
@@ -1707,6 +1701,26 @@ button.st-mob:hover { border-color: var(--white); }
         <div class="cats props-pick" id="props" role="group" aria-labelledby="props-title"></div>
       </div>
     </section>
+
+    <div class="trade-grid" data-ed="bedrock">
+      <article class="panel result mob-result">
+        <section class="mob-section" aria-labelledby="stand-facts-title">
+          <div class="mob-section-head"><h3 id="stand-facts-title"><img class="ico" data-icon="ui:book" alt="">Good to know</h3></div>
+          <div id="stand-facts"></div>
+        </section>
+      </article>
+
+      <div class="trade-side">
+        <section class="panel">
+          <h2><label for="prop-search">Find</label></h2>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+            <input type="search" class="mc-input" id="prop-search" placeholder="Snow globe, wool, creeper…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="search-results" id="prop-results" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
   </section>
 </div>
 
@@ -2319,13 +2333,13 @@ const FORM_FACTS = {
   arrow: { n: "Tipped arrow", text: "Gives the effect to what it hits, for an eighth of the time. Infinity doesn’t save tipped arrows." },
 };
 const BREW_RULES = [
-  ["", "Each step puts one ingredient in the top slot and brews up to three bottles below it. A step takes 20 seconds and uses one charge of fuel; one blaze powder gives 20 charges."],
-  ["", "Craft a brewing stand from a blaze rod and 3 cobblestone (blackstone or cobbled deepslate works too), or find one in a village church, an igloo’s basement or an end city ship."],
-  ["", "Most potions start as an Awkward Potion: water bottles brewed with nether wart. Weakness is the exception and starts straight from water bottles."],
-  ["", "Redstone Dust makes the effect last longer. Glowstone Dust makes it stronger but shorter. A potion takes one or the other, not both."],
-  ["", "A Fermented Spider Eye corrupts a potion into another one, such as Swiftness into Slowness or Night Vision into Invisibility."],
-  ["", "Gunpowder turns a potion into a splash potion with the same duration. Dragon’s Breath turns a splash potion into a lingering one, whose cloud gives a quarter of the duration."],
-  ["bedrock", "On Bedrock, extended Regeneration and Poison last 2:00 instead of Java’s 1:30, and Poison II lasts 0:22 instead of 0:21."],
+  ["", "Each step", "Each step puts one ingredient in the top slot and brews up to three bottles below it. A step takes 20 seconds and uses one charge of fuel; one blaze powder gives 20 charges."],
+  ["", "Brewing stand", "Craft a brewing stand from a blaze rod and 3 cobblestone (blackstone or cobbled deepslate works too), or find one in a village church, an igloo’s basement or an end city ship."],
+  ["", "Awkward Potion", "Most potions start as an Awkward Potion: water bottles brewed with nether wart. Weakness is the exception and starts straight from water bottles."],
+  ["", "Redstone and glowstone", "Redstone Dust makes the effect last longer. Glowstone Dust makes it stronger but shorter. A potion takes one or the other, not both."],
+  ["", "Fermented spider eye", "A Fermented Spider Eye corrupts a potion into another one, such as Swiftness into Slowness or Night Vision into Invisibility."],
+  ["", "Splash and lingering", "Gunpowder turns a potion into a splash potion with the same duration. Dragon’s Breath turns a splash potion into a lingering one, whose cloud gives a quarter of the duration."],
+  ["bedrock", "Bedrock’s times", "On Bedrock, extended Regeneration and Poison last 2:00 instead of Java’s 1:30, and Poison II lasts 0:22 instead of 0:21."],
 ];
 
 /* ---------- Texture pack art ----------
@@ -12852,26 +12866,11 @@ const MOB_DIMENSIONS = {
 // TRADE_TABLES' barter. byJob: the trades are the picked profession's; pools: the wandering trader's. how: how it works.
 // The Mobs tab shows a Trades section only for these (the Trades tab has them all).
 const MOB_TRADES = {
-  villager: { icon: "ui:emerald", byJob: true, how: [
-    "A villager offers a few of its level's trades. Trading gives it experience, and each new level adds trades from the next list.",
-    "It restocks up to twice a day while it can reach its job site. A trade used too often locks until then.",
-    "Curing a zombie villager or having Hero of the Village lowers prices; hurting villagers raises them.",
-  ] },
+  villager: { icon: "ui:emerald", byJob: true },
   // The wandering trader's offers: its pools (TRADE_TABLES' wanderer, src/trade-tables.js).
-  wandering_trader: { icon: "ui:emerald", pools: true, how: [
-    "It offers 9 trades: 2 of the things it buys, 2 special ones and 5 ordinary ones, each picked at random.",
-    "A trade locks for good once it's used up: wandering traders never restock, level up or change their prices.",
-    "It appears now and then near a player or a village bell with two trader llamas, and leaves after 40–60 minutes.",
-    "It drinks a potion of invisibility at dusk and milk at dawn.",
-  ] },
+  wandering_trader: { icon: "ui:emerald", pools: true },
   // The piglin's barters: TRADE_TABLES' barter.
-  piglin: { icon: "drop:Gold Ingot", gives: "Gold Ingot", how: [
-    "Throw a gold ingot near an adult piglin, or use one on it. It looks at the ingot for 6 seconds, then throws you one barter.",
-    "One ingot buys one barter. A piglin takes its next ingot after about 6 seconds on Java, 8 on Bedrock.",
-    "Wear at least one piece of gold armor, or piglins attack you on sight.",
-    "Baby piglins take the gold and keep it. Piglin brutes and zombified piglins don't barter.",
-    "Hit a piglin while it looks at the ingot and it keeps the gold without bartering.",
-  ] },
+  piglin: { icon: "drop:Gold Ingot", gives: "Gold Ingot" },
 };
 
 // Taming, for the mobs that can be tamed: items (what tames it, or helps; label says which), how, and what a tamed one
@@ -13837,6 +13836,30 @@ const PROP_ROWS = {
 const PROP_SWITCH = Object.fromEntries(["twisting_vines", "weeping_vines"].map(k => [k, "Place the stand diagonally for the big one."]));
 for (const k of ["brown_mushroom", "red_mushroom", "crimson_fungus", "warped_fungus"]) PROP_SWITCH[k] = "Place the stand diagonally for a cluster.";
 
+// The Armor Stands tab's Good to know (Bedrock: the props are Actions & Stuff's). How props work is from the pack's own how-to-play
+// (texts/en_US.lang, orevilleANSFeatures.prop) and what the props here do; the stand itself from the Minecraft Wiki (Armor Stand,
+// read 2026-12-02), Bedrock's.
+const PROP_RULES = [
+  ["Naming", "Name the stand §§ (two section signs) or Prop with a name tag or in an anvil, or with a command if cheats are on."],
+  ["Its hand", "Put one of the items above in the stand’s hand: it shows as the prop instead of being held."],
+  ["Variants", "Crouch and use the stand to change its pose: a prop with variants shows the next one."],
+  ["Punching", "Interactive props play an animation when punched or used: the snow globes shake, the piñatas swing, the vampire wakes."],
+  ["Placed diagonally", "Some props look different on a stand placed at 45 degrees: the candy canes grow big."],
+  ["Leather boots", "Leather boots on the stand change some props by their color: the stockings, and a banner in its hand becomes a flag."],
+  ["Only looks", "Actions & Stuff is a resource pack: a prop changes only how the stand looks, not what it does or drops."],
+];
+const STAND_RULES = [
+  ["Crafting", "6 sticks and a smooth stone slab on a crafting table. They stack to 64."],
+  ["Wearing", "It wears armor, mob heads, carved pumpkins and elytra: use one on it to put it on, or swap it for what’s there; use it with an empty hand to take it off. Anything else goes in its hand."],
+  ["Off hand", "Only a dispenser puts a shield in its off hand, and that comes back only when the stand is broken."],
+  ["Poses", "13 poses: crouch and use it to go through them (the Pose button on a phone). Redstone power picks one by its strength."],
+  ["Placing", "It faces one of 8 directions, and needs room clear of blocks and other entities."],
+  ["Breaking", "Punch it twice quickly: it drops itself and everything on it. Blown up, or hit by a firework, it isn’t dropped as an item."],
+  ["Fire and lava", "Lava, fire, a campfire or a harming effect topples it: it vanishes, and what it held drops only now and then, badly worn."],
+  ["Moving it", "Pistons, flowing water, fishing rods and hits move it, and it can sit in a minecart. It can’t be leashed or ride a boat."],
+  ["Names", "Named Dinnerbone or Grumm, it stands upside down."],
+];
+
 /* ---------- Armor stand props the updated pack added ---------- */
 // More PROP_GROUPS items (see prop-data.js): the items that turn into props in the newer version of the pack, each added
 // to the group it fits, and the wool stairs, which are tents, as a group of their own.
@@ -13867,6 +13890,52 @@ PROP_GROUPS.push({
 const ROMAN = ["", "I", "II", "III", "IV", "V"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// How something works: a small heading over label/text rows, always open, at the end of the section it explains (the anvil's cost,
+// the loom, brewing, the enchanting table, a trader's trades, name tags). Every tab's rules are drawn by it. rows: [label, text], a row
+// with no text left out; html: the texts are HTML already (else they're escaped).
+const howItWorks = (title, rows, html = false) => `<div class="cat-label how-label">${title}</div>
+    <dl class="fact-list how-list">${rows.filter(([, t]) => t).map(([l, t]) => `<div class="fact-row"><dt>${l}</dt><dd>${html ? t : esc(t)}</dd></div>`).join("")}</dl>`;
+// A tab's sub-tabs, as the Mobs tab's sections: list [[key, title, icon]], the one on; the buttons are <pre>-tab-<key>, the panel
+// <pre>-section. The Anvil, Enchanting and Trades tabs end with GOOD_TO_KNOW, which holds their rules (howItWorks).
+const GOOD_TO_KNOW = ["uses", "Good to know", "ui:book"];
+const subTabs = (pre, list, on, label) => `<div class="mob-tabs" role="tablist" aria-label="${esc(label)}">
+      ${list.map(([k, title, ico]) => `<button type="button" class="mob-tab" role="tab" id="${pre}-tab-${k}" data-section="${k}"
+        aria-selected="${k === on}" aria-controls="${pre}-section" tabindex="${k === on ? 0 : -1}">${iconImg(ico)}${title}</button>`).join("")}
+    </div>`;
+// Clicks and arrow keys on a root's sub-tabs: keys() lists them, on() is the one on, pick(key) shows another.
+function hearSubTabs(root, keys, on, pick) {
+  root.addEventListener("click", e => {
+    const tab = e.target.closest("[role=tab][data-section]");
+    if (tab && tab.dataset.section !== on()) pick(tab.dataset.section);
+  });
+  root.addEventListener("keydown", e => {
+    if (!e.target.closest("[role=tab][data-section]")) return;
+    const list = keys(), i = list.indexOf(on()), n = list.length;
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    pick(list[to % n]);
+  });
+}
+// Where a section's rules moved to another tab's Good to know (the Equipment tab's Anvil plan and Enchanting table, the Mobs tab's
+// Trades): one line at its end that opens it there. attrs: data-item and data-mat, or data-who.
+const howLink = (tab, title, attrs) => `<p class="tag-note how-link"><button type="button" class="link-btn" data-how-tab="${tab}" ${attrs}>${esc(title)}</button>: on the ${
+  { anvil: "Anvil", enchanting: "Enchanting", trading: "Trades" }[tab]} tab’s Good to know.</p>`;
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-how-tab]");
+  if (!b) return;
+  const t = b.dataset.howTab;
+  if (t === "trading") {
+    trade.who = b.dataset.who;
+    trade.section = "uses";
+    saveTrade();
+    renderTrades();
+  } else (t === "anvil" ? anvilTab : tableTab).open(b.dataset.item, b.dataset.mat, "uses");
+  location.hash = `#${t}`;
+  showView();
+  if (t === "enchanting") renderTableTab();
+  refocus(`#${t === "trading" ? "trade" : t}-tab-uses`);
+});
 
 const state = {
   edition: "java",
@@ -14610,22 +14679,17 @@ function tagRow(t) {
   </li>`;
 }
 
-// How name tags work, under a mob's names: the game's rules, then the pack's on Bedrock. Whether it's open is kept
-// across re-renders (picking a name redraws the section).
+// How name tags work, under a mob's names: the game's rules, then the pack's on Bedrock ([edition, label, text]).
 const TAG_RULES = [
-  ["", "Craft a name tag from paper and an iron, gold or copper nugget, or find one in dungeon and mineshaft chests, while fishing, or for sale from a wandering trader."],
-  ["", "Rename it in an anvil, which costs 1 level, then use it on the mob. The tag is used up, and a named mob no longer despawns (wandering traders still do)."],
-  ["", "The game’s own names are case sensitive: Toast works, toast doesn’t."],
-  ["bedrock", "Actions &amp; Stuff takes its names with a capital first letter or all in lower case."],
-  ["bedrock", "Actions &amp; Stuff is a resource pack, so its names only change looks. A mob that looks like a baby is still grown up, with a grown mob’s health, size and drops."],
-  ["bedrock", "The pack also gives some looks to a few mobs at random. It picks again each time the mob loads, so name it to keep the look."],
-  ["bedrock", "The pack’s names here are from Actions &amp; Stuff 1.9, read from the pack itself."],
+  ["", "Getting one", "Craft a name tag from paper and an iron, gold or copper nugget, or find one in dungeon and mineshaft chests, while fishing, or for sale from a wandering trader."],
+  ["", "Naming", "Rename it in an anvil, which costs 1 level, then use it on the mob. The tag is used up, and a named mob no longer despawns (wandering traders still do)."],
+  ["", "Capitals", "The game’s own names are case sensitive: Toast works, toast doesn’t."],
+  ["bedrock", "The pack’s capitals", "Actions &amp; Stuff takes its names with a capital first letter or all in lower case."],
+  ["bedrock", "Only looks", "Actions &amp; Stuff is a resource pack, so its names only change looks. A mob that looks like a baby is still grown up, with a grown mob’s health, size and drops."],
+  ["bedrock", "Random looks", "The pack also gives some looks to a few mobs at random. It picks again each time the mob loads, so name it to keep the look."],
+  ["bedrock", "Pack version", "The pack’s names here are from Actions &amp; Stuff 1.9, read from the pack itself."],
 ];
-let tagRulesOpen = false;
-const tagRules = () => `<details class="rules tag-rules"${tagRulesOpen ? " open" : ""}>
-    <summary>How name tags work</summary>
-    <ul>${TAG_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, text]) => `<li>${text}</li>`).join("")}</ul>
-  </details>`;
+const tagRules = () => howItWorks("How name tags work", TAG_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, text]), true);
 
 // A mob's name tags section: every name that does something to it, the game's first, then the pack's.
 function tagSection(m) {
@@ -14720,7 +14784,7 @@ const jobSite = (site, text) => `<div class="job-site"><span class="slot sm">${I
 // site block. The kind its village gives (a boat's wood) is marked by the biome picked on the stage.
 function jobTradeSection(m) {
   const job = (variantInfo() || {}).k, v = VILLAGERS.find(x => x.k === job);
-  const how = tradeHow(MOB_TRADES[m.k]);
+  const how = tradeHow(job && isJob(job) ? job : "farmer");
   // A button for each job (the stage's Variant buttons, with each one's job site block).
   const jobs = `<div class="job-picker" role="group" aria-label="Job">${MOB_VARIANTS[m.k].map(x => {
     const site = (VILLAGERS.find(w => w.k === x.k) || {}).site;
@@ -14744,8 +14808,8 @@ function jobTradeSection(m) {
     ${how}`;
 }
 
-// The "How it works" row under a mob's trades.
-const tradeHow = t => `<dl class="fact-list"><div class="fact-row"><dt>How it works</dt><dd><ul class="fact-points">${t.how.map(h => `<li>${esc(h)}</li>`).join("")}</ul></dd></div></dl>`;
+// How trading with it works: a link to the Trades tab's Good to know, on that trader (who: a villager's job, or the mob).
+const tradeHow = who => howLink("trading", who === "piglin" ? "How bartering works" : "How trading works", `data-who="${who}"`);
 
 // The wandering trader's trades: each pool it picks from, its trades drawn as on the Villager Trades tab.
 function poolTradeSection(m) {
@@ -14753,7 +14817,7 @@ function poolTradeSection(m) {
   const offers = pools.reduce((sum, p) => sum + p.pick, 0), all = pools.reduce((sum, p) => sum + tradeCount(p.trades), 0);
   return `${sectionHead("mob-section-title", t.icon, "Trades", `${offers} offers, picked from ${all} trades`)}
     ${poolsHtml(pools, "", `mob-${m.k}`)}
-    ${tradeHow(t)}`;
+    ${tradeHow(m.k)}`;
 }
 
 // Trades: what to give it, then everything it can give back, most likely first, with each one's chance.
@@ -14765,7 +14829,7 @@ function tradeSection(m) {
     ${itemList([t.gives], "Give it")}
     <div class="cat-label trade-label">Get one of these</div>
     ${chanceList(rows)}
-    <dl class="fact-list"><div class="fact-row"><dt>How it works</dt><dd><ul class="fact-points">${t.how.map(h => `<li>${esc(h)}</li>`).join("")}</ul></dd></div></dl>`;
+    ${tradeHow(m.k)}`;
 }
 
 // Breeding: what to feed it, or how more of it come about when it can't be bred.
@@ -15086,7 +15150,6 @@ $("mob-results").addEventListener("click", e => {
 });
 $("mob-search").addEventListener("input", e => { mobTab.query = e.target.value; renderMobSearch(); saveMobTab(); });
 // The name tag rules remember being opened (toggle doesn't bubble, so it's caught on the way down).
-$("mob-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) tagRulesOpen = e.target.open; }, true);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderMobs(); });
 
 // Cycling drop slots step to their next example every second and a half, unless the reader asks for less motion
@@ -15152,9 +15215,10 @@ const tradeBackdrop = backdropView($("trade-backdrop"));
 const jobOf = k => VILLAGERS.find(v => v.k === k);
 const villageKind = k => MOB_ROWS.villager[0].kinds.find(x => x.k === k);
 const traderName = k => (isJob(k) ? villagerName(jobOf(k)) : mobName(mobOf(k)));
-// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each.
-const traderSections = k => (isJob(k) ? [["trades", "Trades", "ui:emerald"], ["gifts", "Gifts", "drop:Poppy"]]
-  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]);
+// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each; then Good to know, how it
+// all works (howItWorks).
+const traderSections = k => [...(isJob(k) ? [["trades", "Trades", "ui:emerald"], ["gifts", "Gifts", "drop:Poppy"]]
+  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]), GOOD_TO_KNOW];
 const shownTradeSection = () => {
   const list = traderSections(trade.who);
   return list.some(([k]) => k === trade.section) ? trade.section : list[0][0];
@@ -15218,44 +15282,56 @@ function renderTradeStage() {
 // How trading with each works, for the edition picked.
 const TRADE_HOW = {
   villager: () => [
-    "A villager takes its job from the job site block it claims. Unemployed villagers and nitwits don’t trade.",
-    "Each level adds the next level’s trades, picked at random from the lists below. Trading gives it experience: it reaches Apprentice at 10, Journeyman at 70, Expert at 150 and Master at 250.",
-    "A trade can only be used so many times, then it locks until the villager restocks at its job site, up to twice a day.",
-    "The village kind it comes from sets a few trades: the cartographer’s maps and banners, and the boat a fisherman buys. Those rows have a button for each item, saying which villagers have it.",
-    "Prices go up when a trade is used a lot or villagers are hurt, and down after you cure a zombie villager or while you have Hero of the Village.",
-    "A librarian’s first offers can be rolled again: break and replace its lectern before you trade with it.",
+    ["Jobs", "A villager takes its job from the job site block it claims. Unemployed villagers and nitwits don’t trade."],
+    ["Levels", "Each level adds the next level’s trades, picked at random from the lists below. Trading gives it experience: it reaches Apprentice at 10, Journeyman at 70, Expert at 150 and Master at 250."],
+    ["Restocking", "A trade can only be used so many times, then it locks until the villager restocks at its job site, up to twice a day."],
+    ["Village kinds", "The village kind it comes from sets a few trades: the cartographer’s maps and banners, and the boat a fisherman buys. Those rows have a button for each item, saying which villagers have it."],
+    ["Prices", "Prices go up when a trade is used a lot or villagers are hurt, and down after you cure a zombie villager or while you have Hero of the Village."],
+    ["Librarians", "A librarian’s first offers can be rolled again: break and replace its lectern before you trade with it."],
   ],
   wandering_trader: () => [
-    `It offers ${wandererPools().reduce((n, p) => n + p.pick, 0)} trades: ${wandererPools().map(p => `${p.pick} ${WANDERER_POOLS[p.n].toLowerCase()}`).join(", ").replace(/, ([^,]+)$/, " and $1")}, each picked at random.`,
-    "A trade locks for good once it’s used up: wandering traders never restock, level up or change their prices.",
-    state.edition === "bedrock" ? "Hero of the Village lowers its prices too." : "Hero of the Village doesn’t lower its prices.",
-    "It appears now and then near a player or a village bell with two trader llamas, and leaves after 40 to 60 minutes. It drinks a potion of invisibility at dusk and milk at dawn.",
+    ["Offers", `It offers ${wandererPools().reduce((n, p) => n + p.pick, 0)} trades: ${wandererPools().map(p => `${p.pick} ${WANDERER_POOLS[p.n].toLowerCase()}`).join(", ").replace(/, ([^,]+)$/, " and $1")}, each picked at random.`],
+    ["Restocking", "A trade locks for good once it’s used up: wandering traders never restock, level up or change their prices."],
+    ["Hero of the Village", state.edition === "bedrock" ? "Hero of the Village lowers its prices too." : "Hero of the Village doesn’t lower its prices."],
+    ["When it comes", "It appears now and then near a player or a village bell with two trader llamas, and leaves after 40 to 60 minutes. It drinks a potion of invisibility at dusk and milk at dawn."],
   ],
-  piglin: () => MOB_TRADES.piglin.how,
+  piglin: () => [
+    ["Bartering", "Throw a gold ingot near an adult piglin, or use one on it. It looks at the ingot for 6 seconds, then throws you one barter."],
+    ["One at a time", "One ingot buys one barter. A piglin takes its next ingot after about 6 seconds on Java, 8 on Bedrock."],
+    ["Gold armor", "Wear at least one piece of gold armor, or piglins attack you on sight."],
+    ["Who barters", "Baby piglins take the gold and keep it. Piglin brutes and zombified piglins don't barter."],
+    ["Interrupting", "Hit a piglin while it looks at the ingot and it keeps the gold without bartering."],
+  ],
   cat: () => [
-    "A tamed cat that sleeps on your bed with you may leave one of these by the bed when you wake up, 7 mornings in 10.",
-    "It only does so if you slept through the night, and not every cat at once: each tamed cat on the bed tries on its own.",
+    ["When", "A tamed cat that sleeps on your bed with you may leave one of these by the bed when you wake up, 7 mornings in 10."],
+    ["Which cats", "It only does so if you slept through the night, and not every cat at once: each tamed cat on the bed tries on its own."],
   ],
   gifts: () => (state.edition === "java" ? [
-    "With Hero of the Village, which you get for winning a raid, villagers throw you a gift now and then while you’re within 5 blocks: each after a wait of 30 seconds to 5½ minutes.",
-    "Only while they work, idle or meet at the bell, not while they sleep. Babies throw a poppy and unemployed villagers wheat seeds; nitwits throw nothing.",
-    "The effect lasts 40 minutes and lowers every villager’s prices by 30%, and 6.25% more for each level after I.",
+    ["Gifts", "With Hero of the Village, which you get for winning a raid, villagers throw you a gift now and then while you’re within 5 blocks: each after a wait of 30 seconds to 5½ minutes."],
+    ["Who throws them", "Only while they work, idle or meet at the bell, not while they sleep. Babies throw a poppy and unemployed villagers wheat seeds; nitwits throw nothing."],
+    ["Discount", "The effect lasts 40 minutes and lowers every villager’s prices by 30%, and 6.25% more for each level after I."],
   ] : [
-    "Villagers don’t throw gifts in Bedrock Edition: Hero of the Village, which you get for winning a raid, lowers their prices instead.",
-    "It lasts 40 minutes and lowers every price by 30%, and the wandering trader’s too.",
+    ["Hero of the Village", "Villagers don’t throw gifts in Bedrock Edition: Hero of the Village, which you get for winning a raid, lowers their prices instead."],
+    ["Discount", "It lasts 40 minutes and lowers every price by 30%, and the wandering trader’s too."],
   ]),
 };
-const howList = list => `<dl class="fact-list"><div class="fact-row"><dt>How it works</dt><dd><ul class="fact-points">${list.map(h => `<li>${esc(h)}</li>`).join("")}</ul></dd></div></dl>`;
+// Good to know: how trading (and gifts) work with the trader picked.
+function tradeUses(k) {
+  const how = isJob(k) ? howItWorks("How trading works", TRADE_HOW.villager()) + howItWorks("How gifts work", TRADE_HOW.gifts())
+    : k === "wandering_trader" ? howItWorks("How trading works", TRADE_HOW.wandering_trader())
+    : k === "piglin" ? howItWorks("How bartering works", TRADE_HOW.piglin()) : howItWorks("How gifts work", TRADE_HOW.cat());
+  return `${sectionHead("trade-section-title", "ui:book", "Good to know")}${how}`;
+}
 
 function tradeBody(on, q) {
   const k = trade.who;
+  if (on === "uses") return tradeUses(k);
   if (isJob(k)) {
     const v = jobOf(k);
     if (on === "gifts") {
       const java = state.edition === "java", rows = java ? TRADE_TABLES.java.hero[k] : [];
       return `${sectionHead("trade-section-title", "drop:Poppy", "Gifts", java ? `With Hero of the Village · ${plural(rows.length, "gift")}` : "No gifts")}
-        ${java ? `<div class="cat-label trade-label">Throws you one of these</div>${chanceList(rows, q)}` : ""}
-        ${howList(TRADE_HOW.gifts())}`;
+        ${java ? `<div class="cat-label trade-label">Throws you one of these</div>${chanceList(rows, q)}` : ""}`;
     }
     const levels = villagerLevels(k), all = levels.flat().flatMap(g => g.trades);
     const earn = all.filter(isEarn).length;
@@ -15265,28 +15341,24 @@ function tradeBody(on, q) {
       <div class="level-nav" role="group" aria-labelledby="level-nav-label">
         <span class="cat-label" id="level-nav-label">Jump to</span>${LEVELS.map((_, i) => levelBadge(i, "button", ` type="button" data-level="${i}"`)).join("")}
       </div>
-      ${jobLevelsHtml(levels, q, "trade", "h4")}
-      ${howList(TRADE_HOW.villager())}`;
+      ${jobLevelsHtml(levels, q, "trade", "h4")}`;
   }
   if (k === "wandering_trader") {
     const pools = wandererPools();
     return `${sectionHead("trade-section-title", "ui:emerald", "Trades", `${pools.reduce((n, p) => n + p.pick, 0)} offers, picked from ${pools.reduce((n, p) => n + tradeCount(p.trades), 0)} trades`)}
-      ${poolsHtml(pools, q, "trade")}
-      ${howList(TRADE_HOW.wandering_trader())}`;
+      ${poolsHtml(pools, q, "trade")}`;
   }
   if (k === "piglin") {
     const rows = TRADE_TABLES[state.edition].barter;
     return `${sectionHead("trade-section-title", "drop:Gold Ingot", "Barters", `${plural(rows.length, "item")} for a gold ingot`)}
       ${itemList(["Gold Ingot"], "Give it")}
       <div class="cat-label trade-label">Get one of these</div>
-      ${chanceList(rows, q)}
-      ${howList(TRADE_HOW.piglin())}`;
+      ${chanceList(rows, q)}`;
   }
   const rows = TRADE_TABLES[state.edition].cat;
   return `${sectionHead("trade-section-title", "drop:String", "Gifts", `${plural(rows.length, "gift")}, for nothing`)}
     <div class="cat-label trade-label">Leaves one of these</div>
-    ${chanceList(rows, q)}
-    ${howList(TRADE_HOW.cat())}`;
+    ${chanceList(rows, q)}`;
 }
 
 function renderTradeResult() {
@@ -15299,11 +15371,8 @@ function renderTradeResult() {
         <div><h2>${esc(traderName(k))}</h2><div class="res-sub">${sub}</div></div>
       </div>
     </div>
-    ${sections.length > 1 ? `<div class="mob-tabs" role="tablist" aria-label="${esc(traderName(k))}">
-      ${sections.map(([s, title, ico]) => `<button type="button" class="mob-tab" role="tab" id="trade-tab-${s}" data-section="${s}"
-        aria-selected="${s === on}" aria-controls="trade-section" tabindex="${s === on ? 0 : -1}">${iconImg(ico)}${title}</button>`).join("")}
-    </div>` : ""}
-    <section class="mob-section" id="trade-section"${sections.length > 1 ? ` role="tabpanel" aria-labelledby="trade-tab-${on}"` : ""}>${tradeBody(on, q)}</section>`;
+    ${subTabs("trade", sections, on, traderName(k))}
+    <section class="mob-section" id="trade-section" role="tabpanel" aria-labelledby="trade-tab-${on}">${tradeBody(on, q)}</section>`;
 }
 
 // The search: every trader’s trades and gifts in the edition picked, a villager’s in any village kind.
@@ -15685,7 +15754,6 @@ function potionVersions(p) {
 }
 
 // Brewing: the plan for the picked version. Whether its rules are open is kept across re-renders.
-let brewRulesOpen = false;
 function potionBrewing(p) {
   const plan = brewPlan(p, brew), arrows = brew.form === "arrow", fx = pickedFx();
   const perBatch = Math.min(brew.count, BOTTLES_PER_BATCH), final = pickedState(), alt = forEdition(BREW_ALT[p.k]);
@@ -15751,10 +15819,7 @@ function potionBrewing(p) {
       </div>
     </div>
     ${alt ? `<dl class="fact-list">${potionFact("Another way", alt)}</dl>` : ""}
-    <details class="rules tag-rules"${brewRulesOpen ? " open" : ""}>
-      <summary>How brewing works</summary>
-      <ul>${BREW_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, text]) => `<li>${text}</li>`).join("")}</ul>
-    </details>`;
+    ${howItWorks("How brewing works", BREW_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, text]), true)}`;
 }
 
 // Ingredients: what the picked version takes, each with where it comes from.
@@ -15892,7 +15957,6 @@ $("potion-result").addEventListener("keydown", e => {
   e.preventDefault();
   pickPotionSection(list[to % n][0]);
 });
-$("potion-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) brewRulesOpen = e.target.open; }, true);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderBrew(); });
 
 $("potion-search").value = brew.query;
@@ -15911,7 +15975,7 @@ window.addEventListener("hashchange", openBrewing);
 openBrewing();
 
 /* ---------- Armor stand props ---------- */
-const stand = { prop: "white_wool" };
+const stand = { prop: "white_wool", query: "" };
 const STAND_KEY = "armor-stands-v1";
 try { Object.assign(stand, JSON.parse(localStorage.getItem(STAND_KEY) || "{}")); } catch (_) {}
 if (!PROP_LOOKS[stand.prop]) stand.prop = "white_wool";
@@ -15974,17 +16038,57 @@ function showProp(squish = false) {
   propView.show(`prop:${p.k}`, row ? propRow * (kinds ? kinds.length : 1) + propVariant : propVariant, { squish });
 }
 
+// Another prop starts as it comes: its first variant (or the one given), facing the way they all start (as another mob does), or its
+// own (yaw).
+function pickProp(k, variant = 0) {
+  if (k === stand.prop && variant === propVariant) return;
+  const turn = k !== stand.prop;
+  stand.prop = k;
+  propVariant = variant;
+  propRow = turn ? 0 : propRow;
+  if (turn) propView.turnBack(propOf(stand.prop).yaw);
+  for (const x of $("props").querySelectorAll("button[data-prop]")) x.setAttribute("aria-pressed", x.dataset.prop === stand.prop);
+  showProp(!turn);
+  renderPropSearch();
+  saveStand();
+}
 $("props").addEventListener("click", e => {
   const b = e.target.closest("button[data-prop]");
-  if (!b || b.dataset.prop === stand.prop) return;
-  stand.prop = b.dataset.prop;
-  // Another prop starts as it comes: its first variant, facing the way they all start (as another mob does), or its own (yaw).
-  propVariant = propRow = 0;
-  propView.turnBack(propOf(stand.prop).yaw);
-  for (const x of $("props").querySelectorAll("button[data-prop]")) x.setAttribute("aria-pressed", x.dataset.prop === stand.prop);
-  showProp();
-  saveStand();
+  if (b) pickProp(b.dataset.prop);
 });
+
+// The search: props by their item, what they are, their section, or a variant's name; picking one shows it (in that variant).
+function propHits(q) {
+  const has = s => s.toLowerCase().includes(q);
+  return PROP_GROUPS.flatMap(g => g.items.filter(x => PROP_LOOKS[x.k]).map(x => {
+    const kinds = PROP_VARIANTS[x.k] || [], v = kinds.findIndex(has);
+    const rank = has(x.n) ? 0 : v >= 0 ? 1 : has(x.what) ? 2 : has(g.n) ? 3 : -1;
+    return { x, g, rank, v: rank === 1 ? v : 0, deal: `${g.n} · ${rank === 1 ? kinds[v] : x.what.split(". ")[0].replace(/\.$/, "")}` };
+  })).filter(h => h.rank >= 0).sort((a, b) => a.rank - b.rank);
+}
+function renderPropSearch() {
+  const q = stand.query.trim().toLowerCase(), box = $("prop-results");
+  if (!q) {
+    box.innerHTML = `<p class="choice-hint">Type an item (“wool”), a prop (“snow globe”) or a section (“Halloween”), then pick it to put it on the stand.</p>`;
+    return;
+  }
+  const hits = propHits(q);
+  box.innerHTML = hits.length
+    ? hits.map(({ x, v, deal }) => `
+      <button type="button" class="search-hit" data-prop="${x.k}" data-variant="${v}"${x.k === stand.prop && v === propVariant ? ' aria-current="true"' : ""}>
+        <span class="slot sm"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="32" height="32"></span>
+        <span><span class="who">${esc(x.n)}</span><span class="deal">${esc(deal)}</span></span>
+      </button>`).join("")
+    : `<p class="choice-hint">No prop is anything like “${esc(stand.query.trim())}”.</p>`;
+}
+$("prop-results").addEventListener("click", e => {
+  const b = e.target.closest("button[data-prop]");
+  if (!b) return;
+  pickProp(b.dataset.prop, Number(b.dataset.variant) || 0);
+  refocus(`#prop-results button[data-prop="${b.dataset.prop}"][data-variant="${b.dataset.variant}"]`);
+});
+$("prop-search").addEventListener("input", e => { stand.query = e.target.value; renderPropSearch(); saveStand(); });
+$("prop-search").value = stand.query;
 $("prop-variant-try").addEventListener("click", e => {
   const b = e.target.closest("button[data-variant]");
   if (!b || Number(b.dataset.variant) === propVariant) return;
@@ -16002,6 +16106,10 @@ $("prop-row-try").addEventListener("click", e => {
 window.addEventListener("hashchange", drawPropPictures);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderProps(); });
 
+// Good to know: how props work, then the stand itself (howItWorks).
+$("stand-facts").innerHTML = howItWorks("How props work", PROP_RULES) + howItWorks("The armor stand", STAND_RULES);
+renderPropSearch();
+
 propView.turnBack(propOf(stand.prop).yaw);
 renderProps();
 
@@ -16016,8 +16124,16 @@ function sanitizePicked() {
   for (const k of Object.keys(state.picked)) if (!allowed.has(k)) delete state.picked[k];
 }
 
-// Whether the section's rules are open, kept across re-renders.
-let anvilRulesOpen = false;
+// How the cost is worked out: the Anvil tab's Good to know ([label, HTML]).
+const ANVIL_RULES = [
+  ["Each job", `Each anvil job costs <code>left penalty + right penalty + enchantment cost</code>. The penalty is <code>2ⁿ − 1</code>, where n is how many times that item or book has been through an anvil. The result keeps the higher count plus one.`],
+  ["Enchantment cost", `Enchantment cost is the level of each enchantment on the right-hand book times its book multiplier, shown under each enchantment. Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here. Impaling is cheaper on Bedrock (1 per level instead of 2).`],
+  ["Too Expensive!", `In Survival, a job costing 40 levels or more is refused as “Too Expensive!”. The planner never suggests one unless Creative mode is on.`],
+  ["XP points", `XP points assume you pay each job right at that level, for example by leveling up between jobs. If you pay every job from one big pool of levels, only the total levels matter, so pick “Fewest levels”.`],
+  ["Books", `Assumes one fresh book per enchantment (from the enchanting table, a librarian or loot) with no anvil uses yet. Enchantments already on the item can be left unchecked; set the item’s previous anvil uses instead.`],
+  ["The search", `The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb.`],
+];
+
 // pre: what its ids start with ("gear", "anvil"), as both can be on the page at once.
 function anvilSection(pre) {
   const option = (id, icon, label, control, cls = "") => `<label class="opt${cls}" for="${id}"><span class="slot sm">${iconImg(icon)}</span><span class="opt-label">${label}</span>${control}</label>`;
@@ -16038,18 +16154,7 @@ function anvilSection(pre) {
       ${option(`${pre}-opt-creative`, "ui:command", "Creative mode (no 39-level limit)", `<input type="checkbox" class="mc-check" id="${pre}-opt-creative" data-opt="opt-creative"${state.creative ? " checked" : ""}>`, " opt-check")}
     </div>
     <div class="anvil-plan" data-anvil-plan aria-live="polite"></div>
-    <details class="rules tag-rules anvil-rules"${anvilRulesOpen ? " open" : ""}>
-      <summary>How the cost is calculated</summary>
-      <ul>
-        <li>Each anvil job costs <code>left penalty + right penalty + enchantment cost</code>. The penalty is <code>2ⁿ − 1</code>, where n is how many times that item or book has been through an anvil. The result keeps the higher count plus one.</li>
-        <li>Enchantment cost is the level of each enchantment on the right-hand book times its book multiplier, shown under each enchantment. Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here. Impaling is cheaper on Bedrock (1 per level instead of 2).</li>
-        <li>In Survival, a job costing 40 levels or more is refused as “Too Expensive!”. The planner never suggests one unless Creative mode is on.</li>
-        <li>XP points assume you pay each job right at that level, for example by leveling up between jobs. If you pay every job from one big pool of levels, only the total levels matter, so pick “Fewest levels”.</li>
-        <li>Assumes one fresh book per enchantment (from the enchanting table, a librarian or loot) with no anvil uses yet. Enchantments already on the item can be left unchecked; set the item’s previous anvil uses instead.</li>
-        <li>The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb.</li>
-        <li>Icons are original pixel art drawn for this page.</li>
-      </ul>
-    </details>`;
+    ${pre === "gear" ? howLink("anvil", "How the cost is calculated", `data-item="${state.item}" data-mat="${gearMat(currentItem()) || ""}"`) : ""}`;
 }
 
 // The plan an item has: the Equipment tab's picked item's is state.picked (saved with it), any other's is kept in gear.plans by
@@ -16248,11 +16353,6 @@ function hearAnvil(root) {
     renderPlan();
     save();
   });
-  root.addEventListener("toggle", e => {
-    if (!e.target.matches(".anvil-rules")) return;
-    anvilRulesOpen = e.target.open;
-    for (const el of document.querySelectorAll(".anvil-rules")) if (el !== e.target) el.open = anvilRulesOpen;
-  }, true);
 }
 hearAnvil($("gear-result"));
 
@@ -16261,17 +16361,19 @@ hearAnvil($("gear-result"));
  * hovering on the stage as the Potions tab's potions do, shimmering once it has a book, the items to pick, and the plan. It picks
  * its item on its own, not the Equipment tab's (the user's wish), but an item's plan is the same on both (planOf). renderGear
  * (src/gear-ui.js) draws it again with its own, for the edition. It loads before gear-ui.js, whose helpers it uses only once that's run.
- * itemTab is what it shares with the Enchanting tab (src/table-tab.js): the item picker, the material row and the search.
+ * itemTab is what it shares with the Enchanting tab (src/table-tab.js): the item picker, the material row, the search and the two sub-tabs,
+ * the tab's own section and Good to know (its rules, which the Equipment tab's copy only links to).
  */
 
 // A tab about an item it picks itself (saved under key: the item, and the material picked last): its stage (an itemScene on
 // <pre>-art in <pre>-stage), its picker (<pre>-picker, <pre>-name), material row (<pre>-mat, <pre>-mat-bar) and search (<pre>-search,
-// <pre>-results). render() draws the last three; picked() is [item key, its material or null]; redraw() draws the whole tab.
+// <pre>-results). render() draws the last three; picked() is [item key, its material or null]; section() is "plan" or "uses" (Good to
+// know, saved with the item); redraw() draws the whole tab.
 function itemTab(pre, key, redraw) {
   const stage = $(`${pre}-stage`), view = itemScene($(`${pre}-art`), { onTurn: () => stage.classList.add("turned") });
   stage.style.setProperty("--ground", `url('${groundArt("plains")}')`);
   let query = "";
-  const sel = { item: "sword", mat: "diamond" };
+  const sel = { item: "sword", mat: "diamond", section: "plan" };
   try { const saved = JSON.parse(localStorage.getItem(key)); if (saved && ITEMS.some(i => i.k === saved.item)) Object.assign(sel, saved); } catch (_) {}
   if (!MATERIALS[sel.mat]) sel.mat = "diamond";
   const keep = () => { try { localStorage.setItem(key, JSON.stringify(sel)); } catch (_) {} };
@@ -16341,7 +16443,21 @@ function itemTab(pre, key, redraw) {
     refocus(`#${pre}-results button[data-item="${sel.item}"][data-mat="${b.dataset.mat}"]`);
   });
   $(`${pre}-search`).addEventListener("input", e => { query = e.target.value; renderSearch(); });
-  return { view, render, pick, picked };
+  // Its sub-tabs: the tab's own section ("plan") and Good to know ("uses").
+  const section = () => (sel.section === "uses" ? "uses" : "plan");
+  const showSection = s => {
+    sel.section = s;
+    keep();
+    redraw();
+    refocus(`#${pre}-tab-${section()}`);
+  };
+  hearSubTabs($(`${pre}-result`), () => ["plan", "uses"], section, showSection);
+  // Opens it on an item and a section, from another tab (howLink): the item stays put if it's the one picked.
+  const open = (k, mat, s) => {
+    sel.section = s;
+    pick(k, mat);
+  };
+  return { view, render, pick, picked, section, open };
 }
 
 const anvilTab = itemTab("anvil", "anvil-tab-v1", () => renderAnvilTab());
@@ -16370,8 +16486,11 @@ const itemTabTitle = (item, mat, slot) => `
 function renderAnvilTab() {
   const [k, mat] = anvilTab.picked(), item = gearItem(k);
   anvilTab.render();
+  const on = anvilTab.section();
   $("anvil-result").innerHTML = `${itemTabTitle(item, mat, anvilTitleSlot(item, mat))}
-    <section class="mob-section" aria-label="Anvil plan">${anvilSection("anvil")}</section>`;
+    ${subTabs("anvil", [["plan", "Anvil plan", "ui:anvil"], GOOD_TO_KNOW], on, "Anvil")}
+    <section class="mob-section" id="anvil-section" role="tabpanel" aria-labelledby="anvil-tab-${on}">${on === "plan" ? anvilSection("anvil")
+      : `${sectionHead("anvil-uses-title", "ui:book", "Good to know")}${howItWorks("How the cost is calculated", ANVIL_RULES, true)}`}</section>`;
   renderEnchants();
   renderPlan();
   showAnvilTab();
@@ -16544,9 +16663,11 @@ function tableSection(item, mat) {
     <div class="mob-stats table-slots" role="group" aria-label="The slots">${slots.map((x, i) => tableSlotBox(i, x)).join("")}</div>
     ${s.empty >= 1 - 5e-7 ? `<p class="mob-lead">This slot is always empty with ${plural(tbl.shelves, "bookshelf", "bookshelves")}.</p>` : tableOffers(what, book, s)}
     ${tableGet(item, mat)}
-    <div class="cat-label gear-label">How the table works</div>
-    <dl class="fact-list">${TABLE_FACTS.map(([label, text]) => potionFact(label, forEdition(text))).join("")}</dl>`;
+    ${drawingSlot === "enchanting" ? "" : howLink("enchanting", "How the table works", `data-item="${item.k}" data-mat="${mat || ""}"`)}`;
 }
+
+// How the table works: the Enchanting tab's Good to know.
+const tableRules = () => howItWorks("How the table works", TABLE_FACTS.map(([label, text]) => [label, forEdition(text)]));
 
 // Its controls, heard on each panel it's drawn on (the section is drawn anew with it): the Equipment tab's, where it's about the
 // block's worn thing, and the Enchanting tab's (src/table-tab.js), about the item it picked. Both are drawn again after a change.
@@ -16627,8 +16748,11 @@ function renderTableTab() {
   const [k, mat] = tableTab.picked(), item = gearItem(k), book = tbl.book || !tableKeys(item).length;
   tableTab.render();
   drawingSlot = "enchanting";
+  const on = tableTab.section();
   $("enchanting-result").innerHTML = `${itemTabTitle(item, mat, plainSlot(gearIcon(item, mat)))}
-    <section class="mob-section" aria-label="Enchanting table">${tableSection(item, mat)}</section>`;
+    ${subTabs("enchanting", [["plan", "Enchanting table", "ui:table"], GOOD_TO_KNOW], on, "Enchanting")}
+    <section class="mob-section" id="enchanting-section" role="tabpanel" aria-labelledby="enchanting-tab-${on}">${on === "plan" ? tableSection(item, mat)
+      : `${sectionHead("enchanting-uses-title", "ui:book", "Good to know")}${tableRules()}`}</section>`;
   tableTab.view.show(book ? "ui:book" : hoverOf(item, mat));
   $("enchanting-art").setAttribute("aria-label", `${book ? "A book" : gearName(item, mat)}, as it goes in the table. Drag or use the arrow keys to turn it.`);
 }
@@ -17781,7 +17905,6 @@ function bannerAbout() {
 }
 
 // Loom plan: what it takes, then each layer as the loom adds it.
-let bannerRulesOpen = false;
 // With the shield shown, a last step puts the banner on a shield in a crafting grid.
 function shieldStep(no) {
   return `
@@ -17812,7 +17935,7 @@ function bannerCraftStep([k, c], i) {
       </div>`;
 }
 const shieldNeed = need => need("shield", "Shield", 1, "× 1, without patterns: 6 planks and an iron ingot");
-const shieldRules = () => [SHIELD_FACTS.shield, SHIELD_FACTS.apply, SHIELD_FACTS.only, SHIELD_FACTS.repair];
+const shieldRules = () => [["Shield", SHIELD_FACTS.shield], ["Putting it on", SHIELD_FACTS.apply], ["Which shields", SHIELD_FACTS.only], ["Shield repairs", SHIELD_FACTS.repair]];
 function bannerLoom() {
   const need = (icon, name, n, sub) => `<div class="need-item">${countSlot(icon, n)}<span>${esc(name)}<span class="sub">${sub}</span></span></div>`;
   if (bnr.ominous) return onShield()
@@ -17850,10 +17973,8 @@ function bannerLoom() {
     </div>
     <ol class="steps bn-steps">${steps}</ol>
     <div class="final">${bannerTooltip()}</div>
-    <details class="rules tag-rules"${bannerRulesOpen ? " open" : ""}>
-      <summary>How the loom works${onShield() ? ", and the shield" : ""}</summary>
-      <ul>${[BANNER_FACTS.banner, BANNER_FACTS.loom, bnForEdition(BANNER_FACTS.how), bnForEdition(BANNER_FACTS.limit), BANNER_FACTS.wash, ...(onShield() ? shieldRules() : [])].map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    </details>`;
+    ${howItWorks(`How the loom works${onShield() ? ", and the shield" : ""}`, [["Banner", BANNER_FACTS.banner], ["Loom", BANNER_FACTS.loom], ["Using it", bnForEdition(BANNER_FACTS.how)],
+      ["Layers", bnForEdition(BANNER_FACTS.limit)], ["Washing", BANNER_FACTS.wash], ...(onShield() ? shieldRules() : [])])}`;
 }
 
 // Banner patterns: the ten items, how each is made or found; the banner's own first.
@@ -18018,7 +18139,6 @@ $("banner-result").addEventListener("keydown", e => {
   e.preventDefault();
   pickBannerSection(BANNER_SECTIONS[to % n][0]);
 });
-$("banner-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) bannerRulesOpen = e.target.open; }, true);
 $("banner-search").addEventListener("input", e => { bnr.query = e.target.value; renderBannerSearch(); saveBanner(); });
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderBanner(); });
 
@@ -18589,7 +18709,6 @@ function fireworkAbout() {
 }
 
 // Crafting plan: what it takes, then each star (and its fade), then the rocket, each in its grid.
-let fireworkRulesOpen = false;
 const fwGrid = cells => `<div class="craft-grid">${[...cells, ...Array(FW_SLOTS).fill(null)].slice(0, FW_SLOTS).map(c => (c ? plainSlot(c, "sm") : '<span class="slot sm"></span>')).join("")}</div>`;
 const fwStarCells = s => ["fw:gunpowder", ...s.colors.map(c => `fw:dye:${c}`), ...(fwShape(s.shape).item ? [FW_ITEMS[fwShape(s.shape).item].icon] : []),
   ...(s.trail ? ["fw:diamond"] : []), ...(s.twinkle ? ["fw:glowstone_dust"] : [])];
@@ -18642,10 +18761,7 @@ function fireworkCraft() {
     ${fw.stars.some(s => !s.colors.length) ? `<p class="tag-note potion-note">A star with no dye can’t be crafted: give every star a color.</p>` : ""}
     <ol class="steps bn-steps fw-steps">${steps.join("")}</ol>
     <div class="final">${fwRocketTooltip()}</div>
-    <details class="rules tag-rules"${fireworkRulesOpen ? " open" : ""}>
-      <summary>How the crafting works</summary>
-      <ul>${[fwForEdition(FW_FACTS.star), FW_FACTS.heads, FW_FACTS.fade, FW_FACTS.rocket, FW_FACTS.stack].map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    </details>`;
+    ${howItWorks("How the crafting works", [["Stars", fwForEdition(FW_FACTS.star)], ["Heads", FW_FACTS.heads], ["Fades", FW_FACTS.fade], ["Rockets", FW_FACTS.rocket], ["Stacking", FW_FACTS.stack]])}`;
 }
 
 // Good to know: how far each flight duration goes, what the stars do, and the rest.
@@ -18838,7 +18954,6 @@ $("firework-result").addEventListener("keydown", e => {
   e.preventDefault();
   pickFireworkSection(FIREWORK_SECTIONS[to % n][0]);
 });
-$("firework-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) fireworkRulesOpen = e.target.open; }, true);
 $("firework-results").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;

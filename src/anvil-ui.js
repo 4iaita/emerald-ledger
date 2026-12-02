@@ -9,8 +9,16 @@ function sanitizePicked() {
   for (const k of Object.keys(state.picked)) if (!allowed.has(k)) delete state.picked[k];
 }
 
-// Whether the section's rules are open, kept across re-renders.
-let anvilRulesOpen = false;
+// How the cost is worked out: the Anvil tab's Good to know ([label, HTML]).
+const ANVIL_RULES = [
+  ["Each job", `Each anvil job costs <code>left penalty + right penalty + enchantment cost</code>. The penalty is <code>2ⁿ − 1</code>, where n is how many times that item or book has been through an anvil. The result keeps the higher count plus one.`],
+  ["Enchantment cost", `Enchantment cost is the level of each enchantment on the right-hand book times its book multiplier, shown under each enchantment. Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here. Impaling is cheaper on Bedrock (1 per level instead of 2).`],
+  ["Too Expensive!", `In Survival, a job costing 40 levels or more is refused as “Too Expensive!”. The planner never suggests one unless Creative mode is on.`],
+  ["XP points", `XP points assume you pay each job right at that level, for example by leveling up between jobs. If you pay every job from one big pool of levels, only the total levels matter, so pick “Fewest levels”.`],
+  ["Books", `Assumes one fresh book per enchantment (from the enchanting table, a librarian or loot) with no anvil uses yet. Enchantments already on the item can be left unchecked; set the item’s previous anvil uses instead.`],
+  ["The search", `The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb.`],
+];
+
 // pre: what its ids start with ("gear", "anvil"), as both can be on the page at once.
 function anvilSection(pre) {
   const option = (id, icon, label, control, cls = "") => `<label class="opt${cls}" for="${id}"><span class="slot sm">${iconImg(icon)}</span><span class="opt-label">${label}</span>${control}</label>`;
@@ -31,18 +39,7 @@ function anvilSection(pre) {
       ${option(`${pre}-opt-creative`, "ui:command", "Creative mode (no 39-level limit)", `<input type="checkbox" class="mc-check" id="${pre}-opt-creative" data-opt="opt-creative"${state.creative ? " checked" : ""}>`, " opt-check")}
     </div>
     <div class="anvil-plan" data-anvil-plan aria-live="polite"></div>
-    <details class="rules tag-rules anvil-rules"${anvilRulesOpen ? " open" : ""}>
-      <summary>How the cost is calculated</summary>
-      <ul>
-        <li>Each anvil job costs <code>left penalty + right penalty + enchantment cost</code>. The penalty is <code>2ⁿ − 1</code>, where n is how many times that item or book has been through an anvil. The result keeps the higher count plus one.</li>
-        <li>Enchantment cost is the level of each enchantment on the right-hand book times its book multiplier, shown under each enchantment. Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here. Impaling is cheaper on Bedrock (1 per level instead of 2).</li>
-        <li>In Survival, a job costing 40 levels or more is refused as “Too Expensive!”. The planner never suggests one unless Creative mode is on.</li>
-        <li>XP points assume you pay each job right at that level, for example by leveling up between jobs. If you pay every job from one big pool of levels, only the total levels matter, so pick “Fewest levels”.</li>
-        <li>Assumes one fresh book per enchantment (from the enchanting table, a librarian or loot) with no anvil uses yet. Enchantments already on the item can be left unchecked; set the item’s previous anvil uses instead.</li>
-        <li>The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb.</li>
-        <li>Icons are original pixel art drawn for this page.</li>
-      </ul>
-    </details>`;
+    ${pre === "gear" ? howLink("anvil", "How the cost is calculated", `data-item="${state.item}" data-mat="${gearMat(currentItem()) || ""}"`) : ""}`;
 }
 
 // The plan an item has: the Equipment tab's picked item's is state.picked (saved with it), any other's is kept in gear.plans by
@@ -241,10 +238,5 @@ function hearAnvil(root) {
     renderPlan();
     save();
   });
-  root.addEventListener("toggle", e => {
-    if (!e.target.matches(".anvil-rules")) return;
-    anvilRulesOpen = e.target.open;
-    for (const el of document.querySelectorAll(".anvil-rules")) if (el !== e.target) el.open = anvilRulesOpen;
-  }, true);
 }
 hearAnvil($("gear-result"));

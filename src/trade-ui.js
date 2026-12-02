@@ -27,9 +27,10 @@ const tradeBackdrop = backdropView($("trade-backdrop"));
 const jobOf = k => VILLAGERS.find(v => v.k === k);
 const villageKind = k => MOB_ROWS.villager[0].kinds.find(x => x.k === k);
 const traderName = k => (isJob(k) ? villagerName(jobOf(k)) : mobName(mobOf(k)));
-// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each.
-const traderSections = k => (isJob(k) ? [["trades", "Trades", "ui:emerald"], ["gifts", "Gifts", "drop:Poppy"]]
-  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]);
+// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each; then Good to know, how it
+// all works (howItWorks).
+const traderSections = k => [...(isJob(k) ? [["trades", "Trades", "ui:emerald"], ["gifts", "Gifts", "drop:Poppy"]]
+  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]), GOOD_TO_KNOW];
 const shownTradeSection = () => {
   const list = traderSections(trade.who);
   return list.some(([k]) => k === trade.section) ? trade.section : list[0][0];
@@ -93,44 +94,56 @@ function renderTradeStage() {
 // How trading with each works, for the edition picked.
 const TRADE_HOW = {
   villager: () => [
-    "A villager takes its job from the job site block it claims. Unemployed villagers and nitwits don’t trade.",
-    "Each level adds the next level’s trades, picked at random from the lists below. Trading gives it experience: it reaches Apprentice at 10, Journeyman at 70, Expert at 150 and Master at 250.",
-    "A trade can only be used so many times, then it locks until the villager restocks at its job site, up to twice a day.",
-    "The village kind it comes from sets a few trades: the cartographer’s maps and banners, and the boat a fisherman buys. Those rows have a button for each item, saying which villagers have it.",
-    "Prices go up when a trade is used a lot or villagers are hurt, and down after you cure a zombie villager or while you have Hero of the Village.",
-    "A librarian’s first offers can be rolled again: break and replace its lectern before you trade with it.",
+    ["Jobs", "A villager takes its job from the job site block it claims. Unemployed villagers and nitwits don’t trade."],
+    ["Levels", "Each level adds the next level’s trades, picked at random from the lists below. Trading gives it experience: it reaches Apprentice at 10, Journeyman at 70, Expert at 150 and Master at 250."],
+    ["Restocking", "A trade can only be used so many times, then it locks until the villager restocks at its job site, up to twice a day."],
+    ["Village kinds", "The village kind it comes from sets a few trades: the cartographer’s maps and banners, and the boat a fisherman buys. Those rows have a button for each item, saying which villagers have it."],
+    ["Prices", "Prices go up when a trade is used a lot or villagers are hurt, and down after you cure a zombie villager or while you have Hero of the Village."],
+    ["Librarians", "A librarian’s first offers can be rolled again: break and replace its lectern before you trade with it."],
   ],
   wandering_trader: () => [
-    `It offers ${wandererPools().reduce((n, p) => n + p.pick, 0)} trades: ${wandererPools().map(p => `${p.pick} ${WANDERER_POOLS[p.n].toLowerCase()}`).join(", ").replace(/, ([^,]+)$/, " and $1")}, each picked at random.`,
-    "A trade locks for good once it’s used up: wandering traders never restock, level up or change their prices.",
-    state.edition === "bedrock" ? "Hero of the Village lowers its prices too." : "Hero of the Village doesn’t lower its prices.",
-    "It appears now and then near a player or a village bell with two trader llamas, and leaves after 40 to 60 minutes. It drinks a potion of invisibility at dusk and milk at dawn.",
+    ["Offers", `It offers ${wandererPools().reduce((n, p) => n + p.pick, 0)} trades: ${wandererPools().map(p => `${p.pick} ${WANDERER_POOLS[p.n].toLowerCase()}`).join(", ").replace(/, ([^,]+)$/, " and $1")}, each picked at random.`],
+    ["Restocking", "A trade locks for good once it’s used up: wandering traders never restock, level up or change their prices."],
+    ["Hero of the Village", state.edition === "bedrock" ? "Hero of the Village lowers its prices too." : "Hero of the Village doesn’t lower its prices."],
+    ["When it comes", "It appears now and then near a player or a village bell with two trader llamas, and leaves after 40 to 60 minutes. It drinks a potion of invisibility at dusk and milk at dawn."],
   ],
-  piglin: () => MOB_TRADES.piglin.how,
+  piglin: () => [
+    ["Bartering", "Throw a gold ingot near an adult piglin, or use one on it. It looks at the ingot for 6 seconds, then throws you one barter."],
+    ["One at a time", "One ingot buys one barter. A piglin takes its next ingot after about 6 seconds on Java, 8 on Bedrock."],
+    ["Gold armor", "Wear at least one piece of gold armor, or piglins attack you on sight."],
+    ["Who barters", "Baby piglins take the gold and keep it. Piglin brutes and zombified piglins don't barter."],
+    ["Interrupting", "Hit a piglin while it looks at the ingot and it keeps the gold without bartering."],
+  ],
   cat: () => [
-    "A tamed cat that sleeps on your bed with you may leave one of these by the bed when you wake up, 7 mornings in 10.",
-    "It only does so if you slept through the night, and not every cat at once: each tamed cat on the bed tries on its own.",
+    ["When", "A tamed cat that sleeps on your bed with you may leave one of these by the bed when you wake up, 7 mornings in 10."],
+    ["Which cats", "It only does so if you slept through the night, and not every cat at once: each tamed cat on the bed tries on its own."],
   ],
   gifts: () => (state.edition === "java" ? [
-    "With Hero of the Village, which you get for winning a raid, villagers throw you a gift now and then while you’re within 5 blocks: each after a wait of 30 seconds to 5½ minutes.",
-    "Only while they work, idle or meet at the bell, not while they sleep. Babies throw a poppy and unemployed villagers wheat seeds; nitwits throw nothing.",
-    "The effect lasts 40 minutes and lowers every villager’s prices by 30%, and 6.25% more for each level after I.",
+    ["Gifts", "With Hero of the Village, which you get for winning a raid, villagers throw you a gift now and then while you’re within 5 blocks: each after a wait of 30 seconds to 5½ minutes."],
+    ["Who throws them", "Only while they work, idle or meet at the bell, not while they sleep. Babies throw a poppy and unemployed villagers wheat seeds; nitwits throw nothing."],
+    ["Discount", "The effect lasts 40 minutes and lowers every villager’s prices by 30%, and 6.25% more for each level after I."],
   ] : [
-    "Villagers don’t throw gifts in Bedrock Edition: Hero of the Village, which you get for winning a raid, lowers their prices instead.",
-    "It lasts 40 minutes and lowers every price by 30%, and the wandering trader’s too.",
+    ["Hero of the Village", "Villagers don’t throw gifts in Bedrock Edition: Hero of the Village, which you get for winning a raid, lowers their prices instead."],
+    ["Discount", "It lasts 40 minutes and lowers every price by 30%, and the wandering trader’s too."],
   ]),
 };
-const howList = list => `<dl class="fact-list"><div class="fact-row"><dt>How it works</dt><dd><ul class="fact-points">${list.map(h => `<li>${esc(h)}</li>`).join("")}</ul></dd></div></dl>`;
+// Good to know: how trading (and gifts) work with the trader picked.
+function tradeUses(k) {
+  const how = isJob(k) ? howItWorks("How trading works", TRADE_HOW.villager()) + howItWorks("How gifts work", TRADE_HOW.gifts())
+    : k === "wandering_trader" ? howItWorks("How trading works", TRADE_HOW.wandering_trader())
+    : k === "piglin" ? howItWorks("How bartering works", TRADE_HOW.piglin()) : howItWorks("How gifts work", TRADE_HOW.cat());
+  return `${sectionHead("trade-section-title", "ui:book", "Good to know")}${how}`;
+}
 
 function tradeBody(on, q) {
   const k = trade.who;
+  if (on === "uses") return tradeUses(k);
   if (isJob(k)) {
     const v = jobOf(k);
     if (on === "gifts") {
       const java = state.edition === "java", rows = java ? TRADE_TABLES.java.hero[k] : [];
       return `${sectionHead("trade-section-title", "drop:Poppy", "Gifts", java ? `With Hero of the Village · ${plural(rows.length, "gift")}` : "No gifts")}
-        ${java ? `<div class="cat-label trade-label">Throws you one of these</div>${chanceList(rows, q)}` : ""}
-        ${howList(TRADE_HOW.gifts())}`;
+        ${java ? `<div class="cat-label trade-label">Throws you one of these</div>${chanceList(rows, q)}` : ""}`;
     }
     const levels = villagerLevels(k), all = levels.flat().flatMap(g => g.trades);
     const earn = all.filter(isEarn).length;
@@ -140,28 +153,24 @@ function tradeBody(on, q) {
       <div class="level-nav" role="group" aria-labelledby="level-nav-label">
         <span class="cat-label" id="level-nav-label">Jump to</span>${LEVELS.map((_, i) => levelBadge(i, "button", ` type="button" data-level="${i}"`)).join("")}
       </div>
-      ${jobLevelsHtml(levels, q, "trade", "h4")}
-      ${howList(TRADE_HOW.villager())}`;
+      ${jobLevelsHtml(levels, q, "trade", "h4")}`;
   }
   if (k === "wandering_trader") {
     const pools = wandererPools();
     return `${sectionHead("trade-section-title", "ui:emerald", "Trades", `${pools.reduce((n, p) => n + p.pick, 0)} offers, picked from ${pools.reduce((n, p) => n + tradeCount(p.trades), 0)} trades`)}
-      ${poolsHtml(pools, q, "trade")}
-      ${howList(TRADE_HOW.wandering_trader())}`;
+      ${poolsHtml(pools, q, "trade")}`;
   }
   if (k === "piglin") {
     const rows = TRADE_TABLES[state.edition].barter;
     return `${sectionHead("trade-section-title", "drop:Gold Ingot", "Barters", `${plural(rows.length, "item")} for a gold ingot`)}
       ${itemList(["Gold Ingot"], "Give it")}
       <div class="cat-label trade-label">Get one of these</div>
-      ${chanceList(rows, q)}
-      ${howList(TRADE_HOW.piglin())}`;
+      ${chanceList(rows, q)}`;
   }
   const rows = TRADE_TABLES[state.edition].cat;
   return `${sectionHead("trade-section-title", "drop:String", "Gifts", `${plural(rows.length, "gift")}, for nothing`)}
     <div class="cat-label trade-label">Leaves one of these</div>
-    ${chanceList(rows, q)}
-    ${howList(TRADE_HOW.cat())}`;
+    ${chanceList(rows, q)}`;
 }
 
 function renderTradeResult() {
@@ -174,11 +183,8 @@ function renderTradeResult() {
         <div><h2>${esc(traderName(k))}</h2><div class="res-sub">${sub}</div></div>
       </div>
     </div>
-    ${sections.length > 1 ? `<div class="mob-tabs" role="tablist" aria-label="${esc(traderName(k))}">
-      ${sections.map(([s, title, ico]) => `<button type="button" class="mob-tab" role="tab" id="trade-tab-${s}" data-section="${s}"
-        aria-selected="${s === on}" aria-controls="trade-section" tabindex="${s === on ? 0 : -1}">${iconImg(ico)}${title}</button>`).join("")}
-    </div>` : ""}
-    <section class="mob-section" id="trade-section"${sections.length > 1 ? ` role="tabpanel" aria-labelledby="trade-tab-${on}"` : ""}>${tradeBody(on, q)}</section>`;
+    ${subTabs("trade", sections, on, traderName(k))}
+    <section class="mob-section" id="trade-section" role="tabpanel" aria-labelledby="trade-tab-${on}">${tradeBody(on, q)}</section>`;
 }
 
 // The search: every trader’s trades and gifts in the edition picked, a villager’s in any village kind.

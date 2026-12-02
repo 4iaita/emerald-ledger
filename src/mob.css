@@ -179,8 +179,6 @@ button.name-chip[aria-pressed="true"] { background: var(--btn-on); box-shadow: i
 .job-site { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .job-site b { font-weight: 800; }
 .pool-name { margin: 0; font: 600 17px/1.1 var(--font-pixel); color: var(--ink); }
-.fact-points { margin: 0; padding-left: 18px; }
-.fact-points li + li { margin-top: 4px; }
 .xp-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; font: 600 15px/1 var(--font-pixel);
   background: var(--well); box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi); }
 .xp-row b { margin-left: auto; font-weight: 600; font-size: 18px; color: var(--xp-shadow); }
@@ -213,8 +211,6 @@ button.name-chip[aria-pressed="true"] { background: var(--btn-on); box-shadow: i
 
 /* Search hits: the mob's egg, then the name and what it does. */
 .search-hit[aria-current="true"] { background: var(--picked); }
-.tag-rules { margin-top: 14px; }
-.tag-rules ul { font-size: 14px; }
 .search-hit .slot.sm { width: 36px; height: 36px; }
 .search-hit .slot.sm .ico { width: 26px; height: 26px; }
 .search-hit .name-chip { font-size: 13px; padding: 2px 6px 4px; }

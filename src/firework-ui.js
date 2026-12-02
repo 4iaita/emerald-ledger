@@ -266,7 +266,6 @@ function fireworkAbout() {
 }
 
 // Crafting plan: what it takes, then each star (and its fade), then the rocket, each in its grid.
-let fireworkRulesOpen = false;
 const fwGrid = cells => `<div class="craft-grid">${[...cells, ...Array(FW_SLOTS).fill(null)].slice(0, FW_SLOTS).map(c => (c ? plainSlot(c, "sm") : '<span class="slot sm"></span>')).join("")}</div>`;
 const fwStarCells = s => ["fw:gunpowder", ...s.colors.map(c => `fw:dye:${c}`), ...(fwShape(s.shape).item ? [FW_ITEMS[fwShape(s.shape).item].icon] : []),
   ...(s.trail ? ["fw:diamond"] : []), ...(s.twinkle ? ["fw:glowstone_dust"] : [])];
@@ -319,10 +318,7 @@ function fireworkCraft() {
     ${fw.stars.some(s => !s.colors.length) ? `<p class="tag-note potion-note">A star with no dye can’t be crafted: give every star a color.</p>` : ""}
     <ol class="steps bn-steps fw-steps">${steps.join("")}</ol>
     <div class="final">${fwRocketTooltip()}</div>
-    <details class="rules tag-rules"${fireworkRulesOpen ? " open" : ""}>
-      <summary>How the crafting works</summary>
-      <ul>${[fwForEdition(FW_FACTS.star), FW_FACTS.heads, FW_FACTS.fade, FW_FACTS.rocket, FW_FACTS.stack].map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    </details>`;
+    ${howItWorks("How the crafting works", [["Stars", fwForEdition(FW_FACTS.star)], ["Heads", FW_FACTS.heads], ["Fades", FW_FACTS.fade], ["Rockets", FW_FACTS.rocket], ["Stacking", FW_FACTS.stack]])}`;
 }
 
 // Good to know: how far each flight duration goes, what the stars do, and the rest.
@@ -515,7 +511,6 @@ $("firework-result").addEventListener("keydown", e => {
   e.preventDefault();
   pickFireworkSection(FIREWORK_SECTIONS[to % n][0]);
 });
-$("firework-result").addEventListener("toggle", e => { if (e.target.matches(".tag-rules")) fireworkRulesOpen = e.target.open; }, true);
 $("firework-results").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]");
   if (!b) return;

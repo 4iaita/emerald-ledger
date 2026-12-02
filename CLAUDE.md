@@ -515,7 +515,8 @@ tab's Trades sections stay, on the same data.
   selector taken out (2026-12-01): a villager stands in the plains village, and the trades that hang on the kind (the cartographer's maps
   and banners, the fisherman's boat) are one row each with a button for each item and which villages have it (`villagerLevels`,
   `variantPick` in `src/trade-rows.js`). The Mobs tab's villager still has its biome row, so its Trades section is filtered by kind
-  (`jobLevels`). Sections: a job's Trades and Gifts, the trader's Trades, the piglin's Barters, the cat's Gifts.
+  (`jobLevels`). Sections: a job's Trades and Gifts, the trader's Trades, the piglin's Barters, the cat's Gifts, then Good to know for each
+  (`tradeUses`; see "How it works, on every tab"). The Mobs tab's Trades sections end with a link to it (`howLink`), not rules of their own.
 - `src/trade-rows.js` (before `mob-ui.js`): drawing a trade, shared by the Trades tab, the Mobs tab and the Equipment tab's Sold by
   (`gearSales`). `src/trade-data.js`: job names, sites and tips, leather's dye kinds, tipped and stew kinds by edition, `VILLAGE_KINDS`.
 - From the wiki only: Hero of the Village gifts are Java only (Bedrock: a discount, the wandering trader's too), the gift timing and the
@@ -707,6 +708,28 @@ with its beam; each layer its own block. `src/beacon-data.js`: the numbers and f
 - Checked in a headless Chrome: 5,040 renders (every tier, primary, secondary, seven glass stacks, section, edition) and the search: no
   errors, no "undefined"/"NaN"/"null", no icon falling back to the book; no sideways scroll at 390; the tab bar at 1400, 1024, 768, 390.
 
+## How it works, on every tab
+
+Unified 2026-12-02 (the user's choices, one question at a time): a tab's rules (how the anvil's cost is worked out, the loom, brewing, the
+firework crafting, the enchanting table, trading and gifts, name tags) are drawn by `howItWorks(title, rows, html)` in `src/ui.js`: a small
+heading (`.how-label`) over `fact-list` rows, label and text, always open, at the end of the section it explains. Each keeps its own title
+("How the cost is calculated", "How the loom works", "How brewing works", "How the crafting works", "How the table works", "How name tags
+work"; the Trades tab's are named in the next paragraph). Its data is `[label, text]` pairs (`[edition, label, text]` for `BREW_RULES` and
+`TAG_RULES`); a row with no text is left out. A new tab's rules use it too: no collapsible `<details>` lists, no bullets inside a fact row.
+The "Good to know" sections (Banners, Fireworks, Decorated Pots, Beacon) and the fact rows inside other sections stay as they are: they're
+facts, not a plan's rules, and already rows. The anvil's old last line, "Icons are original pixel art drawn for this page", was dropped then.
+
+Later the same day (the user: the sections looked overwhelmed): the Anvil, Enchanting and Trades tabs got sub-tabs (`subTabs` and
+`hearSubTabs` in `src/ui.js`, `GOOD_TO_KNOW` the last), their own section first and Good to know holding the rules: `ANVIL_RULES`
+(`src/anvil-ui.js`), `tableRules()` (`src/table-ui.js`), `tradeUses` (a villager's "How trading works" and "How gifts work", the
+wandering trader's trading, the piglin's "How bartering works", the cat's gifts). `itemTab` keeps the Anvil and Enchanting tabs' sub-tab
+with their item (`section()`, `open(k, mat, section)`). Where those sections show elsewhere (the Equipment tab's Anvil plan and Enchanting
+table, the Mobs tab's Trades) they end with one line, `howLink`, that opens the tab's Good to know on that item or trader; the Mobs tab's
+own shorter trade rules (`MOB_TRADES`' `how`) were dropped for it. The Armor Stands tab got a Good to know panel and a search (`trade-grid`,
+Bedrock only, as its props): "How props work" (`PROP_RULES`, from the pack's how-to-play lines and the props here) and "The armor stand"
+(`STAND_RULES`, Bedrock's, from the wiki's Armor Stand page, read 2026-12-02); the search finds a prop by its item, what it is, a
+variant's name (picking that variant) or its section (`propHits`).
+
 ## No commands, no notes on missing Bedrock info
 
 The user had the Command rows (Java's `/give` to copy, and Bedrock's "/give can't" notes) taken out of the Banners, Fireworks and Decorated
@@ -758,7 +781,6 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   isn't committed yet. Better: import it as a module and call only the function needed (`import_banners(out)`).
 - To check a change here: render every item, material, section and edition (`gearSections`, `renderGear`) and look for errors, "undefined" and "NaN", and
   compare the plans (`renderPlan`) with the committed page's. Compare pages with a fresh browser profile each, as they share saved settings.
-- Told to the user and left: the planner's rules still end with "Icons are original pixel art drawn for this page".
 - The tabs' "Changes coming" and "Under construction" labels were taken off at the user's wish (2026-11-26): don't put labels on the tabs.
 
 ### The Enchanting table section (2026-11-26)
@@ -887,7 +909,7 @@ the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchantin
 - `src/anvil-tab.js` (after `anvil-ui.js`) and `src/table-tab.js` (after `table-ui.js`), `src/anvil.html` and `src/enchanting.html`. Both load
   before `gear-ui.js`, so they use its helpers only at call time; `renderGear` draws both again (for the edition).
 - `itemTab(pre, key, redraw)` is what they share: the item picker, the material row and the search, and the tab's own pick, saved under
-  `anvil-tab-v1` and `enchanting-tab-v1` ({ item, the material picked last }). Each tab picks its item on its own, not the Equipment tab's
+  `anvil-tab-v1` and `enchanting-tab-v1` ({ item, the material picked last, the sub-tab: `plan` or `uses`, Good to know }). Each tab picks its item on its own, not the Equipment tab's
   (`state.item`): the user had them synced at first and asked for that sync gone.
 - An item has one anvil plan wherever it shows: `planOf(k)` is `state.picked` for the Equipment tab's item, else `gear.plans` (by edition,
   as `openGear` keeps them; a first one is a full set); `setPlan` replaces one. `planFor(root)` says what a copy of the section is about.
