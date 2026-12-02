@@ -2,7 +2,7 @@
 
 The pack (../textures) has only the plain banner (entity/banner/banner_base: the cloth, white, with the pole and the bar) and
 the ominous banner (banner_pattern_illager). The patterns are the game's own, which differ a little between the editions
-(Bedrock's edges are sharper, the gradients differ): Java's from misode/mcmeta (the assets branch, assets/minecraft/textures/
+(Bedrock's edges are sharper, the gradients differ): Java's from misode/mcmeta (the pinned <version>-assets tag, assets/minecraft/textures/
 entity/banner/<pattern>.png), Bedrock's from Mojang/bedrock-samples (resource_pack/textures/entity/banner/banner_<pattern>.tga,
 or .png for the newer ones). Only how solid each texel is (alpha) is kept: the page colors it with the layer's dye and shades
 it with the pack's cloth, so the patterns' own grays (Java's grain) don't count.
@@ -39,10 +39,15 @@ root = pathlib.Path(__file__).parent
 textures = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / "textures"
 out = root / "art" / "banners"
 
-JAVA = "https://raw.githubusercontent.com/misode/mcmeta/assets/assets/minecraft/textures/entity/banner/{}.png"
-BEDROCK = "https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/textures/entity/banner/banner_{}.{}"
-SHIELD_JAVA = "https://raw.githubusercontent.com/misode/mcmeta/assets/assets/minecraft/textures/entity/shield/{}.png"
-SHIELD_BEDROCK = "https://raw.githubusercontent.com/Mojang/bedrock-samples/main/resource_pack/textures/entity/shield_patterns/{}.png"
+# The versions pinned in tools/update/sources.json (Java's <version>-assets tag, Bedrock's release tag), so a re-run gives the
+# patterns the rest of the page was checked against, not whatever the branches hold that day.
+import json
+PINS = json.loads((root / "tools" / "update" / "sources.json").read_text())["pins"]
+JAVA_REF, BEDROCK_REF = f"{PINS['java']}-assets", PINS["bedrock"]
+JAVA = f"https://raw.githubusercontent.com/misode/mcmeta/{JAVA_REF}/assets/minecraft/textures/entity/banner/{{}}.png"
+BEDROCK = f"https://raw.githubusercontent.com/Mojang/bedrock-samples/{BEDROCK_REF}/resource_pack/textures/entity/banner/banner_{{}}.{{}}"
+SHIELD_JAVA = f"https://raw.githubusercontent.com/misode/mcmeta/{JAVA_REF}/assets/minecraft/textures/entity/shield/{{}}.png"
+SHIELD_BEDROCK = f"https://raw.githubusercontent.com/Mojang/bedrock-samples/{BEDROCK_REF}/resource_pack/textures/entity/shield_patterns/{{}}.png"
 # Where the patterns lie on the shield's texture: the plate's front (12×22 at 1,1) less its rim.
 SHIELD_AREA = (2, 2, 12, 22)
 # The flag's part of the texture: its box (20×40×1 at uv 0,0) laid out as the game lays a box out.

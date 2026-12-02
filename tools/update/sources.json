@@ -1,0 +1,1378 @@
+{
+  "about": "What the page is built from, at which version, and what each upstream path feeds. Read by tools/update/update.py (its header says how). Java paths are under data/minecraft/ unless they start with assets/ or summary/; Bedrock paths are bedrock-samples' own; pack paths are the texture folder's (../textures: blocks, items, entity and skins beside full-pack). A path matches a glob with ** for any folders.",
+  "pins": {
+    "java": "26.3",
+    "bedrock": "v1.26.60.5",
+    "pack": "1.1.68",
+    "wiki": {
+      "Beacon": 3892262,
+      "Tinted Glass": 3724452,
+      "Nether Star": 3904832,
+      "Dye": 3917388,
+      "Enchanting Table": 3921560,
+      "Enchanting mechanics": 3921588,
+      "Chiseled Bookshelf": 3890156,
+      "Anvil mechanics": 3921312,
+      "Banner": 3895173,
+      "Banner Pattern": 3549200,
+      "Shield": 3915164,
+      "Firework Rocket": 3884969,
+      "Firework Star": 3876603,
+      "Decorated Pot": 3898680,
+      "Brewing": 3921474,
+      "Potion": 3913942,
+      "Trading": 3919345,
+      "Hero of the Village": 3847835,
+      "Cat": 3920165,
+      "Armor Stand": 3904226,
+      "Armor Trim": 3911664,
+      "Mace": 3918183,
+      "Village": 3923925,
+      "Ruined Portal": 3923390,
+      "Buried Treasure": 3918257,
+      "Monster Room": 3915344,
+      "Abandoned Camp": 3921894,
+      "Trail Ruins": 3875168,
+      "Trial Chambers": 3918248,
+      "Ancient City": 3918255,
+      "Stronghold": 3918834,
+      "Woodland Mansion": 3918789,
+      "Ocean Monument": 3918249,
+      "Bastion Remnant": 3915316,
+      "End City": 3915318,
+      "Shipwreck": 3923393,
+      "Ocean Ruins": 3886724,
+      "Pillager Outpost": 3923391,
+      "Igloo": 3915322,
+      "Swamp Hut": 3918251,
+      "Desert Pyramid": 3922899,
+      "Jungle Pyramid": 3918253,
+      "Mineshaft": 3920510,
+      "Nether Fortress": 3915327
+    }
+  },
+  "generators": [
+    {
+      "id": "trades",
+      "source": [
+        "java",
+        "bedrock"
+      ],
+      "tabs": [
+        "Trades",
+        "Mobs",
+        "Equipment"
+      ],
+      "paths": {
+        "java": [
+          "trade_set/**",
+          "villager_trade/**",
+          "tags/villager_trade/**",
+          "tags/potion/**",
+          "loot_table/gameplay/piglin_bartering.json",
+          "loot_table/gameplay/cat_morning_gift.json",
+          "loot_table/gameplay/hero_of_the_village/**",
+          "assets/minecraft/lang/en_us.json"
+        ],
+        "bedrock": [
+          "behavior_pack/trading/**",
+          "behavior_pack/loot_tables/entities/piglin_barter*",
+          "behavior_pack/loot_tables/entities/cat_gift*"
+        ]
+      },
+      "run": "python3 tools/trades.py {java} {bedrock} {lang}",
+      "writes": [
+        "src/trade-tables.js"
+      ]
+    },
+    {
+      "id": "structure-loot",
+      "source": [
+        "java",
+        "bedrock"
+      ],
+      "tabs": [
+        "Structures",
+        "Potions",
+        "Decorated Pots",
+        "Banners"
+      ],
+      "paths": {
+        "java": [
+          "loot_table/chests/**",
+          "loot_table/barrels/**",
+          "loot_table/dispensers/**",
+          "loot_table/brush/**",
+          "loot_table/archaeology/**",
+          "loot_table/pots/**",
+          "loot_table/spawners/**",
+          "loot_table/equipment/**",
+          "loot_table/shearing/**",
+          "loot_table/gameplay/**",
+          "assets/minecraft/lang/en_us.json"
+        ],
+        "bedrock": [
+          "behavior_pack/loot_tables/**"
+        ]
+      },
+      "run": "python3 tools/structure-loot.py {java} {bedrock} {lang}",
+      "writes": [
+        "src/structure-loot.js"
+      ]
+    },
+    {
+      "id": "dimension-spawns",
+      "source": [
+        "java",
+        "bedrock"
+      ],
+      "tabs": [
+        "Structures",
+        "Mobs"
+      ],
+      "paths": {
+        "java": [
+          "worldgen/biome/**",
+          "tags/worldgen/biome/**",
+          "dimension_type/**",
+          "worldgen/placed_feature/**",
+          "worldgen/feature/**",
+          "assets/minecraft/lang/en_us.json"
+        ],
+        "bedrock": [
+          "behavior_pack/spawn_rules/**",
+          "behavior_pack/biomes/**"
+        ]
+      },
+      "run": "python3 tools/dimension-spawns.py {java} {bedrock} {lang}",
+      "writes": [
+        "src/dimension-spawns.js"
+      ]
+    },
+    {
+      "id": "table-book",
+      "source": [],
+      "tabs": [
+        "Enchanting",
+        "Equipment"
+      ],
+      "paths": {},
+      "run": "node tools/table-book.js",
+      "writes": [
+        "src/table-book.js"
+      ],
+      "after": "Run after TABLE_ENCH, TABLE_SETS or ENCH change (the enchantments fact)."
+    }
+  ],
+  "figures": [
+    {
+      "id": "village",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --village 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/village/**",
+          "worldgen/template_pool/village/**",
+          "worldgen/processor_list/farm_*",
+          "worldgen/processor_list/street_*",
+          "worldgen/processor_list/mossify*",
+          "worldgen/processor_list/*zombie*",
+          "worldgen/structure/village_*",
+          "loot_table/chests/village/**"
+        ]
+      },
+      "into": "src/structure-data.js: the village's where, lootFacts, mob rows and kind facts (the shepherd's house, on hills)"
+    },
+    {
+      "id": "abandoned-camp",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --abandoned-camp 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/abandoned_camp/**",
+          "worldgen/template_pool/abandoned_camp/**",
+          "worldgen/structure/abandoned_camp*",
+          "loot_table/chests/abandoned_camp*",
+          "loot_table/barrels/abandoned_camp*"
+        ]
+      },
+      "into": "src/structure-data.js: the abandoned camp's figures"
+    },
+    {
+      "id": "trail-ruins",
+      "tabs": [
+        "Structures",
+        "Decorated Pots"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --trail-ruins 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/trail_ruins/**",
+          "worldgen/template_pool/trail_ruins/**",
+          "worldgen/processor_list/trail_ruins*",
+          "worldgen/structure/trail_ruins.json"
+        ]
+      },
+      "into": "src/structure-data.js: the trail ruins' figures; src/pot-data.js: the suspicious gravel per piece"
+    },
+    {
+      "id": "trial-chambers",
+      "tabs": [
+        "Structures",
+        "Decorated Pots",
+        "Potions",
+        "Equipment"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} trial_chambers/chamber/end --counts trial_chambers",
+      "paths": {
+        "java": [
+          "structure/trial_chambers/**",
+          "worldgen/template_pool/trial_chambers/**",
+          "worldgen/processor_list/trial_chambers*",
+          "worldgen/structure/trial_chambers.json",
+          "trial_spawner/**"
+        ]
+      },
+      "into": "src/structure-data.js: the trial chambers' figures; pot-data.js: the decor pots; potion-data.js: the dispensers and spawners"
+    },
+    {
+      "id": "bastion",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} bastion/starts --counts bastion_remnant",
+      "paths": {
+        "java": [
+          "structure/bastion/**",
+          "worldgen/template_pool/bastion/**",
+          "worldgen/processor_list/bastion*",
+          "worldgen/processor_list/*bridge*",
+          "worldgen/processor_list/*rampart*",
+          "worldgen/processor_list/*treasure*",
+          "worldgen/processor_list/*housing*",
+          "worldgen/processor_list/*stable*",
+          "worldgen/processor_list/*side_wall*",
+          "worldgen/processor_list/*high_wall*",
+          "worldgen/processor_list/*entrance*",
+          "worldgen/processor_list/*roof*",
+          "worldgen/structure/bastion_remnant.json"
+        ]
+      },
+      "into": "src/structure-data.js: the bastion's four kinds"
+    },
+    {
+      "id": "ancient-city",
+      "tabs": [
+        "Structures",
+        "Equipment"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} ancient_city/city_center --counts ancient_city",
+      "paths": {
+        "java": [
+          "structure/ancient_city/**",
+          "worldgen/template_pool/ancient_city/**",
+          "worldgen/processor_list/ancient_city*",
+          "worldgen/structure/ancient_city.json"
+        ]
+      },
+      "into": "src/structure-data.js: the ancient city's figures"
+    },
+    {
+      "id": "outpost",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --outpost 5000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/pillager_outpost/**",
+          "worldgen/template_pool/pillager_outpost/**",
+          "worldgen/processor_list/outpost*",
+          "worldgen/structure/pillager_outpost.json"
+        ]
+      },
+      "into": "src/structure-data.js: the outpost's figures"
+    },
+    {
+      "id": "end-city",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --end-city 20000",
+      "paths": {
+        "java": [
+          "structure/end_city/**",
+          "worldgen/structure/end_city.json"
+        ]
+      },
+      "into": "src/structure-data.js: the end city's figures"
+    },
+    {
+      "id": "mansion",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --mansion 5000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/woodland_mansion/**",
+          "worldgen/structure/mansion.json"
+        ]
+      },
+      "into": "src/structure-data.js: the mansion's figures"
+    },
+    {
+      "id": "shipwreck",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --shipwreck 5000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/shipwreck/**",
+          "worldgen/structure/shipwreck*"
+        ]
+      },
+      "into": "src/structure-data.js: the shipwreck's figures"
+    },
+    {
+      "id": "ocean-ruin",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --ocean-ruin 20000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/underwater_ruin/**",
+          "worldgen/structure/ocean_ruin*"
+        ]
+      },
+      "into": "src/structure-data.js: the ocean ruins' figures"
+    },
+    {
+      "id": "igloo",
+      "tabs": [
+        "Structures",
+        "Potions"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --igloo 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/igloo/**",
+          "worldgen/structure/igloo.json"
+        ]
+      },
+      "into": "src/structure-data.js: the igloo's figures"
+    },
+    {
+      "id": "ruined-portal",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --ruined-portal 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "structure/ruined_portal/**",
+          "worldgen/structure/ruined_portal*"
+        ]
+      },
+      "into": "src/structure-data.js: the ruined portal's kinds"
+    },
+    {
+      "id": "buried-treasure",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --buried-treasure {bedrock} src/structure-loot.js",
+      "paths": {
+        "java": [
+          "worldgen/structure/buried_treasure.json",
+          "worldgen/structure_set/buried_treasures.json"
+        ],
+        "bedrock": [
+          "behavior_pack/loot_tables/chests/buriedtreasure*"
+        ]
+      },
+      "into": "src/structure-data.js: the buried treasure's figures"
+    },
+    {
+      "id": "dungeon",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --dungeon 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "worldgen/feature/monster_room*",
+          "worldgen/placed_feature/monster_room*"
+        ]
+      },
+      "into": "src/structure-data.js: the dungeon's figures"
+    },
+    {
+      "id": "swamp-hut",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --swamp-hut 2000 {bedrock}",
+      "paths": {
+        "java": [
+          "worldgen/structure/swamp_hut.json"
+        ],
+        "bedrock": [
+          "behavior_pack/spawn_rules/witch*",
+          "behavior_pack/spawn_rules/cat*"
+        ]
+      },
+      "into": "src/structure-data.js: the swamp hut's figures"
+    },
+    {
+      "id": "monument",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py --monument 5000 {java} {bedrock}",
+      "paths": {
+        "java": [
+          "worldgen/structure/monument.json"
+        ],
+        "bedrock": [
+          "behavior_pack/spawn_rules/guardian*"
+        ]
+      },
+      "into": "src/structure-data.js: the monument's figures"
+    },
+    {
+      "id": "desert-pyramid",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --desert-pyramid 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "worldgen/structure/desert_pyramid.json",
+          "loot_table/archaeology/desert_pyramid.json"
+        ]
+      },
+      "into": "src/structure-data.js: the desert pyramid's figures"
+    },
+    {
+      "id": "jungle-pyramid",
+      "tabs": [
+        "Structures"
+      ],
+      "run": "python3 tools/structure-pieces.py {java} --jungle-pyramid 2000 src/structure-loot.js",
+      "paths": {
+        "java": [
+          "worldgen/structure/jungle_pyramid.json"
+        ]
+      },
+      "into": "src/structure-data.js: the jungle pyramid's figures"
+    },
+    {
+      "id": "structure-sets",
+      "tabs": [
+        "Structures"
+      ],
+      "run": null,
+      "paths": {
+        "java": [
+          "worldgen/structure_set/**",
+          "worldgen/structure/**",
+          "tags/worldgen/biome/has_structure/**"
+        ]
+      },
+      "into": "src/structure-data.js: every structure's where (spacing, separation, biomes)"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "village_taiga",
+      "run": "python3 tools/village-pieces/make.py {java} taiga",
+      "paths": {
+        "java": [
+          "structure/village/taiga/**"
+        ]
+      }
+    },
+    {
+      "id": "village_snowy",
+      "run": "python3 tools/village-pieces/make.py {java} snowy",
+      "paths": {
+        "java": [
+          "structure/village/snowy/**"
+        ]
+      }
+    },
+    {
+      "id": "village_desert",
+      "run": null,
+      "note": "no spec kept: regenerate by hand (CLAUDE.md, Generating a village's pieces)",
+      "paths": {
+        "java": [
+          "structure/village/desert/town_centers/desert_meeting_point_2.nbt",
+          "structure/village/desert/houses/desert_medium_house_1.nbt",
+          "structure/village/desert/desert_lamp_1.nbt",
+          "structure/village/desert/houses/desert_farm_2.nbt",
+          "structure/village/desert/houses/desert_small_house_4.nbt",
+          "structure/village/desert/houses/desert_temple_1.nbt"
+        ]
+      }
+    },
+    {
+      "id": "village_savanna",
+      "run": null,
+      "note": "no spec kept: regenerate by hand (CLAUDE.md, Generating a village's pieces)",
+      "paths": {
+        "java": [
+          "structure/village/savanna/town_centers/savanna_meeting_point_4.nbt",
+          "structure/village/savanna/houses/savanna_small_house_1.nbt",
+          "structure/village/savanna/houses/savanna_large_farm_1.nbt",
+          "structure/village/savanna/houses/savanna_temple_2.nbt",
+          "structure/village/savanna/houses/savanna_small_house_3.nbt"
+        ]
+      }
+    },
+    {
+      "id": "village_plains",
+      "run": null,
+      "note": "drawn by hand from the plains templates",
+      "paths": {
+        "java": [
+          "structure/village/plains/**"
+        ]
+      }
+    },
+    {
+      "id": "shipwreck_beached",
+      "run": "python3 tools/village-pieces/shipwreck.py {java} rightsideup_full 4 WRECK",
+      "paths": {
+        "java": [
+          "structure/shipwreck/rightsideup_full.nbt"
+        ]
+      }
+    },
+    {
+      "id": "shipwreck_ocean",
+      "run": "python3 tools/village-pieces/shipwreck.py {java} upsidedown_full 0 OCEAN_WRECK",
+      "paths": {
+        "java": [
+          "structure/shipwreck/upsidedown_full.nbt"
+        ]
+      }
+    },
+    {
+      "id": "ocean_ruin_warm",
+      "run": "python3 tools/village-pieces/ocean_ruin.py {java} big_warm_4 N 1 WARM_RUIN",
+      "paths": {
+        "java": [
+          "structure/underwater_ruin/big_warm_4.nbt"
+        ]
+      }
+    },
+    {
+      "id": "ocean_ruin_warm",
+      "run": "python3 tools/village-pieces/ocean_ruin.py {java} warm_1 N 1 WARM_HUT",
+      "paths": {
+        "java": [
+          "structure/underwater_ruin/warm_1.nbt"
+        ]
+      }
+    },
+    {
+      "id": "ocean_ruin_warm",
+      "run": "python3 tools/village-pieces/ocean_ruin.py {java} warm_5 E 1 WARM_ARCH",
+      "paths": {
+        "java": [
+          "structure/underwater_ruin/warm_5.nbt"
+        ]
+      }
+    },
+    {
+      "id": "ocean_ruin_cold",
+      "run": "python3 tools/village-pieces/ocean_ruin.py {java} big_brick_2 N 1 COLD_RUIN",
+      "paths": {
+        "java": [
+          "structure/underwater_ruin/big_brick_2.nbt",
+          "structure/underwater_ruin/big_cracked_2.nbt",
+          "structure/underwater_ruin/big_mossy_2.nbt"
+        ]
+      }
+    },
+    {
+      "id": "ocean_ruin_cold",
+      "run": "python3 tools/village-pieces/ocean_ruin.py {java} brick_4 N 1 COLD_HUT",
+      "paths": {
+        "java": [
+          "structure/underwater_ruin/brick_4.nbt",
+          "structure/underwater_ruin/cracked_4.nbt",
+          "structure/underwater_ruin/mossy_4.nbt"
+        ]
+      }
+    },
+    {
+      "id": "ocean_ruin_cold",
+      "run": "python3 tools/village-pieces/ocean_ruin.py {java} brick_7 N 1 COLD_ARCH",
+      "paths": {
+        "java": [
+          "structure/underwater_ruin/brick_7.nbt",
+          "structure/underwater_ruin/cracked_7.nbt",
+          "structure/underwater_ruin/mossy_7.nbt"
+        ]
+      }
+    },
+    {
+      "id": "trail_ruins",
+      "run": "python3 tools/village-pieces/trail_ruin.py {java} 3 E",
+      "paths": {
+        "java": [
+          "structure/trail_ruins/tower/tower_3.nbt",
+          "structure/trail_ruins/tower/tower_top_3.nbt",
+          "worldgen/processor_list/trail_ruins*"
+        ]
+      }
+    },
+    {
+      "id": "ruined_portal",
+      "run": "python3 tools/village-pieces/ruined_portal.py {java} portal_8 E 1 0.2",
+      "paths": {
+        "java": [
+          "structure/ruined_portal/portal_8.nbt"
+        ]
+      }
+    },
+    {
+      "id": "ruined_portal_nether",
+      "run": "python3 tools/village-pieces/ruined_portal.py {java} portal_8 E 1 0 --blackstone",
+      "paths": {
+        "java": [
+          "structure/ruined_portal/portal_8.nbt"
+        ]
+      }
+    },
+    {
+      "id": "abandoned_camp",
+      "run": "python3 tools/village-pieces/abandoned_camp.py {java} ABANDONED_CAMP tent/taiga/tent_taiga_4 camp/default/campsite_default_barrel_10 0 W",
+      "paths": {
+        "java": [
+          "structure/abandoned_camp/tent/taiga/tent_taiga_4.nbt",
+          "structure/abandoned_camp/camp/default/campsite_default_barrel_10.nbt"
+        ]
+      }
+    },
+    {
+      "id": "pillager_outpost",
+      "run": null,
+      "note": "OUTPOST_TOWER and its far pieces were drawn from the templates by hand",
+      "paths": {
+        "java": [
+          "structure/pillager_outpost/**"
+        ]
+      }
+    },
+    {
+      "id": "buried_treasure",
+      "run": "python3 tools/village-pieces/buried_treasure.py 2 -6",
+      "paths": {},
+      "code": true
+    },
+    {
+      "id": "desert_pyramid",
+      "run": "python3 tools/village-pieces/desert_pyramid.py",
+      "paths": {},
+      "code": true
+    },
+    {
+      "id": "jungle_pyramid",
+      "run": "python3 tools/village-pieces/jungle_pyramid.py",
+      "paths": {},
+      "code": true
+    },
+    {
+      "id": "ocean_monument",
+      "run": "python3 tools/village-pieces/monument.py 1 2",
+      "paths": {},
+      "code": true
+    },
+    {
+      "id": "dungeon",
+      "run": "python3 tools/village-pieces/dungeon.py broken 16",
+      "paths": {},
+      "code": true
+    }
+  ],
+  "facts": [
+    {
+      "id": "chest-chances",
+      "tabs": [
+        "Equipment",
+        "Potions",
+        "Decorated Pots",
+        "Banners"
+      ],
+      "at": "src/gear-data.js GEAR_FOUND, ARMOR_FOUND, VAULT_GEAR, TRIMS; src/potion-data.js finds; src/pot-data.js; src/banner-data.js chances",
+      "what": "chances copied by hand from the loot tables (compare with src/structure-loot.js after it's regenerated)",
+      "paths": {
+        "java": [
+          "loot_table/chests/**",
+          "loot_table/barrels/**",
+          "loot_table/dispensers/**",
+          "loot_table/archaeology/**",
+          "loot_table/gameplay/fishing/**",
+          "loot_table/gameplay/piglin_bartering.json",
+          "loot_table/pots/**",
+          "loot_table/spawners/**"
+        ],
+        "bedrock": [
+          "behavior_pack/loot_tables/chests/**",
+          "behavior_pack/loot_tables/gameplay/**"
+        ]
+      }
+    },
+    {
+      "id": "item-stats",
+      "tabs": [
+        "Equipment",
+        "Anvil",
+        "Enchanting"
+      ],
+      "at": "src/gear-data.js TOOL_TIERS, ARMOR_TIERS, GEAR_USES, GEAR_INFO, MATERIALS; src/solver.js ITEMS",
+      "what": "durability, damage, speed, armor, toughness, enchantability, repair items",
+      "paths": {
+        "java": [
+          "summary/item_components.json",
+          "tags/item/*_tool_materials*",
+          "tags/item/repairs_*"
+        ]
+      }
+    },
+    {
+      "id": "enchantments",
+      "tabs": [
+        "Anvil",
+        "Enchanting",
+        "Equipment"
+      ],
+      "at": "src/solver.js ENCH, CONFLICTS; src/table-data.js TABLE_ENCH, TABLE_SETS; src/gear-data.js ENCH_DOES, TREASURE, BOOK_ONLY_JAVA",
+      "what": "levels, weights, costs, what each goes on, conflicts, effects; then run node tools/table-book.js",
+      "paths": {
+        "java": [
+          "enchantment/**",
+          "tags/enchantment/**",
+          "tags/item/enchantable/**"
+        ]
+      }
+    },
+    {
+      "id": "gear-recipes",
+      "tabs": [
+        "Equipment"
+      ],
+      "at": "src/gear-data.js GEAR_RECIPES, NO_RECIPE, GEAR_MENDS",
+      "paths": {
+        "java": [
+          "recipe/*_sword.json",
+          "recipe/*_axe.json",
+          "recipe/*_pickaxe.json",
+          "recipe/*_shovel.json",
+          "recipe/*_hoe.json",
+          "recipe/*_spear.json",
+          "recipe/*_helmet.json",
+          "recipe/*_chestplate.json",
+          "recipe/*_leggings.json",
+          "recipe/*_boots.json",
+          "recipe/shield.json",
+          "recipe/bow.json",
+          "recipe/crossbow.json",
+          "recipe/fishing_rod.json",
+          "recipe/mace.json",
+          "recipe/*_smithing.json",
+          "recipe/*trim*"
+        ],
+        "bedrock": [
+          "behavior_pack/recipes/*sword*",
+          "behavior_pack/recipes/*axe*",
+          "behavior_pack/recipes/*shovel*",
+          "behavior_pack/recipes/*hoe*",
+          "behavior_pack/recipes/*helmet*",
+          "behavior_pack/recipes/*chestplate*",
+          "behavior_pack/recipes/*leggings*",
+          "behavior_pack/recipes/*boots*",
+          "behavior_pack/recipes/shield*",
+          "behavior_pack/recipes/*trim*",
+          "behavior_pack/recipes/smithing*"
+        ]
+      }
+    },
+    {
+      "id": "brewing",
+      "tabs": [
+        "Potions",
+        "Trades"
+      ],
+      "at": "src/brew-data.js POTIONS, BASE_POTIONS, BREW_ITEMS; src/potion-data.js",
+      "what": "recipes, durations, which potions exist (Freezing is left out until the pack has its bottle)",
+      "paths": {
+        "java": [
+          "recipe/brewing/**",
+          "tags/potion/**",
+          "summary/item_components.json"
+        ]
+      }
+    },
+    {
+      "id": "banners",
+      "tabs": [
+        "Banners"
+      ],
+      "at": "src/banner-data.js; art/banners (import_banner_patterns.py)",
+      "what": "patterns, which need an item, the pattern items' recipes and where they're found",
+      "paths": {
+        "java": [
+          "banner_pattern/**",
+          "tags/banner_pattern/**",
+          "recipe/*banner_pattern*",
+          "recipe/*_banner.json",
+          "assets/minecraft/textures/entity/banner/**",
+          "assets/minecraft/textures/entity/shield/**"
+        ],
+        "bedrock": [
+          "resource_pack/textures/entity/banner/**",
+          "resource_pack/textures/entity/shield_patterns/**",
+          "behavior_pack/recipes/banner_pattern*"
+        ]
+      }
+    },
+    {
+      "id": "fireworks",
+      "tabs": [
+        "Fireworks"
+      ],
+      "at": "src/firework-data.js",
+      "paths": {
+        "java": [
+          "recipe/firework_*",
+          "tags/item/skulls.json",
+          "tags/item/dyes.json"
+        ]
+      }
+    },
+    {
+      "id": "pots",
+      "tabs": [
+        "Decorated Pots"
+      ],
+      "at": "src/pot-data.js",
+      "what": "names, recipes, tags, the block's loot, the patterns registry, archaeology tables, trial chamber pots",
+      "paths": {
+        "java": [
+          "decorated_pot_pattern/**",
+          "recipe/decorated_pot*",
+          "tags/item/decorated_pot*",
+          "tags/item/breaks_decorated_pots.json",
+          "tags/enchantment/prevents_decorated_pot_shattering.json",
+          "loot_table/blocks/decorated_pot.json",
+          "advancement/**/*pot*",
+          "advancement/**/*sherd*"
+        ]
+      }
+    },
+    {
+      "id": "beacon",
+      "tabs": [
+        "Beacon"
+      ],
+      "at": "src/beacon-data.js",
+      "paths": {
+        "java": [
+          "tags/block/beacon_base_blocks.json",
+          "tags/item/beacon_payment_items.json",
+          "recipe/beacon.json"
+        ],
+        "bedrock": [
+          "behavior_pack/recipes/beacon*"
+        ]
+      }
+    },
+    {
+      "id": "structure-facts",
+      "tabs": [
+        "Structures"
+      ],
+      "at": "src/structure-data.js STRUCTURES (hand-written kind facts, mob rows, where)",
+      "what": "facts written from the templates and code: read each changed structure's entry",
+      "paths": {
+        "java": [
+          "structure/**",
+          "worldgen/structure/**",
+          "worldgen/structure_set/**",
+          "worldgen/template_pool/**",
+          "worldgen/processor_list/**",
+          "tags/worldgen/biome/has_structure/**",
+          "trial_spawner/**"
+        ]
+      }
+    },
+    {
+      "id": "dimensions",
+      "tabs": [
+        "Structures"
+      ],
+      "at": "src/structure-data.js DIM_GROUPS, DIM_HOW, DIM_FACTS",
+      "paths": {
+        "java": [
+          "dimension_type/**",
+          "dimension/**"
+        ]
+      }
+    },
+    {
+      "id": "trade-words",
+      "tabs": [
+        "Trades"
+      ],
+      "at": "src/trade-data.js (job names, sites, tips, VILLAGE_KINDS)",
+      "paths": {
+        "java": [
+          "tags/point_of_interest_type/**",
+          "trade_set/**"
+        ]
+      }
+    },
+    {
+      "id": "mob-facts",
+      "tabs": [
+        "Mobs"
+      ],
+      "at": "src/mob-data.js, src/mob-info.js (drops, spawns, about)",
+      "what": "a mob's drops and facts; a new mob needs the pack's model first",
+      "paths": {
+        "java": [
+          "loot_table/entities/**",
+          "tags/entity_type/**"
+        ],
+        "bedrock": [
+          "behavior_pack/loot_tables/entities/**",
+          "behavior_pack/entities/**"
+        ]
+      }
+    },
+    {
+      "id": "player-bedrock",
+      "tabs": [
+        "Equipment"
+      ],
+      "at": "import_player.py (trim palettes, the player and shield models from bedrock-samples)",
+      "paths": {
+        "bedrock": [
+          "resource_pack/textures/trims/**",
+          "resource_pack/models/mobs.json",
+          "resource_pack/models/entity/shield.geo.json"
+        ]
+      }
+    },
+    {
+      "id": "prop-icons",
+      "tabs": [
+        "Armor Stands"
+      ],
+      "at": "src/prop-data.js PROP_ICONS (how an item looks where the pack doesn't say)",
+      "paths": {
+        "bedrock": [
+          "resource_pack/blocks.json",
+          "resource_pack/textures/terrain_texture.json",
+          "resource_pack/texts/en_US.lang"
+        ]
+      }
+    }
+  ],
+  "pack": [
+    {
+      "id": "art",
+      "tabs": [
+        "every tab"
+      ],
+      "at": "art/ (import_textures.py FILES, FRAMES, POTIONS, EFFECTS and its functions)",
+      "how": "each art/ texture's pack file is compared; a changed one is listed by its art name",
+      "paths": [
+        "blocks/**",
+        "items/**",
+        "entity/**",
+        "full-pack/subpacks/SP2/textures/**",
+        "full-pack/textures/**"
+      ]
+    },
+    {
+      "id": "models",
+      "tabs": [
+        "Mobs",
+        "Equipment",
+        "Armor Stands",
+        "Decorated Pots",
+        "Banners",
+        "Fireworks"
+      ],
+      "at": "src/mob-models.js, src/player-models.js, art/mobs, art/pots (the import_*.py scripts)",
+      "how": "every importer is run on the old pack and the new one in copies of the repo, and their outputs compared",
+      "paths": [
+        "full-pack/entity/**",
+        "full-pack/models/**",
+        "full-pack/render_controllers/**",
+        "full-pack/animations/**",
+        "full-pack/animation_controllers/**",
+        "full-pack/attachables/**",
+        "full-pack/particles/**",
+        "full-pack/materials/**",
+        "full-pack/textures/**",
+        "skins/**"
+      ]
+    },
+    {
+      "id": "names",
+      "tabs": [
+        "Mobs",
+        "Armor Stands"
+      ],
+      "at": "src/tag-data*.js (check_tags.py), src/prop-data*.js names and descriptions",
+      "paths": [
+        "full-pack/texts/**"
+      ]
+    },
+    {
+      "id": "particles",
+      "tabs": [
+        "Armor Stands",
+        "Fireworks"
+      ],
+      "at": "src/particles.js (written by hand from the particles folder)",
+      "paths": [
+        "full-pack/particles/**"
+      ]
+    },
+    {
+      "id": "settings",
+      "tabs": [
+        "Equipment"
+      ],
+      "at": "manifest settings the page follows (3D tools, armor shimmer, morphs)",
+      "paths": [
+        "full-pack/manifest.json"
+      ]
+    }
+  ],
+  "wiki": [
+    {
+      "page": "Beacon",
+      "tabs": [
+        "Beacon"
+      ]
+    },
+    {
+      "page": "Tinted Glass",
+      "tabs": [
+        "Beacon"
+      ]
+    },
+    {
+      "page": "Nether Star",
+      "tabs": [
+        "Beacon"
+      ]
+    },
+    {
+      "page": "Dye",
+      "tabs": [
+        "Beacon",
+        "Fireworks",
+        "Banners"
+      ]
+    },
+    {
+      "page": "Enchanting Table",
+      "tabs": [
+        "Enchanting"
+      ]
+    },
+    {
+      "page": "Enchanting mechanics",
+      "tabs": [
+        "Enchanting"
+      ]
+    },
+    {
+      "page": "Chiseled Bookshelf",
+      "tabs": [
+        "Enchanting"
+      ]
+    },
+    {
+      "page": "Anvil mechanics",
+      "tabs": [
+        "Anvil"
+      ]
+    },
+    {
+      "page": "Banner",
+      "tabs": [
+        "Banners"
+      ]
+    },
+    {
+      "page": "Banner Pattern",
+      "tabs": [
+        "Banners"
+      ]
+    },
+    {
+      "page": "Shield",
+      "tabs": [
+        "Banners",
+        "Equipment"
+      ]
+    },
+    {
+      "page": "Firework Rocket",
+      "tabs": [
+        "Fireworks"
+      ]
+    },
+    {
+      "page": "Firework Star",
+      "tabs": [
+        "Fireworks"
+      ]
+    },
+    {
+      "page": "Decorated Pot",
+      "tabs": [
+        "Decorated Pots"
+      ]
+    },
+    {
+      "page": "Brewing",
+      "tabs": [
+        "Potions"
+      ]
+    },
+    {
+      "page": "Potion",
+      "tabs": [
+        "Potions"
+      ]
+    },
+    {
+      "page": "Trading",
+      "tabs": [
+        "Trades"
+      ]
+    },
+    {
+      "page": "Hero of the Village",
+      "tabs": [
+        "Trades"
+      ]
+    },
+    {
+      "page": "Cat",
+      "tabs": [
+        "Trades",
+        "Mobs"
+      ]
+    },
+    {
+      "page": "Armor Stand",
+      "tabs": [
+        "Armor Stands"
+      ]
+    },
+    {
+      "page": "Armor Trim",
+      "tabs": [
+        "Equipment"
+      ]
+    },
+    {
+      "page": "Mace",
+      "tabs": [
+        "Equipment"
+      ]
+    },
+    {
+      "page": "Village",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Ruined Portal",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Buried Treasure",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Monster Room",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Abandoned Camp",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Trail Ruins",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Trial Chambers",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Ancient City",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Stronghold",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Woodland Mansion",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Ocean Monument",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Bastion Remnant",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "End City",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Shipwreck",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Ocean Ruins",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Pillager Outpost",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Igloo",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Swamp Hut",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Desert Pyramid",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Jungle Pyramid",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Mineshaft",
+      "tabs": [
+        "Structures"
+      ]
+    },
+    {
+      "page": "Nether Fortress",
+      "tabs": [
+        "Structures"
+      ]
+    }
+  ],
+  "code": {
+    "about": "Facts taken from the games' code (from memory) or the wiki, which no data file shows: read these against the release notes.",
+    "items": [
+      [
+        "Enchanting",
+        "the table's maths (EnchantmentMenu, EnchantmentHelper), bookshelves, the ±15%"
+      ],
+      [
+        "Anvil",
+        "the cost rules, prior work penalty, Too Expensive at 40"
+      ],
+      [
+        "Fireworks",
+        "the flight, the burst shapes, sparks (firework-show.js)"
+      ],
+      [
+        "Beacon",
+        "range, durations, beam colors and height, update timing"
+      ],
+      [
+        "Structures",
+        "the ports from memory: stronghold, mineshaft, mansion, monument, pyramids, swamp hut, igloo, shipwreck, ocean ruin, buried treasure, dungeon"
+      ],
+      [
+        "Equipment",
+        "the mace's smash, Bedrock's damage numbers, mobs' 8.5% drops"
+      ],
+      [
+        "Decorated Pots",
+        "which grid slot is which side, the wobble, the tooltip"
+      ],
+      [
+        "Potions",
+        "effects' strengths and what potions do"
+      ],
+      [
+        "Trades",
+        "the gift timing, discounts, Hero of the Village (Java only)"
+      ]
+    ]
+  }
+}

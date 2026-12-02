@@ -1,4 +1,6 @@
 __pycache__/
-.claude/
+.claude/*
+!.claude/skills/
 .DS_Store
 tools/backdrops/out/
+tools/update/out/

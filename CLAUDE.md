@@ -3,7 +3,7 @@
 Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is at the end ("The Mobs tab's controls and facts",
 "Finding what's unused"). For the Structures tab, read "The Structures tab" (its backgrounds are the Mobs tab's, in "Gallery numbers");
 for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Anvil and Enchanting tabs, "The Anvil and Enchanting tabs"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
-tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Beacon tab, "The Beacon tab"; for the Armor Stands tab, "Armor Stands, section by section".
+tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Beacon tab, "The Beacon tab"; for the Armor Stands tab, "Armor Stands, section by section". To bring the page up to a new Minecraft or Actions & Stuff version, read "Updating to a new version" (the `/update-sources` skill).
 
 The user reviews the mob stage backgrounds by number (`#24 · village_plains`) from a numbered gallery, then asks for changes
 one at a time. This is how to do that quickly.
@@ -546,7 +546,7 @@ shield; `banner-ui.js` after it. All the scripts are one script: a `const` of a 
 tab draws then), not even with `typeof`.
 
 - The pack has only the plain banner (`entity/banner/banner_base`: white cloth, pole, bar) and the ominous one (`banner_pattern_illager`, which it redraws:
-  a gold cross on black). The patterns are the games' own: `import_banner_patterns.py` downloads Java's (misode/mcmeta, assets branch) and Bedrock's
+  a gold cross on black). The patterns are the games' own: `import_banner_patterns.py` downloads Java's (misode/mcmeta, the pinned `<version>-assets` tag) and Bedrock's
   (Mojang/bedrock-samples) and keeps only their alpha, one atlas per edition (`art/banners/java.png`, `bedrock.png`, 44×42 each: the flag's box UV, front and
   back), and copies the pack's two banners. `build.py` embeds them as `BANNER_ART`.
 - `bannerTexture` colors the flag: each layer's dye as solid as the pattern there, over the base's, times the pack's cloth (its weave). Java's own patterns
@@ -926,6 +926,52 @@ the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchantin
   15,936 table sections (every item, material, 0 to 15 bookshelves, item or book, slot, edition) identical; the tabs kept apart (picking
   in one leaves the others), a shared item's plan the same in both copies; no console errors, no sideways scroll at 390.
 - Told the user and left: the section says "won't take a elytra" (as on Equipment).
+
+## Updating to a new version
+
+Built 2026-12-02 (the user's choices, one question at a time: report, regenerate and check, not fact checks; run as a skill,
+`/update-sources`, in `.claude/skills/`; downloads in `~/Personal/upstream/<java|bedrock|pack>/<version>`, beside `../textures`). The
+tool is `tools/update/update.py` (its header lists the steps); `tools/update/sources.json` pins each source (Java `26.3`, Bedrock
+`v1.26.60.5`, pack `1.1.68`, the wiki's pages by revision) and maps every upstream path, by glob, to what it feeds: `generators`
+(trades, structure loot, dimension spawns: re-run and merged), `figures` (each `tools/structure-pieces.py` mode: re-run, shown,
+pasted by hand), `scenes` (the 19 scene generators: re-run and put in `src/backdrop.js`), `facts` (hand-written tables, listed for a
+look), `pack` and `wiki`. Each run writes to `tools/update/out/<source>-<old>-to-<new>/` (gitignored): `changes.json`, `report.md`,
+`regen.md`, `diffs/`, `figures/`, and the two copies of the repo regen ran in.
+
+- Diff the files, never the changelog. Mojang's notes don't say that 26.4 fixes the snowy shepherd's house jigsaw
+  (`buidling_entrance`), but the file diff does, and the report points at `src/structure-data.js`' fact that it never generates. The
+  report looks for text on the page or here that names a string gone from the whole new version (8 or more letters, in at most 5
+  lines): a narrower test gave false hits (`packed_ice` left a tag, not the game).
+- Raw diffs are mostly noise: 26.3 to 26.4-pre-1 changed 1,648 files, 1,495 of them templates where only `DataVersion` changed.
+  `compare` drops that, JSON formatting and a picture's encoding; the language file is compared by key, and its new item, block,
+  entity, biome and effect names are the report's "New names" (26.4-pre-1: Frostbite, Ice Caves, Freezing, Music Disc Flurry...).
+- regen runs everything twice, on the pinned version and the new one, in copies of the repo, and compares the two, not the new one
+  with the repo: re-running doesn't give the repo's files exactly (the importers on pack 1.1.68 give a slightly different
+  `src/mob-models.js`: the soul campfire's own model, the bee's and ghast's lines; and re-encode four PNGs). `--apply` merges text files
+  three ways (`git merge-file`: the repo, the pinned run, the new run), so hand edits stay; a picture is copied only if the repo's has
+  the pinned run's pixels.
+- The pack: its version is `full-pack/manifest.json` `header.version`; its changelog is in `texts/en_US.lang`
+  (`howtoplay.orevilleANSChangelog.<version>.*`), shown in the report as hints. Its names are scrambled and change, so the test is the
+  importers: `regen pack` runs every `import_*.py` (`import_textures.py`, `import_pots.py`, `import_additions.py` first; not
+  `import_models.py`, `import_port.py` or `import_banner_patterns.py`) on both packs, about 7 minutes each, side by side. `../textures`'
+  `blocks`, `items` and `entity` are copies of the pack's `subpacks/SP2/textures`; `skins` aren't in the pack.
+- Figures run only with `regen --figures`: `--village 2000` alone ran over 45 minutes on one side. Generated data files are diffed
+  value by value (`data_lines`: `TRADE_TABLES.java.jobs.weaponsmith[0][0].trades[2].uses = 3`), not as their one long line.
+- Tried on 26.4-pre-1 (2026-12-02, nothing applied): trades regenerate (a farmer trade 3 emeralds to 1, a weaponsmith trade 12 uses
+  to 3, the wandering trader's Icicle and Ice Crystal); `tools/structure-loot.py` fails on Music Disc Flurry (no `.desc` line in
+  the language file yet) and `tools/dimension-spawns.py` on the new Ice Caves biome (no Bedrock biome for it in `BEDROCK_BIOMES`).
+  Both need a fix when 26.4 is the update. A pack with an apple texture and a cow cube changed by hand gave exactly those two
+  changes, and the merge kept the repo's own lines.
+- `lint` checks every glob matches a file in the pinned versions and that the pinned versions still give the generated files and all
+  19 scene tables exactly (they did, 2026-12-02). Run it after changing `sources.json` or a generator.
+- `check` builds the page and runs `tools/update/check.mjs`: every tab in both editions at 1400 and 390, then at 1400 every picker
+  button and, in each, every section, kind and variant button (up to 2,500 clicks): console errors, "undefined", "NaN", "null",
+  sideways scroll, icons whose picture is the book. Tested by planting all three faults in a copy of the page (`--page`). Then it
+  recaptures the backgrounds whose templates changed and compares them with `tools/backdrops/out`.
+- `import_banner_patterns.py` downloads at the pins too (`<java>-assets`, the Bedrock tag; before 2026-12-02 the branches `assets` and
+  `main`): the same pixels.
+- Not yet run for real: Bedrock (only `v1.26.60.5` is fetched; 1.26.70 was a preview on 2026-12-02) and a real new pack. The wiki's
+  44 pages were pinned at their revisions of 2026-12-02 (`wiki --pin`).
 
 ## Finding what's unused
 
