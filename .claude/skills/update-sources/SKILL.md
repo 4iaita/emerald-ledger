@@ -39,7 +39,7 @@ python3 tools/update/update.py regen java 26.4
 
 It takes seconds for Java or Bedrock and about 7 minutes for the pack (run that in the background). If `regen.md` starts with
 Problems, a generator crashed on the new version (26.4-pre-1 broke `structure-loot.py` on a disc with no description line and
-`dimension-spawns.py` on a biome Bedrock hasn't got). Fix the generator so it handles the new data, check it still gives the pinned
+`dimension-spawns.py` on a biome Bedrock hasn't got, both since handled). Fix the generator so it handles the new data, check it still gives the pinned
 version's output exactly (`lint`), and run regen again. Then `regen ... --figures` in the background re-runs the structure figures
 the changes touch; the village's takes an hour. Then read `regen.md` and the diffs in `diffs/` and
 `figures/`. Check that each generated change matches a change in the report: a loot table's new entry, a trade's new uses, a

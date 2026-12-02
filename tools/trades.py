@@ -492,10 +492,10 @@ def build(java_dir, samples, lang):
     return out
 
 
-def emit(data):
+def emit(data, jv, bv):
     lines = ["/* ---------- Every trade, from the games' files ----------",
-             " * Written by tools/trades.py from Java 26.3's trade_set, villager_trade and loot tables (misode/mcmeta 26.3-data) and",
-             " * Bedrock 1.26.60's trading/economy_trades and loot tables (Mojang/bedrock-samples): don't edit it, run that again.",
+             f" * Written by tools/trades.py from Java {jv}'s trade_set, villager_trade and loot tables (misode/mcmeta {jv}-data) and",
+             f" * Bedrock {bv}'s trading/economy_trades and loot tables (Mojang/bedrock-samples): don't edit it, run that again.",
              " * TRADE_TABLES[edition]: jobs (a villager job's 5 levels, each a list of groups: pick, how many of its trades a villager",
              " * offers; trades: w, what it wants, [count, name] each; g, what it gives; uses, how often before it restocks; xp, the",
              " * villager's experience; kinds, the village kinds it's only offered in; how: book, enchanted, dyed, tipped, stew or long;",
@@ -507,6 +507,10 @@ def emit(data):
 
 
 if __name__ == "__main__":
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("structure_loot", root / "tools" / "structure-loot.py")
+    loot = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(loot)
     data = build(*sys.argv[1:4])
-    (root / "src/trade-tables.js").write_text(emit(data))
+    (root / "src/trade-tables.js").write_text(emit(data, *loot.versions(*sys.argv[1:3])))
     print("src/trade-tables.js written")

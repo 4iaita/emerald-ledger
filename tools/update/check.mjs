@@ -2,7 +2,7 @@
 //   node tools/update/check.mjs <out.json> [--quick] [--page <another built page>]
 // Every tab in both editions at 1400 and 390 wide: no console errors, no "undefined", "NaN" or "null" in what a tab shows, no
 // sideways scroll at 390, and no icon that falls back to the book (an ICONS name that isn't there). Without --quick it also clicks,
-// at 1400 wide, every picker button of each tab (an item, mob, potion, trader, structure, prop...), and in each what it picks, every
+// at 1400 wide, every picker button (up to 400 clicks a tab and edition) of each tab (an item, mob, potion, trader, structure, prop...), and in each what it picks, every
 // section, kind and variant button, checking after each click. Reads the built index.html: run `python3 build.py` first.
 // Writes what it found to <out.json> and exits 1 if anything was.
 import { spawn } from "node:child_process";
@@ -28,9 +28,9 @@ const done = code => {
   setTimeout(finish, 3000);
 };
 // What a tab's own pickers are, and what's picked inside one.
-const PICKERS = "[data-pick],[data-item],[data-mob],[data-who],[data-potion],[data-prop],[data-dim]";
-const INSIDE = "[data-section],[data-kind],[data-variant]";
-const MAX_CLICKS = 2500;
+const PICKERS = "[data-pick],[data-item],[data-mob],[data-who],[data-potion],[data-prop],[data-dim],[data-open]";
+const INSIDE = "[data-section],[data-kind],[data-variant],[data-box]";
+const MAX_CLICKS = 400;  // each tab in each edition, so one big tab can't crowd the others out
 
 const problems = [], seen = new Set();
 const note = (where, what) => {
@@ -83,7 +83,7 @@ try {
     for (const n of r.missing) note(where, `icon "${n}" falls back to the book`);
     while (errors.length) note(where, `console: ${errors.shift().split("\n")[0].slice(0, 200)}`);
   };
-  let clicks = 0;
+  let total = 0;
   for (const width of [1400, 390]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: width > 800 ? 1000 : 844, deviceScaleFactor: 1, mobile: width < 800 });
     for (const edition of ["java", "bedrock"]) {
@@ -94,8 +94,20 @@ try {
         const where = { view, edition, width };
         await look(where);
         if (quick || width < 800) continue;
-        const count = await run(`[...document.querySelectorAll("#view-${view} :is(${PICKERS})")].filter(b => b.offsetParent).length`);
-        for (let i = 0; i < count && clicks < MAX_CLICKS; i++) {
+        let clicks = 0;
+        // Counted again after each click: picking one (a dimension, a structure's kinds) can show more.
+        const pickers = () => run(`[...document.querySelectorAll("#view-${view} :is(${PICKERS})")].filter(b => b.offsetParent).length`);
+        // A tab whose list goes when one is picked (the Structures tab: a structure's sections take its place) is started afresh
+        // before the next: its saved choices cleared and the page loaded again.
+        const fresh = async () => {
+          await run(`localStorage.clear(); location.reload(); true`);
+          await sleep(3500);
+          await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
+          await run(`document.querySelector('#edition button[data-ed="${edition}"]').click(); location.hash = "${view}"; true`);
+          await sleep(400);
+        };
+        const listed = await pickers();
+        for (let i = 0; i < await pickers() && clicks < MAX_CLICKS; i++) {
           const label = await run(`(() => { const b = [...document.querySelectorAll("#view-${view} :is(${PICKERS})")].filter(b => b.offsetParent)[${i}];
             if (!b) return null; b.click(); return (b.getAttribute("aria-label") || b.textContent || "").trim().slice(0, 40) || b.outerHTML.slice(0, 60); })()`);
           clicks++;
@@ -113,13 +125,15 @@ try {
             await sleep(30);
             await look({ ...where, state: `${label} › ${l2}` });
           }
+          if (await pickers() < listed && i + 1 < listed) await fresh();
         }
-        console.log(`${view} ${edition}: checked (${clicks} clicks so far)`);
+        total += clicks;
+        console.log(`${view} ${edition}: ${clicks} clicks${clicks >= MAX_CLICKS ? " (its budget: not every button)" : ""}`);
       }
     }
   }
-  writeFileSync(out, JSON.stringify({ clicks, problems }, null, 1));
-  console.log(problems.length ? `${problems.length} problems (in ${out})` : `No problems (${clicks} clicks).`);
+  writeFileSync(out, JSON.stringify({ clicks: total, problems }, null, 1));
+  console.log(problems.length ? `${problems.length} problems (in ${out})` : `No problems (${total} clicks).`);
   done(problems.length ? 1 : 0);
 } catch (e) {
   console.error(e);

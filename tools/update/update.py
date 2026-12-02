@@ -653,11 +653,25 @@ def data_lines(text):
                 walk(f"{path}[{i}]", x)
         else:
             out.append(f"{path} = {json.dumps(v, ensure_ascii=False)}")
-    for name, body in re.findall(r"^const (\w+) = (.*?);\s*$", text, re.M):
+    for m in re.finditer(r"^const (\w+) = ", text, re.M):
+        i, depth, quote = m.end(), 0, False
+        for j in range(i, len(text)):
+            ch = text[j]
+            if quote:
+                quote = not (ch == '"' and text[j - 1] != "\\")
+            elif ch == '"':
+                quote = True
+            elif ch in "{[":
+                depth += 1
+            elif ch in "}]":
+                depth -= 1
+                if depth == 0:
+                    break
+        body = re.sub(r"(?m)^(\s*)([A-Za-z_]\w*):", r'\1"\2":', text[i:j + 1])  # the multi-line tables' bare keys (java:, bedrock:)
         try:
-            walk(name, json.loads(body))
+            walk(m.group(1), json.loads(body))
         except ValueError:
-            out.append(f"{name} = {body}")
+            out.append(f"{m.group(1)} = {body[:200]}")
     return out or text.splitlines()
 
 

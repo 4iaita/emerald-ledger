@@ -956,16 +956,23 @@ look), `pack` and `wiki`. Each run writes to `tools/update/out/<source>-<old>-to
   `import_models.py`, `import_port.py` or `import_banner_patterns.py`) on both packs, about 7 minutes each, side by side. `../textures`'
   `blocks`, `items` and `entity` are copies of the pack's `subpacks/SP2/textures`; `skins` aren't in the pack.
 - Figures run only with `regen --figures`: `--village 2000` alone ran over 45 minutes on one side. Generated data files are diffed
-  value by value (`data_lines`: `TRADE_TABLES.java.jobs.weaponsmith[0][0].trades[2].uses = 3`), not as their one long line.
+  value by value (`data_lines`: `TRADE_TABLES.java.jobs.weaponsmith[0][0].trades[2].uses = 3`; a multi-line table's bare keys
+  quoted), not as their long lines. A list's rows are compared by place, so one row in shifts those after it.
 - Tried on 26.4-pre-1 (2026-12-02, nothing applied): trades regenerate (a farmer trade 3 emeralds to 1, a weaponsmith trade 12 uses
-  to 3, the wandering trader's Icicle and Ice Crystal); `tools/structure-loot.py` fails on Music Disc Flurry (no `.desc` line in
-  the language file yet) and `tools/dimension-spawns.py` on the new Ice Caves biome (no Bedrock biome for it in `BEDROCK_BIOMES`).
-  Both need a fix when 26.4 is the update. A pack with an apple texture and a cow cube changed by hand gave exactly those two
+  to 3, the wandering trader's Icicle and Ice Crystal). `tools/structure-loot.py` failed on Music Disc Flurry (no `.desc` line in
+  the language file yet: now named by its `jukebox_song.minecraft.<song>` line) and `tools/dimension-spawns.py` on the new Ice Caves
+  biome (no Bedrock biome: now left out of Bedrock's spawns, with a line printed; the page shows none). Fixed 2026-12-02; both, and
+  `tools/trades.py`, take the versions in their files' headers from the data (`versions()` in structure-loot.py: Java's
+  `version.json` id, bedrock-samples' `version.json` latest), and 26.3 still gives the committed files exactly. With the 26.4-pre-1
+  tables the page builds and passes the check: the ancient city's chances shift (chiseled soulshale), the igloo gets Flurry, and
+  frostbite and strays spawn in the frozen biomes. A pack with an apple texture and a cow cube changed by hand gave exactly those two
   changes, and the merge kept the repo's own lines.
 - `lint` checks every glob matches a file in the pinned versions and that the pinned versions still give the generated files and all
   19 scene tables exactly (they did, 2026-12-02). Run it after changing `sources.json` or a generator.
 - `check` builds the page and runs `tools/update/check.mjs`: every tab in both editions at 1400 and 390, then at 1400 every picker
-  button and, in each, every section, kind and variant button (up to 2,500 clicks): console errors, "undefined", "NaN", "null",
+  button and, in each, every section, kind, variant and container button (up to 400 clicks a tab and edition, so one big tab can't
+  crowd out the rest; the list is counted again after each click, and a tab whose list goes when one is picked, the Structures tab,
+  is loaded afresh, saved choices cleared, before the next): console errors, "undefined", "NaN", "null",
   sideways scroll, icons whose picture is the book. Tested by planting all three faults in a copy of the page (`--page`). Then it
   recaptures the backgrounds whose templates changed and compares them with `tools/backdrops/out`.
 - `import_banner_patterns.py` downloads at the pins too (`<java>-assets`, the Bedrock tag; before 2026-12-02 the branches `assets` and
