@@ -384,13 +384,15 @@ body { margin: 0; }
 
 /* ---------- Segmented control ---------- */
 /* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
-   (src/ui.js). Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
+   (src/ui.js). Old name: .try-tags. Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
 .seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .seg > button.name-chip, .seg > a.name-chip {
   font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   background: var(--c-btn); border: 2px solid var(--c-edge); box-shadow: var(--bevel-btn-sm);
   padding: var(--s-1) var(--s-2) var(--s-1);
 }
+/* A link among the choices (the shield's "Change it in the Banners tab"): the same button, no underline. */
+.seg > a.name-chip { text-decoration: none; }
 .seg > button.name-chip:hover, .seg > a.name-chip:hover { border-color: var(--c-light-ink); }
 .seg > button.name-chip:disabled:hover { border-color: var(--c-edge); }
 .seg > button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
@@ -428,6 +430,8 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
 .name-chip.none { color: var(--c-plate-mute); font-style: italic; }
 .name-chip .src { width: 8px; height: 8px; flex: none; background: var(--c-pack); box-shadow: var(--shadow-ring-1); }
 .name-chip .src.game { background: var(--c-xp); }
+/* An icon in a chip (a material, a trim, a job site): 18px, on every tab. */
+.name-chip .ico { width: 18px; height: 18px; }
 .name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .08em; }
 
 /* ---------- Search ---------- */
@@ -875,24 +879,21 @@ body {
 /* How something works (howItWorks in src/ui.js): a heading over fact rows, at the end of the section it explains, on every tab. */
 
 /* Credits */
-
 /* ---------- Equipment ---------- */
-/* The tab is laid out as the Mobs tab is (mob.css); this is what only equipment has. */
-#view-equipment .name-chip .ico { width: 18px; height: 18px; }
+/* What only the Equipment tab draws: the slots on its stage, the worn things' blocks, the Materials table and the smithing row. The
+   rest is components (src/components.css): option rows, fact cells (Your set, Overview), item rows, sub-tabs, the empty state. */
+/* Item rows one to a line: their sub-lines are sentences. */
 #view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
-/* Numbers in the body font: the pixel font's 2 and 8, and 5 and S, look alike. */
-#view-equipment .mob-stat:not(.text) .stat-value { font: 800 var(--t-h1)/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
-#view-equipment .item-count { font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; }
 /* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
    them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
 #gear-stage { height: 384px; }
-.gear-slots { position: absolute; z-index: 2; left: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-2); }
-.gear-slots.hands { left: auto; right: 10px; top: auto; bottom: 60px; transform: none; }
+.gear-slots { position: absolute; z-index: 2; left: var(--s-3); top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-2); }
+.gear-slots.hands { left: auto; right: var(--s-3); top: auto; bottom: calc(var(--s-12) + var(--s-3)); transform: none; }
 .gear-slots .slot-btn { box-shadow: var(--shadow-stage-slot); }
 .gear-slots .slot-btn[aria-pressed="true"] { box-shadow: var(--shadow-stage-slot-on); }
-.gear-slots .slot-btn[data-name]:hover::after, .gear-slots .slot-btn[data-name]:focus-visible::after { bottom: auto; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
-.gear-slots.hands .slot-btn[data-name]:hover::after, .gear-slots.hands .slot-btn[data-name]:focus-visible::after { left: auto; right: calc(100% + 8px); }
+.gear-slots .slot-btn[data-name]:hover::after, .gear-slots .slot-btn[data-name]:focus-visible::after { bottom: auto; top: 50%; left: calc(100% + var(--s-2)); transform: translateY(-50%); }
+.gear-slots.hands .slot-btn[data-name]:hover::after, .gear-slots.hands .slot-btn[data-name]:focus-visible::after { left: auto; right: calc(100% + var(--s-2)); }
 @media (hover: none) { .gear-slots .slot-btn[data-name]:hover::after { content: none; } }
 #gear-wear-label b { color: var(--c-inv-ink); }
 /* What's worn, in the picker. */
@@ -902,9 +903,9 @@ body {
 /* The panel: what the set comes to, then a block for each thing on, the armor and what's in the hands apart, the last put on first. */
 .gear-block { box-shadow: var(--bevel-divide); }
 .gear-group-head { margin: 0; padding: var(--s-3) var(--s-5) var(--s-2); font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well);
-  box-shadow: var(--bevel-divide); padding-top: var(--s-3); }
+  box-shadow: var(--bevel-divide); }
 .gear-group-head + .gear-block { box-shadow: none; }
-.gear-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.mob-section .cat-label.gear-label { margin: var(--s-4) 0 var(--s-2); }
 .gear-none { margin-top: var(--s-3); }
 .curse-name { color: var(--c-bad-ink); }
 
@@ -952,9 +953,6 @@ body {
 .icon-glint { position: relative; display: grid; }
 .icon-glint::after { left: 0; top: 0; width: 100%; height: 100%; margin: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 
-/* The link to the Banners tab, in the shield's Banner row, as a chip. */
-a.name-chip.gear-banner-edit { text-decoration: none; }
-
 /* The Enchanting table section (src/table-ui.js): its choices side by side, and the three slots as boxes to pick. */
 .table-choices { flex-direction: row; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin: var(--s-3) 0 var(--s-1); }
 .table-choices .cat-label { margin: 0 0 var(--s-2); }
@@ -971,7 +969,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 
 /* ---------- Potions ---------- */
 /* The tab is laid out as the Mobs tab is (mob.css); this is what only potions have. */
-#view-potions .name-chip .ico { width: 18px; height: 18px; }
 #view-potions .choices .cat-label { margin: 0 0 var(--s-2); }
 .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
 .potion-note { margin-top: var(--s-3) !important; }
@@ -1038,7 +1035,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* ---------- Banners ---------- */
 /* The tab is laid out as the Potions tab is (mob.css); this is what only banners have. Banners are drawn flat, 20×40 texels, at
    whole or half steps so their texels stay even. */
-#view-banners .name-chip .ico { width: 18px; height: 18px; }
 .bn-pic { display: block; width: 30px; height: 60px; image-rendering: pixelated; }
 .bn-pic.sm { width: 20px; height: 40px; }
 .bn-pic.xs { width: 10px; height: 20px; }
@@ -1084,7 +1080,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 #view-banners .item-list.wide .item-chance { min-width: 4.6em; }
 /* ---------- Fireworks ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only fireworks have. */
-#view-fireworks .name-chip .ico { width: 18px; height: 18px; }
 #view-fireworks .choices .cat-label { margin: 0 0 var(--s-2); }
 #view-fireworks .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 
@@ -1122,7 +1117,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* ---------- Decorated Pots ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
    whole steps so its texels stay even. */
-#view-pots .name-chip .ico { width: 18px; height: 18px; }
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
@@ -1156,7 +1150,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .pt-used { background: var(--c-picked); }
 /* ---------- Beacon ---------- */
 /* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
-#view-beacon .name-chip .ico { width: 18px; height: 18px; }
 #view-beacon .cats > div { display: grid; gap: var(--s-2); }
 .bc-layer { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .bc-layer-name { min-width: 5.5em; font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
@@ -1330,7 +1323,7 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 
 /* ---------- Mobs ---------- */
 /* What only the Mobs tab draws: its stages' scene colors (each biome's --sky and --haze, and how dim its ground strip is; the
-   rest are in src/trade.css), the job buttons' icons, and the name tag section. Its parts that other tabs share (name plates,
+   rest are in src/trade.css), and the name tag section. Its parts that other tabs share (name plates,
    swatches, the dropdown in an option row, the picker's sort, the job site line) are in src/components.css. */
 /* In the cave there's no sky to see: a dark haze over the far rock and no clouds. */
 .stage[data-biome="cave"] { --sky: #0b0b10; --haze: #0d0d13; }
@@ -1402,8 +1395,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* The goat's jagged peaks in a cold white haze; the striped wolf's wooded badlands in warm dust. */
 .stage[data-biome="peaks"] { --sky: #8db3ec; --haze: #eef3fb; }
 .stage[data-biome="badlands"] { --sky: #87b3ea; --haze: #f1c9a2; }
-/* A villager's job buttons (its Trades), each with its job site block. */
-.job-chip .ico { width: 18px; height: 18px; }
 
 /* The name tag section: the game's names first, then the pack's (a pink mark for the pack, green for the game), each a row of its
    spellings beside what it does. */
@@ -1427,7 +1418,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
   .tag-row { grid-template-columns: minmax(0, 1fr); }
 }
 /* ---------- Structures tab ---------- */
-#view-structures .name-chip .ico { width: 18px; height: 18px; }
 /* The dimensions beside the stage, as the game's world list: dark rows, a square of each one's stage with its icon on it, its name
    and two grey lines; the one shown outlined in white, in grey while one of its structures is shown. */
 .st-dims { display: grid; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-55); border: 2px solid var(--c-edge); }
@@ -1532,8 +1522,8 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 
   <main class="app-main wrap">
   <section id="view-equipment" aria-label="Equipment">
-    <section class="panel play villager-panel mob-panel" aria-label="Equipment">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Equipment">
+      <div class="play-stage">
         <div class="stage prop-stage gear-stage" id="gear-stage" data-biome="plains">
           <canvas class="stage-scene" id="gear-art" tabindex="0" role="img"></canvas>
           <span class="nametag" id="gear-tag" hidden></span>
@@ -1544,45 +1534,45 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar" id="gear-wear-bar">
+        <div class="opt-row" id="gear-wear-bar">
           <span class="opt-label cat-label" id="gear-wear-label" aria-live="polite"></span>
-          <div class="seg try-tags" id="gear-wear" role="group" aria-labelledby="gear-wear-label"></div>
+          <div class="seg" id="gear-wear" role="group" aria-labelledby="gear-wear-label"></div>
         </div>
-        <div class="opt-row try-bar" id="gear-mat-bar">
+        <div class="opt-row" id="gear-mat-bar">
           <span class="opt-label cat-label" id="gear-mat-label">Material</span>
-          <div class="seg try-tags" id="gear-mat" role="group" aria-labelledby="gear-mat-label"></div>
+          <div class="seg" id="gear-mat" role="group" aria-labelledby="gear-mat-label"></div>
         </div>
-        <div class="opt-row try-bar" id="gear-costume-bar">
+        <div class="opt-row" id="gear-costume-bar">
           <span class="opt-label cat-label" id="gear-costume-label">Costume</span>
-          <div class="seg try-tags" id="gear-costume" role="group" aria-labelledby="gear-costume-label"></div>
+          <div class="seg" id="gear-costume" role="group" aria-labelledby="gear-costume-label"></div>
         </div>
-        <div class="opt-row try-bar" id="gear-dye-bar">
+        <div class="opt-row" id="gear-dye-bar">
           <span class="opt-label cat-label" id="gear-dye-label">Dye</span>
-          <div class="seg try-tags" id="gear-dye" role="group" aria-labelledby="gear-dye-label"></div>
+          <div class="seg" id="gear-dye" role="group" aria-labelledby="gear-dye-label"></div>
         </div>
-        <div class="opt-row try-bar" id="gear-trim-bar">
+        <div class="opt-row" id="gear-trim-bar">
           <span class="opt-label cat-label" id="gear-trim-label">Trim</span>
-          <div class="seg try-tags" id="gear-trim" role="group" aria-labelledby="gear-trim-label"></div>
-          <div class="opt-row opt-sub collar-row" id="gear-trim-mat-row">
+          <div class="seg" id="gear-trim" role="group" aria-labelledby="gear-trim-label"></div>
+          <div class="opt-row opt-sub" id="gear-trim-mat-row">
             <span class="opt-label cat-label" id="gear-trim-mat-label">Trim material</span>
-            <div class="seg try-tags" id="gear-trim-mat" role="group" aria-labelledby="gear-trim-mat-label"></div>
+            <div class="seg" id="gear-trim-mat" role="group" aria-labelledby="gear-trim-mat-label"></div>
           </div>
         </div>
-        <div class="opt-row try-bar" id="gear-banner-bar">
+        <div class="opt-row" id="gear-banner-bar">
           <span class="opt-label cat-label" id="gear-banner-label">Banner</span>
-          <div class="seg try-tags" id="gear-banner" role="group" aria-labelledby="gear-banner-label"></div>
+          <div class="seg" id="gear-banner" role="group" aria-labelledby="gear-banner-label"></div>
         </div>
-        <div class="opt-row try-bar" id="gear-glint-bar">
+        <div class="opt-row" id="gear-glint-bar">
           <span class="opt-label cat-label" id="gear-glint-label">Enchantment</span>
-          <div class="seg try-tags" id="gear-glint" role="group" aria-labelledby="gear-glint-label"></div>
+          <div class="seg" id="gear-glint" role="group" aria-labelledby="gear-glint-label"></div>
         </div>
-        <div class="opt-row try-bar" id="gear-model-bar">
+        <div class="opt-row" id="gear-model-bar">
           <span class="opt-label cat-label" id="gear-model-label">Model</span>
-          <div class="seg try-tags" id="gear-model" role="group" aria-labelledby="gear-model-label"></div>
+          <div class="seg" id="gear-model" role="group" aria-labelledby="gear-model-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="gear-search">Find equipment</label>
           <div class="search-box">
@@ -1591,16 +1581,14 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           </div>
           <div class="search-results" id="gear-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="gear-name"></h2>
-        </div>
+        <h2 class="sr-only" id="gear-name"></h2>
         <div class="cats picker" id="gear-picker" data-cut="items" role="group" aria-label="Equipment"></div>
         <div class="cats gear-skins picker" id="gear-skins" role="group" aria-label="Player"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="gear-result"></article>
+      <article class="panel card result" id="gear-result"></article>
     </div>
   </section>
 
@@ -4625,6 +4613,13 @@ const TRIM_MATERIALS = {
   resin: { n: "Resin", item: "resin_brick", with: "a resin brick" },
 };
 
+// The shield and a banner, as the Equipment tab says it (the Banners tab says the same in sentences: SHIELD_FACTS' apply, only and
+// look, src/banner-data.js; change both together).
+const SHIELD_ON = { lead: "Craft it with a banner of any color, both anywhere in the grid.", points: [
+  "The shield takes the banner’s color and patterns; the banner is used up.", "It keeps its durability and enchantments.",
+  "Only a shield without patterns takes a banner.", "Unlike a banner’s, its patterns can’t be changed or washed off in a cauldron."] };
+const SHIELD_LOOK = ["Its patterns are drawn at half a banner’s size, 10 by 20, inside its rim.", "From pictures of the shield’s own: the same shapes, a little coarser."];
+
 // The pack's costumes: what leather armor with one of these trims on looks like there (texts/en_US.lang; it doesn’t name the hazmat
 // suit, the last). Their templates are TRIMS'.
 const COSTUMES = {
@@ -4652,11 +4647,11 @@ const BEDROCK_USES = { fishing_rod: 385 };
 const GEAR_INFO = {
   helmet: {
     good: "The head. Respiration and Aqua Affinity only go on it, so it’s the one for water.",
-    about: "It takes part of the hit of a falling anvil, wearing faster for it. Zombies and skeletons that wear one don’t burn in the sun.",
+    about: { lead: "It takes part of the hit of a falling anvil, wearing faster for it.", points: ["[[zombie|Zombies]] and [[skeleton|skeletons]] that wear one don’t burn in the sun."] },
     wears: "1 for every 2 hearts of a hit, at least 1" },
   chestplate: {
     good: "The body: the most armor of the four pieces.",
-    about: "Elytra go in the same place, so it’s one or the other. Thorns comes from the enchanting table only on this piece in Java; in Bedrock on all four.",
+    about: { lead: "Elytra go in the same place, so it’s one or the other.", points: ["Thorns comes from the enchanting table only on this piece in Java; in Bedrock on all four."] },
     wears: "1 for every 2 hearts of a hit, at least 1" },
   leggings: {
     good: "The legs: the second most armor. Swift Sneak only goes on these, for sneaking about an ancient city.",
@@ -4668,12 +4663,13 @@ const GEAR_INFO = {
     wears: "1 for every 2 hearts of a hit, at least 1" },
   turtle_shell: {
     good: "Diving. Enchant it as any helmet.",
-    about: "The extra air starts when your head goes under, and is there again once you’re up. It’s also what brews a Potion of the Turtle Master.",
+    about: { lead: "The extra air starts when your head goes under, and is there again once you’re up.", points: ["It’s also what brews a <<potions|Potion of the Turtle Master>>."] },
     wears: "1 for every 2 hearts of a hit, at least 1",
     stats: [["Armor", "2", "As much as an iron helmet"], ["Extra air", "10 s", "Each time you dive"]] },
   elytra: {
     good: "Gliding, and flying with firework rockets.",
-    about: "Jump in the air to open it. A rocket pushes you to over 33 blocks a second. Flying into a wall hurts. It can’t be enchanted at the table, only with books.",
+    about: { lead: "Jump in the air to open it.", points: ["A {firework_rocket|rocket} pushes you to over 33 blocks a second.", "Flying into a wall hurts.",
+      "It can’t be enchanted at the table, only with books."] },
     wears: "1 a second while gliding; rockets cost it nothing. At 1 left it stops working but doesn’t break",
     stats: [["Armor", "0", "Worn instead of a chestplate"], ["Glides for", "7:12", "Minutes, before it needs repair"]] },
   sword: {
@@ -4686,18 +4682,20 @@ const GEAR_INFO = {
     wears: "2 for each hit, 1 for each block, stripped log or scraped copper" },
   mace: {
     good: "Dropping onto something from high up.",
-    about: { java: "A smash is a hit after falling 1½ blocks or more: 4 more damage for each of the first 3 blocks, 2 for each of the next 5, then 1. It takes away your fall damage, throws back what’s around, and doesn’t work with Slow Falling or while gliding.",
-      bedrock: "A smash is a hit after falling 1½ blocks or more: 4 more damage for each of the first 3 blocks, 2 for each of the next 5, then 1. It takes away your fall damage, throws back what’s around, and doesn’t work with Slow Falling." },
+    about: both(...["It doesn’t work with Slow Falling or while gliding.", "It doesn’t work with Slow Falling."].map(no => ({
+      lead: "A smash is a hit after falling 1½ blocks or more.", keys: [["+4", "Damage a block, for the first 3"], ["+2", "A block, for the next 5"], ["+1", "A block after that"]],
+      points: ["It takes away your fall damage.", "It throws back what’s around.", no] }))),
     wears: "1 for each hit",
     stats: [["Attack damage", "6", "3 hearts, before a smash"], ["Attack speed", { java: "0.6", bedrock: "Any" }, { java: "Hits a second", bedrock: "No cooldown" }]] },
   spear: {
     good: "Keeping a distance, and charging on horseback: it reaches 4½ blocks and goes through everyone in line.",
-    about: "A jab is quick and weak. Hold it out to charge: the faster you and the target come together, the harder it hits. It can’t reach what’s closer than 2 blocks.",
+    about: { lead: "A jab is quick and weak.", points: ["Hold it out to charge: the faster you and the target come together, the harder it hits.",
+      "It can’t reach what’s closer than 2 blocks."] },
     wears: "1 for each hit; 1 for a lunge" },
   trident: {
     good: "Fighting in water, up close or thrown.",
-    about: { java: "Water doesn’t slow a thrown one. Without Loyalty it has to be fetched, and it’s gone after a minute. A drowned’s thrown trident can’t be picked up.",
-      bedrock: "Water doesn’t slow a thrown one. Without Loyalty it has to be fetched. A drowned’s thrown trident can’t be picked up." },
+    about: both(...["Without Loyalty it has to be fetched, and it’s gone after a minute.", "Without Loyalty it has to be fetched."].map(fetch => ({
+      lead: "Water doesn’t slow a thrown one.", points: [fetch, "A [[drowned|drowned]]’s thrown trident can’t be picked up."] }))),
     wears: "1 for each hit or throw",
     stats: [["Attack damage", "9", "4½ hearts; 8 thrown"], ["Attack speed", { java: "1.1", bedrock: "Any" }, { java: "Hits a second", bedrock: "No cooldown" }]] },
   bow: {
@@ -4707,7 +4705,7 @@ const GEAR_INFO = {
     stats: [["Damage", "6–11", "3 to 5½ hearts, fully drawn"], ["Draws in", "1 s", "Fully"]] },
   crossbow: {
     good: "A loaded shot kept ready, and firework rockets as ammunition.",
-    about: "It keeps its arrow loaded as long as you like. Rockets go in the off hand, and do more damage with more stars. Piercing arrows go through shields.",
+    about: { lead: "It keeps its arrow loaded as long as you like.", points: ["{firework_rocket|Rockets} go in the off hand, and do more damage with more stars.", "Piercing arrows go through shields."] },
     wears: "1 for each arrow, 3 for a rocket; Multishot costs three times that",
     stats: [["Damage", { java: "7–11", bedrock: "9" }, { java: "3½ to 5½ hearts", bedrock: "4½ hearts" }], ["Loads in", "1.25 s", "0.5 s with Quick Charge III"]] },
   pickaxe: {
@@ -4720,21 +4718,23 @@ const GEAR_INFO = {
     wears: "1 for each block, path or campfire, 2 for each hit" },
   hoe: {
     good: "Farmland, and clearing leaves, hay, moss, sculk and wart blocks.",
-    about: { java: "Its material doesn’t change how it tills or how hard it hits, only how fast it clears leaves and the like, and how long it lasts.", bedrock: "Its material doesn’t change how it tills, only how fast it clears leaves and the like, how hard it hits and how long it lasts." },
+    about: both({ lead: "Its material doesn’t change how it tills or how hard it hits.", points: ["Only how fast it clears leaves and the like, and how long it lasts."] },
+      { lead: "Its material doesn’t change how it tills.", points: ["Only how fast it clears leaves and the like, how hard it hits and how long it lasts."] }),
     wears: both("1 for each block or tilled dirt, 2 for each hit", "1 for each block or tilled dirt") },
   fishing_rod: {
     good: "Fish, and enchanted books and bows as treasure.",
-    about: "Treasure comes only from open water. It also pulls mobs, and carrots or warped fungus on it make the sticks that steer pigs and striders.",
+    about: { lead: "Treasure comes only from open water.", points: ["It also pulls mobs.", "{carrot|Carrots} or {warped_fungus|warped fungus} on it make the sticks that steer pigs and striders."] },
     wears: "1 for a catch, 3 for an item, 5 for a mob",
     stats: [["A bite takes", "5–30 s", "Lure: 5 s less a level"], ["Treasure", "5%", "Up to 11.3% with Luck of the Sea"]] },
   shears: {
     good: "Wool, leaves, vines, honeycomb and mushrooms from mooshrooms.",
-    about: { java: "Cuts cobwebs, leaves and wool fast, and takes plants whole. It also takes gear off mobs, and carves a pumpkin.", bedrock: "Cuts cobwebs, leaves and wool fast, and takes plants whole. It also takes gear off mobs, and carves a pumpkin. In Bedrock it can have Silk Touch." },
+    about: both({ lead: "Cuts cobwebs, leaves and wool fast, and takes plants whole.", points: ["It also takes gear off mobs, and carves a {pumpkin}."] },
+      { lead: "Cuts cobwebs, leaves and wool fast, and takes plants whole.", points: ["It also takes gear off mobs, and carves a {pumpkin}.", "In Bedrock it can have Silk Touch."] }),
     wears: "1 for each block cut or mob sheared",
     stats: [["Wool", "0.25 s", "1.2 s by hand"], ["Leaves", "0.05 s", "0.35 s by hand"]] },
   shield: {
     good: "Blocking hits, arrows and blasts from the front.",
-    about: "Works a quarter of a second after you raise it. An axe hit puts it out of use for 5 seconds, and Piercing arrows go through.",
+    about: { lead: "Works a quarter of a second after you raise it.", points: ["An axe hit puts it out of use for 5 seconds.", "Piercing arrows go through."] },
     wears: "1 more than the damage it blocks, if that’s 1½ hearts or more",
     stats: [["Blocks", "Front", "Nothing from behind"], ["Out of use", "5 s", "After an axe hit"]] },
   flint_and_steel: {
@@ -4744,17 +4744,18 @@ const GEAR_INFO = {
     stats: [["Lights", "Nether portals", "And fire on almost anything"], ["Sets off", "TNT, creepers", "At once"]] },
   brush: {
     good: "Pottery sherds and other finds in suspicious sand and gravel.",
-    about: { java: "Brushing an armadillo gives a scute, at 16 durability: 4 scutes for a new brush. Stop brushing and the block slowly covers up again.", bedrock: "Brushing an armadillo gives a scute, at 16 durability: 4 scutes for a new brush, 5 if you use up the last. Stop brushing and the block slowly covers up again." },
+    about: both(...["4 scutes for a new brush.", "4 scutes for a new brush, 5 if you use up the last."].map(n => ({
+      lead: "Brushing an [[armadillo|armadillo]] gives a {armadillo_scute|scute}, at 16 durability.", points: [n, "Stop brushing and the block slowly covers up again."] }))),
     wears: "1 for each suspicious block, 16 for an armadillo",
     stats: [["One block takes", "4.8 s", "Of suspicious sand or gravel"], ["Armadillo", "1 scute", "For 16 durability"]] },
   carrot_on_a_stick: {
     good: "Steering a saddled pig, and speeding it up.",
-    about: "Only the burst of speed wears it, not the ride. Used up, it turns back into a fishing rod. Pigs follow you while you hold it.",
+    about: { lead: "Only the burst of speed wears it, not the ride.", points: ["Used up, it turns back into a {fishing_rod|fishing rod}.", "[[pig|Pigs]] follow you while you hold it."] },
     wears: { java: "7 for each burst of speed", bedrock: "2 for each burst of speed" },
     stats: [["Steers", "Pigs", "With a saddle on"], ["Burst", "×2.15", "Of the pig’s speed, at its peak"]] },
   warped_fungus_on_a_stick: {
     good: "Steering a saddled strider across lava, and speeding it up.",
-    about: "Only the burst of speed wears it, not the ride. Used up, it turns back into a fishing rod. Striders follow you while you hold it.",
+    about: { lead: "Only the burst of speed wears it, not the ride.", points: ["Used up, it turns back into a {fishing_rod|fishing rod}.", "[[strider|Striders]] follow you while you hold it."] },
     wears: "1 for each burst of speed",
     stats: [["Steers", "Striders", "With a saddle on"], ["Burst", "7–49 s", "Of extra speed"]] },
 };
@@ -17875,7 +17876,7 @@ function renderLooks() {
   $("gear-banner-bar").hidden = !banners;
   $("gear-banner-label").textContent = `Banner: ${w.banner ? bannerName() : "None"}`;
   $("gear-banner").innerHTML = !banners ? "" : chip("banner", "", "None", !w.banner) + chip("banner", "on", `The Banners tab’s: ${bannerName()}`, Boolean(w.banner), shieldIconOf(shieldDesign()))
-    + `<a class="name-chip gear-banner-edit" href="#banners">Change it in the Banners tab</a>`;
+    + `<a class="name-chip" href="#banners">Change it in the Banners tab</a>`;
   $("gear-glint-bar").hidden = none;
   $("gear-glint").innerHTML = none ? "" : chip("glint", "", "Not enchanted", !w.glint) + chip("glint", "on", "Enchanted", Boolean(w.glint));
   // A tool's model: the flat picture, or the pack's 3D one (for every tool, as the pack's setting is).
@@ -17908,7 +17909,11 @@ const gearSectionIcon = (s, item) => ({ set: "ui:armor_stand", about: gearIcon(i
 // The worn thing whose sections are being drawn (renderGearResult), so that each one's names are its own.
 let drawingSlot = "main";
 const gearHead = (s, item, note = "") => sectionHead(`gear-${drawingSlot}-title`, gearSectionIcon(s, item), GEAR_SECTIONS.find(([k]) => k === s)[1], note);
-const gearRow = (slot, name, sub, end = "") => `<li class="item-row">${slot}<span class="item-name">${name}${sub ? `<span class="sub">${sub}</span>` : ""}</span>${end}</li>`;
+// A fact row whose text is a block (prose(): a string, or { lead, keys, points }), in the edition picked if it differs.
+const gearText = v => (v && typeof v === "object" && ("java" in v || "bedrock" in v) ? v[state.edition] : v);
+const gearFact = (label, t) => (gearText(t) ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(gearText(t))}</dd></div>` : "");
+// An item row; sub (HTML) is a line under its name, or a list of them (one fact each).
+const gearRow = (slot, name, sub, end = "") => `<li class="item-row">${slot}<span class="item-name">${name}${[sub].flat().filter(Boolean).map(x => `<span class="sub">${x}</span>`).join("")}</span>${end}</li>`;
 const partRow = (k, count = 0) => gearRow(plainSlot(`part:${k}`, "sm"), esc(GEAR_PARTS[k].n), esc(GEAR_PARTS[k].from), count ? `<span class="item-count">${count}</span>` : "");
 
 // Your set: what everything worn comes to, over each of them.
@@ -17950,24 +17955,30 @@ const statBox = ([label, value, sub]) => {
   return factCell(label, esc(v), sub ? esc(forEdition(sub)) : "", v.length > 9 ? " text" : "");
 };
 // How leather is dyed, and washed.
-const DYE_HOW = both("Dye it in a crafting grid, with one dye or several to mix their colors; a cauldron of water washes it out.",
-  "Dye it in a cauldron of dyed water (dyes mixed in the water mix their colors); a cauldron of plain water washes it out.");
+const DYE_HOW = both(["Dye it in a crafting grid, with one dye or several to mix their colors.", "A cauldron of water washes it out."],
+  ["Dye it in a cauldron of dyed water: dyes mixed in the water mix their colors.", "A cauldron of plain water washes it out."]);
 // What's on it, or could be: its costume or trim, its dye and its enchantment.
 function lookFacts(item, mat) {
   const w = (isWorn(item) && gear.set[slotOf(item)]) || {}, c = canDress(item) && COSTUMES[costumeOf(w)], out = [];
-  if (c) out.push(potionFact("Costume", `${c.n}: leather armor with the ${c.trim} trim, with Actions & Stuff. Its template: ${forEdition(TRIMS[w.trim].from)}. The trim’s material and the dye don’t show.`));
+  if (c) out.push(gearFact("Costume", { lead: `${c.n}: leather armor with the ${c.trim} trim, with Actions & Stuff.`,
+    points: [`Its {${w.trim}_armor_trim_smithing_template|template}: ${forEdition(TRIMS[w.trim].from)}.`, "The trim’s material and the dye don’t show."] }));
   else if (canDress(item)) out.push(potionFact("Costumes", "With Actions & Stuff, leather armor with some trims turns into a costume, piece by piece. Try them on under the stage."));
   if (canTrim(item) && w.trim && !c) {
     const t = TRIMS[w.trim], m = TRIM_MATERIALS[w.trimMat];
-    out.push(potionFact("Trim", `${t.n}, in ${m.n.toLowerCase()}${m.own === mat ? " (darker on armor of its own material)" : ""}. A smithing table puts it on, from its template and ${m.with}; it only changes how it looks, and Actions & Stuff makes it glow. The template: ${forEdition(t.from)}. Copy it with 7 diamonds and ${t.copy}, which makes two.`));
-  } else if (canTrim(item) && !c) out.push(potionFact("Trims", "A smithing table puts a trim on any armor but the elytra, from a template (18 patterns, each found in a place of its own) and a material (11 colors). It only changes how it looks. Try them on under the stage."));
-  if (canDye(item, mat)) out.push(potionFact("Dye", `${w.dye ? `${titled(w.dye)}.` : "Undyed, it’s brown."} ${forEdition(DYE_HOW)}`));
+    out.push(gearFact("Trim", { lead: `${t.n}, in ${m.n.toLowerCase()}${m.own === mat ? " (darker on armor of its own material)" : ""}.`, points: [
+      `A smithing table puts it on, from its {${w.trim}_armor_trim_smithing_template|template} and {${m.item}|${m.with}}.`,
+      "It only changes how it looks; Actions & Stuff makes it glow.", `The template: ${forEdition(t.from)}.`,
+      `Copy it with 7 {diamond|diamonds} and ${t.copy}: that makes two.`] }));
+  } else if (canTrim(item) && !c) out.push(gearFact("Trims", { lead: "A smithing table puts a trim on any armor but the elytra, from a template and a material.",
+    keys: [[String(Object.keys(TRIMS).length), "Patterns, each template found in a place of its own"], [String(Object.keys(TRIM_MATERIALS).length), "Materials, each a color"]],
+    points: ["It only changes how it looks.", "Try them on under the stage."] }));
+  if (canDye(item, mat)) out.push(gearFact("Dye", { lead: w.dye ? `${titled(w.dye)}.` : "Undyed, it’s brown.", points: gearText(DYE_HOW) }));
   if (canBanner(item) && w.banner) {
     const layers = ownOminous() ? "" : bnr.layers.length ? `: ${bnr.layers.map(layerName).join(", ")}` : ", with no patterns";
-    out.push(potionFact("Banner", `The ${bannerName()}${layers}, from the Banners tab: it changes as the banner does there. ${SHIELD_FACTS.name} ${SHIELD_FACTS.look}`));
+    out.push(gearFact("Banner", { lead: `The ${bannerName()}${layers}, from the <<banners|Banners tab>>: it changes as the banner does there.`, points: [SHIELD_FACTS.name, ...SHIELD_LOOK] }));
     if (bnr.ominous) out.push(potionFact("Ominous banner", forEdition(SHIELD_FACTS.ominous)));
-    out.push(potionFact("Putting it on", `${SHIELD_FACTS.apply} ${SHIELD_FACTS.only}`), potionFact("Repairs", SHIELD_FACTS.repair));
-  } else if (canBanner(item)) out.push(potionFact("Banners", `${SHIELD_FACTS.apply} ${SHIELD_FACTS.only} Try the Banners tab’s banner on it under the stage.`));
+    out.push(gearFact("Putting it on", SHIELD_ON), potionFact("Repairs", SHIELD_FACTS.repair));
+  } else if (canBanner(item)) out.push(gearFact("Banners", { ...SHIELD_ON, points: [...SHIELD_ON.points, "Try the banner from the <<banners|Banners tab>> on it under the stage."] }));
   if (w.glint) out.push(potionFact("Enchanted", "Everything enchanted shimmers. What can go on it is under Enchantments, and the cheapest order to put it on under Anvil plan."));
   return out.join("");
 }
@@ -17982,7 +17993,7 @@ function gearAbout(item, mat) {
       ${item.k === "pickaxe" ? potionFact("Mines", TOOL_TIERS[mat].mines) : ""}
       ${item.k === "axe" ? potionFact("Mining speed", `${TOOL_TIERS[mat].speed} times as fast as by hand`) : ""}
       ${item.k === "spear" ? potionFact("Charge", `The damage grows with your speed toward the target, times ${SPEAR_CHARGE[TOOL_ORDER.indexOf(mat)]}${state.edition === "java" ? ". Under 4.6 blocks a second it does none" : ""}`) : ""}
-      ${potionFact("Good to know", forEdition(info.about))}
+      ${gearFact("Good to know", info.about)}
       ${potionFact("Wears", forEdition(info.wears))}
     </dl>`;
 }
@@ -18015,7 +18026,7 @@ function gearEnchants(item) {
   const row = k => {
     const e = ENCH[k], not = keys.filter(o => conflicts(o, k)).map(o => ENCH[o].n);
     return gearRow(plainSlot(`e:${k}`, "sm"), `<span${e.curse ? ' class="curse-name"' : ""}>${esc(e.n)}</span>`,
-      `${esc(forEdition(ENCH_DOES[k]))}.${not.length ? ` Not with ${esc(not.join(", "))}.` : ""}${TREASURE[k] ? ` <b>${esc(TREASURE[k])}</b>` : ""}`,
+      [`${esc(forEdition(ENCH_DOES[k]))}.`, not.length ? `Not with ${esc(not.join(", "))}.` : "", TREASURE[k] ? `<b>${esc(TREASURE[k])}</b>` : ""],
       `<span class="item-count">${e.max > 1 ? `I–${ROMAN[e.max]}` : "I"}</span>`);
   };
   return `${gearHead("enchants", item, plural(keys.length, "enchantment"))}
@@ -18051,13 +18062,13 @@ function gearRepair(item, mat) {
     <ul class="item-list wide">
       ${unit ? gearRow(plainSlot(`part:${unit}`, "sm"), esc(GEAR_PARTS[unit].n), "On an anvil: 1 level each, plus the item’s penalty. Four mend it whole", `<span class="item-count">+${share(MEND_UNIT)}</span>`) : ""}
       ${gearRow(plainSlot(gearIcon(item, mat), "sm"), "A second one, on an anvil", `2 levels, plus both penalties. Adds what it has left and ${share(MEND_SAME)} more. Its enchantments come along, for their own cost`)}
-      ${gearRow(plainSlot("site:Grindstone", "sm"), "Two worn ones, in a grindstone", `Free. Adds up what both have left and ${share(MEND_GRID)} more. Enchantments are lost (curses stay) for some XP back, and the anvil penalty with them`)}
+      ${gearRow(plainSlot("site:Grindstone", "sm"), "Two worn ones, in a grindstone", [`Free. Adds up what both have left and ${share(MEND_GRID)} more.`, "Enchantments are lost (curses stay) for some XP back, and the anvil penalty with them."])}
       ${gearRow(plainSlot("ui:crafting", "sm"), "Two worn ones, in a crafting grid", "Free. The same, with no XP back")}
       ${gearRow(glintSlot("e:mending", "sm"), "Mending", `The XP you pick up, 2 durability a point: ${commas(Math.ceil(full / 2))} points from worn out to new`)}
     </ul>
     <dl class="fact-list">
       ${unit ? "" : potionFact("On an anvil", "No material mends it: only another one does.")}
-      ${potionFact("Penalty", "A new item has none. After each anvil job it’s 1, 3, 7, 15, then 31 levels. A job of 40 levels or more is refused.")}
+      ${gearFact("Penalty", { lead: "A new item has none.", points: ["After each anvil job it’s 1, 3, 7, 15, then 31 levels.", "A job of 40 levels or more is refused."] })}
       ${potionFact("The anvil", "Each job has a 12% chance of damaging it, so it lasts about 25.")}
     </dl>`;
 }
@@ -18083,7 +18094,8 @@ function gearFind(item, mat) {
 
 function renderGearResult() {
   if (nothingOn()) {
-    $("gear-result").innerHTML = `<div class="mob-section"><p class="mob-lead">Nothing equipped. Pick a piece of equipment, or a slot on the stage, to put it on.</p></div>`;
+    $("gear-result").innerHTML = emptyState("ui:armor_stand", "Nothing equipped. Pick a piece of equipment, or a slot on the stage, to put it on.",
+      `<button type="button" class="mc-btn" data-wear-set="diamond">${iconImg("g:diamond_chestplate")}Put on a full diamond set</button>`);
     return;
   }
   // What's on, the last put on first (then in the slots' order).
@@ -18280,6 +18292,17 @@ const pickGearSection = (slot, k) => {
   refocus(`#gear-${slot}-tab-${k}`);
 };
 $("gear-result").addEventListener("click", e => {
+  // The empty state's button: a full set of armor, in a material.
+  const set = e.target.closest("button[data-wear-set]");
+  if (set) {
+    const at = Date.now();
+    for (const k of ARMOR_PIECES) gear.set[SLOT_OF[k]] = { k, mat: set.dataset.wearSet, on: at };
+    gear.mat = set.dataset.wearSet;
+    openGear("chestplate");
+    renderGear();
+    refocus("#gear-wear button");
+    return;
+  }
   const tab = e.target.closest("button[data-section]");
   if (tab) pickGearSection(tab.closest("[data-block]").dataset.block, tab.dataset.section);
 });

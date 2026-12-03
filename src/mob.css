@@ -1,7 +1,7 @@
 
 /* ---------- Mobs ---------- */
 /* What only the Mobs tab draws: its stages' scene colors (each biome's --sky and --haze, and how dim its ground strip is; the
-   rest are in src/trade.css), the job buttons' icons, and the name tag section. Its parts that other tabs share (name plates,
+   rest are in src/trade.css), and the name tag section. Its parts that other tabs share (name plates,
    swatches, the dropdown in an option row, the picker's sort, the job site line) are in src/components.css. */
 /* In the cave there's no sky to see: a dark haze over the far rock and no clouds. */
 .stage[data-biome="cave"] { --sky: #0b0b10; --haze: #0d0d13; }
@@ -73,8 +73,6 @@
 /* The goat's jagged peaks in a cold white haze; the striped wolf's wooded badlands in warm dust. */
 .stage[data-biome="peaks"] { --sky: #8db3ec; --haze: #eef3fb; }
 .stage[data-biome="badlands"] { --sky: #87b3ea; --haze: #f1c9a2; }
-/* A villager's job buttons (its Trades), each with its job site block. */
-.job-chip .ico { width: 18px; height: 18px; }
 
 /* The name tag section: the game's names first, then the pack's (a pink mark for the pack, green for the game), each a row of its
    spellings beside what it does. */

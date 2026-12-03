@@ -820,6 +820,14 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
 - To check a change here: render every item, material, section and edition (`gearSections`, `renderGear`) and look for errors, "undefined" and "NaN", and
   compare the plans (`renderPlan`) with the committed page's. Compare pages with a fresh browser profile each, as they share saved settings.
 - The tabs' "Changes coming" and "Under construction" labels were taken off at the user's wish (2026-11-26): don't put labels on the tabs.
+- Its text (redesign step 4, 2026-12-03): a fact row's text is a block drawn by `prose()` through `gearFact(label, t)` (`gearText` picks the
+  edition: a `both(...)` of blocks, as `byEdition` can't tell a `{ lead, points }` from `{ java, bedrock }`); `GEAR_INFO`'s `about`,
+  `DYE_HOW`, the trim, costume, banner and penalty facts are `{ lead, keys, points }`, the shield's banner facts Equipment's own
+  `SHIELD_ON` and `SHIELD_LOOK` (`src/gear-data.js`: the same facts as the Banners tab's `SHIELD_FACTS`, which stay sentences there; change
+  both together). An item row's sub (`gearRow`) can be a list, one line a fact (an enchantment's effect, "Not with", its treasure source).
+  `node tools/design/gear-text.mjs <index.html> <out.json>` lists every block the tab shows (every item, material, section, look and
+  edition; not the Anvil plan and Enchanting table, which are those tabs'), `gear-text-diff.mjs` compares two lists word by word, and
+  `gear-shots.mjs <index.html> <dir>` takes five views with things worn at 1400 and 390. The empty state's button puts on full diamond armor.
 
 ### The Enchanting table section (2026-11-26)
 

@@ -340,6 +340,12 @@ Stands.
   buttons a `.seg`, empty states by `emptyState`; the shared rules `src/mob.css` held moved to `src/components.css`); its 198 blocks of
   25+ words (167 of them name tag looks, the user's choice) rewritten as lead and points by `prose()`; checked with
   `tools/design/mob-text.mjs` (every block, before and after, words compared: `tools/design/out/4-mobs/`).
+- *Equipment done 2026-12-03:* its aliases gone (villager-panel/-scene/-pick, try-bar, try-tags, collar-row, panel-head play-name,
+  mob-result in `gear.html`); its stat cells the shared fact cells (no bigger numbers of its own); its empty state `emptyState` with "Put on a
+  full diamond set"; the 18px chip icon one rule in `components.css` for every tab (the Anvil and Enchanting tabs' material and Item/Book
+  chips went from 32px to it); its 60 blocks of 25+ words as lead and points (`gearFact`, `gearRow`'s sub lines), checked with
+  `tools/design/gear-text.mjs` and `gear-text-diff.mjs` (`tools/design/out/4-equipment/`). The Anvil plan's and Enchanting table's insides
+  (their rules in `gear.css`, their text) are left to those tabs' sessions.
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

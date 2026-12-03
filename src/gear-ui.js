@@ -224,7 +224,7 @@ function renderLooks() {
   $("gear-banner-bar").hidden = !banners;
   $("gear-banner-label").textContent = `Banner: ${w.banner ? bannerName() : "None"}`;
   $("gear-banner").innerHTML = !banners ? "" : chip("banner", "", "None", !w.banner) + chip("banner", "on", `The Banners tab’s: ${bannerName()}`, Boolean(w.banner), shieldIconOf(shieldDesign()))
-    + `<a class="name-chip gear-banner-edit" href="#banners">Change it in the Banners tab</a>`;
+    + `<a class="name-chip" href="#banners">Change it in the Banners tab</a>`;
   $("gear-glint-bar").hidden = none;
   $("gear-glint").innerHTML = none ? "" : chip("glint", "", "Not enchanted", !w.glint) + chip("glint", "on", "Enchanted", Boolean(w.glint));
   // A tool's model: the flat picture, or the pack's 3D one (for every tool, as the pack's setting is).
@@ -257,7 +257,11 @@ const gearSectionIcon = (s, item) => ({ set: "ui:armor_stand", about: gearIcon(i
 // The worn thing whose sections are being drawn (renderGearResult), so that each one's names are its own.
 let drawingSlot = "main";
 const gearHead = (s, item, note = "") => sectionHead(`gear-${drawingSlot}-title`, gearSectionIcon(s, item), GEAR_SECTIONS.find(([k]) => k === s)[1], note);
-const gearRow = (slot, name, sub, end = "") => `<li class="item-row">${slot}<span class="item-name">${name}${sub ? `<span class="sub">${sub}</span>` : ""}</span>${end}</li>`;
+// A fact row whose text is a block (prose(): a string, or { lead, keys, points }), in the edition picked if it differs.
+const gearText = v => (v && typeof v === "object" && ("java" in v || "bedrock" in v) ? v[state.edition] : v);
+const gearFact = (label, t) => (gearText(t) ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(gearText(t))}</dd></div>` : "");
+// An item row; sub (HTML) is a line under its name, or a list of them (one fact each).
+const gearRow = (slot, name, sub, end = "") => `<li class="item-row">${slot}<span class="item-name">${name}${[sub].flat().filter(Boolean).map(x => `<span class="sub">${x}</span>`).join("")}</span>${end}</li>`;
 const partRow = (k, count = 0) => gearRow(plainSlot(`part:${k}`, "sm"), esc(GEAR_PARTS[k].n), esc(GEAR_PARTS[k].from), count ? `<span class="item-count">${count}</span>` : "");
 
 // Your set: what everything worn comes to, over each of them.
@@ -299,24 +303,30 @@ const statBox = ([label, value, sub]) => {
   return factCell(label, esc(v), sub ? esc(forEdition(sub)) : "", v.length > 9 ? " text" : "");
 };
 // How leather is dyed, and washed.
-const DYE_HOW = both("Dye it in a crafting grid, with one dye or several to mix their colors; a cauldron of water washes it out.",
-  "Dye it in a cauldron of dyed water (dyes mixed in the water mix their colors); a cauldron of plain water washes it out.");
+const DYE_HOW = both(["Dye it in a crafting grid, with one dye or several to mix their colors.", "A cauldron of water washes it out."],
+  ["Dye it in a cauldron of dyed water: dyes mixed in the water mix their colors.", "A cauldron of plain water washes it out."]);
 // What's on it, or could be: its costume or trim, its dye and its enchantment.
 function lookFacts(item, mat) {
   const w = (isWorn(item) && gear.set[slotOf(item)]) || {}, c = canDress(item) && COSTUMES[costumeOf(w)], out = [];
-  if (c) out.push(potionFact("Costume", `${c.n}: leather armor with the ${c.trim} trim, with Actions & Stuff. Its template: ${forEdition(TRIMS[w.trim].from)}. The trim’s material and the dye don’t show.`));
+  if (c) out.push(gearFact("Costume", { lead: `${c.n}: leather armor with the ${c.trim} trim, with Actions & Stuff.`,
+    points: [`Its {${w.trim}_armor_trim_smithing_template|template}: ${forEdition(TRIMS[w.trim].from)}.`, "The trim’s material and the dye don’t show."] }));
   else if (canDress(item)) out.push(potionFact("Costumes", "With Actions & Stuff, leather armor with some trims turns into a costume, piece by piece. Try them on under the stage."));
   if (canTrim(item) && w.trim && !c) {
     const t = TRIMS[w.trim], m = TRIM_MATERIALS[w.trimMat];
-    out.push(potionFact("Trim", `${t.n}, in ${m.n.toLowerCase()}${m.own === mat ? " (darker on armor of its own material)" : ""}. A smithing table puts it on, from its template and ${m.with}; it only changes how it looks, and Actions & Stuff makes it glow. The template: ${forEdition(t.from)}. Copy it with 7 diamonds and ${t.copy}, which makes two.`));
-  } else if (canTrim(item) && !c) out.push(potionFact("Trims", "A smithing table puts a trim on any armor but the elytra, from a template (18 patterns, each found in a place of its own) and a material (11 colors). It only changes how it looks. Try them on under the stage."));
-  if (canDye(item, mat)) out.push(potionFact("Dye", `${w.dye ? `${titled(w.dye)}.` : "Undyed, it’s brown."} ${forEdition(DYE_HOW)}`));
+    out.push(gearFact("Trim", { lead: `${t.n}, in ${m.n.toLowerCase()}${m.own === mat ? " (darker on armor of its own material)" : ""}.`, points: [
+      `A smithing table puts it on, from its {${w.trim}_armor_trim_smithing_template|template} and {${m.item}|${m.with}}.`,
+      "It only changes how it looks; Actions & Stuff makes it glow.", `The template: ${forEdition(t.from)}.`,
+      `Copy it with 7 {diamond|diamonds} and ${t.copy}: that makes two.`] }));
+  } else if (canTrim(item) && !c) out.push(gearFact("Trims", { lead: "A smithing table puts a trim on any armor but the elytra, from a template and a material.",
+    keys: [[String(Object.keys(TRIMS).length), "Patterns, each template found in a place of its own"], [String(Object.keys(TRIM_MATERIALS).length), "Materials, each a color"]],
+    points: ["It only changes how it looks.", "Try them on under the stage."] }));
+  if (canDye(item, mat)) out.push(gearFact("Dye", { lead: w.dye ? `${titled(w.dye)}.` : "Undyed, it’s brown.", points: gearText(DYE_HOW) }));
   if (canBanner(item) && w.banner) {
     const layers = ownOminous() ? "" : bnr.layers.length ? `: ${bnr.layers.map(layerName).join(", ")}` : ", with no patterns";
-    out.push(potionFact("Banner", `The ${bannerName()}${layers}, from the Banners tab: it changes as the banner does there. ${SHIELD_FACTS.name} ${SHIELD_FACTS.look}`));
+    out.push(gearFact("Banner", { lead: `The ${bannerName()}${layers}, from the <<banners|Banners tab>>: it changes as the banner does there.`, points: [SHIELD_FACTS.name, ...SHIELD_LOOK] }));
     if (bnr.ominous) out.push(potionFact("Ominous banner", forEdition(SHIELD_FACTS.ominous)));
-    out.push(potionFact("Putting it on", `${SHIELD_FACTS.apply} ${SHIELD_FACTS.only}`), potionFact("Repairs", SHIELD_FACTS.repair));
-  } else if (canBanner(item)) out.push(potionFact("Banners", `${SHIELD_FACTS.apply} ${SHIELD_FACTS.only} Try the Banners tab’s banner on it under the stage.`));
+    out.push(gearFact("Putting it on", SHIELD_ON), potionFact("Repairs", SHIELD_FACTS.repair));
+  } else if (canBanner(item)) out.push(gearFact("Banners", { ...SHIELD_ON, points: [...SHIELD_ON.points, "Try the banner from the <<banners|Banners tab>> on it under the stage."] }));
   if (w.glint) out.push(potionFact("Enchanted", "Everything enchanted shimmers. What can go on it is under Enchantments, and the cheapest order to put it on under Anvil plan."));
   return out.join("");
 }
@@ -331,7 +341,7 @@ function gearAbout(item, mat) {
       ${item.k === "pickaxe" ? potionFact("Mines", TOOL_TIERS[mat].mines) : ""}
       ${item.k === "axe" ? potionFact("Mining speed", `${TOOL_TIERS[mat].speed} times as fast as by hand`) : ""}
       ${item.k === "spear" ? potionFact("Charge", `The damage grows with your speed toward the target, times ${SPEAR_CHARGE[TOOL_ORDER.indexOf(mat)]}${state.edition === "java" ? ". Under 4.6 blocks a second it does none" : ""}`) : ""}
-      ${potionFact("Good to know", forEdition(info.about))}
+      ${gearFact("Good to know", info.about)}
       ${potionFact("Wears", forEdition(info.wears))}
     </dl>`;
 }
@@ -364,7 +374,7 @@ function gearEnchants(item) {
   const row = k => {
     const e = ENCH[k], not = keys.filter(o => conflicts(o, k)).map(o => ENCH[o].n);
     return gearRow(plainSlot(`e:${k}`, "sm"), `<span${e.curse ? ' class="curse-name"' : ""}>${esc(e.n)}</span>`,
-      `${esc(forEdition(ENCH_DOES[k]))}.${not.length ? ` Not with ${esc(not.join(", "))}.` : ""}${TREASURE[k] ? ` <b>${esc(TREASURE[k])}</b>` : ""}`,
+      [`${esc(forEdition(ENCH_DOES[k]))}.`, not.length ? `Not with ${esc(not.join(", "))}.` : "", TREASURE[k] ? `<b>${esc(TREASURE[k])}</b>` : ""],
       `<span class="item-count">${e.max > 1 ? `I–${ROMAN[e.max]}` : "I"}</span>`);
   };
   return `${gearHead("enchants", item, plural(keys.length, "enchantment"))}
@@ -400,13 +410,13 @@ function gearRepair(item, mat) {
     <ul class="item-list wide">
       ${unit ? gearRow(plainSlot(`part:${unit}`, "sm"), esc(GEAR_PARTS[unit].n), "On an anvil: 1 level each, plus the item’s penalty. Four mend it whole", `<span class="item-count">+${share(MEND_UNIT)}</span>`) : ""}
       ${gearRow(plainSlot(gearIcon(item, mat), "sm"), "A second one, on an anvil", `2 levels, plus both penalties. Adds what it has left and ${share(MEND_SAME)} more. Its enchantments come along, for their own cost`)}
-      ${gearRow(plainSlot("site:Grindstone", "sm"), "Two worn ones, in a grindstone", `Free. Adds up what both have left and ${share(MEND_GRID)} more. Enchantments are lost (curses stay) for some XP back, and the anvil penalty with them`)}
+      ${gearRow(plainSlot("site:Grindstone", "sm"), "Two worn ones, in a grindstone", [`Free. Adds up what both have left and ${share(MEND_GRID)} more.`, "Enchantments are lost (curses stay) for some XP back, and the anvil penalty with them."])}
       ${gearRow(plainSlot("ui:crafting", "sm"), "Two worn ones, in a crafting grid", "Free. The same, with no XP back")}
       ${gearRow(glintSlot("e:mending", "sm"), "Mending", `The XP you pick up, 2 durability a point: ${commas(Math.ceil(full / 2))} points from worn out to new`)}
     </ul>
     <dl class="fact-list">
       ${unit ? "" : potionFact("On an anvil", "No material mends it: only another one does.")}
-      ${potionFact("Penalty", "A new item has none. After each anvil job it’s 1, 3, 7, 15, then 31 levels. A job of 40 levels or more is refused.")}
+      ${gearFact("Penalty", { lead: "A new item has none.", points: ["After each anvil job it’s 1, 3, 7, 15, then 31 levels.", "A job of 40 levels or more is refused."] })}
       ${potionFact("The anvil", "Each job has a 12% chance of damaging it, so it lasts about 25.")}
     </dl>`;
 }
@@ -432,7 +442,8 @@ function gearFind(item, mat) {
 
 function renderGearResult() {
   if (nothingOn()) {
-    $("gear-result").innerHTML = `<div class="mob-section"><p class="mob-lead">Nothing equipped. Pick a piece of equipment, or a slot on the stage, to put it on.</p></div>`;
+    $("gear-result").innerHTML = emptyState("ui:armor_stand", "Nothing equipped. Pick a piece of equipment, or a slot on the stage, to put it on.",
+      `<button type="button" class="mc-btn" data-wear-set="diamond">${iconImg("g:diamond_chestplate")}Put on a full diamond set</button>`);
     return;
   }
   // What's on, the last put on first (then in the slots' order).
@@ -629,6 +640,17 @@ const pickGearSection = (slot, k) => {
   refocus(`#gear-${slot}-tab-${k}`);
 };
 $("gear-result").addEventListener("click", e => {
+  // The empty state's button: a full set of armor, in a material.
+  const set = e.target.closest("button[data-wear-set]");
+  if (set) {
+    const at = Date.now();
+    for (const k of ARMOR_PIECES) gear.set[SLOT_OF[k]] = { k, mat: set.dataset.wearSet, on: at };
+    gear.mat = set.dataset.wearSet;
+    openGear("chestplate");
+    renderGear();
+    refocus("#gear-wear button");
+    return;
+  }
   const tab = e.target.closest("button[data-section]");
   if (tab) pickGearSection(tab.closest("[data-block]").dataset.block, tab.dataset.section);
 });

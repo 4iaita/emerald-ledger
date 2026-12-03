@@ -1,6 +1,5 @@
 /* ---------- Fireworks ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only fireworks have. */
-#view-fireworks .name-chip .ico { width: 18px; height: 18px; }
 #view-fireworks .choices .cat-label { margin: 0 0 var(--s-2); }
 #view-fireworks .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 

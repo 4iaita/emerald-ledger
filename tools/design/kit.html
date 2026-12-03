@@ -384,13 +384,15 @@ body { margin: 0; }
 
 /* ---------- Segmented control ---------- */
 /* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
-   (src/ui.js). Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
+   (src/ui.js). Old name: .try-tags. Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
 .seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .seg > button.name-chip, .seg > a.name-chip {
   font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   background: var(--c-btn); border: 2px solid var(--c-edge); box-shadow: var(--bevel-btn-sm);
   padding: var(--s-1) var(--s-2) var(--s-1);
 }
+/* A link among the choices (the shield's "Change it in the Banners tab"): the same button, no underline. */
+.seg > a.name-chip { text-decoration: none; }
 .seg > button.name-chip:hover, .seg > a.name-chip:hover { border-color: var(--c-light-ink); }
 .seg > button.name-chip:disabled:hover { border-color: var(--c-edge); }
 .seg > button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
@@ -428,6 +430,8 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
 .name-chip.none { color: var(--c-plate-mute); font-style: italic; }
 .name-chip .src { width: 8px; height: 8px; flex: none; background: var(--c-pack); box-shadow: var(--shadow-ring-1); }
 .name-chip .src.game { background: var(--c-xp); }
+/* An icon in a chip (a material, a trim, a job site): 18px, on every tab. */
+.name-chip .ico { width: 18px; height: 18px; }
 .name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .08em; }
 
 /* ---------- Search ---------- */
@@ -875,24 +879,21 @@ body {
 /* How something works (howItWorks in src/ui.js): a heading over fact rows, at the end of the section it explains, on every tab. */
 
 /* Credits */
-
 /* ---------- Equipment ---------- */
-/* The tab is laid out as the Mobs tab is (mob.css); this is what only equipment has. */
-#view-equipment .name-chip .ico { width: 18px; height: 18px; }
+/* What only the Equipment tab draws: the slots on its stage, the worn things' blocks, the Materials table and the smithing row. The
+   rest is components (src/components.css): option rows, fact cells (Your set, Overview), item rows, sub-tabs, the empty state. */
+/* Item rows one to a line: their sub-lines are sentences. */
 #view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
-/* Numbers in the body font: the pixel font's 2 and 8, and 5 and S, look alike. */
-#view-equipment .mob-stat:not(.text) .stat-value { font: 800 var(--t-h1)/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
-#view-equipment .item-count { font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; }
 /* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
    them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
 #gear-stage { height: 384px; }
-.gear-slots { position: absolute; z-index: 2; left: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-2); }
-.gear-slots.hands { left: auto; right: 10px; top: auto; bottom: 60px; transform: none; }
+.gear-slots { position: absolute; z-index: 2; left: var(--s-3); top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-2); }
+.gear-slots.hands { left: auto; right: var(--s-3); top: auto; bottom: calc(var(--s-12) + var(--s-3)); transform: none; }
 .gear-slots .slot-btn { box-shadow: var(--shadow-stage-slot); }
 .gear-slots .slot-btn[aria-pressed="true"] { box-shadow: var(--shadow-stage-slot-on); }
-.gear-slots .slot-btn[data-name]:hover::after, .gear-slots .slot-btn[data-name]:focus-visible::after { bottom: auto; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
-.gear-slots.hands .slot-btn[data-name]:hover::after, .gear-slots.hands .slot-btn[data-name]:focus-visible::after { left: auto; right: calc(100% + 8px); }
+.gear-slots .slot-btn[data-name]:hover::after, .gear-slots .slot-btn[data-name]:focus-visible::after { bottom: auto; top: 50%; left: calc(100% + var(--s-2)); transform: translateY(-50%); }
+.gear-slots.hands .slot-btn[data-name]:hover::after, .gear-slots.hands .slot-btn[data-name]:focus-visible::after { left: auto; right: calc(100% + var(--s-2)); }
 @media (hover: none) { .gear-slots .slot-btn[data-name]:hover::after { content: none; } }
 #gear-wear-label b { color: var(--c-inv-ink); }
 /* What's worn, in the picker. */
@@ -902,9 +903,9 @@ body {
 /* The panel: what the set comes to, then a block for each thing on, the armor and what's in the hands apart, the last put on first. */
 .gear-block { box-shadow: var(--bevel-divide); }
 .gear-group-head { margin: 0; padding: var(--s-3) var(--s-5) var(--s-2); font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well);
-  box-shadow: var(--bevel-divide); padding-top: var(--s-3); }
+  box-shadow: var(--bevel-divide); }
 .gear-group-head + .gear-block { box-shadow: none; }
-.gear-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.mob-section .cat-label.gear-label { margin: var(--s-4) 0 var(--s-2); }
 .gear-none { margin-top: var(--s-3); }
 .curse-name { color: var(--c-bad-ink); }
 
@@ -952,9 +953,6 @@ body {
 .icon-glint { position: relative; display: grid; }
 .icon-glint::after { left: 0; top: 0; width: 100%; height: 100%; margin: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 
-/* The link to the Banners tab, in the shield's Banner row, as a chip. */
-a.name-chip.gear-banner-edit { text-decoration: none; }
-
 /* The Enchanting table section (src/table-ui.js): its choices side by side, and the three slots as boxes to pick. */
 .table-choices { flex-direction: row; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin: var(--s-3) 0 var(--s-1); }
 .table-choices .cat-label { margin: 0 0 var(--s-2); }
@@ -971,7 +969,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 
 /* ---------- Potions ---------- */
 /* The tab is laid out as the Mobs tab is (mob.css); this is what only potions have. */
-#view-potions .name-chip .ico { width: 18px; height: 18px; }
 #view-potions .choices .cat-label { margin: 0 0 var(--s-2); }
 .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
 .potion-note { margin-top: var(--s-3) !important; }
@@ -1038,7 +1035,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* ---------- Banners ---------- */
 /* The tab is laid out as the Potions tab is (mob.css); this is what only banners have. Banners are drawn flat, 20×40 texels, at
    whole or half steps so their texels stay even. */
-#view-banners .name-chip .ico { width: 18px; height: 18px; }
 .bn-pic { display: block; width: 30px; height: 60px; image-rendering: pixelated; }
 .bn-pic.sm { width: 20px; height: 40px; }
 .bn-pic.xs { width: 10px; height: 20px; }
@@ -1084,7 +1080,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 #view-banners .item-list.wide .item-chance { min-width: 4.6em; }
 /* ---------- Fireworks ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only fireworks have. */
-#view-fireworks .name-chip .ico { width: 18px; height: 18px; }
 #view-fireworks .choices .cat-label { margin: 0 0 var(--s-2); }
 #view-fireworks .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 
@@ -1122,7 +1117,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* ---------- Decorated Pots ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
    whole steps so its texels stay even. */
-#view-pots .name-chip .ico { width: 18px; height: 18px; }
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
@@ -1156,7 +1150,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .pt-used { background: var(--c-picked); }
 /* ---------- Beacon ---------- */
 /* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
-#view-beacon .name-chip .ico { width: 18px; height: 18px; }
 #view-beacon .cats > div { display: grid; gap: var(--s-2); }
 .bc-layer { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .bc-layer-name { min-width: 5.5em; font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
@@ -1330,7 +1323,7 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 
 /* ---------- Mobs ---------- */
 /* What only the Mobs tab draws: its stages' scene colors (each biome's --sky and --haze, and how dim its ground strip is; the
-   rest are in src/trade.css), the job buttons' icons, and the name tag section. Its parts that other tabs share (name plates,
+   rest are in src/trade.css), and the name tag section. Its parts that other tabs share (name plates,
    swatches, the dropdown in an option row, the picker's sort, the job site line) are in src/components.css. */
 /* In the cave there's no sky to see: a dark haze over the far rock and no clouds. */
 .stage[data-biome="cave"] { --sky: #0b0b10; --haze: #0d0d13; }
@@ -1402,8 +1395,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* The goat's jagged peaks in a cold white haze; the striped wolf's wooded badlands in warm dust. */
 .stage[data-biome="peaks"] { --sky: #8db3ec; --haze: #eef3fb; }
 .stage[data-biome="badlands"] { --sky: #87b3ea; --haze: #f1c9a2; }
-/* A villager's job buttons (its Trades), each with its job site block. */
-.job-chip .ico { width: 18px; height: 18px; }
 
 /* The name tag section: the game's names first, then the pack's (a pink mark for the pack, green for the game), each a row of its
    spellings beside what it does. */
@@ -1427,7 +1418,6 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
   .tag-row { grid-template-columns: minmax(0, 1fr); }
 }
 /* ---------- Structures tab ---------- */
-#view-structures .name-chip .ico { width: 18px; height: 18px; }
 /* The dimensions beside the stage, as the game's world list: dark rows, a square of each one's stage with its icon on it, its name
    and two grey lines; the one shown outlined in white, in grey while one of its structures is shown. */
 .st-dims { display: grid; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-55); border: 2px solid var(--c-edge); }

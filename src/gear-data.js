@@ -101,6 +101,13 @@ const TRIM_MATERIALS = {
   resin: { n: "Resin", item: "resin_brick", with: "a resin brick" },
 };
 
+// The shield and a banner, as the Equipment tab says it (the Banners tab says the same in sentences: SHIELD_FACTS' apply, only and
+// look, src/banner-data.js; change both together).
+const SHIELD_ON = { lead: "Craft it with a banner of any color, both anywhere in the grid.", points: [
+  "The shield takes the banner’s color and patterns; the banner is used up.", "It keeps its durability and enchantments.",
+  "Only a shield without patterns takes a banner.", "Unlike a banner’s, its patterns can’t be changed or washed off in a cauldron."] };
+const SHIELD_LOOK = ["Its patterns are drawn at half a banner’s size, 10 by 20, inside its rim.", "From pictures of the shield’s own: the same shapes, a little coarser."];
+
 // The pack's costumes: what leather armor with one of these trims on looks like there (texts/en_US.lang; it doesn’t name the hazmat
 // suit, the last). Their templates are TRIMS'.
 const COSTUMES = {
@@ -128,11 +135,11 @@ const BEDROCK_USES = { fishing_rod: 385 };
 const GEAR_INFO = {
   helmet: {
     good: "The head. Respiration and Aqua Affinity only go on it, so it’s the one for water.",
-    about: "It takes part of the hit of a falling anvil, wearing faster for it. Zombies and skeletons that wear one don’t burn in the sun.",
+    about: { lead: "It takes part of the hit of a falling anvil, wearing faster for it.", points: ["[[zombie|Zombies]] and [[skeleton|skeletons]] that wear one don’t burn in the sun."] },
     wears: "1 for every 2 hearts of a hit, at least 1" },
   chestplate: {
     good: "The body: the most armor of the four pieces.",
-    about: "Elytra go in the same place, so it’s one or the other. Thorns comes from the enchanting table only on this piece in Java; in Bedrock on all four.",
+    about: { lead: "Elytra go in the same place, so it’s one or the other.", points: ["Thorns comes from the enchanting table only on this piece in Java; in Bedrock on all four."] },
     wears: "1 for every 2 hearts of a hit, at least 1" },
   leggings: {
     good: "The legs: the second most armor. Swift Sneak only goes on these, for sneaking about an ancient city.",
@@ -144,12 +151,13 @@ const GEAR_INFO = {
     wears: "1 for every 2 hearts of a hit, at least 1" },
   turtle_shell: {
     good: "Diving. Enchant it as any helmet.",
-    about: "The extra air starts when your head goes under, and is there again once you’re up. It’s also what brews a Potion of the Turtle Master.",
+    about: { lead: "The extra air starts when your head goes under, and is there again once you’re up.", points: ["It’s also what brews a <<potions|Potion of the Turtle Master>>."] },
     wears: "1 for every 2 hearts of a hit, at least 1",
     stats: [["Armor", "2", "As much as an iron helmet"], ["Extra air", "10 s", "Each time you dive"]] },
   elytra: {
     good: "Gliding, and flying with firework rockets.",
-    about: "Jump in the air to open it. A rocket pushes you to over 33 blocks a second. Flying into a wall hurts. It can’t be enchanted at the table, only with books.",
+    about: { lead: "Jump in the air to open it.", points: ["A {firework_rocket|rocket} pushes you to over 33 blocks a second.", "Flying into a wall hurts.",
+      "It can’t be enchanted at the table, only with books."] },
     wears: "1 a second while gliding; rockets cost it nothing. At 1 left it stops working but doesn’t break",
     stats: [["Armor", "0", "Worn instead of a chestplate"], ["Glides for", "7:12", "Minutes, before it needs repair"]] },
   sword: {
@@ -162,18 +170,20 @@ const GEAR_INFO = {
     wears: "2 for each hit, 1 for each block, stripped log or scraped copper" },
   mace: {
     good: "Dropping onto something from high up.",
-    about: { java: "A smash is a hit after falling 1½ blocks or more: 4 more damage for each of the first 3 blocks, 2 for each of the next 5, then 1. It takes away your fall damage, throws back what’s around, and doesn’t work with Slow Falling or while gliding.",
-      bedrock: "A smash is a hit after falling 1½ blocks or more: 4 more damage for each of the first 3 blocks, 2 for each of the next 5, then 1. It takes away your fall damage, throws back what’s around, and doesn’t work with Slow Falling." },
+    about: both(...["It doesn’t work with Slow Falling or while gliding.", "It doesn’t work with Slow Falling."].map(no => ({
+      lead: "A smash is a hit after falling 1½ blocks or more.", keys: [["+4", "Damage a block, for the first 3"], ["+2", "A block, for the next 5"], ["+1", "A block after that"]],
+      points: ["It takes away your fall damage.", "It throws back what’s around.", no] }))),
     wears: "1 for each hit",
     stats: [["Attack damage", "6", "3 hearts, before a smash"], ["Attack speed", { java: "0.6", bedrock: "Any" }, { java: "Hits a second", bedrock: "No cooldown" }]] },
   spear: {
     good: "Keeping a distance, and charging on horseback: it reaches 4½ blocks and goes through everyone in line.",
-    about: "A jab is quick and weak. Hold it out to charge: the faster you and the target come together, the harder it hits. It can’t reach what’s closer than 2 blocks.",
+    about: { lead: "A jab is quick and weak.", points: ["Hold it out to charge: the faster you and the target come together, the harder it hits.",
+      "It can’t reach what’s closer than 2 blocks."] },
     wears: "1 for each hit; 1 for a lunge" },
   trident: {
     good: "Fighting in water, up close or thrown.",
-    about: { java: "Water doesn’t slow a thrown one. Without Loyalty it has to be fetched, and it’s gone after a minute. A drowned’s thrown trident can’t be picked up.",
-      bedrock: "Water doesn’t slow a thrown one. Without Loyalty it has to be fetched. A drowned’s thrown trident can’t be picked up." },
+    about: both(...["Without Loyalty it has to be fetched, and it’s gone after a minute.", "Without Loyalty it has to be fetched."].map(fetch => ({
+      lead: "Water doesn’t slow a thrown one.", points: [fetch, "A [[drowned|drowned]]’s thrown trident can’t be picked up."] }))),
     wears: "1 for each hit or throw",
     stats: [["Attack damage", "9", "4½ hearts; 8 thrown"], ["Attack speed", { java: "1.1", bedrock: "Any" }, { java: "Hits a second", bedrock: "No cooldown" }]] },
   bow: {
@@ -183,7 +193,7 @@ const GEAR_INFO = {
     stats: [["Damage", "6–11", "3 to 5½ hearts, fully drawn"], ["Draws in", "1 s", "Fully"]] },
   crossbow: {
     good: "A loaded shot kept ready, and firework rockets as ammunition.",
-    about: "It keeps its arrow loaded as long as you like. Rockets go in the off hand, and do more damage with more stars. Piercing arrows go through shields.",
+    about: { lead: "It keeps its arrow loaded as long as you like.", points: ["{firework_rocket|Rockets} go in the off hand, and do more damage with more stars.", "Piercing arrows go through shields."] },
     wears: "1 for each arrow, 3 for a rocket; Multishot costs three times that",
     stats: [["Damage", { java: "7–11", bedrock: "9" }, { java: "3½ to 5½ hearts", bedrock: "4½ hearts" }], ["Loads in", "1.25 s", "0.5 s with Quick Charge III"]] },
   pickaxe: {
@@ -196,21 +206,23 @@ const GEAR_INFO = {
     wears: "1 for each block, path or campfire, 2 for each hit" },
   hoe: {
     good: "Farmland, and clearing leaves, hay, moss, sculk and wart blocks.",
-    about: { java: "Its material doesn’t change how it tills or how hard it hits, only how fast it clears leaves and the like, and how long it lasts.", bedrock: "Its material doesn’t change how it tills, only how fast it clears leaves and the like, how hard it hits and how long it lasts." },
+    about: both({ lead: "Its material doesn’t change how it tills or how hard it hits.", points: ["Only how fast it clears leaves and the like, and how long it lasts."] },
+      { lead: "Its material doesn’t change how it tills.", points: ["Only how fast it clears leaves and the like, how hard it hits and how long it lasts."] }),
     wears: both("1 for each block or tilled dirt, 2 for each hit", "1 for each block or tilled dirt") },
   fishing_rod: {
     good: "Fish, and enchanted books and bows as treasure.",
-    about: "Treasure comes only from open water. It also pulls mobs, and carrots or warped fungus on it make the sticks that steer pigs and striders.",
+    about: { lead: "Treasure comes only from open water.", points: ["It also pulls mobs.", "{carrot|Carrots} or {warped_fungus|warped fungus} on it make the sticks that steer pigs and striders."] },
     wears: "1 for a catch, 3 for an item, 5 for a mob",
     stats: [["A bite takes", "5–30 s", "Lure: 5 s less a level"], ["Treasure", "5%", "Up to 11.3% with Luck of the Sea"]] },
   shears: {
     good: "Wool, leaves, vines, honeycomb and mushrooms from mooshrooms.",
-    about: { java: "Cuts cobwebs, leaves and wool fast, and takes plants whole. It also takes gear off mobs, and carves a pumpkin.", bedrock: "Cuts cobwebs, leaves and wool fast, and takes plants whole. It also takes gear off mobs, and carves a pumpkin. In Bedrock it can have Silk Touch." },
+    about: both({ lead: "Cuts cobwebs, leaves and wool fast, and takes plants whole.", points: ["It also takes gear off mobs, and carves a {pumpkin}."] },
+      { lead: "Cuts cobwebs, leaves and wool fast, and takes plants whole.", points: ["It also takes gear off mobs, and carves a {pumpkin}.", "In Bedrock it can have Silk Touch."] }),
     wears: "1 for each block cut or mob sheared",
     stats: [["Wool", "0.25 s", "1.2 s by hand"], ["Leaves", "0.05 s", "0.35 s by hand"]] },
   shield: {
     good: "Blocking hits, arrows and blasts from the front.",
-    about: "Works a quarter of a second after you raise it. An axe hit puts it out of use for 5 seconds, and Piercing arrows go through.",
+    about: { lead: "Works a quarter of a second after you raise it.", points: ["An axe hit puts it out of use for 5 seconds.", "Piercing arrows go through."] },
     wears: "1 more than the damage it blocks, if that’s 1½ hearts or more",
     stats: [["Blocks", "Front", "Nothing from behind"], ["Out of use", "5 s", "After an axe hit"]] },
   flint_and_steel: {
@@ -220,17 +232,18 @@ const GEAR_INFO = {
     stats: [["Lights", "Nether portals", "And fire on almost anything"], ["Sets off", "TNT, creepers", "At once"]] },
   brush: {
     good: "Pottery sherds and other finds in suspicious sand and gravel.",
-    about: { java: "Brushing an armadillo gives a scute, at 16 durability: 4 scutes for a new brush. Stop brushing and the block slowly covers up again.", bedrock: "Brushing an armadillo gives a scute, at 16 durability: 4 scutes for a new brush, 5 if you use up the last. Stop brushing and the block slowly covers up again." },
+    about: both(...["4 scutes for a new brush.", "4 scutes for a new brush, 5 if you use up the last."].map(n => ({
+      lead: "Brushing an [[armadillo|armadillo]] gives a {armadillo_scute|scute}, at 16 durability.", points: [n, "Stop brushing and the block slowly covers up again."] }))),
     wears: "1 for each suspicious block, 16 for an armadillo",
     stats: [["One block takes", "4.8 s", "Of suspicious sand or gravel"], ["Armadillo", "1 scute", "For 16 durability"]] },
   carrot_on_a_stick: {
     good: "Steering a saddled pig, and speeding it up.",
-    about: "Only the burst of speed wears it, not the ride. Used up, it turns back into a fishing rod. Pigs follow you while you hold it.",
+    about: { lead: "Only the burst of speed wears it, not the ride.", points: ["Used up, it turns back into a {fishing_rod|fishing rod}.", "[[pig|Pigs]] follow you while you hold it."] },
     wears: { java: "7 for each burst of speed", bedrock: "2 for each burst of speed" },
     stats: [["Steers", "Pigs", "With a saddle on"], ["Burst", "×2.15", "Of the pig’s speed, at its peak"]] },
   warped_fungus_on_a_stick: {
     good: "Steering a saddled strider across lava, and speeding it up.",
-    about: "Only the burst of speed wears it, not the ride. Used up, it turns back into a fishing rod. Striders follow you while you hold it.",
+    about: { lead: "Only the burst of speed wears it, not the ride.", points: ["Used up, it turns back into a {fishing_rod|fishing rod}.", "[[strider|Striders]] follow you while you hold it."] },
     wears: "1 for each burst of speed",
     stats: [["Steers", "Striders", "With a saddle on"], ["Burst", "7–49 s", "Of extra speed"]] },
 };

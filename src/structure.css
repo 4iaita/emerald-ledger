@@ -1,5 +1,4 @@
 /* ---------- Structures tab ---------- */
-#view-structures .name-chip .ico { width: 18px; height: 18px; }
 /* The dimensions beside the stage, as the game's world list: dark rows, a square of each one's stage with its icon on it, its name
    and two grey lines; the one shown outlined in white, in grey while one of its structures is shown. */
 .st-dims { display: grid; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-55); border: 2px solid var(--c-edge); }

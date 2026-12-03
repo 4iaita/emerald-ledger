@@ -2,7 +2,6 @@
 /* ---------- Banners ---------- */
 /* The tab is laid out as the Potions tab is (mob.css); this is what only banners have. Banners are drawn flat, 20×40 texels, at
    whole or half steps so their texels stay even. */
-#view-banners .name-chip .ico { width: 18px; height: 18px; }
 .bn-pic { display: block; width: 30px; height: 60px; image-rendering: pixelated; }
 .bn-pic.sm { width: 20px; height: 40px; }
 .bn-pic.xs { width: 10px; height: 20px; }

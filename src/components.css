@@ -116,13 +116,15 @@
 
 /* ---------- Segmented control ---------- */
 /* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
-   (src/ui.js). Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
+   (src/ui.js). Old name: .try-tags. Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
 .seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .seg > button.name-chip, .seg > a.name-chip {
   font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   background: var(--c-btn); border: 2px solid var(--c-edge); box-shadow: var(--bevel-btn-sm);
   padding: var(--s-1) var(--s-2) var(--s-1);
 }
+/* A link among the choices (the shield's "Change it in the Banners tab"): the same button, no underline. */
+.seg > a.name-chip { text-decoration: none; }
 .seg > button.name-chip:hover, .seg > a.name-chip:hover { border-color: var(--c-light-ink); }
 .seg > button.name-chip:disabled:hover { border-color: var(--c-edge); }
 .seg > button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
@@ -160,6 +162,8 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
 .name-chip.none { color: var(--c-plate-mute); font-style: italic; }
 .name-chip .src { width: 8px; height: 8px; flex: none; background: var(--c-pack); box-shadow: var(--shadow-ring-1); }
 .name-chip .src.game { background: var(--c-xp); }
+/* An icon in a chip (a material, a trim, a job site): 18px, on every tab. */
+.name-chip .ico { width: 18px; height: 18px; }
 .name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .08em; }
 
 /* ---------- Search ---------- */

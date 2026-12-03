@@ -1,6 +1,5 @@
 /* ---------- Beacon ---------- */
 /* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
-#view-beacon .name-chip .ico { width: 18px; height: 18px; }
 #view-beacon .cats > div { display: grid; gap: var(--s-2); }
 .bc-layer { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .bc-layer-name { min-width: 5.5em; font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }

@@ -50,7 +50,7 @@ Two families: `--font-pixel` (Pixelify Sans) for headings, buttons and big words
 | token | size | font | for |
 |---|---|---|---|
 | `--t-display` | 26 | pixel 600 | the brand; the anvil's big XP cost (in the body font, as it's a number) |
-| `--t-h1` | 22 | pixel 600 | the result's title; Equipment's big stat numbers (body) |
+| `--t-h1` | 22 | pixel 600 | the result's title |
 | `--t-h2` | 17 | pixel 600 | a section's heading; big numbers in fact cells (body, 800) |
 | `--t-btn` | 14 | pixel 400 | buttons, segmented controls, labels in the pixel font |
 | `--t-body` | 15 | body 400 | everything you read, names in rows (700) |
@@ -118,7 +118,7 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
 7. **Option row** · `optionRow(id, label, items, {sub})` · `.opt-row` > `.opt-label` + `.seg[role=group][aria-labelledby]` · the label
    beside its buttons from 600 up, over them on phones; `.opt-sub` a row inside a row, `.opt-subs` rows under a label. The tabs' fixed rows
    are in their `.html` with the same classes.
-8. **Segmented control** · `.seg > button[aria-pressed]` (`.mc-btn.sm` or `.name-chip`) · one tab stop, arrow keys, Home and End move
+8. **Segmented control** · `.seg > button[aria-pressed]` (`.mc-btn.sm` or `.name-chip`; an `a.name-chip` is a link among them, the shield's "Change it in the Banners tab") · one tab stop, arrow keys, Home and End move
    (roving tabindex, `src/ui.js`); on is green; hover a white edge; focus the yellow outline. For choices, never navigation.
 9. **Search** · `.play-search` > `label.sr-only` + `.search-box` (`svg.search-icon`, `input.mc-input`) + `.search-results` (`.search-hit`
    buttons) · the results float over the picker while the field has focus (`--shadow-float-panel`); Escape closes them, a second clears.
@@ -146,7 +146,7 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     (`.earn`, `.buy`), `.tip`, `.cost`.
 20. **Empty state** · `emptyState(icon, text, action)` · `.empty` (a 64px icon, one line, a button when there's something to do); in a
     section (`.mob-section .empty`) smaller, a 32px icon on a raised block (the Mobs tab's "It drops no items.", "The pack has no names for
-    this mob."). Equipment's, with "Put on a full diamond set", is its step 4.
+    this mob."); in the card itself the big form, with a `.mc-btn` (Equipment's "Nothing equipped…" with "Put on a full diamond set").
 21. **Link button** · `.link-btn` · a button that reads as a link; `tabLink` is the one in use.
 22. **Slot** · `.slot` (44px, `.sm` 40px), `plainSlot(name)`, `glintSlot(name)` (the enchantment shimmer, masked to the icon) · sunk;
     picked `--bevel-slot-on`.
@@ -166,12 +166,12 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     is `.picked` and shows it (`.pick`). (Was `.tag-group-btn`, `.tag-group-panel`.)
 28. **Swatch** · `button.collar-swatch[aria-pressed]` with its color as `background` · a dye as a choice (a collar, a fish's colors, a
     carpet, a prop's design); picked: a white edge.
-29. **Name plate** · `.name-chip` · a name as the plate over a named mob (white pixel letters on dark glass), `.src` (pink: the pack;
+29. **Name plate** · `.name-chip` (an icon in it is 18px, on every tab) · a name as the plate over a named mob (white pixel letters on dark glass), `.src` (pink: the pack;
     `.game` green), `.none`, `.code` (§§); in a `.seg` it takes the game's button look.
 30. **Picker sort** · `div.picker-sort > select.mc-select` over the picker · orders or groups it (the Mobs tab's Alphabetical, Dimension,
     Behavior). (Was `.mob-order`.)
 
-Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, `.item-count`, `.item-chance`), the XP row
+Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` on Equipment is one to a line), the XP row
 (`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`; `.pool-name`, `.trade-label`, and `.job-site`, drawn by `jobSite`
 in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`).
 

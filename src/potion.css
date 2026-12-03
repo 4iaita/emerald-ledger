@@ -1,7 +1,6 @@
 
 /* ---------- Potions ---------- */
 /* The tab is laid out as the Mobs tab is (mob.css); this is what only potions have. */
-#view-potions .name-chip .ico { width: 18px; height: 18px; }
 #view-potions .choices .cat-label { margin: 0 0 var(--s-2); }
 .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
 .potion-note { margin-top: var(--s-3) !important; }

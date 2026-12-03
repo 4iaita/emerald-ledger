@@ -1,7 +1,6 @@
 /* ---------- Decorated Pots ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
    whole steps so its texels stay even. */
-#view-pots .name-chip .ico { width: 18px; height: 18px; }
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
