@@ -151,7 +151,14 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
 22. **Slot** · `.slot` (44px, `.sm` 40px), `plainSlot(name)`, `glintSlot(name)` (the enchantment shimmer, masked to the icon) · sunk;
     picked `--bevel-slot-on`.
 23. **Item in text** · `itemRef(key, text)` · `span.it` (16px icon, the name as the game names it); an item with no picture of its own is
-    plain text, never the book. **Mob in text** · `mobRef(key, text)` · `button.it.it-mob`, opens the Mobs tab on it.
+    the bare name, as the sentence round it (no frame, no chip font), never the book. **Mob in text** · `mobRef(key, text)` ·
+    `button.it.it-mob`, opens the Mobs tab on it; a mob with no `mob:<key>` icon is the bare name too.
+    The icon is `lootIcon`'s (`LOOT_ART`, `LOOT_CUBES`, `LOOT_MODELS` in `src/structure-data.js`), else the Mobs tab's `drop:<Name>`.
+    A new item's picture: copy the pack's texture alone into `art/` and add it to `import_textures.py`'s `FILES`; a block goes in
+    `LOOT_CUBES`. Checked 2026-12-04: all 66 chips in the text have an icon (the armadillo scute, wolf armor, mushroom stew, copper
+    nugget, copper chest and carved pumpkin were added then), every mob too.
+    **Missing icons** (chips drawn as plain text, to add when the pack has the texture: the item, and the texture to look for):
+    none.
 24. **Link to another tab** · `tabLink(tab, text, attrs)` · `button.tl` (the tab's icon, the label, ›, in the accent); with `data-how-tab`
     and `data-item`/`data-mat`/`data-who` it opens that tab's Good to know there (`howLink(tab, title, attrs)` is the one-line form at a
     section's end).

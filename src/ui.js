@@ -33,7 +33,8 @@ const factCells = cells => `<div class="facts mob-stats">${cells.join("")}</div>
 const keyNumbers = list => `<div class="facts keys">${list.map(([n, words]) => factCell("", esc(n), esc(words))).join("")}</div>`;
 
 // An item named in text: its 16px icon and its name, as the game names it. key: its Java id (golden_apple); the icon is the one
-// the loot and the trades draw (lootIcon), and an item with no picture of its own is plain text, never the book.
+// the loot and the trades draw (lootIcon). An item with no picture is the bare name, as the sentence round it (no frame, no chip
+// font), never the book: docs/design-system.md lists them under "Missing icons", to add when the pack has a texture.
 // Set when an item chip was drawn before src/structure-data.js had run (no icon yet): the Equipment tab is drawn again once
 // the page has loaded, so its chips get their icons.
 let itemRefEarly = false;
@@ -47,16 +48,19 @@ function itemRef(key, text) {
   if (!ico || ICONS[ico] === ICONS["ui:book"] && key !== "book") {
     // The Mobs tab's pictures go by the item's name (its drops, foods and finds: drop:<Name>).
     const named = [text, name, key.replace(/_/g, " ")].filter(Boolean).map(n => `drop:${n.replace(/\b\w/g, c => c.toUpperCase())}`).find(n => ICONS[n]);
-    if (!named) return `<span class="it">${esc(name)}</span>`;
+    if (!named) return esc(name);
     ico = named;
   }
   return `<span class="it">${iconImg(ico, "ico it-ico")}${esc(name)}</span>`;
 }
-// A mob named in text: its icon and name, a button that opens the Mobs tab on it.
+// A mob named in text: its icon and name, a button that opens the Mobs tab on it; a mob that isn't on the Mobs tab, or has no
+// icon, is the bare name.
 function mobRef(key, text) {
   const m = MOBS.find(x => x.k === key);
   if (!m) return esc(text || key);
-  return `<button type="button" class="it it-mob" data-mob-ref="${key}">${iconImg(mobIcon(m), "ico it-ico")}${esc(text || mobName(m))}</button>`;
+  const ico = `mob:${key}`;   // not mobIcon's name tag stand-in
+  if (!ICONS[ico] || ICONS[ico] === ICONS["ui:book"]) return esc(text || mobName(m));
+  return `<button type="button" class="it it-mob" data-mob-ref="${key}">${iconImg(ico, "ico it-ico")}${esc(text || mobName(m))}</button>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-mob-ref]");

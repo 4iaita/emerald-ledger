@@ -321,6 +321,10 @@ FILES = {
     "cooked_mutton": "items/mutton_cooked", "cooked_rabbit": "items/rabbit_cooked", "oxidized_copper_chest_front": "blocks/oxidized_copper_chest_inventory_front",
     "oxidized_copper_chest_side": "blocks/oxidized_copper_chest_inventory_side", "oxidized_copper_chest_top": "blocks/oxidized_copper_chest_inventory_top",
     **{f"{k}_carried": f"blocks/carried/{k}_carried" for k in ("mushroom_brown", "mushroom_red", "crimson_fungus", "warped_fungus", "torch", "soul_torch", "copper_torch", "redstone_torch")},
+    # Item chips in the text (itemRef) that had no picture (2026-12-04).
+    "armadillo_scute": "items/armadillo_scute", "wolf_armor": "items/wolf_armor", "mushroom_stew": "items/mushroom_stew",
+    "copper_nugget": "items/copper_nugget", "copper_chest_front": "blocks/copper_chest_inventory_front",
+    "copper_chest_side": "blocks/copper_chest_inventory_side", "copper_chest_top": "blocks/copper_chest_inventory_top",
 }
 # Animated block textures, a strip of frames top to bottom: only their first frame is kept.
 FIRST_FRAME = {"campfire_fire", "sculk", "fire", "soul_fire", "pumpkin_face_on", "crimson_stem_side", "end_gateway", "prismarine_rough"}

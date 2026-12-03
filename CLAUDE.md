@@ -742,6 +742,8 @@ otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesi
 - The game's tooltip look (`.mc-tooltip`, `.chip.game`) only where the page shows what the game shows.
 - Text: a short lead, then points; key numbers on their own (`keyNumbers`); items as `itemRef`, mobs as `mobRef`; a `tabLink` where
   another tab explains it; every fact kept; no tab intros ("Writing" in `docs/design-system.md`).
+- An item or mob chip with no picture is drawn as plain text; such items are listed under "Missing icons" in `docs/design-system.md`
+  (component 23), with the texture to look for: add them when the pack has it.
 - A new tab: copy the skeleton in `docs/design-system.md`, add it to its sidebar group in `src/body.html` and to `VIEWS`.
 - After a change to a component: `python3 build.py` (it also writes `tools/design/kit.html`, every component and token on the real
   CSS), `node tools/design/shoot.mjs <dir> --kit`, and every tab at 1400 and 390, both editions, before and after

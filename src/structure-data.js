@@ -1712,6 +1712,7 @@ const LOOT_CUBES = {
   dark_oak_log: ["log_dark_oak", "log_dark_oak_top"],
   barrel: ["barrel_side", "barrel_top"], cactus: ["cactus_side", "cactus_top"], furnace: ["furnace_front", "furnace_top", "furnace_side"],
   sand: [], smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"], pumpkin: ["pumpkin_side", "pumpkin_top"],
+  carved_pumpkin: ["pumpkin_face_off", "pumpkin_top", "pumpkin_side"], copper_chest: ["copper_chest_front", "copper_chest_top", "copper_chest_side"],
 };
 // Items whose picture is called otherwise in art/.
 const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map", woodland_mansion_map: "woodland_explorer_map",
