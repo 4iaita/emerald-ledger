@@ -62,7 +62,7 @@
 .seg-edition .mc-btn .ico { display: none; width: 16px; height: 16px; }
 
 @media (min-width: 1024px) /* --bp-wide */ {
-  .app { display: grid; grid-template-columns: var(--w-side) minmax(0, 1fr); align-items: start; }
+  .app { display: grid; grid-template-columns: var(--w-side) minmax(0, 1fr); align-items: start; min-height: 100dvh; }
   .app-side { align-self: stretch; border-bottom: 0; border-right: 2px solid var(--c-chrome-edge); }
   .app-side-in {
     position: sticky; top: 0; max-height: 100dvh; overflow-y: auto;
