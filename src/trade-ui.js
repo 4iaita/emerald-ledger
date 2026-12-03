@@ -148,7 +148,7 @@ function tradeBody(on, q) {
     const levels = villagerLevels(k), all = levels.flat().flatMap(g => g.trades);
     const earn = all.filter(isEarn).length;
     return `${sectionHead("trade-section-title", "ui:emerald", "Trades", `${plural(all.length, "trade")}, ${earn} paying emeralds`)}
-      ${jobSite(v.site, `Job site: <b>${esc(v.site)}</b>. An unemployed villager that claims one becomes ${article(villagerName(v))} ${esc(villagerName(v))}.`)}
+      ${jobSite(v.site, `Job site: <b>${esc(v.site)}</b>. An ${mobRef("villager", "unemployed villager")} that claims one becomes ${article(villagerName(v))} ${esc(villagerName(v))}.`)}
       <p class="mob-lead">${esc(v.tip)}</p>
       <div class="level-nav" role="group" aria-labelledby="level-nav-label">
         <span class="cat-label" id="level-nav-label">Jump to</span>${LEVELS.map((_, i) => levelBadge(i, "button", ` type="button" data-level="${i}"`)).join("")}
@@ -178,11 +178,7 @@ function renderTradeResult() {
   const sub = `${state.edition === "java" ? "Java" : "Bedrock"} Edition`;
   const sections = traderSections(k);
   $("trade-result").innerHTML = `
-    <div class="res-top">
-      <div class="res-title">${traderPic(k, "bust lg")}
-        <div><h2>${esc(traderName(k))}</h2><div class="res-sub">${sub}</div></div>
-      </div>
-    </div>
+    ${resultHead(traderPic(k, "bust lg"), esc(traderName(k)), sub)}
     ${subTabs("trade", sections, on, traderName(k))}
     <section class="mob-section" id="trade-section" role="tabpanel" aria-labelledby="trade-tab-${on}">${tradeBody(on, q)}</section>`;
 }
@@ -274,15 +270,15 @@ for (const id of ["trade-jobs", "trade-others"]) {
 $("trade-result").addEventListener("click", e => {
   const lvl = e.target.closest("button[data-level]");
   if (lvl) return showLevel(+lvl.dataset.level);
-  const tab = e.target.closest("button[data-section]");
-  if (tab) {
-    trade.section = tab.dataset.section;
-    renderTradeResult();
-    saveTrade();
-    refocus(`#trade-tab-${trade.section}`);
-    return;
-  }
+  if (e.target.closest("[role=tab][data-section]")) return;  // (hearSubTabs, under)
   if (!variantClick(e, renderTradeResult)) kindsToggle(e);
+});
+// The sub-tabs: clicks, and arrow keys, Home and End (they had no keys before 2026-12-03).
+hearSubTabs($("trade-result"), () => traderSections(trade.who).map(([k]) => k), shownTradeSection, k => {
+  trade.section = k;
+  renderTradeResult();
+  saveTrade();
+  refocus(`#trade-tab-${k}`);
 });
 $("trade-results").addEventListener("click", e => {
   const s = e.target.closest("button[data-suggest]");

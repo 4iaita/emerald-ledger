@@ -850,6 +850,8 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   the flat one's). 44 things: swords, axes, pickaxes, shovels, hoes and spears in every material, the bow and the crossbow (the mace, trident
   and the rest were models already). `wornLook` adds `+3d`. From the side they lie where the flat ones do; from the front the sword points
   straight on and the crossbow hangs lower, as the pack has them.
+  Bedrock only (the pack is): in Java the row is hidden and tools are always flat, `gear.d3` kept for Bedrock (`hasD3` checks
+  `packOn()`; the user's choice, 2026-12-03).
 - The armor shimmer (2026-12-02, the pack's Armour Shimmer, `oreville_ans:nrfgyi`, which starts on): always drawn, on diamond, iron, gold and
   copper armor, but not on a piece that's enchanted (the glint instead, as the pack has it: the user's choices). The pack draws it with
   stencils: the armor writes 2 where it's drawn, a band plane writes 16 where no armor is, then the piece's parts again a little bigger in one
@@ -1174,3 +1176,6 @@ What the checkup of the whole pack and the Stockings found (2026-11-24):
 
 Anything the pack triggers by the stand's pose is a variant with a button, never something that plays by itself (the user
 asked why the reversible squid and ghast weren't). Picking another prop puts its turn and variant back to the start, as the Mobs tab does.
+
+How to name the stand (§§ or Prop, as chips, then the item in its hand) is the first two rows of Good to know's "How props work"
+(`PROP_RULES`, drawn as HTML): the intro paragraph that held it went with every tab's (2026-12-03, the redesign's decision 6).

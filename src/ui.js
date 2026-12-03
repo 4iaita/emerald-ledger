@@ -9,12 +9,63 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 // with no text left out; html: the texts are HTML already (else they're escaped).
 const howItWorks = (title, rows, html = false) => `<div class="cat-label how-label">${title}</div>
     <dl class="fact-list how-list">${rows.filter(([, t]) => t).map(([l, t]) => `<div class="fact-row"><dt>${l}</dt><dd>${html ? t : esc(t)}</dd></div>`).join("")}</dl>`;
+/* ---------- The result card (docs/redesign-plan.md, components 11 to 25) ----------
+ * What you read sits on a dark card (.card.result) under the play area: its head (resultHead), its sub-tabs (subTabs), fact cells
+ * (factCell, keyNumbers), fact rows (howItWorks, .fact-list), chips (.chip), and, inside text, items (itemRef), mobs (mobRef) and
+ * links to another tab (tabLink). Old class names stay on the same elements until step 4 (res-top, mob-tabs, mob-stat...). */
+// The head: the icon (HTML: a slot, a bust), the title (HTML) and one sub-line; id names the title, for aria-labelledby.
+const resultHead = (icon, title, sub = "", id = "") => `<div class="res-head res-top">
+      <div class="res-title">${icon}<div><h2${id ? ` id="${id}"` : ""}>${title}</h2>${sub ? `<div class="res-sub">${sub}</div>` : ""}</div></div>
+    </div>`;
+// A section's heading. Under sub-tabs the heading is the open tab's own name, so it's kept for screen readers only and its note
+// shows alone; shown: a heading that says something else (Equipment's Your set).
+const sectionHead = (id, icon, title, note = "", shown = false) => shown
+  ? `<div class="section-head mob-section-head"><h3 id="${id}">${iconImg(icon)}${title}</h3>${note ? `<span class="lvl-note">${note}</span>` : ""}</div>`
+  : `<div class="section-head mob-section-head quiet"><h3 class="sr-only" id="${id}">${title}</h3>${note ? `<span class="lvl-note">${note}</span>` : ""}</div>`;
+// A fact cell: a label, a big value (HTML) and a note (HTML). A value with a digit is set in the body font (the pixel font's 2 and 8,
+// and 5 and S, look alike), a long one smaller (cls " text"). cls: more classes, each after a space.
+const factCell = (label, value, sub = "", cls = "") => {
+  const num = /\d/.test(String(value).replace(/<[^>]*>/g, "")) ? " num" : "";
+  return `<div class="fact mob-stat${cls}"><span class="fact-label stat-label">${label}</span><span class="fact-value stat-value${num}">${value}</span>${sub ? `<span class="fact-note sub">${sub}</span>` : ""}</div>`;
+};
+const factCells = cells => `<div class="facts mob-stats">${cells.join("")}</div>`;
+// Key numbers: two to four numbers a fact turns on, each with a few words under it, inside a block of text. list: [[number, words]].
+const keyNumbers = list => `<div class="facts keys">${list.map(([n, words]) => factCell("", esc(n), esc(words))).join("")}</div>`;
+
+// An item named in text: its 16px icon and its name, as the game names it. key: its Java id (golden_apple); the icon is the one
+// the loot and the trades draw (lootIcon), and an item with no picture of its own is plain text, never the book.
+function itemRef(key, text) {
+  const name = text || (typeof STRUCTURE_NAMES !== "undefined" && STRUCTURE_NAMES.items[key]) || key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  const ico = typeof lootIcon === "function" ? lootIcon(key, "") : null;
+  if (!ico || ICONS[ico] === ICONS["ui:book"] && key !== "book") return `<span class="it">${esc(name)}</span>`;
+  return `<span class="it">${iconImg(ico, "ico it-ico")}${esc(name)}</span>`;
+}
+// A mob named in text: its icon and name, a button that opens the Mobs tab on it.
+function mobRef(key, text) {
+  const m = MOBS.find(x => x.k === key);
+  if (!m) return esc(text || key);
+  return `<button type="button" class="it it-mob" data-mob-ref="${key}">${iconImg(mobIcon(m), "ico it-ico")}${esc(text || mobName(m))}</button>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-mob-ref]");
+  if (!b) return;
+  location.hash = "#mobs";
+  showView();
+  pickMob(b.dataset.mobRef, "");
+  window.scrollTo(0, 0);
+});
+
+// A link to another tab: the tab's icon (its sidebar link's), a short label and ›. attrs: what that tab should open (data-how-tab
+// with data-item, data-mat or data-who opens its Good to know there; without, the tab as it is).
+const tabLink = (tab, text, attrs = "") => `<button type="button" class="tl link-btn" data-tab-link="${tab}" ${attrs}>${
+  iconImg($(`tab-${tab}`)?.querySelector("img")?.dataset.icon || "ui:book", "ico tl-ico")}<span>${esc(text)}</span><span class="tl-go" aria-hidden="true">›</span></button>`;
 // A tab's sub-tabs, as the Mobs tab's sections: list [[key, title, icon]], the one on; the buttons are <pre>-tab-<key>, the panel
-// <pre>-section. The Anvil, Enchanting and Trades tabs end with GOOD_TO_KNOW, which holds their rules (howItWorks).
+// <pre>-section. The Anvil, Enchanting and Trades tabs end with GOOD_TO_KNOW, which holds their rules (howItWorks). Underline tabs
+// on the card (.sub-tabs), wrapping on phones.
 const GOOD_TO_KNOW = ["uses", "Good to know", "ui:book"];
-const subTabs = (pre, list, on, label) => `<div class="mob-tabs" role="tablist" aria-label="${esc(label)}">
-      ${list.map(([k, title, ico]) => `<button type="button" class="mob-tab" role="tab" id="${pre}-tab-${k}" data-section="${k}"
-        aria-selected="${k === on}" aria-controls="${pre}-section" tabindex="${k === on ? 0 : -1}">${iconImg(ico)}${title}</button>`).join("")}
+const subTabs = (pre, list, on, label) => `<div class="sub-tabs mob-tabs" role="tablist" aria-label="${esc(label)}">
+      ${list.map(([k, title, ico]) => `<button type="button" class="sub-tab mob-tab" role="tab" id="${pre}-tab-${k}" data-section="${k}"
+        aria-selected="${k === on}" aria-controls="${pre}-section" tabindex="${k === on ? 0 : -1}">${ico ? iconImg(ico) : ""}${title}</button>`).join("")}
     </div>`;
 // Clicks and arrow keys on a root's sub-tabs: keys() lists them, on() is the one on, pick(key) shows another.
 function hearSubTabs(root, keys, on, pick) {
@@ -32,13 +83,18 @@ function hearSubTabs(root, keys, on, pick) {
   });
 }
 // Where a section's rules moved to another tab's Good to know (the Equipment tab's Anvil plan and Enchanting table, the Mobs tab's
-// Trades): one line at its end that opens it there. attrs: data-item and data-mat, or data-who.
-const howLink = (tab, title, attrs) => `<p class="tag-note how-link"><button type="button" class="link-btn" data-how-tab="${tab}" ${attrs}>${esc(title)}</button>: on the ${
-  { anvil: "Anvil", enchanting: "Enchanting", trading: "Trades" }[tab]} tab’s Good to know.</p>`;
+// Trades): one line at its end, a tabLink that opens it there. attrs: data-item and data-mat, or data-who.
+const howLink = (tab, title, attrs) => `<p class="tag-note how-link">${tabLink(tab, title, `data-how-tab="${tab}" ${attrs}`)} <span class="how-where">on the ${
+  { anvil: "Anvil", enchanting: "Enchanting", trading: "Trades" }[tab]} tab’s Good to know.</span></p>`;
 document.addEventListener("click", e => {
-  const b = e.target.closest("button[data-how-tab]");
+  const b = e.target.closest("button[data-tab-link]");
   if (!b) return;
   const t = b.dataset.howTab;
+  if (!t) {
+    location.hash = `#${b.dataset.tabLink}`;
+    showView();
+    return refocus(`#tab-${b.dataset.tabLink}`);
+  }
   if (t === "trading") {
     trade.who = b.dataset.who;
     trade.section = "uses";
@@ -96,6 +152,159 @@ function renderEdition() {
 }
 
 const refocus = sel => document.querySelector(sel)?.focus();
+
+/* ---------- The play area (docs/redesign-plan.md, components 5, 7 to 10) ----------
+ * Every tab's stage, its option rows and its picker are one .play panel (in the tab's .html). What's shared here:
+ * - optionRow: a row drawn from JS (the tabs' fixed ones are in their .html, with the same classes).
+ * - Keys: a segmented control (.seg) and a picker (.picker) are each one tab stop, arrow keys moving inside (roving tabindex);
+ *   Space and Enter pick, as before. The tab stop is the one focused, else the one on, else the first; it's set again whenever a
+ *   tab draws its buttons again (a MutationObserver on each .play), so the tabs' own refocus() keeps working.
+ * - Phones (under --bp-phone): a .picker[data-cut] is cut to its first two rows, with "Show all N <data-cut>" under it.
+ * - The search's results float over the picker while it has focus; Escape closes them. */
+// An option row: label, and the buttons' HTML (a string or a list). id names the label (<id>-label); sub: a row inside another
+// (a collar under the moods).
+const optionRow = (id, label, items, { sub = false } = {}) => `
+    <div class="opt-row ${sub ? "opt-sub collar-row" : "try-bar"}">
+      <span class="opt-label cat-label" id="${id}-label">${label}</span>
+      <div class="seg try-tags" role="group" aria-labelledby="${id}-label">${Array.isArray(items) ? items.join("") : items}</div>
+    </div>`;
+
+const PICK_CELLS = ".slot-btn, .prof, .bn-tile, .pt-tile, .st-dim";
+const PICK_GROUPS = ".slot-grid, .prof-grid, .bn-tiles, .pt-tiles";
+const shown = el => el.offsetParent !== null && !el.disabled;
+// The buttons an arrow key moves between, for the element focused: a segmented control's own buttons, or a picker's (or its
+// group's) cells. grid: up and down go by rows, as they're laid out.
+function roveOf(el) {
+  if (!(el instanceof Element) || !el.closest(".play")) return null;
+  const seg = el.parentElement?.matches(".seg") && el.matches("button, a") ? el.parentElement : null;
+  if (seg) return { items: [...seg.children].filter(b => b.matches("button, a") && shown(b)), grid: false };
+  const picker = el.matches(PICK_CELLS) && el.closest(".picker");
+  if (!picker) return null;
+  const box = picker.dataset.rove === "group" ? el.closest(PICK_GROUPS) || picker : picker;
+  return { items: [...box.querySelectorAll(PICK_CELLS)].filter(shown), grid: true, picker };
+}
+// The cell in the next row (dir 1) or the one before (-1) nearest across.
+function rowStep(items, from, dir) {
+  const r = from.getBoundingClientRect(), mid = r.left + r.width / 2;
+  const rows = items.map(b => [b, b.getBoundingClientRect()]).filter(([, q]) => (dir > 0 ? q.top >= r.bottom - 2 : q.bottom <= r.top + 2));
+  if (!rows.length) return null;
+  const top = dir > 0 ? Math.min(...rows.map(([, q]) => q.top)) : Math.max(...rows.map(([, q]) => q.top));
+  return rows.filter(([, q]) => Math.abs(q.top - top) < 3)
+    .sort(([, a], [, b]) => Math.abs(a.left + a.width / 2 - mid) - Math.abs(b.left + b.width / 2 - mid))[0][0];
+}
+const setStop = (items, on) => items.forEach(b => b.setAttribute("tabindex", b === on ? "0" : "-1"));
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const r = roveOf(e.target);
+  if (!r) return;
+  const { items } = r, i = items.indexOf(e.target);
+  if (i < 0) return;
+  let to;
+  if (r.grid && (e.key === "ArrowDown" || e.key === "ArrowUp")) to = rowStep(items, e.target, e.key === "ArrowDown" ? 1 : -1);
+  else to = items[{ ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: items.length - 1 }[e.key]];
+  if (!(e.key in { ArrowRight: 1, ArrowLeft: 1, ArrowDown: 1, ArrowUp: 1, Home: 1, End: 1 })) return;
+  e.preventDefault();
+  if (!to) return;
+  setStop(items, to);
+  to.focus({ preventScroll: !!to.closest(".picker.cut") });
+});
+
+// Each segmented control's and picker's tab stop.
+function setStops(play) {
+  const active = document.activeElement;
+  const pick = items => items.find(b => b === active) || items.find(b => b.getAttribute("aria-pressed") === "true" && !hiddenByCut(b)) || items[0];
+  for (const seg of play.querySelectorAll(".seg")) {
+    const items = [...seg.children].filter(b => b.matches("button, a"));
+    if (items.length) setStop(items, pick(items.filter(shown)));
+  }
+  for (const p of play.querySelectorAll(".picker")) {
+    const boxes = p.dataset.rove === "group" ? p.querySelectorAll(PICK_GROUPS) : [p];
+    for (const box of boxes) {
+      const items = [...box.querySelectorAll(PICK_CELLS)];
+      if (items.length) setStop(items, pick(items.filter(shown)));
+    }
+  }
+}
+
+// Phones: a picker cut to its first two rows.
+const phoneWide = matchMedia("(min-width: 600px)");  // --bp-phone
+const hiddenByCut = b => {
+  const p = b.closest(".picker.cut");
+  // (focus() may have scrolled the cut picker: its rows are measured as laid out)
+  return !!p && b.getBoundingClientRect().top + p.scrollTop >= p.getBoundingClientRect().bottom - 2;
+};
+function cutPicker(p) {
+  let more = p.nextElementSibling?.classList.contains("picker-more") ? p.nextElementSibling : null;
+  if (!more) {
+    more = document.createElement("button");
+    Object.assign(more, { type: "button", className: "mc-btn sm picker-more", hidden: true });
+    more.setAttribute("aria-controls", p.id);
+    more.addEventListener("click", () => { p.classList.toggle("open"); cutPicker(p); setStops(p.closest(".play")); });
+    p.after(more);
+  }
+  const cells = [...p.querySelectorAll(PICK_CELLS)].filter(b => b.offsetParent !== null);
+  p.classList.remove("cut");
+  p.style.maxHeight = "";
+  const top = p.getBoundingClientRect().top, rows = [];
+  for (const b of cells) {
+    const q = b.getBoundingClientRect();
+    const row = rows.find(x => Math.abs(x.top - q.top) < 3);
+    if (row) row.bottom = Math.max(row.bottom, q.bottom); else rows.push({ top: q.top, bottom: q.bottom });
+  }
+  const cut = !phoneWide.matches && rows.length > 2;
+  more.hidden = !cut;
+  if (!cut) return;
+  const open = p.classList.contains("open");
+  const say = open ? "Show fewer" : `Show all ${cells.length} ${p.dataset.cut}`;
+  if (more.textContent !== say) more.textContent = say;  // (only when it changes: the observer would hear it)
+  more.setAttribute("aria-expanded", open);
+  if (open) return;
+  p.classList.add("cut");
+  p.style.maxHeight = `${Math.ceil(rows.sort((a, b) => a.top - b.top)[1].bottom - top)}px`;
+  p.scrollTop = 0;
+}
+// A cell under the cut, reached by the keyboard, opens the picker.
+document.addEventListener("focusin", e => {
+  const b = e.target;
+  if (b instanceof Element && b.matches(PICK_CELLS) && hiddenByCut(b)) {
+    const p = b.closest(".picker");
+    p.classList.add("open");
+    cutPicker(p);
+    b.scrollIntoView({ block: "nearest" });
+  }
+});
+
+function playArea(play) {
+  let queued = false;
+  const update = () => {
+    queued = false;
+    if (play.offsetParent === null) return;
+    play.querySelectorAll(".picker[data-cut]").forEach(cutPicker);
+    setStops(play);
+  };
+  const soon = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  // What the tabs draw again (not the stage, nor the search's hits).
+  new MutationObserver(list => { if (list.some(m => !m.target.closest?.(".stage, .search-results"))) soon(); })
+    .observe(play, { childList: true, subtree: true });
+  // Shown (its tab opened), or a new width.
+  new ResizeObserver(soon).observe(play);
+  phoneWide.addEventListener("change", soon);
+  const search = play.querySelector(".play-search");
+  if (search) {
+    const input = search.querySelector("input");
+    search.addEventListener("keydown", e => {
+      // The first Escape closes the list and keeps the words; a second clears the field, as a search field does.
+      if (e.key !== "Escape" || search.classList.contains("shut")) return;
+      e.preventDefault();
+      search.classList.add("shut");
+      input.focus();
+    });
+    for (const ev of ["input", "pointerdown"]) input.addEventListener(ev, () => search.classList.remove("shut"));
+    search.addEventListener("focusout", e => { if (!search.contains(e.relatedTarget)) search.classList.remove("shut"); });
+  }
+  soon();
+}
+document.querySelectorAll(".play").forEach(playArea);
 
 $("edition").addEventListener("click", e => {
   const b = e.target.closest("button[data-ed]");

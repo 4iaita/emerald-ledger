@@ -106,8 +106,8 @@ gearStage.style.setProperty("--ground", `url('${groundArt("plains")}')`);
 const shownSkin = () => (!PLAYER_SKINS[gear.who].pack || packOn() ? gear.who : "steve");
 // A worn thing's GEAR_WORN key.
 const wornKey = w => (w ? `${w.mat ? `${w.mat}_` : ""}${w.k}${costumeOf(w) ? `_${w.trim}` : ""}` : null);
-// Whether a worn thing has the pack's 3D model.
-const hasD3 = w => Boolean(w && GEAR_WORN[wornKey(w)] && GEAR_WORN[wornKey(w)].d3);
+// Whether a worn thing has the pack's 3D model. The pack is Bedrock's, so in Java tools are always flat (gear.d3 is kept for Bedrock).
+const hasD3 = w => Boolean(packOn() && w && GEAR_WORN[wornKey(w)] && GEAR_WORN[wornKey(w)].d3);
 // And as playerLook takes it (src/player.js): that key, with what's on it, and the 3D model if it's picked.
 const wornLook = w => (w ? [wornKey(w), w.trim && !costumeOf(w) ? `trim=${w.trim}.${trimPalette(w)}` : "", w.dye && !costumeOf(w) ? `dye=${w.dye}` : "", w.banner ? `banner=${shieldDesign()}` : "", w.glint ? "glint" : "", gear.d3 && hasD3(w) ? "3d" : ""].filter(Boolean).join("+") : null);
 // A shield takes the Banners tab's banner as it is now (src/banner-art.js), in the edition picked.
@@ -274,8 +274,8 @@ function gearSet() {
     hit ? ["Attack damage", forEdition(hit[1]), gearName(main.item, main.w.mat)] : ["Attack damage", "1", main.item ? "As with a bare hand" : "With a bare hand"],
   ];
   const mats = [...new Set(worn.filter(x => x.item && isArmor(x.item)).map(x => x.w.mat))];
-  return `<section class="mob-section gear-set" aria-labelledby="gear-set-title">${sectionHead("gear-set-title", "ui:armor_stand", "Your set", plural(Object.keys(gear.set).length, "piece"))}
-    <div class="mob-stats">${boxes.map(statBox).join("")}</div>
+  return `<section class="mob-section gear-set" aria-labelledby="gear-set-title">${sectionHead("gear-set-title", "ui:armor_stand", "Your set", plural(Object.keys(gear.set).length, "piece"), true)}
+    <div class="facts mob-stats">${boxes.map(statBox).join("")}</div>
     ${mats.length ? `<dl class="fact-list">${mats.map(m => potionFact(`${MATERIALS[m].n} armor`, MATERIALS[m].armor)).join("")}</dl>` : ""}</section>`;
 }
 
@@ -296,7 +296,7 @@ function gearStats(item, mat) {
 }
 const statBox = ([label, value, sub]) => {
   const v = String(forEdition(value));
-  return `<div class="mob-stat${v.length > 9 ? " text" : ""}"><span class="stat-label">${label}</span><span class="stat-value">${esc(v)}</span>${sub ? `<span class="sub">${esc(forEdition(sub))}</span>` : ""}</div>`;
+  return factCell(label, esc(v), sub ? esc(forEdition(sub)) : "", v.length > 9 ? " text" : "");
 };
 // How leather is dyed, and washed.
 const DYE_HOW = both("Dye it in a crafting grid, with one dye or several to mix their colors; a cauldron of water washes it out.",
@@ -323,7 +323,7 @@ function lookFacts(item, mat) {
 function gearAbout(item, mat) {
   const info = GEAR_INFO[item.k];
   return `${gearHead("about", item)}
-    <div class="mob-stats">${gearStats(item, mat).map(statBox).join("")}</div>
+    <div class="facts mob-stats">${gearStats(item, mat).map(statBox).join("")}</div>
     <dl class="fact-list">
       ${potionFact("Good for", forEdition(info.good))}
       ${mat ? potionFact(MATERIALS[mat].n, MATERIALS[mat][isArmor(item) ? "armor" : "tool"]) : ""}
@@ -445,15 +445,8 @@ function renderGearResult() {
       anvil: () => `${gearHead("anvil", item, edition)}${anvilSection("gear")}` }[on](item, mat);
     return `
     <article class="gear-block" data-block="${slot}" aria-labelledby="gear-${slot}-name"${item.k === state.item ? ' aria-current="true"' : ""}>
-      <div class="res-top">
-        <div class="res-title"><span class="slot">${shimmer(w, wornIcon(w))}</span>
-          <div><h2 id="gear-${slot}-name">${esc(name)}</h2><div class="res-sub">${[slotName(slot), ...wornWords(w).map(x => x[0].toUpperCase() + x.slice(1)), edition].map(esc).join(" · ")}</div></div>
-        </div>
-      </div>
-      <div class="mob-tabs" role="tablist" aria-label="${esc(name)}">
-        ${gearSections(item).map(([k, title]) => `<button type="button" class="mob-tab" role="tab" id="gear-${slot}-tab-${k}" data-section="${k}"
-          aria-selected="${k === on}" aria-controls="gear-${slot}-section" tabindex="${k === on ? 0 : -1}">${iconImg(gearSectionIcon(k, item))}${title}</button>`).join("")}
-      </div>
+      ${resultHead(`<span class="slot">${shimmer(w, wornIcon(w))}</span>`, esc(name), [slotName(slot), ...wornWords(w).map(x => x[0].toUpperCase() + x.slice(1)), edition].map(esc).join(" · "), `gear-${slot}-name`)}
+      ${subTabs(`gear-${slot}`, gearSections(item).map(([k, title]) => [k, title, gearSectionIcon(k, item)]), on, name)}
       <section class="mob-section" id="gear-${slot}-section" role="tabpanel" aria-labelledby="gear-${slot}-tab-${on}">${body}</section>
     </article>`;
   };

@@ -62,9 +62,9 @@ function tableTop(what, book, k) {
 }
 
 // One slot as a box to pick: the levels it shows, and what it costs.
-const tableSlotBox = (i, s) => `<button type="button" class="mob-stat table-slot" data-tslot="${i}" aria-pressed="${i === tbl.slot}">
-    <span class="stat-label">${TABLE_SLOTS[i]}</span><span class="stat-value">${tableRange(levelsOf(s))}</span>
-    <span class="sub">${s.empty >= 1 - 5e-7 ? "Always empty here" : `Costs ${plural(i + 1, "level")} and ${i + 1} lapis${s.empty ? `. Empty ${tablePct(s.empty)} of the time` : ""}`}</span></button>`;
+const tableSlotBox = (i, s) => `<button type="button" class="fact mob-stat table-slot" data-tslot="${i}" aria-pressed="${i === tbl.slot}">
+    <span class="fact-label stat-label">${TABLE_SLOTS[i]}</span><span class="fact-value stat-value num">${tableRange(levelsOf(s))}</span>
+    <span class="fact-note sub">${s.empty >= 1 - 5e-7 ? "Always empty here" : `Costs ${plural(i + 1, "level")} and ${i + 1} lapis${s.empty ? `. Empty ${tablePct(s.empty)} of the time` : ""}`}</span></button>`;
 
 // What a slot gives: each enchantment at each level, the likeliest first, and how many come.
 function tableOffers(what, book, s) {
@@ -126,7 +126,7 @@ function tableGet(item, mat) {
         ["Each try", tablePct(c.p), c.p < 0.5 ? tableOneIn(c.p) : "Taking that slot"],
         ["90% sure in", `${tableSure(c.p)}`, tableSure(c.p) === 1 ? "try" : "tries, each a new item"],
         ["By the hints", tablePct(c.look), c.look ? `Shown ${tableOneIn(c.look, "look", "looks")}` : "Never shown"]];
-      body = `<div class="mob-stats">${boxes.map(statBox).join("")}</div>
+      body = `<div class="facts mob-stats">${boxes.map(statBox).join("")}</div>
         <dl class="fact-list">
           ${potionFact("Each try", `Taking the ${TABLE_SLOTS[c.best].toLowerCase()} slot gives ${levelText(k, l)}${l < e.max ? " or better" : ""} ${tablePct(c.p)} of the time${c.p < 1 ? ", with whatever else comes; the item is spent either way" : ""}. Top ${tablePct(c.give[0])}, middle ${tablePct(c.give[1])}, bottom ${tablePct(c.give[2])}.`)}
           ${c.look ? potionFact("By the hints", `Put the ${lower} in and look at the three hints: one shows ${levelText(k, l)}${l < e.max ? " or better" : ""} ${tableOneIn(c.look, "look", "looks")}, and that slot then gives it for sure. If none does, enchant a book in the top slot (1 level, 1 lapis) for new offers.`) : ""}
@@ -161,7 +161,7 @@ function tableSection(item, mat) {
         <div class="choice-hint">Enchantability ${what.ench}${book ? ": a book can get every enchantment the table gives" : ""}.</div></div>` : ""}
     </div>
     <div class="cat-label gear-label">The slots</div>
-    <div class="mob-stats table-slots" role="group" aria-label="The slots">${slots.map((x, i) => tableSlotBox(i, x)).join("")}</div>
+    <div class="facts mob-stats table-slots" role="group" aria-label="The slots">${slots.map((x, i) => tableSlotBox(i, x)).join("")}</div>
     ${s.empty >= 1 - 5e-7 ? `<p class="mob-lead">This slot is always empty with ${plural(tbl.shelves, "bookshelf", "bookshelves")}.</p>` : tableOffers(what, book, s)}
     ${tableGet(item, mat)}
     ${drawingSlot === "enchanting" ? "" : howLink("enchanting", "How the table works", `data-item="${item.k}" data-mat="${mat || ""}"`)}`;

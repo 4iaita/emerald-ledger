@@ -1,36 +1,44 @@
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
+<div class="app">
+  <aside class="app-side" id="app-side">
+    <div class="app-side-in">
+    <div class="app-brand">
       <img class="ico logo" data-icon="ui:logo" alt="" width="64" height="64">
-      <div>
-        <div class="title-row">
-          <h1>Survival Toolkit</h1>
-          <span class="splash" id="splash" aria-hidden="true">Never Too Expensive!</span>
-        </div>
-        <p class="lede">Planners and guides for the fiddly parts of survival: equipment and anvil enchanting, potions and brewing, banners, fireworks, decorated pots, beacons, trading with villagers, wandering traders and piglins, mobs and armor stand props, for Java and Bedrock.</p>
+      <div class="brand-text">
+        <h1>Survival Toolkit</h1>
       </div>
     </div>
-    <div class="edition" id="edition" role="group" aria-label="Game edition">
-      <button type="button" class="mc-btn" id="ed-java" data-ed="java"><img class="ico" data-icon="ui:grass" alt="">Java Edition</button>
-      <button type="button" class="mc-btn" id="ed-bedrock" data-ed="bedrock"><img class="ico" data-icon="ui:bedrock" alt="">Bedrock Edition</button>
+    <button type="button" class="app-menu" id="app-menu" aria-expanded="false" aria-controls="app-nav"><span class="sr-only">Tool: </span><img class="ico" id="app-menu-ico" alt=""><span id="app-menu-label">Equipment</span><span class="app-menu-caret" aria-hidden="true"></span></button>
+    <div class="edition seg-edition" id="edition" role="group" aria-label="Game edition">
+      <button type="button" class="mc-btn" id="ed-java" data-ed="java"><img class="ico" data-icon="ui:grass" alt="">Java</button>
+      <button type="button" class="mc-btn" id="ed-bedrock" data-ed="bedrock"><img class="ico" data-icon="ui:bedrock" alt="">Bedrock</button>
     </div>
-  </header>
+    <nav class="app-nav" id="app-nav" aria-label="Tools">
+      <div class="nav-group" role="group" aria-labelledby="nav-gear">
+        <div class="nav-label" id="nav-gear">Gear</div>
+        <a class="nav-link" href="#equipment" id="tab-equipment"><img class="ico" data-icon="sword" alt="">Equipment</a>
+        <a class="nav-link" href="#anvil" id="tab-anvil"><img class="ico" data-icon="ui:anvil" alt="">Anvil</a>
+        <a class="nav-link" href="#enchanting" id="tab-enchanting"><img class="ico" data-icon="ui:table" alt="">Enchanting</a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nav-make">
+        <div class="nav-label" id="nav-make">Make</div>
+        <a class="nav-link" href="#potions" id="tab-potions"><img class="ico" data-icon="ui:potion" alt="">Potions</a>
+        <a class="nav-link" href="#banners" id="tab-banners"><img class="ico" data-icon="ui:banner" alt="">Banners</a>
+        <a class="nav-link" href="#fireworks" id="tab-fireworks"><img class="ico" data-icon="ui:firework" alt="">Fireworks</a>
+        <a class="nav-link" href="#pots" id="tab-pots"><img class="ico" data-icon="ui:pot" alt="">Decorated Pots</a>
+        <a class="nav-link" href="#beacon" id="tab-beacon"><img class="ico" data-icon="ui:beacon" alt="">Beacon</a>
+        <a class="nav-link" href="#armorstands" id="tab-armorstands"><img class="ico" data-icon="ui:armor_stand" alt="">Armor Stands</a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nav-world">
+        <div class="nav-label" id="nav-world">World</div>
+        <a class="nav-link" href="#trading" id="tab-trading"><img class="ico" data-icon="ui:emerald" alt="">Trades</a>
+        <a class="nav-link" href="#mobs" id="tab-mobs"><img class="ico" data-icon="ui:mob" alt="">Mobs</a>
+        <a class="nav-link" href="#structures" id="tab-structures"><img class="ico" data-icon="ui:structure" alt="">Structures</a>
+      </div>
+    </nav>
+    </div>
+  </aside>
 
-  <nav class="tabs" aria-label="Tools">
-    <a class="mc-btn" href="#equipment" id="tab-equipment"><img class="ico" data-icon="sword" alt="">Equipment</a>
-    <a class="mc-btn" href="#anvil" id="tab-anvil"><img class="ico" data-icon="ui:anvil" alt="">Anvil</a>
-    <a class="mc-btn" href="#enchanting" id="tab-enchanting"><img class="ico" data-icon="ui:table" alt="">Enchanting</a>
-    <a class="mc-btn" href="#potions" id="tab-potions"><img class="ico" data-icon="ui:potion" alt="">Potions</a>
-    <a class="mc-btn" href="#banners" id="tab-banners"><img class="ico" data-icon="ui:banner" alt="">Banners</a>
-    <a class="mc-btn" href="#fireworks" id="tab-fireworks"><img class="ico" data-icon="ui:firework" alt="">Fireworks</a>
-    <a class="mc-btn" href="#pots" id="tab-pots"><img class="ico" data-icon="ui:pot" alt="">Decorated Pots</a>
-    <a class="mc-btn" href="#beacon" id="tab-beacon"><img class="ico" data-icon="ui:beacon" alt="">Beacon</a>
-    <a class="mc-btn" href="#trading" id="tab-trading"><img class="ico" data-icon="ui:emerald" alt="">Trades</a>
-    <a class="mc-btn" href="#mobs" id="tab-mobs"><img class="ico" data-icon="ui:mob" alt="">Mobs</a>
-    <a class="mc-btn" href="#structures" id="tab-structures"><img class="ico" data-icon="ui:structure" alt="">Structures</a>
-    <a class="mc-btn" href="#armorstands" id="tab-armorstands"><img class="ico" data-icon="ui:armor_stand" alt="">Armor Stands</a>
-  </nav>
-
+  <main class="app-main wrap">
 <!-- gear.html -->
 <!-- anvil.html -->
 <!-- enchanting.html -->
@@ -43,4 +51,5 @@
 <!-- mob.html -->
 <!-- structure.html -->
 <!-- prop.html -->
+  </main>
 </div>

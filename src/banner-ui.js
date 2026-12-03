@@ -142,7 +142,7 @@ function renderBannerLayers() {
       <span class="bn-layer-name">${esc(layerName(l))}<span class="sub">${i + 1}. ${esc(bannerPattern(l[0]).say)}</span></span>
       ${bnr.ominous ? "" : `<span class="bn-layer-acts">${bnBtn("up", i, `Move ${esc(layerName(l))} down a layer`, "▲", i === 0)}${bnBtn("down", i, `Move ${esc(layerName(l))} up a layer`, "▼", i === n - 1)}${bnBtn("drop", i, `Take ${esc(layerName(l))} off`, "✕")}</span>`}
     </li>`).join("")}</ol>` : `<p class="choice-hint">No patterns yet: pick a dye and a pattern beside the banner to add one.</p>`) +
-    `<div class="try-tags bn-acts">
+    `<div class="seg try-tags bn-acts">
       ${n && !bnr.ominous ? `<button type="button" class="name-chip" data-act="wash">${iconImg("site:Cauldron")}Wash off the last</button>` : ""}
       ${n ? `<button type="button" class="name-chip" data-act="clear">${bnr.ominous ? "Start a new banner" : "Take every layer off"}</button>` : ""}
       ${bnr.ominous ? "" : `<button type="button" class="name-chip" data-act="ominous">${bannerImg({ base: "white", layers: OMINOUS_LAYERS, ominous: true }, "bn-pic xs")}The ominous banner</button>`}
@@ -162,7 +162,7 @@ function renderBannerPicker() {
   $("banner-picker").innerHTML = `
     <div>
       <div class="cat-label" id="banner-ink-label">Dye: ${titled(bnr.ink)}</div>
-      <div class="try-tags" role="group" aria-labelledby="banner-ink-label">${BANNER_COLORS.map(c => dyeSwatch("ink", c, c === bnr.ink)).join("")}</div>
+      <div class="seg try-tags" role="group" aria-labelledby="banner-ink-label">${BANNER_COLORS.map(c => dyeSwatch("ink", c, c === bnr.ink)).join("")}</div>
     </div>
     ${full ? `<p class="tag-note bn-full">${why}. ${bnr.ominous ? "Start a new banner to make one of your own." : "Take a layer off to add another."}</p>` : ""}
     ${groups}`;
@@ -193,9 +193,9 @@ function bannerTooltip(shield = onShield()) {
 
 function bannerAbout() {
   const dyes = bannerDyes(), items = bannerItemsUsed(), n = bnr.layers.length;
-  const stat = (label, value, sub) => `<div class="mob-stat text"><span class="stat-label">${label}</span><span class="stat-value">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+  const stat = (label, value, sub) => factCell(label, value, sub, " text");
   return `${bannerHead("about", bnEdition() === "java" ? "Java Edition" : "Bedrock Edition")}
-    <div class="mob-stats">
+    <div class="facts mob-stats">
       ${stat("Layers", ownOminous() ? "–" : bnr.ominous ? `${n}` : `${n} of ${BANNER_MAX}`, ownOminous() ? "An item of its own" : bnr.ominous ? "More than a loom adds" : n >= BANNER_MAX ? "Full" : `Room for ${BANNER_MAX - n} more`)}
       ${stat("Dyes", bnr.ominous ? "–" : `${n}`, bnr.ominous ? "Not made with dyes" : dyes.length ? esc(dyes.map(([c, k]) => `${k} ${titled(c)}`).join(", ")) : "None yet")}
       ${stat("Banner patterns", bnr.ominous ? "–" : `${items.length}`, items.length ? esc(items.map(k => BANNER_ITEMS[k].n).join(", ")) : "None needed")}
@@ -221,7 +221,7 @@ function bannerAbout() {
 function shieldStep(no) {
   return `
     <li class="step">
-      <div class="step-top"><span class="step-no">Step ${no}</span><span class="cost">Crafting table</span></div>
+      <div class="step-top"><span class="step-no">Step ${no}</span><span class="chip cost">Crafting table</span></div>
       <div class="brew-row">${plainSlot("shield")}<span class="op">+</span>${bnSlot(bnr)}${iconImg("ui:arrow")}${shSlot(bnr)}</div>
       <div class="what">
         <div><span class="lbl">Craft:</span> a shield without patterns and the ${esc(bannerName())}, anywhere in the grid</div>
@@ -259,14 +259,14 @@ function bannerLoom() {
   const items = bannerItemsUsed();
   const steps = [`
     <li class="step">
-      <div class="step-top"><span class="step-no">Step 1</span><span class="cost">Crafting table</span></div>
+      <div class="step-top"><span class="step-no">Step 1</span><span class="chip cost">Crafting table</span></div>
       <div class="brew-row">${countSlot(bnIcon(`bn:wool:${bnr.base}`), 6)}<span class="op">+</span>${plainSlot("bn:stick")}${iconImg("ui:arrow")}${bnSlot(bannerUpTo(0))}</div>
       <div class="what"><div><span class="lbl">Craft:</span> 6 ${esc(titled(bnr.base))} Wool in two rows with a stick under the middle</div></div>
     </li>`, ...bnr.layers.map((l, i) => {
     const item = bannerPattern(l[0]).item;
     return `
     <li class="step">
-      <div class="step-top"><span class="step-no">Step ${i + 2}</span><span class="cost">Loom</span></div>
+      <div class="step-top"><span class="step-no">Step ${i + 2}</span><span class="chip cost">Loom</span></div>
       <div class="brew-row">${bnSlot(bannerUpTo(i))}<span class="op">+</span>${plainSlot(bnIcon(`bn:dye:${l[1]}`))}${item ? `<span class="op">+</span>${plainSlot(bnIcon(`bn:item:${item}`))}` : ""}${iconImg("ui:arrow")}${bnSlot(bannerUpTo(i + 1))}</div>
       <div class="what">
         <div><span class="lbl">Pattern:</span> ${esc(patternName(l[0]))} <span class="sub">(${esc(lowerFirst(bannerPattern(l[0]).say))})</span></div>
@@ -326,15 +326,8 @@ function renderBannerResult() {
   const on = BANNER_SECTIONS.some(([k]) => k === bnr.section) ? bnr.section : "about";
   const body = { about: bannerAbout, loom: bannerLoom, items: bannerItems, uses: bannerUses }[on]();
   $("banner-result").innerHTML = `
-    <div class="res-top">
-      <div class="res-title">${shownSlot(bnr)}
-        <div><h2>${esc(onShield() ? shieldName() : bannerName())}</h2><div class="res-sub">${ownOminous() ? "Carried by raid captains" : bnr.layers.length ? esc(bnr.layers.map(layerName).join(" · ")) : "No patterns yet"}</div></div>
-      </div>
-    </div>
-    <div class="mob-tabs" role="tablist" aria-label="Banner">
-      ${BANNER_SECTIONS.map(([k, title]) => `<button type="button" class="mob-tab" role="tab" id="banner-tab-${k}" data-section="${k}"
-        aria-selected="${k === on}" aria-controls="banner-section" tabindex="${k === on ? 0 : -1}">${iconImg(bannerSectionIcon(k))}${title}</button>`).join("")}
-    </div>
+    ${resultHead(shownSlot(bnr), esc(onShield() ? shieldName() : bannerName()), ownOminous() ? "Carried by raid captains" : bnr.layers.length ? esc(bnr.layers.map(layerName).join(" · ")) : "No patterns yet")}
+    ${subTabs("banner", BANNER_SECTIONS.map(([k, title]) => [k, title, bannerSectionIcon(k)]), on, "Banner")}
     <section class="mob-section" id="banner-section" role="tabpanel" aria-labelledby="banner-tab-${on}">${body}</section>`;
 }
 

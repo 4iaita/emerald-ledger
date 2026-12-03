@@ -136,14 +136,14 @@ function planHtml({ item, mat, picked }) {
     }
     const sub = node.leaf !== undefined ? "fresh" : `from step ${node.step}`;
     return `Book <span class="sub">(${sub})</span><div class="tips">${contents(node).map(b =>
-      `<span class="tip ${ENCH[b.key].curse ? "curse" : ""}">${levelText(b.key, b.level)}</span>`).join("")}</div>`;
+      `<span class="chip game tip ${ENCH[b.key].curse ? "bad curse" : ""}">${levelText(b.key, b.level)}</span>`).join("")}</div>`;
   };
 
   const stepHtml = steps.map(s => `
     <li class="step">
       <div class="step-top">
         <span class="step-no">Step ${s.step}</span>
-        <span class="cost ${s.cost > MAX_COST ? "bad" : ""}">${s.cost > MAX_COST && !state.creative ? `Too Expensive! (${s.cost})` : `Enchantment Cost: ${s.cost}`}</span>
+        <span class="chip cost ${s.cost > MAX_COST ? "bad" : ""}">${s.cost > MAX_COST && !state.creative ? `Too Expensive! (${s.cost})` : `Enchantment Cost: ${s.cost}`}</span>
       </div>
       <div class="step-body">
         <div class="anvil-row">

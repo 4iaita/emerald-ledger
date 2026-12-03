@@ -1,0 +1,274 @@
+/* Design tokens: every color, font, size, spacing step, bevel and shadow the page's CSS uses, and nothing else
+   (docs/redesign-plan.md, step 1). Each has today's value, so nothing looks different yet; the redesign's later steps change the
+   values here. Names are by role. Temporary names, to go in step 3c: font sizes by their pixels (--t-12-5 is 12.5px) and spacing
+   off the 4px scale by its quarter steps (--s-1-5 is 6px). `node tools/design/lint.mjs` lists what's left outside this file. */
+:root {
+  color-scheme: dark;
+
+  /* ---------- Color ---------- */
+  /* The page behind everything (the deepslate tile, --stone, is set from src/ui.js). */
+  --c-page: #1d1d21;
+
+  /* The chrome: the sidebar (on the stone, a little see-through), the phone bar, its tool sheet (solid) and a tool's tile there. */
+  --c-chrome: rgba(16, 17, 20, .9);
+  --c-chrome-solid: #101114;
+  --c-chrome-tile: #1b1c20;
+  --c-chrome-hover: rgba(255, 255, 255, .08);
+  --c-chrome-edge: #000000;
+  --c-chrome-ink: #dddddd;
+  --c-chrome-mute: #8a8d93;
+
+  /* The card: what you read (the result under the play area), dark and flat on the deepslate. Its raised cells (facts, steps,
+     rows), the line between rows, its text in three strengths, a hover, the picked purple made dark, and its own light reds, blues
+     and golds for the game's colors that were picked for the gray panel. Every text color here is 4.5:1 on --c-card-raise. */
+  --c-card: rgba(27, 28, 32, .95);
+  --c-card-raise: #26282d;
+  --c-card-hover: #30333a;
+  --c-card-line: #3a3d44;
+  --c-card-ink: #ececec;
+  --c-card-ink-2: #d6d6d6;
+  --c-card-mute: #a3a7ae;
+  --c-card-picked: #3a2d58;
+  --c-card-picked-edge: #9a7fe0;
+  --c-card-bad: #ff958c;
+  --c-card-good: #a8a8ff;
+  --c-card-gold: #e8c34f;
+  /* The accent on dark: the sub-tab under you, a fact cell's edge, a link. */
+  --c-accent: #6cc644;
+
+  /* The inventory: its panel, the 1-texel black edge round everything, its sunk wells and slots, its text. */
+  --c-inv: #c6c6c6;
+  --c-inv-hi: #ffffff;
+  --c-inv-lo: #555555;
+  --c-edge: #000000;
+  --c-well: #b3b3b3;
+  --c-hover: #d3d3d3;
+  --c-slot: #8b8b8b;
+  --c-slot-hi: #ffffff;
+  --c-slot-lo: #373737;
+  --c-slot-on: #b9b9b9;
+  --c-inv-ink: #3f3f3f;
+  --c-inv-mute: #4d4d4d;
+  --c-inv-off: #6a6a6a;
+  /* Light text on buttons, the stage and dark plates, and its drop shadow. */
+  --c-light-ink: #ffffff;
+  --c-text-shadow: #3f3f3f;
+
+  /* The game's buttons, and the green "on". */
+  --c-btn: #727272;
+  --c-btn-hi: #a9a9a9;
+  --c-btn-lo: #3b3b3b;
+  --c-on: #4f8a2f;
+  --c-on-hi: #86c05d;
+  --c-on-lo: #284a17;
+  --c-option-bg: #2b2b2b;
+
+  /* Picked (a row, an enchantment, a slot): the purple. */
+  --c-picked: #c4b5dd;
+  --c-picked-edge: #6f45b5;
+
+  /* The game's own text colors, kept where the page shows what the game shows. */
+  --c-xp: #80ff20;
+  --c-xp-shadow: #203f08;
+  --c-xp-mid: #4fb30f;
+  --c-bad: #ff6060;
+  --c-bad-shadow: #3f1818;
+  --c-bad-ink: #9e1a1a;
+  --c-yellow: #ffff55;
+  --c-focus: #ffff55;
+  --c-tip-bg: #100010;
+  --c-tip-edge: #2c0b72;
+  --c-tip-name: #55ffff;
+  --c-tip-text: #aaaaaa;
+  --c-tip-foot: #9a9a9a;
+  --c-tip-curse: #ff5555;
+  --c-tip-good: #7f7fff;
+  --c-tip-uncommon: #ffff55;
+  --c-fx-good: #2f2fa2;
+
+  /* A warning box (the anvil's "too expensive" banner). */
+  --c-warn-bg: #3a0d0d;
+  --c-warn-ink: #ffb4ac;
+
+  /* The anvil's dark stat boxes. */
+  --c-stat-lo: #1e1e1e;
+  --c-stat-hi: #6b6b6b;
+  --c-stat-label: #d0d0d0;
+
+  /* Name plates (the name chips, the name tag picker), dark glass. */
+  --c-plate: #101010;
+  --c-plate-glass: rgba(16, 16, 16, .78);
+  --c-plate-edge: #6b6b6b;
+  --c-plate-mute: #cfcfcf;
+  --c-pack: #ff8bd8;
+  --c-gold-mark: #f2c335;
+
+  /* The search field. */
+  --c-field: #000000;
+  --c-field-edge: #a0a0a0;
+  --c-field-mute: #8f8f8f;
+
+  /* A villager's level badges, novice to master, and their text. */
+  --c-badge-0: #a3a3a3;
+  --c-badge-1: #e2e2e2;
+  --c-badge-2: #f5d04a;
+  --c-badge-3: #4ef28e;
+  --c-badge-4: #6ff0e0;
+  --c-badge-ink: #1b1b1b;
+
+  /* The Structures tab: the world list's rows, and the best finds. */
+  --c-world-hover: #808080;
+  --c-world-mute: #a8a8a8;
+  --c-world-pic: #222222;
+  --c-best-edge: #c9a227;
+  --c-best-ink: #7a5b00;
+
+  /* The beacon's "no color" swatch stripes. */
+  --c-off-a: #555555;
+  --c-off-b: #888888;
+
+  /* The stage: its flat clouds and the ground strip's fallback grass. */
+  --c-cloud: rgba(255, 255, 255, .78);
+  --c-cloud-far: rgba(255, 255, 255, .62);
+  --c-grass: #5fae3a;
+
+  /* The enchantment shimmer. */
+  --c-glint: rgba(190, 120, 255, .45);
+  --c-glint-hi: rgba(240, 200, 255, .6);
+  --c-glint-tint: rgba(140, 60, 255, .14);
+
+  /* Overlays: black or white at an alpha, for shades, rims and hovers. */
+  --c-dark-0: rgba(0, 0, 0, 0);
+  --c-dark-12: rgba(0, 0, 0, .12);
+  --c-dark-16: rgba(0, 0, 0, .16);
+  --c-dark-25: rgba(0, 0, 0, .25);
+  --c-dark-28: rgba(0, 0, 0, .28);
+  --c-dark-30: rgba(0, 0, 0, .3);
+  --c-dark-35: rgba(0, 0, 0, .35);
+  --c-dark-45: rgba(0, 0, 0, .45);
+  --c-dark-50: rgba(0, 0, 0, .5);
+  --c-dark-55: rgba(0, 0, 0, .55);
+  --c-light-22: rgba(255, 255, 255, .22);
+  --c-light-28: rgba(255, 255, 255, .28);
+  --c-light-35: rgba(255, 255, 255, .35);
+  --c-light-40: rgba(255, 255, 255, .4);
+  --c-light-45: rgba(255, 255, 255, .45);
+  --c-light-50: rgba(255, 255, 255, .5);
+
+  /* ---------- Type ---------- */
+  --font-pixel: "Pixelify Sans", "Courier New", monospace;
+  --font-body: "Karla", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --t-display: 22px;
+  --t-10: 10px;
+  --t-11: 11px;
+  --t-11-5: 11.5px;
+  --t-12: 12px;
+  --t-12-5: 12.5px;
+  --t-13: 13px;
+  --t-13-5: 13.5px;
+  --t-14: 14px;
+  --t-14-5: 14.5px;
+  --t-15: 15px;
+  --t-16: 16px;
+  --t-17: 17px;
+  --t-18: 18px;
+  --t-19: 19px;
+  --t-20: 20px;
+  --t-22: 22px;
+  --t-24: 24px;
+  --t-38: 38px;
+
+  /* ---------- Spacing ---------- */
+  /* The 4px scale (--s-1 is 4px), and today's steps off it in quarters (temporary). */
+  --s-0-25: 1px;
+  --s-0-5: 2px;
+  --s-0-75: 3px;
+  --s-1: 4px;
+  --s-1-25: 5px;
+  --s-1-5: 6px;
+  --s-1-75: 7px;
+  --s-2: 8px;
+  --s-2-25: 9px;
+  --s-2-5: 10px;
+  --s-2-75: 11px;
+  --s-3: 12px;
+  --s-3-25: 13px;
+  --s-3-5: 14px;
+  --s-4: 16px;
+  --s-4-5: 18px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-6-5: 26px;
+  --s-7: 28px;
+  --s-8: 32px;
+  --s-9: 36px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* ---------- Bevels and shadows ---------- */
+  /* Raised: the inventory panel (3px) and smaller raised boxes (2px). */
+  --bevel-raised: inset 3px 3px 0 var(--c-inv-hi), inset -3px -3px 0 var(--c-inv-lo);
+  --bevel-raised-sm: inset 2px 2px 0 var(--c-inv-hi), inset -2px -2px 0 var(--c-inv-lo);
+  /* Sunk: a slot, and a well in the panel (a fact row, a trade, a step). */
+  --bevel-sunk: inset 2px 2px 0 var(--c-slot-lo), inset -2px -2px 0 var(--c-slot-hi);
+  --bevel-well: inset 2px 2px 0 var(--c-inv-lo), inset -2px -2px 0 var(--c-inv-hi);
+  /* The game's buttons, off and on (-sm: the 2px bottom edge of the smaller ones). */
+  --bevel-btn: inset 2px 2px 0 var(--c-btn-hi), inset -2px -3px 0 var(--c-btn-lo);
+  --bevel-btn-sm: inset 2px 2px 0 var(--c-btn-hi), inset -2px -2px 0 var(--c-btn-lo);
+  --bevel-on: inset 2px 2px 0 var(--c-on-hi), inset -2px -3px 0 var(--c-on-lo);
+  --bevel-on-sm: inset 2px 2px 0 var(--c-on-hi), inset -2px -2px 0 var(--c-on-lo);
+  /* Picked: a purple rim, and a picked slot's white and black frame. */
+  --bevel-picked: inset 0 0 0 2px var(--c-picked-edge);
+  --bevel-slot-on: inset 0 0 0 3px var(--c-light-ink), inset 0 0 0 5px var(--c-edge);
+  /* The anvil's dark stat box. */
+  --bevel-stat: inset 2px 2px 0 var(--c-stat-lo), inset -2px -2px 0 var(--c-stat-hi);
+  /* A soft rim on light blocks (a villager's row, a level badge). */
+  --bevel-soft: inset 2px 2px 0 var(--c-light-50), inset -2px -2px 0 var(--c-dark-16);
+  --bevel-badge: inset 2px 2px 0 var(--c-light-45), inset -2px -2px 0 var(--c-dark-25);
+  /* Edges between blocks: a gear block's top, a material row, its head; a pet collar's swatch; the stage's ground strip. */
+  --bevel-divide: inset 0 3px 0 var(--c-inv-lo), inset 0 5px 0 var(--c-inv-hi);
+  --bevel-well-row: inset 0 2px 0 var(--c-inv-lo), inset 0 -2px 0 var(--c-inv-hi);
+  --bevel-well-head: inset 2px 2px 0 var(--c-inv-lo), inset 0 -2px 0 var(--c-inv-hi);
+  --bevel-swatch: inset 2px 2px 0 var(--c-light-28), inset -2px -2px 0 var(--c-dark-28);
+  --bevel-ground: inset 0 3px 0 var(--c-light-22), inset 0 -2px 0 var(--c-dark-35);
+  /* Text shadows: the game's 1, 2 and 3 pixel drop. */
+  --shadow-text-1: 1px 1px 0 var(--c-text-shadow);
+  --shadow-text-2: 2px 2px 0 var(--c-text-shadow);
+  --shadow-text-3: 3px 3px 0 var(--c-text-shadow);
+  --shadow-xp: 2px 2px 0 var(--c-xp-shadow);
+  --shadow-xp-3: 3px 3px 0 var(--c-xp-shadow);
+  --shadow-bad: 2px 2px 0 var(--c-bad-shadow);
+  --shadow-hint: 1px 1px 0 var(--c-dark-50);
+  /* One-offs: a rim round a swatch, a dye, a mark; the stage's slots; the hotbar's picked slot; a kind where it's found. */
+  --shadow-swatch: inset 0 0 0 2px var(--c-dark-35);
+  --shadow-dye: inset 0 0 0 1px var(--c-dark-45);
+  --shadow-ring-1: 0 0 0 1px var(--c-edge);
+  --shadow-ring-2: 0 0 0 2px var(--c-edge);
+  --shadow-xp-orb: 0 0 0 2px var(--c-xp-shadow), inset -3px -3px 0 var(--c-xp-mid);
+  --shadow-stage-slot: var(--bevel-sunk), 0 0 0 2px var(--c-dark-35);
+  --shadow-stage-slot-on: var(--bevel-slot-on), 0 0 0 2px var(--c-dark-35);
+  --shadow-hotbar-on: 0 0 0 2px var(--c-light-ink), 0 0 0 4px var(--c-edge), var(--bevel-sunk);
+  --shadow-kind-here: var(--bevel-sunk), 0 0 0 2px var(--c-picked-edge);
+  /* Floating: the phone's tool sheet, the search results (and later tooltips). */
+  --shadow-float: 0 8px 24px var(--c-edge);
+  --shadow-float-panel: var(--bevel-raised), var(--shadow-float);  /* the search results: an inventory panel, floating */
+  /* The armor stands' flat clouds (three boxes' copies of one). */
+  --shadow-clouds: 20px -8px 0 var(--c-cloud), 236px 20px 0 var(--c-cloud-far), 262px 12px 0 var(--c-cloud-far);
+
+  /* ---------- Layout ---------- */
+  --w-page: 1400px;      /* the sidebar and the main column together */
+  --w-side: 200px;       /* the sidebar */
+  --w-opt-label: 104px;  /* an option row's label column */
+  --w-fact-label: 120px; /* a fact row's label column, on the card */
+
+  /* ---------- Breakpoints ---------- */
+  /* Media queries can't read variables: these are written as numbers there, each with a comment naming its token. */
+  --bp-wide: 1024px;     /* the sidebar shows (min-width); under it, the phone bar and its tool sheet */
+  --bp-phone: 600px;     /* under it (max-width 599px): the picker is cut to two rows, with "Show all" */
+  --bp-stack: 880px;     /* the two columns (stage and picker, result and search) stack; min-width 881px is its other side */
+  --bp-two-up: 640px;    /* the four stats go two across, fact rows stack */
+  --bp-compact: 560px;   /* name tag rows stack, the material table tightens */
+  --bp-narrow: 520px;    /* two job columns, smaller table cells */
+  --bp-tiny: 460px;      /* the ingredient list goes to one column */
+}

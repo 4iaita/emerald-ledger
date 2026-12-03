@@ -2,47 +2,47 @@
 #view-structures .name-chip .ico { width: 18px; height: 18px; }
 /* The dimensions beside the stage, as the game's world list: dark rows, a square of each one's stage with its icon on it, its name
    and two grey lines; the one shown outlined in white, in grey while one of its structures is shown. */
-.st-dims { display: grid; gap: 4px; padding: 6px; background: rgba(0, 0, 0, .55); border: 2px solid #000; }
-.st-dim { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; text-align: left; cursor: pointer;
-  font: inherit; color: var(--white); background: transparent; border: 2px solid transparent; }
-.st-dim:hover { border-color: #808080; }
-.st-dim.here { border-color: #808080; background: rgba(0, 0, 0, .3); }
-.st-dim[aria-pressed="true"] { border-color: var(--white); background: rgba(0, 0, 0, .55); }
-.st-dim-pic { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid #000;
-  background: #222 center / cover no-repeat; image-rendering: auto; }
-.st-dim-pic .ico { width: 36px; height: 36px; filter: drop-shadow(1px 1px 0 #000); }
+.st-dims { display: grid; gap: var(--s-1); padding: var(--s-1-5); background: var(--c-dark-55); border: 2px solid var(--c-edge); }
+.st-dim { display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-1-5) var(--s-2); text-align: left; cursor: pointer;
+  font: inherit; color: var(--c-light-ink); background: transparent; border: 2px solid transparent; }
+.st-dim:hover { border-color: var(--c-world-hover); }
+.st-dim.here { border-color: var(--c-world-hover); background: var(--c-dark-30); }
+.st-dim[aria-pressed="true"] { border-color: var(--c-light-ink); background: var(--c-dark-55); }
+.st-dim-pic { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid var(--c-edge);
+  background: var(--c-world-pic) center / cover no-repeat; image-rendering: auto; }
+.st-dim-pic .ico { width: 36px; height: 36px; filter: drop-shadow(1px 1px 0 var(--c-edge)); }
 .st-dim-text { min-width: 0; }
-.st-dim-text b { display: block; font: 400 19px/1.1 var(--font-pixel); text-shadow: 2px 2px 0 #3f3f3f; }
-.st-dim-text small { display: block; margin-top: 3px; font: 600 13px/1.35 var(--font-body); color: #a8a8a8; }
+.st-dim-text b { display: block; font: 400 var(--t-19)/1.1 var(--font-pixel); text-shadow: var(--shadow-text-2); }
+.st-dim-text small { display: block; margin-top: var(--s-0-75); font: 600 var(--t-13)/1.35 var(--font-body); color: var(--c-world-mute); }
 /* Where a dimension's square is drawn: off the page, at the stage's size. */
 .stage.st-offstage { position: fixed; left: -10000px; top: 0; width: 500px; height: 300px; visibility: hidden; pointer-events: none; }
-.st-say { padding: 0 18px; }
+.st-say { padding: 0 var(--s-4-5); }
 /* A container: its chips, its block and where it is, then its finds by group. */
-.st-boxes { margin: 0 0 10px; }
-.st-box-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.st-box-head h4 { margin: 0; font: 600 17px/1.2 var(--font-pixel); color: var(--ink); }
-.st-box-head p { margin: 2px 0 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; color: var(--ink-soft); }
-.st-loot .item-row { padding-right: 8px; }
-.st-count { flex: none; font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.st-boxes { margin: 0 0 var(--s-2-5); }
+.st-box-head { display: flex; align-items: center; gap: var(--s-2-5); margin-bottom: var(--s-2); }
+.st-box-head h4 { margin: 0; font: 600 var(--t-17)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.st-box-head p { margin: var(--s-0-5) 0 0; font-size: var(--t-13-5); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
+.st-loot .item-row { padding-right: var(--s-2); }
+.st-count { flex: none; font-size: var(--t-12-5); font-weight: 700; color: var(--c-inv-ink); white-space: nowrap; }
 .st-loot .item-chance { min-width: 3.8em; }
 /* The best finds stand out: a gold edge. */
-.st-best-label { color: #7a5b00; }
-.item-row.st-best { outline: 2px solid #c9a227; outline-offset: -2px; }
-.st-note { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.st-best-label { color: var(--c-best-ink); }
+.item-row.st-best { outline: 2px solid var(--c-best-edge); outline-offset: -2px; }
+.st-note { margin: var(--s-2-5) 0 0; font-size: var(--t-12-5); font-weight: 600; color: var(--c-inv-mute); }
 /* Mobs and structures listed as buttons that open them; a structure made in kinds opens a list of them under it. */
 .st-mobs li { display: flex; min-width: 0; }
 button.st-mob { flex: 1; width: 100%; text-align: left; cursor: pointer; border: 2px solid transparent; font: inherit; color: inherit; }
-button.st-mob:hover { border-color: var(--white); }
+button.st-mob:hover { border-color: var(--c-light-ink); }
 .item-list.st-one { grid-template-columns: minmax(0, 1fr); }
 /* A dimension's mobs: a label for each group of biomes, the biomes under it. */
-.st-group { margin-top: 14px !important; }
+.st-group { margin-top: var(--s-3-5) !important; }
 .st-section-title + .st-group, #st-section > .st-group:first-of-type { margin-top: 0 !important; }
-.st-biomes { margin: -2px 0 6px; font-size: 12.5px; font-weight: 600; line-height: 1.4; color: var(--ink-soft); }
-.st-group-note { margin: 0 0 4px; }
+.st-biomes { margin: calc(var(--s-0-5) * -1) 0 var(--s-1-5); font-size: var(--t-12-5); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
+.st-group-note { margin: 0 0 var(--s-1); }
 /* The structures, one a line: a structure with kinds is a dropdown, its kinds set in under it. */
-.st-structs .st-mob[aria-pressed="true"], .st-kinds-list .st-mob[aria-pressed="true"] { background: var(--btn-on); box-shadow: inset 2px 2px 0 var(--btn-on-hi), inset -2px -3px 0 var(--btn-on-lo); }
+.st-structs .st-mob[aria-pressed="true"], .st-kinds-list .st-mob[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
 .st-structs > li { flex-direction: column; }
 .st-drop .item-name { flex: 1; }
-.st-drop::after { content: ""; flex: none; align-self: center; border: 5px solid transparent; border-top-color: currentColor; margin: 5px 4px 0 8px; }
-.st-drop[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: -5px 4px 0 8px; }
-.item-list.st-kinds-list { margin: 4px 0 2px 24px; grid-template-columns: minmax(0, 1fr); }
+.st-drop::after { content: ""; flex: none; align-self: center; border: 5px solid transparent; border-top-color: currentColor; margin: var(--s-1-25) var(--s-1) 0 var(--s-2); }
+.st-drop[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1-25) * -1) var(--s-1) 0 var(--s-2); }
+.item-list.st-kinds-list { margin: var(--s-1) 0 var(--s-0-5) var(--s-6); grid-template-columns: minmax(0, 1fr); }

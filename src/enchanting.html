@@ -1,8 +1,6 @@
   <section id="view-enchanting" aria-label="Enchanting" hidden>
-    <p class="view-intro">What the enchanting table offers an item, slot by slot, with as many bookshelves as you have round it, worked out exactly as the game does it; and for the enchantment you want, which slot gives it, how often, and when a book and an anvil do better.</p>
-
-    <section class="panel villager-panel mob-panel" aria-label="Item">
-      <div class="villager-scene">
+    <section class="panel play villager-panel mob-panel" aria-label="Item">
+      <div class="play-stage villager-scene">
         <div class="stage prop-stage" id="enchanting-stage" data-biome="plains">
           <canvas class="stage-scene" id="enchanting-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -10,32 +8,29 @@
             Drag to turn
           </span>
         </div>
-        <div class="try-bar" id="enchanting-mat-bar">
-          <span class="cat-label" id="enchanting-mat-label">Material</span>
-          <div class="try-tags" id="enchanting-mat" role="group" aria-labelledby="enchanting-mat-label"></div>
+        <div class="opt-row try-bar" id="enchanting-mat-bar">
+          <span class="opt-label cat-label" id="enchanting-mat-label">Material</span>
+          <div class="seg try-tags" id="enchanting-mat" role="group" aria-labelledby="enchanting-mat-label"></div>
         </div>
       </div>
 
-      <div class="villager-pick">
-        <div class="panel-head">
-          <h2 id="enchanting-name"></h2>
+      <div class="play-pick villager-pick">
+        <div class="play-search search" role="search">
+          <label class="sr-only" for="enchanting-search">Find an item</label>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+            <input type="search" class="mc-input" id="enchanting-search" placeholder="Find an item: Pickaxe, Netherite, Mending…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="search-results" id="enchanting-results" aria-live="polite"></div>
         </div>
-        <div class="cats" id="enchanting-picker" role="group" aria-label="Item"></div>
+        <div class="panel-head play-name">
+          <h2 class="sr-only" id="enchanting-name"></h2>
+        </div>
+        <div class="cats picker" id="enchanting-picker" data-cut="items" role="group" aria-label="Item"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel result mob-result" id="enchanting-result"></article>
-
-      <div class="trade-side">
-        <section class="panel">
-          <h2><label for="enchanting-search">Find an item</label></h2>
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
-            <input type="search" class="mc-input" id="enchanting-search" placeholder="Pickaxe, Netherite, Mending…" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="search-results" id="enchanting-results" aria-live="polite"></div>
-        </section>
-      </div>
+      <article class="panel card result mob-result" id="enchanting-result"></article>
     </div>
   </section>

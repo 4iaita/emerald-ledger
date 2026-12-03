@@ -1,8 +1,6 @@
   <section id="view-banners" aria-label="Banners" hidden>
-    <p class="view-intro">Design a banner as a loom makes one: pick its color, then add patterns in any dye, up to the loom’s six layers. See what the game calls it, a loom plan step by step, where the banner patterns come from, and what else banners do.</p>
-
-    <section class="panel villager-panel mob-panel" aria-label="Banner">
-      <div class="villager-scene">
+    <section class="panel play villager-panel mob-panel" aria-label="Banner">
+      <div class="play-stage villager-scene">
         <div class="stage prop-stage" id="banner-stage" data-biome="plains">
           <canvas class="stage-scene" id="banner-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -10,40 +8,37 @@
             Drag to turn
           </span>
         </div>
-        <div class="try-bar">
-          <span class="cat-label" id="banner-view-label">Show</span>
-          <div class="try-tags" id="banner-view" role="group" aria-labelledby="banner-view-label"></div>
+        <div class="opt-row try-bar">
+          <span class="opt-label cat-label" id="banner-view-label">Show</span>
+          <div class="seg try-tags" id="banner-view" role="group" aria-labelledby="banner-view-label"></div>
         </div>
-        <div class="try-bar">
-          <span class="cat-label" id="banner-base-label">Banner</span>
-          <div class="try-tags" id="banner-base" role="group" aria-labelledby="banner-base-label"></div>
+        <div class="opt-row try-bar">
+          <span class="opt-label cat-label" id="banner-base-label">Banner</span>
+          <div class="seg try-tags" id="banner-base" role="group" aria-labelledby="banner-base-label"></div>
         </div>
-        <div class="try-bar">
-          <span class="cat-label" id="banner-layers-label">Layers</span>
+        <div class="opt-row try-bar">
+          <span class="opt-label cat-label" id="banner-layers-label">Layers</span>
           <div id="banner-layers" role="group" aria-labelledby="banner-layers-label"></div>
         </div>
       </div>
 
-      <div class="villager-pick">
-        <div class="panel-head">
-          <h2 id="banner-name"></h2>
+      <div class="play-pick villager-pick">
+        <div class="play-search search" role="search">
+          <label class="sr-only" for="banner-search">Find a pattern</label>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+            <input type="search" class="mc-input" id="banner-search" placeholder="Find a pattern: Bordure, stripe, creeper…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="search-results" id="banner-results" aria-live="polite"></div>
         </div>
-        <div class="cats" id="banner-picker" role="group" aria-label="Add a pattern"></div>
+        <div class="panel-head play-name">
+          <h2 class="sr-only" id="banner-name"></h2>
+        </div>
+        <div class="cats picker" id="banner-picker" data-rove="group" role="group" aria-label="Add a pattern"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel result mob-result" id="banner-result"></article>
-
-      <div class="trade-side">
-        <section class="panel">
-          <h2><label for="banner-search">Find a pattern</label></h2>
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
-            <input type="search" class="mc-input" id="banner-search" placeholder="Bordure, stripe, creeper…" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="search-results" id="banner-results" aria-live="polite"></div>
-        </section>
-      </div>
+      <article class="panel card result mob-result" id="banner-result"></article>
     </div>
   </section>

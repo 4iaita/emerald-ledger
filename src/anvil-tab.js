@@ -119,11 +119,7 @@ function showAnvilTab() {
 const anvilTitleSlot = (item, mat) => (anvilEnchanted() ? glintSlot(gearIcon(item, mat)) : plainSlot(gearIcon(item, mat))).replace("<span ", '<span id="anvil-title-slot" ');
 // A tab's title: the item, what kind it is and the edition.
 const itemTabTitle = (item, mat, slot) => `
-    <div class="res-top">
-      <div class="res-title">${slot}
-        <div><h2>${esc(gearName(item, mat))}</h2><div class="res-sub">${esc(item.cat)} · ${state.edition === "java" ? "Java" : "Bedrock"} Edition</div></div>
-      </div>
-    </div>`;
+    ${resultHead(slot, esc(gearName(item, mat)), `${esc(item.cat)} · ${state.edition === "java" ? "Java" : "Bedrock"} Edition`)}`;
 
 function renderAnvilTab() {
   const [k, mat] = anvilTab.picked(), item = gearItem(k);

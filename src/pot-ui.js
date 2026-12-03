@@ -246,10 +246,10 @@ function potNeeds() {
 
 function potAbout() {
   const n = potSherds().length;
-  const stat = (label, value, sub) => `<div class="mob-stat text"><span class="stat-label">${label}</span><span class="stat-value">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+  const stat = (label, value, sub) => factCell(label, value, sub, " text");
   const kinds = new Set(potSherds().map(s => pot.sides[s])).size;
   return `${potHead("about", potEdition() === "java" ? "Java Edition" : "Bedrock Edition")}
-    <div class="mob-stats">
+    <div class="facts mob-stats">
       ${stat("Sherds", `${n} of 4`, n ? `${plural(kinds, "kind")}` : "A plain pot")}
       ${stat("Bricks", `${4 - n}`, 4 - n ? "Plain sides" : "None")}
       ${stat("Made in", "A crafting table", "1 step")}
@@ -275,7 +275,7 @@ function potCraft() {
     <div class="need">${potNeeds().map(([k, n]) => need(k, n)).join("")}</div>
     <ol class="steps bn-steps pt-steps">
       <li class="step">
-        <div class="step-top"><span class="step-no">Step 1</span><span class="cost">Crafting table</span></div>
+        <div class="step-top"><span class="step-no">Step 1</span><span class="chip cost">Crafting table</span></div>
         <div class="pt-craft">${grid}${iconImg("ui:arrow")}${potSlot()}</div>
         <div class="what">
           <div><span class="lbl">Craft:</span> ${potSherds().length ? "the 4 in a diamond, each in its side’s slot" : "4 bricks in a diamond"}</div>
@@ -348,15 +348,8 @@ function renderPotResult() {
   const body = { about: potAbout, craft: potCraft, sherds: potSherdList, uses: potUses }[on]();
   const n = potSherds().length;
   $("pot-result").innerHTML = `
-    <div class="res-top">
-      <div class="res-title">${potSlot()}
-        <div><h2>Decorated Pot</h2><div class="res-sub">${n ? esc(POT_SIDES.map(s => `${sideName(s)}: ${pot.sides[s] === "brick" ? "Brick" : sherd(pot.sides[s]).n}`).join(" · ")) : "Plain: 4 bricks"}</div></div>
-      </div>
-    </div>
-    <div class="mob-tabs" role="tablist" aria-label="Decorated pot">
-      ${POT_SECTIONS.map(([k, title]) => `<button type="button" class="mob-tab" role="tab" id="pot-tab-${k}" data-section="${k}"
-        aria-selected="${k === on}" aria-controls="pot-section" tabindex="${k === on ? 0 : -1}">${iconImg(potSectionIcon(k))}${title}</button>`).join("")}
-    </div>
+    ${resultHead(potSlot(), `Decorated Pot`, `${n ? esc(POT_SIDES.map(s => `${sideName(s)}: ${pot.sides[s] === "brick" ? "Brick" : sherd(pot.sides[s]).n}`).join(" · ")) : "Plain: 4 bricks"}`)}
+    ${subTabs("pot", POT_SECTIONS.map(([k, title]) => [k, title, potSectionIcon(k)]), on, "Decorated pot")}
     <section class="mob-section" id="pot-section" role="tabpanel" aria-labelledby="pot-tab-${on}">${body}</section>`;
 }
 

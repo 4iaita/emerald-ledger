@@ -269,7 +269,7 @@ const BEACON_SECTIONS = [["about", "Overview"], ["pyramid", "Pyramid"], ["powers
 const bcnSectionIcon = s => ({ about: "bcn:beacon", pyramid: `bcn:block:${bcn.layers[0]}`, powers: livePrimary() ? powerIcon(livePrimary()) : "fx:Speed", beam: `bcn:glass:${bcn.stack.length ? bcn.stack[bcn.stack.length - 1] : "white"}`, uses: "ui:crafting" }[s]);
 const bcnHead = (s, note = "") => sectionHead("beacon-section-title", bcnSectionIcon(s), BEACON_SECTIONS.find(([k]) => k === s)[1], note);
 const bcFact = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
-const bcStat = (label, value, sub) => `<div class="mob-stat text"><span class="stat-label">${label}</span><span class="stat-value">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+const bcStat = (label, value, sub) => factCell(label, value, sub, " text");
 const rangeSay = t => { const r = beaconRange(t, bcnEdition()); return r.near === r.far ? `${r.near} blocks` : `${r.near}–${r.far} blocks`; };
 const rangeMore = t => { const r = beaconRange(t, bcnEdition()); return r.near === r.far ? "Each way, out from the beacon" : `${r.near} south and east, ${r.far} north and west`; };
 const edNote = () => (bcnEdition() === "java" ? "Java Edition" : "Bedrock Edition");
@@ -278,7 +278,7 @@ const effectRow = ([p, level]) => `<li class="item-row">${plainSlot(powerIcon(p)
 function beaconAbout() {
   const fx = beaconEffects(), t = bcn.tier, top = beamTop();
   return `${bcnHead("about", edNote())}
-    <div class="mob-stats">
+    <div class="facts mob-stats">
       ${bcStat("Pyramid", `${beaconBlocks(t)} blocks`, plural(t, "layer"))}
       ${bcStat("Range", rangeSay(t), rangeMore(t))}
       ${bcStat("Effects last", `${beaconSeconds(t, bcnEdition())} s`, "Given again every 4 s")}
@@ -377,15 +377,8 @@ function renderBeaconResult() {
   const body = { about: beaconAbout, pyramid: beaconPyramid, powers: beaconPowers, beam: beaconBeam, uses: beaconUses }[on]();
   const fx = beaconEffects();
   $("beacon-result").innerHTML = `
-    <div class="res-top">
-      <div class="res-title">${plainSlot("bcn:beacon")}
-        <div><h2>Beacon</h2><div class="res-sub">${esc([plural(bcn.tier, "layer"), `${beaconBlocks(bcn.tier)} blocks`, fx.length ? fx.map(effectName).join(" + ") : "No powers", beamOff() ? "Beam stopped" : `${colorName(beamTop())} beam`].join(" · "))}</div></div>
-      </div>
-    </div>
-    <div class="mob-tabs" role="tablist" aria-label="Beacon">
-      ${BEACON_SECTIONS.map(([k, title]) => `<button type="button" class="mob-tab" role="tab" id="beacon-tab-${k}" data-section="${k}"
-        aria-selected="${k === on}" aria-controls="beacon-section" tabindex="${k === on ? 0 : -1}">${iconImg(bcnSectionIcon(k))}${title}</button>`).join("")}
-    </div>
+    ${resultHead(plainSlot("bcn:beacon"), `Beacon`, `${esc([plural(bcn.tier, "layer"), `${beaconBlocks(bcn.tier)} blocks`, fx.length ? fx.map(effectName).join(" + ") : "No powers", beamOff() ? "Beam stopped" : `${colorName(beamTop())} beam`].join(" · "))}`)}
+    ${subTabs("beacon", BEACON_SECTIONS.map(([k, title]) => [k, title, bcnSectionIcon(k)]), on, "Beacon")}
     <section class="mob-section" id="beacon-section" role="tabpanel" aria-labelledby="beacon-tab-${on}">${body}</section>`;
 }
 

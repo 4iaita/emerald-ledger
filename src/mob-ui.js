@@ -219,12 +219,8 @@ function renderVariants() {
 function renderRows() {
   $("kind-rows").innerHTML = rowsOf(mobTab.mob).map(r => {
     const v = rowKind(r);
-    return `
-    <div class="try-bar">
-      <span class="cat-label" id="row-label-${r.k}">${r.n}: ${v.n}${v.where ? ` · ${esc(v.where)}` : ""}</span>
-      <div class="try-tags" role="group" aria-labelledby="row-label-${r.k}">${r.kinds.map(x =>
-        `<button type="button" class="name-chip" data-row="${r.k}" data-kind="${x.k}" title="${esc(x.where)}" aria-pressed="${x === v}">${x.n}</button>`).join("")}</div>
-    </div>`;
+    return optionRow(`row-${r.k}`, `${r.n}: ${v.n}${v.where ? ` · ${esc(v.where)}` : ""}`, r.kinds.map(x =>
+      `<button type="button" class="name-chip" data-row="${r.k}" data-kind="${x.k}" title="${esc(x.where)}" aria-pressed="${x === v}">${x.n}</button>`));
   }).join("");
 }
 
@@ -240,12 +236,8 @@ function renderMarks() {
 function renderTints() {
   const rows = MOB_TINTS[mobTab.mob], picked = tintsOf(mobTab.mob);
   $("tint-bar").hidden = !rows;
-  $("tint-rows").innerHTML = rows ? rows.map((r, i) => `
-    <div class="collar-row">
-      <span class="cat-label" id="tint-label-${r.k}">${r.n}: ${titled(picked[i])}</span>
-      <div class="try-tags" role="group" aria-labelledby="tint-label-${r.k}">${COLLAR_COLORS.map(c =>
-        `<button type="button" class="collar-swatch" data-tint="${r.k}" data-color="${c}" style="background:${DYES[c]}" title="${titled(c)}" aria-label="${titled(c)}" aria-pressed="${c === picked[i]}"></button>`).join("")}</div>
-    </div>`).join("") : "";
+  $("tint-rows").innerHTML = rows ? rows.map((r, i) => optionRow(`tint-${r.k}`, `${r.n}: ${titled(picked[i])}`, COLLAR_COLORS.map(c =>
+    `<button type="button" class="collar-swatch" data-tint="${r.k}" data-color="${c}" style="background:${DYES[c]}" title="${titled(c)}" aria-label="${titled(c)}" aria-pressed="${c === picked[i]}"></button>`), { sub: true })).join("") : "";
 }
 
 // The saddle buttons, for a mob that can wear one, and for a sheep its wool's colors and, on a row of their own, whether
@@ -410,7 +402,7 @@ const tagRules = () => howItWorks("How name tags work", TAG_RULES.filter(([ed]) 
 function tagSection(m) {
   const list = tagsFor(m.k), game = list.filter(t => t.src === "game"), pack = list.filter(t => t.src === "pack");
   const count = packOn() ? list.length : game.length;
-  return `<div class="mob-section-head"><h3 id="tag-section-title">${iconImg("ui:name_tag")}Name tags</h3><span class="lvl-note">${count} name${count === 1 ? "" : "s"} that do${count === 1 ? "es" : ""} something</span></div>
+  return `${sectionHead("tag-section-title", "ui:name_tag", "Name tags", `${count} name${count === 1 ? "" : "s"} that do${count === 1 ? "es" : ""} something`)}
     <section class="tag-group">
       <div class="tag-group-head"><h4><span class="src game" aria-hidden="true"></span>In the game</h4><span class="lvl-note">No packs needed</span></div>
       <ul class="tag-list">${game.map(tagRow).join("")}</ul>
@@ -425,8 +417,6 @@ function tagSection(m) {
 // A mob's facts for the edition picked: Bedrock's own where it differs.
 const mobInfo = k => ({ ...MOB_INFO[k], ...(state.edition === "bedrock" && MOB_INFO[k].bedrock) });
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const sectionHead = (id, icon, title, note = "") =>
-  `<div class="mob-section-head"><h3 id="${id}">${iconImg(icon)}${title}</h3>${note ? `<span class="lvl-note">${note}</span>` : ""}</div>`;
 // An item with its picture: a slot, or an empty one for something without a texture (a mob's head).
 // A drop that differs each time (INFO_CYCLES) shows its examples in turn; the slot's title names the one showing.
 function infoSlot(name) {
@@ -449,14 +439,14 @@ function aboutSection(m) {
     : typeof info.attack === "number" ? `${info.attack}`
     : typeof info.attack === "object" ? `${info.attack.normal}` : esc(info.attack);
   const attackSub = info.attack && typeof info.attack === "object" ? `Easy ${info.attack.easy} · Hard ${info.attack.hard}` : info.attack === undefined ? "Never hurts you" : "";
-  const stat = (label, value, sub, cls = "") => `<div class="mob-stat${cls}"><span class="stat-label">${label}</span><span class="stat-value">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+  const stat = factCell;
   const behavior = MOB_BEHAVIORS.find(([k]) => k === mobBehavior(m))[1];
   // Every dimension it's found in (its own, if MOB_DIMENSIONS doesn't say more).
   const dims = (MOB_DIMENSIONS[m.k] || [mobDim(m)]).map(d => MOB_DIMS.find(([k]) => k === d)[1]);
   const typedAttack = typeof info.attack === "string";
   const row = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
   return `${sectionHead("mob-section-title", "ui:mob", "Overview")}
-    <div class="mob-stats">
+    <div class="facts mob-stats">
       ${stat("Health", typeof info.hp === "number" ? `${info.hp}` : esc(info.hp), hearts, typeof info.hp === "number" ? "" : " text")}
       ${stat("Attack", attack, attackSub || (typeof info.attack === "object" ? "On Normal" : ""), typedAttack ? " text" : "")}
       ${stat("Behavior", behavior, { passive: "Never attacks", neutral: "Attacks when provoked", aggressive: "Attacks on sight" }[mobBehavior(m)])}
@@ -572,20 +562,15 @@ function dropsSection(m) {
     ${drops.length ? `<p class="tag-note">Looting raises most counts by one a level.${GAME_BABIES.has(m.k) && mobBehavior(m) !== "aggressive" ? " Babies drop nothing." : ""}</p>` : ""}`;
 }
 
+// The head's sub-line: how it behaves, and where (every dimension it's in).
+const mobSub = m => [MOB_BEHAVIORS.find(([k]) => k === mobBehavior(m))[1], ...(MOB_DIMENSIONS[m.k] || [mobDim(m)]).map(d => MOB_DIMS.find(([k]) => k === d)[1])].map(esc).join(" · ");
 // The picked mob's page: its title, a tab for each section, and the section picked.
 function renderMobResult() {
   const m = mobOf(mobTab.mob), on = shownSection(m.k);
   const body = { about: aboutSection, tame: tameSection, ride: rideSection, breed: breedSection, trade: tradeSection, drops: dropsSection, tags: tagSection }[on](m);
   $("mob-result").innerHTML = `
-    <div class="res-top">
-      <div class="res-title"><span class="slot">${iconImg(mobIcon(m))}</span>
-        <div><h2>${esc(mobName(m))}</h2><div class="res-sub">${state.edition === "java" ? "Java" : "Bedrock"} Edition</div></div>
-      </div>
-    </div>
-    <div class="mob-tabs" role="tablist" aria-label="${esc(mobName(m))}">
-      ${mobSections(m.k).map(([k, title, ico]) => [k, title, k === "trade" ? MOB_TRADES[m.k].icon : ico]).map(([k, title, ico]) => `<button type="button" class="mob-tab" role="tab" id="mob-tab-${k}" data-section="${k}"
-        aria-selected="${k === on}" aria-controls="mob-section" tabindex="${k === on ? 0 : -1}">${iconImg(ico)}${title}</button>`).join("")}
-    </div>
+    ${resultHead(`<span class="slot">${iconImg(mobIcon(m))}</span>`, esc(mobName(m)), mobSub(m))}
+    ${subTabs("mob", mobSections(m.k).map(([k, title, ico]) => [k, title, k === "trade" ? MOB_TRADES[m.k].icon : ico]), on, mobName(m))}
     <section class="mob-section" id="mob-section" role="tabpanel" aria-labelledby="mob-tab-${on}">${body}</section>`;
 }
 
@@ -608,16 +593,8 @@ function renderMobSearch() {
     : `<p class="choice-hint">No mob is called anything like “${esc(mobTab.query.trim())}”.</p>`;
 }
 
-// Text that only fits one edition: the pack is Bedrock's, so Java leaves it out.
-function renderEditionText() {
-  $("mob-intro").textContent = packOn()
-    ? "Every mob and boss you can meet in survival. Pick one to see it up close, read where it spawns, how to breed it and what it drops, and try name tags on it: a few names do something in the game itself, and many more change how it looks with the Actions & Stuff resource pack."
-    : "Every mob and boss you can meet in survival. Pick one to see it up close, read where it spawns, how to breed it and what it drops, and try name tags on it: a few names do something special.";
-}
-
 function renderMobs() {
   if (!currentTag() && mobTab.name) mobTab.name = "";
-  renderEditionText();
   renderMobPicker();
   renderAge();
   renderVariants();

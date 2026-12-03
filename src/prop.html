@@ -1,53 +1,47 @@
   <section id="view-armorstands" aria-label="Armor Stands" hidden>
-    <p class="view-intro" data-ed="bedrock">Name an armor stand <span class="name-chip code"><span class="src" aria-hidden="true"></span>§§</span>, two section signs (type or paste them into the anvil), or <span class="name-chip code"><span class="src" aria-hidden="true"></span>Prop</span>, then put one of these items in its hand. The item shows as a decoration instead of being held.</p>
-    <p class="view-intro" data-ed="java">Armor stand props come from Actions &amp; Stuff, a resource pack for Bedrock only. Switch to Bedrock Edition to see them.</p>
-
-    <section class="panel" data-ed="bedrock" aria-labelledby="props-title">
-      <div class="panel-head">
-        <h2 id="props-title" class="props-title"><img class="ico" data-icon="ui:armor_stand" alt="">Armor stand props</h2>
-        <span class="lvl-note">With Actions &amp; Stuff</span>
-      </div>
-      <div class="props-body">
-        <div class="props-view">
-          <div class="stage prop-stage" id="prop-stage" data-biome="plains">
-            <canvas class="stage-scene" id="prop-art" tabindex="0" role="img"></canvas>
-            <span class="nametag" id="prop-tag" hidden></span>
-            <span class="stage-hint" aria-hidden="true">
-              <svg viewBox="0 0 11 5" width="22" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h1v1H2zM1 1h1v1H1zM0 2h11v1H0zM1 3h1v1H1zM2 4h1v1H2zM8 0h1v1H8zM9 1h1v1H9zM9 3h1v1H9zM8 4h1v1H8z"/></svg>
-              Drag to turn
-            </span>
-          </div>
-          <p class="site-line prop-line" id="prop-line" aria-live="polite"></p>
-          <div class="try-bar" id="prop-variant-bar" hidden>
-            <span class="cat-label"><span id="prop-variant-label">Variant</span><span class="cat-hint" id="prop-variant-how"></span></span>
-            <div class="try-tags" id="prop-variant-try" role="group" aria-labelledby="prop-variant-label"></div>
-          </div>
-          <div class="try-bar" id="prop-row-bar" hidden>
-            <span class="cat-label"><span id="prop-row-label"></span><span class="cat-hint" id="prop-row-how"></span></span>
-            <div class="try-tags" id="prop-row-try" role="group" aria-labelledby="prop-row-label"></div>
-          </div>
+    <section class="panel play" data-ed="bedrock" aria-labelledby="props-title">
+      <div class="play-stage props-view">
+        <div class="stage prop-stage" id="prop-stage" data-biome="plains">
+          <canvas class="stage-scene" id="prop-art" tabindex="0" role="img"></canvas>
+          <span class="nametag" id="prop-tag" hidden></span>
+          <span class="stage-hint" aria-hidden="true">
+            <svg viewBox="0 0 11 5" width="22" height="10" shape-rendering="crispEdges"><path fill="currentColor" d="M2 0h1v1H2zM1 1h1v1H1zM0 2h11v1H0zM1 3h1v1H1zM2 4h1v1H2zM8 0h1v1H8zM9 1h1v1H9zM9 3h1v1H9zM8 4h1v1H8z"/></svg>
+            Drag to turn
+          </span>
         </div>
-        <div class="cats props-pick" id="props" role="group" aria-labelledby="props-title"></div>
+        <p class="site-line prop-line" id="prop-line" aria-live="polite"></p>
+        <div class="opt-row try-bar" id="prop-variant-bar" hidden>
+          <span class="opt-label cat-label"><span id="prop-variant-label">Variant</span><span class="cat-hint" id="prop-variant-how"></span></span>
+          <div class="seg try-tags" id="prop-variant-try" role="group" aria-labelledby="prop-variant-label"></div>
+        </div>
+        <div class="opt-row try-bar" id="prop-row-bar" hidden>
+          <span class="opt-label cat-label"><span id="prop-row-label"></span><span class="cat-hint" id="prop-row-how"></span></span>
+          <div class="seg try-tags" id="prop-row-try" role="group" aria-labelledby="prop-row-label"></div>
+        </div>
+      </div>
+      <div class="play-pick">
+        <div class="play-search search" role="search">
+          <label class="sr-only" for="prop-search">Find a prop</label>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+            <input type="search" class="mc-input" id="prop-search" placeholder="Find a prop: Snow globe, wool, creeper…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="search-results" id="prop-results" aria-live="polite"></div>
+        </div>
+        <div class="panel-head">
+          <h2 id="props-title" class="props-title"><img class="ico" data-icon="ui:armor_stand" alt="">Armor stand props</h2>
+          <span class="lvl-note">With Actions &amp; Stuff</span>
+        </div>
+        <div class="cats props-pick picker" id="props" data-cut="props" role="group" aria-labelledby="props-title"></div>
       </div>
     </section>
 
     <div class="trade-grid" data-ed="bedrock">
-      <article class="panel result mob-result">
+      <article class="panel card result mob-result">
         <section class="mob-section" aria-labelledby="stand-facts-title">
           <div class="mob-section-head"><h3 id="stand-facts-title"><img class="ico" data-icon="ui:book" alt="">Good to know</h3></div>
           <div id="stand-facts"></div>
         </section>
       </article>
-
-      <div class="trade-side">
-        <section class="panel">
-          <h2><label for="prop-search">Find</label></h2>
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
-            <input type="search" class="mc-input" id="prop-search" placeholder="Snow globe, wool, creeper…" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="search-results" id="prop-results" aria-live="polite"></div>
-        </section>
-      </div>
     </div>
   </section>

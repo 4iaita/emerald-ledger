@@ -15,34 +15,34 @@
 .search-hit .slot.sm:has(.bn-pic, .sh-pic) { height: 48px; }
 
 /* The patterns to add, each over the banner's color in the dye picked. */
-.bn-tiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.bn-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .bn-tile {
-  position: relative; padding: 4px; cursor: pointer; border: 0; background: var(--slot);
-  box-shadow: inset 2px 2px 0 var(--slot-lo), inset -2px -2px 0 var(--slot-hi);
+  position: relative; padding: var(--s-1); cursor: pointer; border: 0; background: var(--c-slot);
+  box-shadow: var(--bevel-sunk);
 }
-.bn-tile:hover:not(:disabled)::before { content: ""; position: absolute; inset: 2px; background: rgba(255, 255, 255, .35); }
+.bn-tile:hover:not(:disabled)::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
 .bn-tile:disabled { cursor: not-allowed; opacity: .45; }
-.bn-full { margin: -2px 0 0 !important; }
+.bn-full { margin: calc(var(--s-0-5) * -1) 0 0 !important; }
 
 /* The layers, under the stage: the banner so far, its name, and buttons to move it or take it off. */
-.bn-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.bn-layer { display: flex; align-items: center; gap: 10px; padding: 4px 6px; background: var(--well); box-shadow: inset 2px 2px 0 var(--panel-lo), inset -2px -2px 0 var(--panel-hi); }
-.bn-layer-name { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; }
-.bn-layer-name .sub { display: block; font-weight: 500; font-size: 12.5px; color: var(--ink-soft); }
-.bn-layer-acts { display: flex; gap: 4px; flex: none; }
-.bn-btn { min-width: 30px; padding: 4px 6px; font-size: 13px; }
-.bn-acts { margin-top: 8px; }
-.bn-acts .bn-pic, #banner-view .bn-pic, #banner-view .sh-pic { display: inline-block; margin-right: 6px; vertical-align: -5px; }
+.bn-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
+.bn-layer { display: flex; align-items: center; gap: var(--s-2-5); padding: var(--s-1) var(--s-1-5); background: var(--c-well); box-shadow: var(--bevel-well); }
+.bn-layer-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-14); }
+.bn-layer-name .sub { display: block; font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.bn-layer-acts { display: flex; gap: var(--s-1); flex: none; }
+.bn-btn { min-width: 30px; padding: var(--s-1) var(--s-1-5); font-size: var(--t-13); }
+.bn-acts { margin-top: var(--s-2); }
+.bn-acts .bn-pic, #banner-view .bn-pic, #banner-view .sh-pic { display: inline-block; margin-right: var(--s-1-5); vertical-align: -5px; }
 
 /* The sections */
-.mc-tooltip li.bn-tip-layer { color: #aaaaaa; font-weight: 600; }
-.mc-tooltip .tname.bn-uncommon { color: #ffff55; }
+.mc-tooltip li.bn-tip-layer { color: var(--c-tip-text); font-weight: 600; }
+.mc-tooltip .tname.bn-uncommon { color: var(--c-tip-uncommon); }
 .bn-steps .brew-row { flex-wrap: wrap; }
-.bn-craft { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--panel-lo); }
+.bn-craft { margin-top: var(--s-3); padding-top: var(--s-2-5); border-top: 2px solid var(--c-inv-lo); }
 .bn-craft .arrow-craft { flex-wrap: wrap; }
 .bn-cell.slot { display: flex; align-items: center; justify-content: center; }
 .bn-pic.gr { width: 14px; height: 28px; }
-.bn-recipe { display: flex; align-items: center; gap: 2px; flex: none; }
-.bn-used { background: var(--picked); }
+.bn-recipe { display: flex; align-items: center; gap: var(--s-0-5); flex: none; }
+.bn-used { background: var(--c-picked); }
 #view-banners .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-banners .item-list.wide .item-chance { min-width: 4.6em; }

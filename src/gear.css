@@ -5,70 +5,70 @@
 #view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
 /* Numbers in the body font: the pixel font's 2 and 8, and 5 and S, look alike. */
-#view-equipment .mob-stat:not(.text) .stat-value { font: 800 22px/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
-#view-equipment .item-count { font: 800 16px/1 var(--font-body); font-variant-numeric: tabular-nums; }
+#view-equipment .mob-stat:not(.text) .stat-value { font: 800 var(--t-22)/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
+#view-equipment .item-count { font: 800 var(--t-16)/1 var(--font-body); font-variant-numeric: tabular-nums; }
 /* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
    them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
 #gear-stage { height: 384px; }
-.gear-slots { position: absolute; z-index: 2; left: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; }
+.gear-slots { position: absolute; z-index: 2; left: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-1-5); }
 .gear-slots.hands { left: auto; right: 10px; top: auto; bottom: 60px; transform: none; }
-.gear-slots .slot-btn { box-shadow: inset 2px 2px 0 var(--slot-lo), inset -2px -2px 0 var(--slot-hi), 0 0 0 2px rgba(0, 0, 0, .35); }
-.gear-slots .slot-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--white), inset 0 0 0 5px var(--edge), 0 0 0 2px rgba(0, 0, 0, .35); }
+.gear-slots .slot-btn { box-shadow: var(--shadow-stage-slot); }
+.gear-slots .slot-btn[aria-pressed="true"] { box-shadow: var(--shadow-stage-slot-on); }
 .gear-slots .slot-btn[data-name]:hover::after, .gear-slots .slot-btn[data-name]:focus-visible::after { bottom: auto; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
 .gear-slots.hands .slot-btn[data-name]:hover::after, .gear-slots.hands .slot-btn[data-name]:focus-visible::after { left: auto; right: calc(100% + 8px); }
 @media (hover: none) { .gear-slots .slot-btn[data-name]:hover::after { content: none; } }
-#gear-wear-label b { color: var(--ink); }
+#gear-wear-label b { color: var(--c-inv-ink); }
 /* What's worn, in the picker. */
-#gear-picker .slot-btn.worn:not([aria-pressed="true"]) { background: var(--picked); }
-.gear-skins { margin-top: 10px; }
+#gear-picker .slot-btn.worn:not([aria-pressed="true"]) { background: var(--c-picked); }
+.gear-skins { margin-top: var(--s-2-5); }
 .gear-skins .slot-btn .ico { width: 36px; height: 36px; }
 /* The panel: what the set comes to, then a block for each thing on, the armor and what's in the hands apart, the last put on first. */
-.gear-block { box-shadow: inset 0 3px 0 var(--panel-lo), inset 0 5px 0 var(--panel-hi); }
-.gear-group-head { margin: 0; padding: 10px 18px 8px; font: 600 20px/1.2 var(--font-pixel); color: var(--ink); background: var(--well);
-  box-shadow: inset 0 3px 0 var(--panel-lo), inset 0 5px 0 var(--panel-hi); padding-top: 13px; }
+.gear-block { box-shadow: var(--bevel-divide); }
+.gear-group-head { margin: 0; padding: var(--s-2-5) var(--s-4-5) var(--s-2); font: 600 var(--t-20)/1.2 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well);
+  box-shadow: var(--bevel-divide); padding-top: var(--s-3-25); }
 .gear-group-head + .gear-block { box-shadow: none; }
-.gear-label { margin: 14px 0 6px !important; }
-.gear-none { margin-top: 10px; }
-.curse-name { color: var(--bad-ink); }
+.gear-label { margin: var(--s-3-5) 0 var(--s-1-5) !important; }
+.gear-none { margin-top: var(--s-2-5); }
+.curse-name { color: var(--c-bad-ink); }
 
 /* Materials: a row for each, whose name is a button that picks it. */
-.mat-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin: -4px 0; }
-.mat-table thead th { font: 600 14px/1.2 var(--font-pixel); color: var(--ink); text-align: center; padding: 2px 4px; }
+.mat-table { width: 100%; border-collapse: separate; border-spacing: 0 var(--s-1); margin: calc(var(--s-1) * -1) 0; }
+.mat-table thead th { font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); text-align: center; padding: var(--s-0-5) var(--s-1); }
 .mat-table tbody th { text-align: left; padding: 0; }
-.mat-table tbody td { text-align: center; padding: 0 4px; font: 700 14.5px/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--well); box-shadow: inset 0 2px 0 var(--panel-lo), inset 0 -2px 0 var(--panel-hi); }
+.mat-table tbody td { text-align: center; padding: 0 var(--s-1); font: 700 var(--t-14-5)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); background: var(--c-well); box-shadow: var(--bevel-well-row); }
 .mat-btn {
-  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px; text-align: left; cursor: pointer;
-  font: 700 14px/1.25 var(--font-body); color: var(--ink); background: var(--well); border: 2px solid transparent; border-radius: 0;
-  box-shadow: inset 2px 2px 0 var(--panel-lo), inset 0 -2px 0 var(--panel-hi);
+  display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 40px; padding: var(--s-1) var(--s-2); text-align: left; cursor: pointer;
+  font: 700 var(--t-14)/1.25 var(--font-body); color: var(--c-inv-ink); background: var(--c-well); border: 2px solid transparent; border-radius: 0;
+  box-shadow: var(--bevel-well-head);
 }
 .mat-btn .ico { width: 24px; height: 24px; }
-.mat-btn .sub { display: block; font-weight: 500; font-size: 12.5px; color: var(--ink-soft); }
-.mat-btn:hover { border-color: var(--white); }
-.mat-table tbody tr.on td, .mat-btn[aria-pressed="true"] { background: var(--picked); box-shadow: none; }
-.mat-btn[aria-pressed="true"] { border-color: var(--picked-edge); }
-@media (max-width: 560px) {
-  .mat-table thead th { font: 700 10px/1.2 var(--font-body); letter-spacing: -.02em; padding: 2px 1px; }
+.mat-btn .sub { display: block; font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.mat-btn:hover { border-color: var(--c-light-ink); }
+.mat-table tbody tr.on td, .mat-btn[aria-pressed="true"] { background: var(--c-picked); box-shadow: none; }
+.mat-btn[aria-pressed="true"] { border-color: var(--c-picked-edge); }
+@media (max-width: 560px) /* --bp-compact */ {
+  .mat-table thead th { font: 700 var(--t-10)/1.2 var(--font-body); letter-spacing: -.02em; padding: var(--s-0-5) var(--s-0-25); }
   .mat-btn .ico { display: none; }
-  .mat-btn { padding: 4px; gap: 5px; font-size: 12.5px; }
+  .mat-btn { padding: var(--s-1); gap: var(--s-1-25); font-size: var(--t-12-5); }
   .mat-btn .sub { display: none; }
-  .mat-table tbody td { font-size: 13px; padding: 0 2px; }
+  .mat-table tbody td { font-size: var(--t-13); padding: 0 var(--s-0-5); }
 }
 
 /* Crafting: the grid and what comes out. */
-.smith-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.gear-block .mob-section .item-list { margin-top: 12px; }
+.smith-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.gear-block .mob-section .item-list { margin-top: var(--s-3); }
 .gear-block .mob-section .gear-label + .item-list { margin-top: 0; }
 
 /* The anvil plan, in the same column as the other sections: the books in two columns where there's room, the options, then the plan. */
-.anvil-head { margin: 16px 0 8px; }
-.anvil-head h4 { margin: 0; font: 600 17px/1.1 var(--font-pixel); color: var(--ink); }
-.anvil-plan { margin-top: 16px; }
-.anvil-plan .steps { padding: 0; margin-top: 14px; }
-.anvil-plan .final { padding: 14px 0 0; }
+.anvil-head { margin: var(--s-4) 0 var(--s-2); }
+.anvil-head h4 { margin: 0; font: 600 var(--t-17)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
+.anvil-plan { margin-top: var(--s-4); }
+.anvil-plan .steps { padding: 0; margin-top: var(--s-3-5); }
+.anvil-plan .final { padding: var(--s-3-5) 0 0; }
 /* A step's slots beside what goes in them. */
-.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 18px; }
+.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-2-5) var(--s-4-5); }
 .step-body .anvil-row { flex: none; }
-.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: 6px 16px; }
+.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-1-5) var(--s-4); }
 .step-body .what > div { flex: 1 1 160px; min-width: 0; }
 
 /* An enchanted thing's picture: the shimmer lies exactly over it, at whatever size it's drawn. */
@@ -79,14 +79,15 @@
 a.name-chip.gear-banner-edit { text-decoration: none; }
 
 /* The Enchanting table section (src/table-ui.js): its choices side by side, and the three slots as boxes to pick. */
-.table-choices { flex-direction: row; flex-wrap: wrap; gap: 14px 32px; margin: 12px 0 4px; }
-.table-choices .cat-label { margin: 0 0 6px; }
+.table-choices { flex-direction: row; flex-wrap: wrap; gap: var(--s-3-5) var(--s-8); margin: var(--s-3) 0 var(--s-1); }
+.table-choices .cat-label { margin: 0 0 var(--s-1-5); }
 .table-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 button.table-slot { font: inherit; color: inherit; text-align: left; border: 2px solid transparent; cursor: pointer; }
-button.table-slot:hover { border-color: var(--white); }
-button.table-slot[aria-pressed="true"] { background: var(--btn-on); box-shadow: inset 2px 2px 0 var(--btn-on-hi), inset -2px -2px 0 var(--btn-on-lo); border-color: var(--edge); }
-button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-pressed="true"] .stat-value, button.table-slot[aria-pressed="true"] .sub { color: var(--white); }
-.table-levels { margin-bottom: 4px; }
-.table-want { margin-bottom: 10px; }
-.table-anvil { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; }
+button.table-slot:hover { border-color: var(--c-light-ink); }
+/* The slot looked at: the card's picked purple (white on the game's green was under 4.5:1 for its small text). */
+button.table-slot[aria-pressed="true"] { background: var(--c-picked); box-shadow: none; border-color: var(--c-picked-edge); }
+button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-pressed="true"] .stat-value, button.table-slot[aria-pressed="true"] .sub { color: var(--c-card-ink); }
+.table-levels { margin-bottom: var(--s-1); }
+.table-want { margin-bottom: var(--s-2-5); }
+.table-anvil { display: inline-flex; align-items: center; gap: var(--s-1-5); margin-top: var(--s-2); }
 .table-anvil .ico { width: 20px; height: 20px; }

@@ -89,6 +89,8 @@ try {
     for (const edition of ["java", "bedrock"]) {
       await run(`document.querySelector('#edition button[data-ed="${edition}"]').click(), true`);
       for (const view of views) {
+        // A tab only one edition has (Armor Stands, Bedrock only) isn't there to check in the other.
+        if (!await run(`typeof viewShown !== "function" || viewShown("${view}")`)) continue;
         await run(`location.hash = "${view}"; true`);
         await sleep(400);
         const where = { view, edition, width };

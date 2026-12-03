@@ -203,7 +203,7 @@ function tradeRow(t, q, id, stock = "") {
   return `
   <li class="trade${matches(t, q) ? " hit" : ""}">
     <div class="trade-slots">${t.wants.map(it => itemSlot(it, q, t)).join('<span class="op">+</span>')}${iconImg("ui:arrow")}${itemSlot(t.gives, q, t)}</div>
-    <div class="trade-text"><span class="pill ${verb === "Sell" ? "earn" : "buy"}">${verb}</span>${html}${note}</div>
+    <div class="trade-text"><span class="chip pill ${verb === "Sell" ? "cost earn" : "buy"}">${verb}</span>${html}${note}</div>
     ${variantBar}${list}
   </li>`;
 }

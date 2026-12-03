@@ -159,14 +159,16 @@ for (const k of ["brown_mushroom", "red_mushroom", "crimson_fungus", "warped_fun
 // The Armor Stands tab's Good to know (Bedrock: the props are Actions & Stuff's). How props work is from the pack's own how-to-play
 // (texts/en_US.lang, orevilleANSFeatures.prop) and what the props here do; the stand itself from the Minecraft Wiki (Armor Stand,
 // read 2026-12-02), Bedrock's.
+// HTML (howItWorks' html): the names are drawn as the chips the stage's line shows.
+const propNameChip = n => `<span class="name-chip code"><span class="src" aria-hidden="true"></span>${n}</span>`;
 const PROP_RULES = [
-  ["Naming", "Name the stand §§ (two section signs) or Prop with a name tag or in an anvil, or with a command if cheats are on."],
-  ["Its hand", "Put one of the items above in the stand’s hand: it shows as the prop instead of being held."],
+  ["Naming", `Name the stand ${propNameChip("§§")}, two section signs (type or paste them into the anvil), or ${propNameChip("Prop")}, with a name tag or in an anvil, or with a command if cheats are on.`],
+  ["Its hand", "Then put one of the items above in its hand: it shows as a decoration instead of being held."],
   ["Variants", "Crouch and use the stand to change its pose: a prop with variants shows the next one."],
   ["Punching", "Interactive props play an animation when punched or used: the snow globes shake, the piñatas swing, the vampire wakes."],
   ["Placed diagonally", "Some props look different on a stand placed at 45 degrees: the candy canes grow big."],
   ["Leather boots", "Leather boots on the stand change some props by their color: the stockings, and a banner in its hand becomes a flag."],
-  ["Only looks", "Actions & Stuff is a resource pack: a prop changes only how the stand looks, not what it does or drops."],
+  ["Only looks", "Actions &amp; Stuff is a resource pack: a prop changes only how the stand looks, not what it does or drops."],
 ];
 const STAND_RULES = [
   ["Crafting", "6 sticks and a smooth stone slab on a crafting table. They stack to 64."],

@@ -1,8 +1,6 @@
   <section id="view-equipment" aria-label="Equipment">
-    <p class="view-intro">Every piece of armor, weapon and tool you can enchant. Put a set together on the stage and see how good it is; for each piece, which enchantments go on it, how to make, mend and find it, and the cheapest anvil order for the enchantments you want.</p>
-
-    <section class="panel villager-panel mob-panel" aria-label="Equipment">
-      <div class="villager-scene">
+    <section class="panel play villager-panel mob-panel" aria-label="Equipment">
+      <div class="play-stage villager-scene">
         <div class="stage prop-stage gear-stage" id="gear-stage" data-biome="plains">
           <canvas class="stage-scene" id="gear-art" tabindex="0" role="img"></canvas>
           <span class="nametag" id="gear-tag" hidden></span>
@@ -13,66 +11,63 @@
             Drag to turn
           </span>
         </div>
-        <div class="try-bar" id="gear-wear-bar">
-          <span class="cat-label" id="gear-wear-label" aria-live="polite"></span>
-          <div class="try-tags" id="gear-wear" role="group" aria-labelledby="gear-wear-label"></div>
+        <div class="opt-row try-bar" id="gear-wear-bar">
+          <span class="opt-label cat-label" id="gear-wear-label" aria-live="polite"></span>
+          <div class="seg try-tags" id="gear-wear" role="group" aria-labelledby="gear-wear-label"></div>
         </div>
-        <div class="try-bar" id="gear-mat-bar">
-          <span class="cat-label" id="gear-mat-label">Material</span>
-          <div class="try-tags" id="gear-mat" role="group" aria-labelledby="gear-mat-label"></div>
+        <div class="opt-row try-bar" id="gear-mat-bar">
+          <span class="opt-label cat-label" id="gear-mat-label">Material</span>
+          <div class="seg try-tags" id="gear-mat" role="group" aria-labelledby="gear-mat-label"></div>
         </div>
-        <div class="try-bar" id="gear-costume-bar">
-          <span class="cat-label" id="gear-costume-label">Costume</span>
-          <div class="try-tags" id="gear-costume" role="group" aria-labelledby="gear-costume-label"></div>
+        <div class="opt-row try-bar" id="gear-costume-bar">
+          <span class="opt-label cat-label" id="gear-costume-label">Costume</span>
+          <div class="seg try-tags" id="gear-costume" role="group" aria-labelledby="gear-costume-label"></div>
         </div>
-        <div class="try-bar" id="gear-dye-bar">
-          <span class="cat-label" id="gear-dye-label">Dye</span>
-          <div class="try-tags" id="gear-dye" role="group" aria-labelledby="gear-dye-label"></div>
+        <div class="opt-row try-bar" id="gear-dye-bar">
+          <span class="opt-label cat-label" id="gear-dye-label">Dye</span>
+          <div class="seg try-tags" id="gear-dye" role="group" aria-labelledby="gear-dye-label"></div>
         </div>
-        <div class="try-bar" id="gear-trim-bar">
-          <span class="cat-label" id="gear-trim-label">Trim</span>
-          <div class="try-tags" id="gear-trim" role="group" aria-labelledby="gear-trim-label"></div>
-          <div class="collar-row" id="gear-trim-mat-row">
-            <span class="cat-label" id="gear-trim-mat-label">Trim material</span>
-            <div class="try-tags" id="gear-trim-mat" role="group" aria-labelledby="gear-trim-mat-label"></div>
+        <div class="opt-row try-bar" id="gear-trim-bar">
+          <span class="opt-label cat-label" id="gear-trim-label">Trim</span>
+          <div class="seg try-tags" id="gear-trim" role="group" aria-labelledby="gear-trim-label"></div>
+          <div class="opt-row opt-sub collar-row" id="gear-trim-mat-row">
+            <span class="opt-label cat-label" id="gear-trim-mat-label">Trim material</span>
+            <div class="seg try-tags" id="gear-trim-mat" role="group" aria-labelledby="gear-trim-mat-label"></div>
           </div>
         </div>
-        <div class="try-bar" id="gear-banner-bar">
-          <span class="cat-label" id="gear-banner-label">Banner</span>
-          <div class="try-tags" id="gear-banner" role="group" aria-labelledby="gear-banner-label"></div>
+        <div class="opt-row try-bar" id="gear-banner-bar">
+          <span class="opt-label cat-label" id="gear-banner-label">Banner</span>
+          <div class="seg try-tags" id="gear-banner" role="group" aria-labelledby="gear-banner-label"></div>
         </div>
-        <div class="try-bar" id="gear-glint-bar">
-          <span class="cat-label" id="gear-glint-label">Enchantment</span>
-          <div class="try-tags" id="gear-glint" role="group" aria-labelledby="gear-glint-label"></div>
+        <div class="opt-row try-bar" id="gear-glint-bar">
+          <span class="opt-label cat-label" id="gear-glint-label">Enchantment</span>
+          <div class="seg try-tags" id="gear-glint" role="group" aria-labelledby="gear-glint-label"></div>
         </div>
-        <div class="try-bar" id="gear-model-bar">
-          <span class="cat-label" id="gear-model-label">Model</span>
-          <div class="try-tags" id="gear-model" role="group" aria-labelledby="gear-model-label"></div>
+        <div class="opt-row try-bar" id="gear-model-bar">
+          <span class="opt-label cat-label" id="gear-model-label">Model</span>
+          <div class="seg try-tags" id="gear-model" role="group" aria-labelledby="gear-model-label"></div>
         </div>
       </div>
 
-      <div class="villager-pick">
-        <div class="panel-head">
-          <h2 id="gear-name"></h2>
+      <div class="play-pick villager-pick">
+        <div class="play-search search" role="search">
+          <label class="sr-only" for="gear-search">Find equipment</label>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+            <input type="search" class="mc-input" id="gear-search" placeholder="Find equipment: Sword, Netherite, Mending…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="search-results" id="gear-results" aria-live="polite"></div>
         </div>
-        <div class="cats" id="gear-picker" role="group" aria-label="Equipment"></div>
-        <div class="cats gear-skins" id="gear-skins" role="group" aria-label="Player"></div>
+        <div class="panel-head play-name">
+          <h2 class="sr-only" id="gear-name"></h2>
+        </div>
+        <div class="cats picker" id="gear-picker" data-cut="items" role="group" aria-label="Equipment"></div>
+        <div class="cats gear-skins picker" id="gear-skins" role="group" aria-label="Player"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel result mob-result" id="gear-result"></article>
-
-      <div class="trade-side">
-        <section class="panel">
-          <h2><label for="gear-search">Find equipment</label></h2>
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
-            <input type="search" class="mc-input" id="gear-search" placeholder="Sword, Netherite, Mending…" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="search-results" id="gear-results" aria-live="polite"></div>
-        </section>
-      </div>
+      <article class="panel card result mob-result" id="gear-result"></article>
     </div>
   </section>
 

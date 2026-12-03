@@ -1,33 +1,28 @@
   <section id="view-structures" aria-label="Structures" hidden>
-    <p class="view-intro">What’s in each dimension: pick the Overworld, the Nether or the End, then a structure in it, and see every container it has and how likely each find is, the mobs that live there, and where to find it. Search for an item or a mob to see every place that has it.</p>
-
-    <section class="panel villager-panel mob-panel" aria-label="Structure">
-      <div class="villager-scene">
+    <section class="panel play villager-panel mob-panel" aria-label="Structure">
+      <div class="play-stage villager-scene">
         <div class="stage" id="st-stage" data-biome="plains">
           <canvas class="stage-backdrop" id="st-backdrop" aria-hidden="true"></canvas>
         </div>
       </div>
 
-      <div class="villager-pick">
-        <div class="panel-head">
-          <h2 id="st-name"></h2>
+      <div class="play-pick villager-pick">
+        <div class="play-search search" role="search">
+          <label class="sr-only" for="st-search">Find an item or a mob</label>
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+            <input type="search" class="mc-input" id="st-search" placeholder="Find an item or a mob: Saddle, trident, breeze…" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="search-results" id="st-results" aria-live="polite"></div>
         </div>
-        <div class="st-dims" id="st-dims" role="group" aria-label="Dimension"></div>
+        <div class="panel-head play-name">
+          <h2 class="sr-only" id="st-name"></h2>
+        </div>
+        <div class="st-dims picker list" id="st-dims" role="group" aria-label="Dimension"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel result mob-result" id="st-result"></article>
-
-      <div class="trade-side">
-        <section class="panel">
-          <h2><label for="st-search">Find an item or a mob</label></h2>
-          <div class="search-box">
-            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
-            <input type="search" class="mc-input" id="st-search" placeholder="Saddle, trident, breeze…" autocomplete="off" spellcheck="false">
-          </div>
-          <div class="search-results" id="st-results" aria-live="polite"></div>
-        </section>
-      </div>
+      <article class="panel card result mob-result" id="st-result"></article>
     </div>
   </section>

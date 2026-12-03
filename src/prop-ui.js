@@ -131,7 +131,7 @@ window.addEventListener("hashchange", drawPropPictures);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderProps(); });
 
 // Good to know: how props work, then the stand itself (howItWorks).
-$("stand-facts").innerHTML = howItWorks("How props work", PROP_RULES) + howItWorks("The armor stand", STAND_RULES);
+$("stand-facts").innerHTML = howItWorks("How props work", PROP_RULES, true) + howItWorks("The armor stand", STAND_RULES);
 renderPropSearch();
 
 propView.turnBack(propOf(stand.prop).yaw);

@@ -308,16 +308,9 @@ function renderStResult() {
   const on = secs.some(([k]) => k === st.section) ? st.section : secs[0][0];
   const body = s ? { structures: structuresSection, loot: lootSection, mobs: mobsSection, where: whereSection }[on](s) : { structures: structuresSection, mobs: dimMobsSection }[on]();
   $("st-result").innerHTML = `
-    <div class="res-top">
-      <div class="res-title">${plainSlot(s ? s.icon : d.icon)}
-        <div><h2>${esc(s ? s.n : d.n)}</h2><div class="res-sub">${esc(s ? [s.kindName, d.n].filter(Boolean).join(" · ") : "A dimension")}</div></div>
-      </div>
-    </div>
+    ${resultHead(plainSlot(s ? s.icon : d.icon), esc(s ? s.n : d.n), esc(s ? [s.kindName, d.n].filter(Boolean).join(" · ") : "A dimension"))}
     ${s && s.say ? `<p class="mob-lead st-say">${esc(s.say)}</p>` : ""}
-    <div class="mob-tabs" role="tablist" aria-label="${esc(s ? s.n : d.n)}">
-      ${secs.map(([k, title]) => `<button type="button" class="mob-tab" role="tab" id="st-tab-${k}" data-section="${k}"
-        aria-selected="${k === on}" aria-controls="st-section" tabindex="${k === on ? 0 : -1}">${iconImg(stSectionIcon(k))}${title}</button>`).join("")}
-    </div>
+    ${subTabs("st", secs.map(([k, title]) => [k, title, stSectionIcon(k)]), on, s ? s.n : d.n)}
     <section class="mob-section" id="st-section" role="tabpanel" aria-labelledby="st-tab-${on}">${body}</section>`;
 }
 
@@ -553,7 +546,7 @@ $("st-result").addEventListener("click", e => {
 });
 $("st-result").addEventListener("keydown", e => {
   if (!e.target.closest("[role=tab]")) return;
-  const secs = stSections(), i = secs.findIndex(([k]) => k === st.section), n = secs.length;
+  const secs = stSections(), i = Math.max(0, secs.findIndex(([k]) => k === st.section)), n = secs.length;  // (a section not shown here: the first is)
   const to = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];
   if (to === undefined) return;
   e.preventDefault();

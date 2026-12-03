@@ -91,12 +91,12 @@ const sourceRow = x => `<li class="item-row"><span class="slot sm">${iconImg(x.i
 // Overview: four boxes, what the picked version's effects do, then the facts.
 function potionAbout(p) {
   const info = POTION_INFO[p.k], fx = pickedFx(), main = p.path.length ? p.path[p.path.length - 1][0] : "water_bottle", kind = potionKind(p);
-  const stat = (label, value, sub, text = true) => `<div class="mob-stat${text ? " text" : ""}"><span class="stat-label">${label}</span><span class="stat-value">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+  const stat = (label, value, sub, text = true) => factCell(label, value, sub, text ? " text" : "");
   const lasts = !fx.length ? "–" : fx[0].secs ? fmtTime(fx[0].secs) : "Instant";
   const version = [brew.mod === "long" ? "Extended" : brew.mod === "strong" ? `Level ${strongSuffix(p)}` : "", FORM_LABEL[brew.form].toLowerCase()].filter(Boolean).join(", ");
   const from = main === "water_bottle" ? "At any water" : p.path.length > 1 ? `Added to ${potionTitle(p.path[p.path.length - 2][1]).replace(/^Potion of /, "")}` : "Added to a Water Bottle";
   return `${potionHead("about", p)}
-    <div class="mob-stats">
+    <div class="facts mob-stats">
       ${stat("Lasts", lasts, version[0].toUpperCase() + version.slice(1), false)}
       ${stat("Kind", kind, { Helpful: "Good for whoever gets it", Harmful: "Bad for whoever gets it", Mixed: "Good and bad at once", None: "No effect" }[kind], false)}
       ${stat("Made with", main === "water_bottle" ? "Glass Bottle" : esc(BREW_ITEMS[main]), esc(from))}
@@ -155,7 +155,7 @@ function potionBrewing(p) {
     <li class="step">
       <div class="step-top">
         <span class="step-no">Step ${i + 1}</span>
-        <span class="cost">Brewing time: 20 s</span>
+        <span class="chip cost">Brewing time: 20 s</span>
       </div>
       <div class="brew-row">
         ${plainSlot("b:" + s.item)}<span class="op">+</span>${countSlot(stateIcon(s.from), perBatch)}${iconImg("ui:arrow")}${countSlot(stateIcon(s.to), perBatch)}
@@ -166,7 +166,7 @@ function potionBrewing(p) {
       </div>
     </li>`).join("") + (arrows ? `
     <li class="step">
-      <div class="step-top"><span class="step-no">Last step</span><span class="cost">Crafting table</span></div>
+      <div class="step-top"><span class="step-no">Last step</span><span class="chip cost">Crafting table</span></div>
       <div class="brew-row">${countSlot("b:arrow", 8)}<span class="op">+</span>${plainSlot(stateIcon(plan.final))}${iconImg("ui:arrow")}${countSlot(stateIcon(final), 8)}</div>
       <div class="what"><div><span class="lbl">Craft:</span> 8 arrows around a lingering potion, ${brew.count === 1 ? "once" : `${brew.count} times`}</div></div>
     </li>` : "");
@@ -183,7 +183,7 @@ function potionBrewing(p) {
       <span>Steps per batch <b>${plan.steps.length}</b></span>
     </div>
     <p class="compare">${plan.batches > 1 ? `Run the steps below once for each of the <b>${plan.batches}</b> batches. Time is for a single brewing stand.` : "Time is for a single brewing stand."}</p>`
-    : `<p class="mob-lead">No brewing needed: use a glass bottle on any water.</p>`}
+    : `<p class="mob-lead">No brewing needed: use a ${itemRef("glass_bottle", "glass bottle")} on any water.</p>`}
     <div class="need">${need}</div>
     ${steps ? `<ol class="steps">${steps}</ol>` : ""}
     <div class="final">
@@ -207,7 +207,7 @@ function potionItems(p) {
   return `${potionHead("items", p, esc(stateTitle(pickedState())))}
     <ul class="item-list wide">${items.map(k => row("b:" + k, BREW_ITEMS[k], INGREDIENT_FROM[k])).join("")}${brew.form === "arrow" ? row("b:arrow", "Arrow", "Craft from flint, a stick and a feather; skeletons; fletchers sell them") : ""}${
     plan.fuel && !items.includes("blaze_powder") ? row("b:blaze_powder", "Blaze Powder", `Fuel for the stand. ${INGREDIENT_FROM.blaze_powder}`) : ""}</ul>
-    <p class="tag-note potion-note">For one batch you need one of each, and up to 3 water bottles.${plan.fuel && items.includes("blaze_powder") ? " The brewing stand takes one more blaze powder as fuel." : ""}</p>`;
+    <p class="tag-note potion-note">For one batch you need one of each, and up to 3 water bottles.${plan.fuel && items.includes("blaze_powder") ? ` The brewing stand takes one more ${itemRef("blaze_powder", "blaze powder")} as fuel.` : ""}</p>`;
 }
 
 // Where to find: the places and mobs that have it ready-made.
@@ -241,15 +241,8 @@ function renderPotionResult() {
   const p = pickedPotion(), on = shownPotionSection(p);
   const body = { about: potionAbout, versions: potionVersions, brewing: potionBrewing, items: potionItems, find: potionFind, arrow: potionArrow }[on](p);
   $("potion-result").innerHTML = `
-    <div class="res-top">
-      <div class="res-title"><span class="slot">${iconImg(stateIcon(pickedState()))}</span>
-        <div><h2>${esc(stateTitle(pickedState()))}</h2><div class="res-sub">${state.edition === "java" ? "Java" : "Bedrock"} Edition</div></div>
-      </div>
-    </div>
-    <div class="mob-tabs" role="tablist" aria-label="${esc(potionTitle(p.k))}">
-      ${potionSections(p).map(([k, title]) => `<button type="button" class="mob-tab" role="tab" id="potion-tab-${k}" data-section="${k}"
-        aria-selected="${k === on}" aria-controls="potion-section" tabindex="${k === on ? 0 : -1}">${iconImg(sectionIcon(k, p))}${title}</button>`).join("")}
-    </div>
+    ${resultHead(`<span class="slot">${iconImg(stateIcon(pickedState()))}</span>`, esc(stateTitle(pickedState())), `${state.edition === "java" ? "Java" : "Bedrock"} Edition`)}
+    ${subTabs("potion", potionSections(p).map(([k, title]) => [k, title, sectionIcon(k, p)]), on, potionTitle(p.k))}
     <section class="mob-section" id="potion-section" role="tabpanel" aria-labelledby="potion-tab-${on}">${body}</section>`;
 }
 
