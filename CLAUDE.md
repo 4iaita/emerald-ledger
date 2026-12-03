@@ -1021,7 +1021,9 @@ look), `pack` and `wiki`. Each run writes to `tools/update/out/<source>-<old>-to
   button and, in each, every section, kind, variant and container button (up to 400 clicks a tab and edition, so one big tab can't
   crowd out the rest; the list is counted again after each click, and a tab whose list goes when one is picked, the Structures tab,
   is loaded afresh, saved choices cleared, before the next): console errors, "undefined", "NaN", "null",
-  sideways scroll, icons whose picture is the book. Tested by planting all three faults in a copy of the page (`--page`). Then it
+  sideways scroll, icons whose picture is the book. Tested by planting all three faults in a copy of the page (`--page`). After
+  the sweep, on each tab and edition, it presses every option under the stage and loads the page again with them saved (`--saved`
+  runs only that): a saved trimmed set once broke the Equipment tab at load (2026-12-04), which a sweep from nothing saved never saw. Then it
   recaptures the backgrounds whose templates changed and compares them with `tools/backdrops/out`.
 - `import_banner_patterns.py` downloads at the pins too (`<java>-assets`, the Bedrock tag; before 2026-12-02 the branches `assets` and
   `main`): the same pixels.
