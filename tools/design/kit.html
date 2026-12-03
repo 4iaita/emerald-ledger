@@ -51,6 +51,7 @@ body { margin: 0; }
   --c-card-gold: #e8c34f;
   /* The accent on dark: the sub-tab under you, a fact cell's edge, a link. */
   --c-accent: #6cc644;
+  --c-accent-10: rgba(108, 198, 68, .1);  /* the picked row of an open dropdown */
 
   /* The inventory: its panel, the 1-texel black edge round everything, its sunk wells and slots, its text. */
   --c-inv: #c6c6c6;
@@ -704,6 +705,31 @@ div.mob-lead > .points:first-child, dd > .points:first-child { margin-top: 0; }
 .how-link { margin-top: var(--s-4); }
 .how-where { color: var(--c-card-mute); }
 .how-list code { font-family: var(--font-mono); font-size: var(--t-small); background: var(--c-card-raise); padding: var(--n-1) var(--s-1); }
+
+/* Dropdowns (src/dropdown.js): every select.mc-select gets a button of its look (.dd-btn) from 600px up, opening .dd-list, the reading
+   card's dark gray in the body font; the picked row a green edge and a check, the one under the pointer or keys lighter, curses red.
+   Under 600px the select itself shows, for the system's picker. */
+.dd-btn { display: inline-flex; align-items: center; gap: var(--s-2); text-align: left; }
+.dd-btn .dd-ico { width: 18px; height: 18px; flex: none; }
+.dd-btn[aria-expanded="true"] { border-color: var(--c-light-ink); }
+.dd-list {
+  position: fixed; z-index: 60; list-style: none; margin: 0; padding: var(--s-1) 0; overflow-y: auto;
+  background: var(--c-card-raise); border: 2px solid var(--c-edge); box-shadow: var(--shadow-float);
+}
+.dd-list li {
+  position: relative; display: flex; align-items: center; gap: var(--s-3); cursor: pointer; white-space: nowrap;
+  padding: var(--s-2) var(--s-8) var(--s-2) var(--s-3); border-left: 3px solid transparent;
+  font: 500 var(--t-body)/1.2 var(--font-body); color: var(--c-card-ink-2);
+}
+.dd-list li .ico { width: 18px; height: 18px; flex: none; }
+.dd-list li.active { background: var(--c-card-hover); color: var(--c-card-ink); }
+.dd-list li[aria-selected="true"] { border-left-color: var(--c-accent); background: var(--c-accent-10); color: var(--c-card-ink); font-weight: 700; }
+.dd-list li[aria-selected="true"].active { background: var(--c-card-hover); }
+.dd-list li[aria-selected="true"]::after { content: "\2713"; position: absolute; right: var(--s-3); color: var(--c-accent); }
+.dd-list li.bad { color: var(--c-card-bad); }
+.dd-list li[aria-disabled="true"] { color: var(--c-card-mute); cursor: default; }
+@media (min-width: 600px) /* --bp-phone */ { select.mc-select.dd-on { display: none; } }
+@media (max-width: 599px) /* --bp-phone */ { .dd-btn { display: none; } }
 /* Layout: inventory-style panels on a deepslate backdrop; one column on phones. */
 * { box-sizing: border-box; }
 html { background: var(--c-page); }
@@ -1543,6 +1569,7 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div class="kit-sw"><i style="--v:var(--c-card-good)"></i><span>card-good</span></div>
 <div class="kit-sw"><i style="--v:var(--c-card-gold)"></i><span>card-gold</span></div>
 <div class="kit-sw"><i style="--v:var(--c-accent)"></i><span>accent</span></div>
+<div class="kit-sw"><i style="--v:var(--c-accent-10)"></i><span>accent-10</span></div>
 <div class="kit-sw"><i style="--v:var(--c-inv)"></i><span>inv</span></div>
 <div class="kit-sw"><i style="--v:var(--c-inv-hi)"></i><span>inv-hi</span></div>
 <div class="kit-sw"><i style="--v:var(--c-inv-lo)"></i><span>inv-lo</span></div>
@@ -1830,6 +1857,7 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div class="kit-sw"><i style="--v:var(--c-card-good)"></i><span>card-good</span></div>
 <div class="kit-sw"><i style="--v:var(--c-card-gold)"></i><span>card-gold</span></div>
 <div class="kit-sw"><i style="--v:var(--c-accent)"></i><span>accent</span></div>
+<div class="kit-sw"><i style="--v:var(--c-accent-10)"></i><span>accent-10</span></div>
 <div class="kit-sw"><i style="--v:var(--c-inv)"></i><span>inv</span></div>
 <div class="kit-sw"><i style="--v:var(--c-inv-hi)"></i><span>inv-hi</span></div>
 <div class="kit-sw"><i style="--v:var(--c-inv-lo)"></i><span>inv-lo</span></div>

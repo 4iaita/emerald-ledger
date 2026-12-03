@@ -170,6 +170,12 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     `.game` green), `.none`, `.code` (§§); in a `.seg` it takes the game's button look.
 30. **Picker sort** · `div.picker-sort > select.mc-select` over the picker · orders or groups it (the Mobs tab's Alphabetical, Dimension,
     Behavior). (Was `.mob-order`.)
+31. **Dropdown** · a plain `select.mc-select` (`src/dropdown.js` does the rest) · one choice from a list (the anvil's goal and uses, the
+    Enchanting table's wanted enchantment and level, the Mobs sort). From 600px up the select is hidden and `button.dd-btn` (the same
+    look) opens `ul.dd-list[role=listbox]`: the reading card's dark gray in the body font, the picked row a green edge and a check
+    (2026-12-04, the user's pick of three, over the game's tooltip and the inventory panel). Under 600px the select shows, for the
+    system's picker. An `<option>` may carry `data-icon` (an ICONS name) and `data-tone="bad"` (red: curses). Keep listening to the
+    select's `change` and setting its `value` from code: both reach the button. Keyboard: the ARIA select-only combobox.
 
 Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` on Equipment is one to a line), the XP row
 (`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`; `.pool-name`, `.trade-label`, and `.job-site`, drawn by `jobSite`

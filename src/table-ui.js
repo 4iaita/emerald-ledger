@@ -90,7 +90,7 @@ function tableGet(item, mat) {
   const id = `table-${drawingSlot}`, all = enchantsFor(item, state.edition), want = `${esc(levelText(k, l))}`;
   const pick = `<div class="opts table-want">
       <label class="opt" for="${id}-want"><span class="slot sm">${iconImg(`e:${k}`)}</span><span class="opt-label">Enchantment</span>
-        <select class="mc-select" id="${id}-want" data-twant="k">${all.map(o => `<option value="${o}"${o === k ? " selected" : ""}>${esc(ENCH[o].n)}</option>`).join("")}</select></label>
+        <select class="mc-select" id="${id}-want" data-twant="k">${all.map(o => `<option value="${o}" data-icon="e:${o}"${ENCH[o].curse ? ' data-tone="bad"' : ""}${o === k ? " selected" : ""}>${esc(ENCH[o].n)}</option>`).join("")}</select></label>
       ${e.max > 1 ? `<label class="opt" for="${id}-wantlv"><span class="slot sm">${iconImg("ui:orb")}</span><span class="opt-label">At least</span>
         <select class="mc-select" id="${id}-wantlv" data-twant="l">${Array.from({ length: e.max }, (_, i) => i + 1).map(n => `<option value="${n}"${n === l ? " selected" : ""}>${ROMAN[n]}</option>`).join("")}</select></label>` : ""}
     </div>`;

@@ -436,3 +436,28 @@ div.mob-lead > .points:first-child, dd > .points:first-child { margin-top: 0; }
 .how-link { margin-top: var(--s-4); }
 .how-where { color: var(--c-card-mute); }
 .how-list code { font-family: var(--font-mono); font-size: var(--t-small); background: var(--c-card-raise); padding: var(--n-1) var(--s-1); }
+
+/* Dropdowns (src/dropdown.js): every select.mc-select gets a button of its look (.dd-btn) from 600px up, opening .dd-list, the reading
+   card's dark gray in the body font; the picked row a green edge and a check, the one under the pointer or keys lighter, curses red.
+   Under 600px the select itself shows, for the system's picker. */
+.dd-btn { display: inline-flex; align-items: center; gap: var(--s-2); text-align: left; }
+.dd-btn .dd-ico { width: 18px; height: 18px; flex: none; }
+.dd-btn[aria-expanded="true"] { border-color: var(--c-light-ink); }
+.dd-list {
+  position: fixed; z-index: 60; list-style: none; margin: 0; padding: var(--s-1) 0; overflow-y: auto;
+  background: var(--c-card-raise); border: 2px solid var(--c-edge); box-shadow: var(--shadow-float);
+}
+.dd-list li {
+  position: relative; display: flex; align-items: center; gap: var(--s-3); cursor: pointer; white-space: nowrap;
+  padding: var(--s-2) var(--s-8) var(--s-2) var(--s-3); border-left: 3px solid transparent;
+  font: 500 var(--t-body)/1.2 var(--font-body); color: var(--c-card-ink-2);
+}
+.dd-list li .ico { width: 18px; height: 18px; flex: none; }
+.dd-list li.active { background: var(--c-card-hover); color: var(--c-card-ink); }
+.dd-list li[aria-selected="true"] { border-left-color: var(--c-accent); background: var(--c-accent-10); color: var(--c-card-ink); font-weight: 700; }
+.dd-list li[aria-selected="true"].active { background: var(--c-card-hover); }
+.dd-list li[aria-selected="true"]::after { content: "\2713"; position: absolute; right: var(--s-3); color: var(--c-accent); }
+.dd-list li.bad { color: var(--c-card-bad); }
+.dd-list li[aria-disabled="true"] { color: var(--c-card-mute); cursor: default; }
+@media (min-width: 600px) /* --bp-phone */ { select.mc-select.dd-on { display: none; } }
+@media (max-width: 599px) /* --bp-phone */ { .dd-btn { display: none; } }

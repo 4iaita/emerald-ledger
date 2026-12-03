@@ -35,6 +35,7 @@
   --c-card-gold: #e8c34f;
   /* The accent on dark: the sub-tab under you, a fact cell's edge, a link. */
   --c-accent: #6cc644;
+  --c-accent-10: rgba(108, 198, 68, .1);  /* the picked row of an open dropdown */
 
   /* The inventory: its panel, the 1-texel black edge round everything, its sunk wells and slots, its text. */
   --c-inv: #c6c6c6;

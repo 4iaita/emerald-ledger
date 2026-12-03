@@ -732,6 +732,8 @@ otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesi
 - Two surfaces: the inventory panel (`.play`) for the stage, its options and the picker; the dark card (`.card`) for everything you
   read. Never a panel inside a panel. Inside `.card` the inventory's color tokens take the card's values.
 - Choices are segmented controls (`optionRow`, `.seg`), never nav-looking buttons; navigation is the sidebar and the sub-tabs.
+- A list too long for buttons is a plain `select.mc-select`: `src/dropdown.js` gives it the page's own dropdown from 600px up (the
+  system picker on phones). No select of another class: the system menu looked foreign to the user (2026-12-04).
 - Type: seven sizes (`--t-display` 26, `-h1` 22, `-h2` 17, `-btn` 14, `-body` 15, `-small` 13, `-label` 11), whole pixels; the pixel
   font only at 14px and up; numbers in the body font.
 - Spacing: the 4px scale (`--s-1` to `--s-8`, `--s-10`/`-12` for the page frame); `--n-1`..`--n-3` only as nudges inside a control. Two
