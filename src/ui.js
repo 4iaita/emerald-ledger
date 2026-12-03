@@ -34,9 +34,16 @@ const keyNumbers = list => `<div class="facts keys">${list.map(([n, words]) => f
 
 // An item named in text: its 16px icon and its name, as the game names it. key: its Java id (golden_apple); the icon is the one
 // the loot and the trades draw (lootIcon), and an item with no picture of its own is plain text, never the book.
+// Set when an item chip was drawn before src/structure-data.js had run (no icon yet): the Equipment tab is drawn again once
+// the page has loaded, so its chips get their icons.
+let itemRefEarly = false;
+addEventListener("load", () => { if (itemRefEarly && typeof renderGear === "function") renderGear(); });
 function itemRef(key, text) {
   const name = text || (typeof STRUCTURE_NAMES !== "undefined" && STRUCTURE_NAMES.items[key]) || key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-  let ico = typeof lootIcon === "function" ? lootIcon(key, "") : null;
+  // lootIcon reads consts of src/structure-data.js, which loads after the tabs that draw at load (a saved Equipment set with
+  // a trim calls this then): until that script has run, they throw, so fall back to the Mobs tab's pictures or plain text.
+  let ico = null;
+  try { ico = typeof lootIcon === "function" ? lootIcon(key, "") : null; } catch (_) { ico = null; itemRefEarly = true; }
   if (!ico || ICONS[ico] === ICONS["ui:book"] && key !== "book") {
     // The Mobs tab's pictures go by the item's name (its drops, foods and finds: drop:<Name>).
     const named = [text, name, key.replace(/_/g, " ")].filter(Boolean).map(n => `drop:${n.replace(/\b\w/g, c => c.toUpperCase())}`).find(n => ICONS[n]);
