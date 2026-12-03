@@ -15,9 +15,9 @@
 body { margin: 0; }
 [hidden] { display: none !important; }
 /* Design tokens: every color, font, size, spacing step, bevel and shadow the page's CSS uses, and nothing else
-   (docs/redesign-plan.md, step 1). Each has today's value, so nothing looks different yet; the redesign's later steps change the
-   values here. Names are by role. Temporary names, to go in step 3c: font sizes by their pixels (--t-12-5 is 12.5px) and spacing
-   off the 4px scale by its quarter steps (--s-1-5 is 6px). `node tools/design/lint.mjs` lists what's left outside this file. */
+   (docs/redesign-plan.md, step 1). Step 1 gave each today's value; the redesign's later steps change the
+   values here (step 3c set the type and spacing scales). Names are by role. docs/design-system.md describes them;
+   `node tools/design/lint.mjs` lists any raw value left outside this file. */
 :root {
   color-scheme: dark;
 
@@ -64,7 +64,7 @@ body { margin: 0; }
   --c-slot-lo: #373737;
   --c-slot-on: #b9b9b9;
   --c-inv-ink: #3f3f3f;
-  --c-inv-mute: #4d4d4d;
+  --c-inv-mute: #444444;
   --c-inv-off: #6a6a6a;
   /* Light text on buttons, the stage and dark plates, and its drop shadow. */
   --c-light-ink: #ffffff;
@@ -74,7 +74,7 @@ body { margin: 0; }
   --c-btn: #727272;
   --c-btn-hi: #a9a9a9;
   --c-btn-lo: #3b3b3b;
-  --c-on: #4f8a2f;
+  --c-on: #4b832d;
   --c-on-hi: #86c05d;
   --c-on-lo: #284a17;
   --c-option-bg: #2b2b2b;
@@ -89,7 +89,7 @@ body { margin: 0; }
   --c-xp-mid: #4fb30f;
   --c-bad: #ff6060;
   --c-bad-shadow: #3f1818;
-  --c-bad-ink: #9e1a1a;
+  --c-bad-ink: #881616;
   --c-yellow: #ffff55;
   --c-focus: #ffff55;
   --c-tip-bg: #100010;
@@ -134,10 +134,10 @@ body { margin: 0; }
 
   /* The Structures tab: the world list's rows, and the best finds. */
   --c-world-hover: #808080;
-  --c-world-mute: #a8a8a8;
+  --c-world-mute: #d4d4d4;
   --c-world-pic: #222222;
   --c-best-edge: #c9a227;
-  --c-best-ink: #7a5b00;
+  --c-best-ink: #554000;
 
   /* The beacon's "no color" swatch stripes. */
   --c-off-a: #555555;
@@ -175,52 +175,32 @@ body { margin: 0; }
   --font-pixel: "Pixelify Sans", "Courier New", monospace;
   --font-body: "Karla", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --t-display: 22px;
-  --t-10: 10px;
-  --t-11: 11px;
-  --t-11-5: 11.5px;
-  --t-12: 12px;
-  --t-12-5: 12.5px;
-  --t-13: 13px;
-  --t-13-5: 13.5px;
-  --t-14: 14px;
-  --t-14-5: 14.5px;
-  --t-15: 15px;
-  --t-16: 16px;
-  --t-17: 17px;
-  --t-18: 18px;
-  --t-19: 19px;
-  --t-20: 20px;
-  --t-22: 22px;
-  --t-24: 24px;
-  --t-38: 38px;
+  /* Seven sizes, whole pixels. The pixel font only at --t-btn (14px) and up; numbers in the body font (the pixel font's 2 and 8,
+     and 5 and S, look alike), but for the big fact numbers. Line heights are set where each is used. */
+  --t-display: 26px;     /* the brand; the anvil's big XP cost (body font) */
+  --t-h1: 22px;          /* the result's title (pixel) */
+  --t-h2: 17px;          /* a section's heading (pixel); big numbers in fact cells */
+  --t-btn: 14px;         /* buttons, segmented controls, option labels in the pixel font */
+  --t-body: 15px;        /* everything you read (body) */
+  --t-small: 13px;       /* notes, sub-lines, chips (body) */
+  --t-label: 11px;       /* group labels, fact cell labels: body 700, caps, .08em */
 
   /* ---------- Spacing ---------- */
-  /* The 4px scale (--s-1 is 4px), and today's steps off it in quarters (temporary). */
-  --s-0-25: 1px;
-  --s-0-5: 2px;
-  --s-0-75: 3px;
+  /* The 4px scale: every padding, gap and margin is one of these. --s-10 and --s-12 only for the page's own frame. */
   --s-1: 4px;
-  --s-1-25: 5px;
-  --s-1-5: 6px;
-  --s-1-75: 7px;
   --s-2: 8px;
-  --s-2-25: 9px;
-  --s-2-5: 10px;
-  --s-2-75: 11px;
   --s-3: 12px;
-  --s-3-25: 13px;
-  --s-3-5: 14px;
   --s-4: 16px;
-  --s-4-5: 18px;
   --s-5: 20px;
   --s-6: 24px;
-  --s-6-5: 26px;
-  --s-7: 28px;
   --s-8: 32px;
-  --s-9: 36px;
   --s-10: 40px;
   --s-12: 48px;
+  /* Nudges: the pixel art's own offsets (a texel or a bevel), only inside a control or between a line and its sub-line, never
+     the space between blocks. */
+  --n-1: 1px;
+  --n-2: 2px;
+  --n-3: 3px;
 
   /* ---------- Bevels and shadows ---------- */
   /* Raised: the inventory panel (3px) and smaller raised boxes (2px). */
@@ -279,14 +259,12 @@ body { margin: 0; }
   --w-fact-label: 120px; /* a fact row's label column, on the card */
 
   /* ---------- Breakpoints ---------- */
-  /* Media queries can't read variables: these are written as numbers there, each with a comment naming its token. */
-  --bp-wide: 1024px;     /* the sidebar shows (min-width); under it, the phone bar and its tool sheet */
-  --bp-phone: 600px;     /* under it (max-width 599px): the picker is cut to two rows, with "Show all" */
-  --bp-stack: 880px;     /* the two columns (stage and picker, result and search) stack; min-width 881px is its other side */
-  --bp-two-up: 640px;    /* the four stats go two across, fact rows stack */
-  --bp-compact: 560px;   /* name tag rows stack, the material table tightens */
-  --bp-narrow: 520px;    /* two job columns, smaller table cells */
-  --bp-tiny: 460px;      /* the ingredient list goes to one column */
+  /* Two only. Media queries can't read variables: they're written as numbers there, each with a comment naming its token, and
+     the lint fails on any other width. */
+  --bp-wide: 1024px;     /* min-width: the sidebar shows and the play area is two columns; under it, the phone bar, its tool
+                            sheet, and the play area stacked */
+  --bp-phone: 600px;     /* max-width 599px: one column everywhere; the picker cut to two rows with "Show all", fact cells two
+                            across, fact rows and name tag rows stacked, tables and job columns tightened */
 }
 /* Shared components (docs/redesign-plan.md, section 2), every value a token from src/tokens.css. */
 
@@ -300,18 +278,18 @@ body { margin: 0; }
   display: flex; align-items: center; gap: var(--s-2);
   padding: var(--s-2) max(var(--s-4), env(safe-area-inset-right, 0px)) var(--s-2) max(var(--s-4), env(safe-area-inset-left, 0px));
 }
-.app-brand { display: flex; align-items: center; gap: var(--s-2-5); flex: none; }
+.app-brand { display: flex; align-items: center; gap: var(--s-3); flex: none; }
 .app-brand .logo { width: 32px; height: 32px; }
 .app-brand h1 { font: 600 var(--t-display)/1.05 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2); margin: 0; }
 .brand-text, .sr-only {
-  position: absolute; width: 1px; height: 1px; margin: calc(var(--s-0-25) * -1); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  position: absolute; width: 1px; height: 1px; margin: calc(var(--n-1) * -1); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
 /* The phone bar's tool button: the tool you're on, and a caret. */
 .app-menu {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-2);
-  padding: var(--s-1-5) var(--s-2-5); background: var(--c-chrome-tile); color: var(--c-light-ink);
-  border: 2px solid var(--c-chrome-edge); font: 600 var(--t-15)/1.2 var(--font-body); text-align: left; cursor: pointer;
+  padding: var(--s-2) var(--s-3); background: var(--c-chrome-tile); color: var(--c-light-ink);
+  border: 2px solid var(--c-chrome-edge); font: 600 var(--t-body)/1.2 var(--font-body); text-align: left; cursor: pointer;
 }
 .app-menu:hover { background: var(--c-chrome-hover); }
 .app-menu .ico { width: 20px; height: 20px; }
@@ -329,14 +307,14 @@ body { margin: 0; }
 .app-side.open .app-nav { display: block; }
 .nav-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1); }
 .nav-group + .nav-group { margin-top: var(--s-3); }
-.nav-label { grid-column: 1 / -1; margin: 0 0 var(--s-0-5); color: var(--c-chrome-mute); font: 700 var(--t-11)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+.nav-label { grid-column: 1 / -1; margin: 0 0 var(--n-2); color: var(--c-chrome-mute); font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
 
 /* ---------- Nav link ---------- */
 /* a.nav-link: a tool, its icon and name; a tile in the phone's sheet, a row in the sidebar. The tool you're on is the game's green. */
 .nav-link {
   display: flex; align-items: center; gap: var(--s-2); min-width: 0;
-  padding: var(--s-2) var(--s-2-5); background: var(--c-chrome-tile); color: var(--c-chrome-ink);
-  font: 600 var(--t-14)/1.2 var(--font-body); text-decoration: none;
+  padding: var(--s-2) var(--s-2); background: var(--c-chrome-tile); color: var(--c-chrome-ink);
+  font: 600 var(--t-body)/1.2 var(--font-body); text-decoration: none;
 }
 .nav-link .ico { width: 20px; height: 20px; }
 .nav-link:hover { background: var(--c-chrome-hover); color: var(--c-light-ink); }
@@ -347,7 +325,7 @@ body { margin: 0; }
 /* ---------- Edition switch ---------- */
 /* #edition: the one segmented control in the chrome, the game's buttons, smaller; text only in the phone bar. */
 .seg-edition { display: flex; flex: none; gap: var(--s-1); }
-.seg-edition .mc-btn { justify-content: center; gap: var(--s-1-5); font-size: var(--t-14); padding: var(--s-1-5) var(--s-2) var(--s-2); box-shadow: var(--bevel-btn-sm); }
+.seg-edition .mc-btn { justify-content: center; gap: var(--s-2); font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); box-shadow: var(--bevel-btn-sm); }
 .seg-edition .mc-btn[aria-pressed="true"] { box-shadow: var(--bevel-on-sm); }
 .seg-edition .mc-btn .ico { display: none; width: 16px; height: 16px; }
 
@@ -366,18 +344,18 @@ body { margin: 0; }
   .seg-edition .mc-btn { flex: 1; }
   .seg-edition .mc-btn .ico { display: block; }
   .app-nav { display: block; position: static; max-height: none; overflow: visible; padding: 0; margin-top: var(--s-1); background: none; border: 0; box-shadow: none; }
-  .nav-group { display: flex; flex-direction: column; gap: var(--s-0-5); }
+  .nav-group { display: flex; flex-direction: column; gap: var(--n-2); }
   .nav-group + .nav-group { margin-top: var(--s-4); }
   .nav-label { margin-bottom: var(--s-1); }
-  .nav-link { padding: var(--s-1-5) var(--s-2); background: none; }
+  .nav-link { padding: var(--s-1) var(--s-2); background: none; }
 }
 
 /* ---------- Play area ---------- */
 /* .play: one inventory panel (it's a .panel too) holding the stage and its option rows (.play-stage) and, beside it, the search
-   over the picker (.play-pick); stacked under --bp-stack. Old names kept on the same elements until step 4: .villager-panel,
+   over the picker (.play-pick); stacked under --bp-wide. Old names kept on the same elements until step 4: .villager-panel,
    .villager-scene, .villager-pick. The result goes full width under it (.trade-grid, one column now). */
-.play { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-4-5) var(--s-6-5); align-items: start; }
-@media (max-width: 880px) /* --bp-stack */ { .play { grid-template-columns: minmax(0, 1fr); } }
+.play { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-5) var(--s-6); align-items: start; }
+@media (max-width: 1023px) /* --bp-wide */ { .play { grid-template-columns: minmax(0, 1fr); } }
 .play-pick { position: relative; min-width: 0; }
 /* The picked thing's name over the picker is the result head's: kept for screen readers and the scripts, not shown. */
 .play-pick > .panel-head.play-name { margin: 0; }
@@ -387,28 +365,28 @@ body { margin: 0; }
 /* .opt-row: a label and a segmented control (optionRow in src/ui.js draws one; the tabs' own are in their .html). A row can hold
    a row under it (.opt-sub: a pet's collar under its mood). Old names: .try-bar, .cat-label, .try-tags, .collar-row. */
 /* On phones the label is over its buttons; from --bp-phone up, beside them. */
-.opt-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-1-5) var(--s-3); margin-top: var(--s-3); }
+.opt-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); }
 @media (min-width: 600px) /* --bp-phone */ { .opt-row { grid-template-columns: var(--w-opt-label) minmax(0, 1fr); } }
 .opt-row[hidden] { display: none; }
 .play .opt-row > .opt-label {
   margin: 0; min-width: 0; overflow-wrap: anywhere;
-  font: 600 var(--t-13)/1.3 var(--font-body); color: var(--c-inv-mute);
+  font: 600 var(--t-small)/1.3 var(--font-body); color: var(--c-inv-mute);
 }
 .opt-row > :not(.opt-label) { grid-column: -2; min-width: 0; }
 .opt-row > .opt-sub { grid-column: 1 / -1; margin-top: 0; }
-@media (min-width: 600px) /* --bp-phone */ { .play .opt-row > .opt-label { padding-top: var(--s-1-5); } }
+@media (min-width: 600px) /* --bp-phone */ { .play .opt-row > .opt-label { padding-top: var(--s-2); } }
 /* Rows under a row's label, each with a label of its own (a tropical fish's Body and Pattern under Colors). */
-.opt-row > .opt-subs { grid-column: 1 / -1; display: grid; gap: var(--s-1-5); }
+.opt-row > .opt-subs { grid-column: 1 / -1; display: grid; gap: var(--s-2); }
 .opt-subs > .opt-row { margin-top: 0; }
 
 /* ---------- Segmented control ---------- */
 /* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
    (src/ui.js). Swatches (.collar-swatch) keep their own look; a name tag section's open list (.tag-group-panel) is inside it. */
-.seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1-5); }
+.seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .seg > button.name-chip, .seg > a.name-chip {
-  font: 400 var(--t-14)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   background: var(--c-btn); border: 2px solid var(--c-edge); box-shadow: var(--bevel-btn-sm);
-  padding: var(--s-1) var(--s-2) var(--s-1-5);
+  padding: var(--s-1) var(--s-2) var(--s-1);
 }
 .seg > button.name-chip:hover, .seg > a.name-chip:hover { border-color: var(--c-light-ink); }
 .seg > button.name-chip:disabled:hover { border-color: var(--c-edge); }
@@ -421,15 +399,15 @@ body { margin: 0; }
    src/ui.js). */
 .play-search { position: relative; z-index: 20; margin-bottom: var(--s-3); }
 .search-box { position: relative; }
-.search-icon { position: absolute; left: 12px; top: 50%; margin-top: calc(var(--s-1-75) * -1); color: var(--c-field-mute); pointer-events: none; }
+.search-icon { position: absolute; left: 12px; top: 50%; margin-top: calc(var(--s-2) * -1); color: var(--c-field-mute); pointer-events: none; }
 .mc-input {
-  width: 100%; margin-top: var(--s-0-5); border-radius: 0;
-  font: 600 var(--t-15)/1.2 var(--font-body); color: var(--c-light-ink);
-  background: var(--c-field); border: 2px solid var(--c-field-edge); padding: var(--s-2-25) var(--s-2-5) var(--s-2-25) var(--s-9);
+  width: 100%; margin-top: var(--n-2); border-radius: 0;
+  font: 600 var(--t-body)/1.2 var(--font-body); color: var(--c-light-ink);
+  background: var(--c-field); border: 2px solid var(--c-field-edge); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-8);
 }
 .mc-input::placeholder { color: var(--c-field-mute); }
 .mc-input:focus { border-color: var(--c-light-ink); outline: none; }
-.search-results { display: flex; flex-direction: column; gap: var(--s-0-5); margin-top: var(--s-2-5); }
+.search-results { display: flex; flex-direction: column; gap: var(--n-2); margin-top: var(--s-3); }
 .play-search .search-results {
   display: none; position: absolute; left: 0; right: 0; top: 100%; margin-top: var(--s-1);
   max-height: min(60vh, 480px); overflow-y: auto; overscroll-behavior: contain;
@@ -437,22 +415,22 @@ body { margin: 0; }
 }
 .play-search:focus-within:not(.shut) .search-results { display: flex; }
 .search-results .choice-hint { margin: 0; }
-.suggest { display: flex; flex-wrap: wrap; gap: var(--s-1-5); margin-top: var(--s-2); }
-.suggest .mc-btn.sm { font-size: var(--t-13); padding: var(--s-1-25) var(--s-2-25) var(--s-1-75); }
+.suggest { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); }
+.suggest .mc-btn.sm { font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); }
 /* A hit: its slot or bust, then the name and what it is. */
 .search-hit {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--s-2-5);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--s-3);
   width: 100%; text-align: left; font: inherit; color: var(--c-inv-ink); cursor: pointer;
-  background: transparent; border: 2px solid transparent; padding: var(--s-0-75) var(--s-1-5) var(--s-0-75) var(--s-0-75);
+  background: transparent; border: 2px solid transparent; padding: var(--n-3) var(--s-1) var(--n-3) var(--n-3);
 }
 .search-hit:hover { background: var(--c-hover); }
 .search-hit[aria-current="true"] { background: var(--c-picked); }
 .search-hit .bust { width: 34px; height: 34px; }
 .search-hit .slot.sm { width: 36px; height: 36px; }
 .search-hit .slot.sm .ico { width: 26px; height: 26px; }
-.search-hit .name-chip { font-size: var(--t-13); padding: var(--s-0-5) var(--s-1-5) var(--s-1); }
-.search-hit .who { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-0-5) var(--s-2); font-weight: 800; font-size: var(--t-14); }
-.search-hit .deal { display: block; font-size: var(--t-13); color: var(--c-inv-mute); }
+.search-hit .name-chip { font-size: var(--t-btn); padding: var(--n-2) var(--s-1) var(--s-1); }
+.search-hit .who { display: flex; align-items: center; flex-wrap: wrap; gap: var(--n-2) var(--s-2); font-weight: 800; font-size: var(--t-body); }
+.search-hit .deal { display: block; font-size: var(--t-small); color: var(--c-inv-mute); }
 .search-hit .deal b { color: var(--c-inv-ink); }
 
 /* ---------- Picker grid ---------- */
@@ -460,11 +438,11 @@ body { margin: 0; }
    stop, arrow keys inside (src/ui.js); data-rove="group" makes each group its own stop (a banner's dyes and patterns). On phones a
    .picker[data-cut] is cut to two rows (.cut, its height set by src/ui.js), with "Show all N" under it (.picker-more). */
 .mob-order { margin-bottom: var(--s-3); }
-.mob-panel .cats { gap: var(--s-2-5); }
+.mob-panel .cats { gap: var(--s-3); }
 .mob-panel .cat-label { margin-bottom: var(--s-1); }
 .mob-panel .slot-btn .ico { width: 30px; height: 30px; }
 .picker.cut { overflow: hidden; }
-button.picker-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); font: 700 var(--t-14)/1 var(--font-body); }
+button.picker-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); font: 700 var(--t-body)/1 var(--font-body); }
 button.picker-more[hidden] { display: none; }
 .picker-more::after { content: ""; width: 0; height: 0; margin-left: var(--s-2); border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; }
 .picker-more[aria-expanded="true"]::after { border-top: 0; border-bottom: 5px solid currentColor; }
@@ -501,17 +479,17 @@ button.picker-more[hidden] { display: none; }
 }
 /* Labels in the card (a list's "Found", "Sold by"; a rules block's title): small capitals in the body font. */
 .card .cat-label {
-  font: 700 var(--t-11)/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-card-mute);
+  font: 700 var(--t-label)/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-card-mute);
 }
 .card .how-label { margin: var(--s-5) 0 var(--s-1) !important; }
 
 /* ---------- Result head ---------- */
 /* resultHead(icon, title, sub) in src/ui.js: the icon, the title and one sub-line. Old names: .res-top, .res-title. */
-.res-head { padding: var(--s-4-5) var(--s-4-5) 0; }
+.res-head { padding: var(--s-5) var(--s-5) 0; }
 .res-title { display: flex; align-items: center; gap: var(--s-3); }
 .res-title > div { min-width: 0; }
-.card .res-title h2 { margin: 0; font: 600 var(--t-22)/1.1 var(--font-pixel); color: var(--c-card-ink); overflow-wrap: anywhere; }
-.res-sub { margin-top: var(--s-1); font: 500 var(--t-13)/1.45 var(--font-body); color: var(--c-inv-mute); }
+.card .res-title h2 { margin: 0; font: 600 var(--t-h1)/1.1 var(--font-pixel); color: var(--c-card-ink); overflow-wrap: anywhere; }
+.res-sub { margin-top: var(--s-1); font: 500 var(--t-small)/1.45 var(--font-body); color: var(--c-inv-mute); }
 .res-head .slot, .res-head .bust { background: none; box-shadow: none; }
 
 /* ---------- Sub-tabs ---------- */
@@ -519,12 +497,12 @@ button.picker-more[hidden] { display: none; }
    End move (hearSubTabs). Old names: .mob-tabs, .mob-tab. */
 .sub-tabs {
   display: flex; flex-wrap: wrap; gap: 0 var(--s-1);
-  margin: var(--s-3) var(--s-4-5) 0; border-bottom: 1px solid var(--c-card-line);
+  margin: var(--s-3) var(--s-5) 0; border-bottom: 1px solid var(--c-card-line);
 }
 .sub-tab {
-  display: inline-flex; align-items: center; gap: var(--s-1-5); margin-bottom: calc(var(--s-0-25) * -1);
+  display: inline-flex; align-items: center; gap: var(--s-2); margin-bottom: calc(var(--n-1) * -1);
   padding: var(--s-2) var(--s-2) var(--s-2); cursor: pointer;
-  font: 600 var(--t-15)/1.2 var(--font-body); color: var(--c-card-mute);
+  font: 600 var(--t-body)/1.2 var(--font-body); color: var(--c-card-mute);
   background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
 }
 .sub-tab .ico { width: 16px; height: 16px; }
@@ -535,15 +513,15 @@ button.picker-more[hidden] { display: none; }
 /* ---------- Section ---------- */
 /* The open sub-tab's panel (.mob-section), and its heading: sectionHead in src/ui.js. Under sub-tabs the heading would say the
    tab's name again, so it's only for screen readers and its note shows alone (.quiet). */
-.mob-section { padding: var(--s-4) var(--s-4-5) var(--s-5); }
-.section-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1-5) var(--s-2-5); margin-bottom: var(--s-3); }
-.section-head h3 { margin: 0; display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-17)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.mob-section { padding: var(--s-4) var(--s-5) var(--s-5); }
+.section-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-3); }
+.section-head h3 { margin: 0; display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
 .section-head h3 .ico { width: 24px; height: 24px; }
 .section-head.quiet:not(:has(> .lvl-note)) { margin: 0; }
-.lvl-note { font: 500 var(--t-13)/1.45 var(--font-body); color: var(--c-inv-mute); }
-.mob-lead { margin: var(--s-2-5) 0 0; font: 400 var(--t-15)/1.5 var(--font-body); color: var(--c-inv-ink); }
+.lvl-note { font: 500 var(--t-small)/1.45 var(--font-body); color: var(--c-inv-mute); }
+.mob-lead { margin: var(--s-3) 0 0; font: 400 var(--t-body)/1.5 var(--font-body); color: var(--c-inv-ink); }
 .section-head + .mob-lead { margin-top: 0; }
-.mob-section .cat-label { margin: 0 0 var(--s-1-5); }
+.mob-section .cat-label { margin: 0 0 var(--s-2); }
 
 /* ---------- Fact cells ---------- */
 /* .facts > .fact (factCell in src/ui.js): the four-across numbers, two across on phones; flat raised cells with the accent down
@@ -553,16 +531,16 @@ button.picker-more[hidden] { display: none; }
 .facts.keys { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); margin: var(--s-3) 0; }
 @media (max-width: 599px) /* --bp-phone */ { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .fact {
-  display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; padding: var(--s-2-5) var(--s-3);
+  display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; padding: var(--s-3) var(--s-3);
   background: var(--c-card-raise); border-left: 3px solid var(--c-accent); box-shadow: none;
 }
-.fact-label { font: 700 var(--t-11)/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-card-mute); }
+.fact-label { font: 700 var(--t-label)/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-card-mute); }
 .fact-label:empty { display: none; }
-.fact-value { font: 600 var(--t-20)/1.1 var(--font-pixel); color: var(--c-card-ink); overflow-wrap: anywhere; }
-.fact-value.num { font: 800 var(--t-20)/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
-.fact.text .fact-value { font: 700 var(--t-14)/1.35 var(--font-body); }
+.fact-value { font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-card-ink); overflow-wrap: anywhere; }
+.fact-value.num { font: 800 var(--t-h2)/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
+.fact.text .fact-value { font: 700 var(--t-body)/1.35 var(--font-body); }
 .fact .dim { display: block; }
-.fact-note { font: 500 var(--t-13)/1.4 var(--font-body); color: var(--c-card-mute); }
+.fact-note { font: 500 var(--t-small)/1.4 var(--font-body); color: var(--c-card-mute); }
 
 /* ---------- Fact rows ---------- */
 /* .fact-list > .fact-row (howItWorks draws them): a label and its text, a line between rows; stacked on phones. */
@@ -570,46 +548,46 @@ button.picker-more[hidden] { display: none; }
 .mob-section .fact-list { margin-top: var(--s-3); }
 .fact-row {
   display: grid; grid-template-columns: var(--w-fact-label) minmax(0, 1fr); gap: var(--s-1) var(--s-4);
-  padding: var(--s-2-5) 0; border-top: 1px solid var(--c-card-line); background: none; box-shadow: none;
+  padding: var(--s-3) 0; border-top: 1px solid var(--c-card-line); background: none; box-shadow: none;
 }
-.fact-row dt { font: 700 var(--t-15)/1.5 var(--font-body); color: var(--c-card-ink); }
-.fact-row dd { margin: 0; font: 400 var(--t-15)/1.5 var(--font-body); color: var(--c-card-ink-2); min-width: 0; }
+.fact-row dt { font: 700 var(--t-body)/1.5 var(--font-body); color: var(--c-card-ink); }
+.fact-row dd { margin: 0; font: 400 var(--t-body)/1.5 var(--font-body); color: var(--c-card-ink-2); min-width: 0; }
 @media (max-width: 599px) /* --bp-phone */ { .fact-row { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Item rows ---------- */
 /* A list of items (drops, foods, finds, sources): its slot, its name and how many; flat raised rows on the card. */
-.item-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: var(--s-1-5); }
+.item-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: var(--s-2); }
 .item-row {
-  display: flex; align-items: center; gap: var(--s-2-5); min-width: 0; padding: var(--s-1-25) var(--s-2-5) var(--s-1-25) var(--s-1-25);
+  display: flex; align-items: center; gap: var(--s-3); min-width: 0; padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
   background: var(--c-well); box-shadow: var(--bevel-well);
 }
 .item-row .slot.sm { width: 36px; height: 36px; }
 .item-row .slot .ico { width: 24px; height: 24px; }
 /* The shimmer matches the smaller icon (it's made for 32px ones). */
 .item-row .glint::after { width: 24px; height: 24px; margin: calc(var(--s-3) * -1) 0 0 calc(var(--s-3) * -1); -webkit-mask-size: 24px 24px; mask-size: 24px 24px; }
-.item-name { flex: 1; min-width: 0; font-size: var(--t-14); font-weight: 700; line-height: 1.3; }
-.item-name .sub { display: block; font-weight: 500; font-size: var(--t-13); color: var(--c-inv-mute); }
-.item-count { flex: none; font: 800 var(--t-16)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); }
-.item-chance { flex: none; min-width: 3.4em; text-align: right; font-size: var(--t-13); font-weight: 700; color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+.item-name { flex: 1; min-width: 0; font-size: var(--t-body); font-weight: 700; line-height: 1.3; }
+.item-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.item-count { flex: none; font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); }
+.item-chance { flex: none; min-width: 3.4em; text-align: right; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
 /* Experience: the game's green orb and number. */
 .xp-row {
-  display: flex; align-items: center; gap: var(--s-2-5); margin-top: var(--s-2-5); padding: var(--s-2) var(--s-2-5);
-  font: 700 var(--t-15)/1 var(--font-body); background: var(--c-well); box-shadow: var(--bevel-well);
+  display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-2) var(--s-3);
+  font: 700 var(--t-body)/1 var(--font-body); background: var(--c-well); box-shadow: var(--bevel-well);
 }
-.xp-row b { margin-left: auto; font: 800 var(--t-18)/1 var(--font-body); color: var(--c-xp); text-shadow: var(--shadow-xp); font-variant-numeric: tabular-nums; }
+.xp-row b { margin-left: auto; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-xp); text-shadow: var(--shadow-xp); font-variant-numeric: tabular-nums; }
 .xp-orb { width: 14px; height: 14px; background: var(--c-xp); box-shadow: var(--shadow-xp-orb); }
 
 /* ---------- Trade rows ---------- */
 /* A trade (src/trade-rows.js: the Trades tab, the Mobs tab's Trades, Equipment's Sold by): its slots, then what it is. */
-.trades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1-5); }
+.trades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
 .trade {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1-5) var(--s-3-5); padding: var(--s-2) var(--s-2-5);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-3);
   background: var(--c-well); box-shadow: var(--bevel-well);
 }
-.trade-slots { display: flex; align-items: center; gap: var(--s-1-5); flex: none; }
-.trade-text { flex: 1 1 180px; min-width: 0; font-size: var(--t-14); font-weight: 600; }
+.trade-slots { display: flex; align-items: center; gap: var(--s-2); flex: none; }
+.trade-text { flex: 1 1 180px; min-width: 0; font-size: var(--t-body); font-weight: 600; }
 .trade-text b { font-weight: 800; }
-.trade-text .sub { display: block; font-weight: 500; font-size: var(--t-13); color: var(--c-inv-mute); }
+.trade-text .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .trade.hit { background: var(--c-picked); box-shadow: var(--bevel-picked); }
 
 /* ---------- Chips ---------- */
@@ -617,7 +595,7 @@ button.picker-more[hidden] { display: none; }
    (as its tooltips); .cost, the game's XP green; .bad, red. Old names kept: .pill (.earn, .buy), .tip (.curse), .cost. */
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap;
-  padding: var(--s-1) var(--s-1-5) var(--s-1-25); font: 700 var(--t-13)/1 var(--font-body); font-variant-numeric: tabular-nums;
+  padding: var(--s-1) var(--s-1) var(--s-1); font: 700 var(--t-small)/1 var(--font-body); font-variant-numeric: tabular-nums;
   color: var(--c-card-ink-2); background: var(--c-card-raise); border: 1px solid var(--c-card-line);
 }
 .chip.game { color: var(--c-tip-text); background: var(--c-tip-bg); border-color: var(--c-tip-edge); }
@@ -625,21 +603,21 @@ button.picker-more[hidden] { display: none; }
 .chip.bad { color: var(--c-bad); background: var(--c-bad-shadow); border-color: var(--c-edge); text-shadow: var(--shadow-bad); }
 .chip.game.bad { color: var(--c-tip-curse); background: var(--c-tip-bg); border-color: var(--c-tip-edge); text-shadow: none; }
 .tips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-.pill { vertical-align: 1px; margin-right: var(--s-1-75); padding: var(--s-0-75) var(--s-1-5) var(--s-1); font-size: var(--t-11); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
+.pill { vertical-align: 1px; margin-right: var(--s-2); padding: var(--n-3) var(--s-1) var(--s-1); font-size: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
 
 /* ---------- Step cards ---------- */
 /* .step: a numbered step of a plan (the anvil's, the loom's, brewing, crafting): a flat raised block with its number, its slots and
    its cost or place chip. */
-.steps { list-style: none; margin: 0; padding: 0 var(--s-4-5); display: flex; flex-direction: column; gap: var(--s-2); }
-.step { padding: var(--s-3) var(--s-3-5); background: var(--c-card-raise); box-shadow: none; }
-.step-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-2-5); }
-.step-no { font: 800 var(--t-15)/1 var(--font-body); letter-spacing: .02em; color: var(--c-card-ink); }
+.steps { list-style: none; margin: 0; padding: 0 var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
+.step { padding: var(--s-3) var(--s-4); background: var(--c-card-raise); box-shadow: none; }
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-3); }
+.step-no { font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .02em; color: var(--c-card-ink); }
 
 /* ---------- Item and mob in text ---------- */
 /* itemRef and mobRef in src/ui.js: a 16px icon and the name, inline; a mob's is a button that opens the Mobs tab on it. */
 .it {
   display: inline-flex; align-items: center; gap: var(--s-1); vertical-align: -3px; max-width: 100%;
-  padding: 0 var(--s-1) 0 var(--s-0-5); font: inherit; font-weight: 700; color: var(--c-card-ink); line-height: 1.35;
+  padding: 0 var(--s-1) 0 var(--n-2); font: inherit; font-weight: 700; color: var(--c-card-ink); line-height: 1.35;
   background: var(--c-card-raise); border: 1px solid var(--c-card-line);
 }
 .it .it-ico { width: 16px; height: 16px; }
@@ -649,14 +627,14 @@ button.it:hover { border-color: var(--c-card-ink); }
 /* ---------- Link to another tab ---------- */
 /* tabLink in src/ui.js: the tab's icon, a short label and ›, in the accent; howLink is one (a section's rules on another tab). */
 .tl {
-  display: inline-flex; align-items: center; gap: var(--s-1-5); padding: 0 0 var(--s-0-25); cursor: pointer;
-  font: 700 var(--t-14)/1.4 var(--font-body); color: var(--c-accent); background: none; border: 0; border-bottom: 1px dashed currentColor;
+  display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 0 var(--n-1); cursor: pointer;
+  font: 700 var(--t-body)/1.4 var(--font-body); color: var(--c-accent); background: none; border: 0; border-bottom: 1px dashed currentColor;
 }
 .tl .tl-ico { width: 16px; height: 16px; }
 .tl:hover { color: var(--c-card-ink); }
 .how-link { margin-top: var(--s-4); }
 .how-where { color: var(--c-card-mute); }
-.how-list code { font-family: var(--font-mono); font-size: var(--t-13); background: var(--c-card-raise); padding: var(--s-0-25) var(--s-1); }
+.how-list code { font-family: var(--font-mono); font-size: var(--t-small); background: var(--c-card-raise); padding: var(--n-1) var(--s-1); }
 /* Layout: inventory-style panels on a deepslate backdrop; one column on phones. */
 * { box-sizing: border-box; }
 html { background: var(--c-page); }
@@ -667,13 +645,13 @@ body {
   background-size: 128px 128px;
   image-rendering: pixelated;
   color: var(--c-light-ink);
-  font: var(--t-15)/1.5 var(--font-body);
+  font: var(--t-body)/1.5 var(--font-body);
 }
 .wrap {
   overflow-x: clip;
   padding-left: max(var(--s-4), env(safe-area-inset-left, 0px));
   padding-right: max(var(--s-4), env(safe-area-inset-right, 0px));
-  padding-block: var(--s-7) var(--s-12);
+  padding-block: var(--s-6) var(--s-12);
 }
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 .ico { width: 32px; height: 32px; display: block; image-rendering: pixelated; flex: none; }
@@ -681,27 +659,27 @@ body {
 /* Buttons */
 .mc-btn {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  font: 400 var(--t-16)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   background: var(--c-btn); border: 2px solid var(--c-edge); border-radius: 0;
   box-shadow: var(--bevel-btn);
-  padding: var(--s-2) var(--s-3-5) var(--s-2-5); cursor: pointer;
+  padding: var(--s-2) var(--s-3) var(--s-2); cursor: pointer;
 }
 .mc-btn:hover { border-color: var(--c-light-ink); }
 .mc-btn[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
 .mc-btn .ico { width: 24px; height: 24px; }
-.mc-btn.sm { font-size: var(--t-14); padding: var(--s-1-5) var(--s-2-5) var(--s-2); }
+.mc-btn.sm { font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); }
 
 /* Panels */
 .panel {
   background: var(--c-inv); color: var(--c-inv-ink);
   border: 3px solid var(--c-edge);
   box-shadow: var(--bevel-raised);
-  padding: var(--s-4) var(--s-4-5) var(--s-4-5); min-width: 0;
+  padding: var(--s-4) var(--s-5) var(--s-5); min-width: 0;
 }
-.panel h2 { font: 600 var(--t-19)/1.1 var(--font-pixel); color: var(--c-inv-ink); margin: 0; }
+.panel h2 { font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); margin: 0; }
 .panel > h2 { margin-bottom: var(--s-3); }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
-.head-btns { display: flex; gap: var(--s-1-5); }
+.head-btns { display: flex; gap: var(--s-1); }
 
 /* Slots */
 .slot {
@@ -726,7 +704,7 @@ body {
 
 /* Item picker */
 .cats { display: flex; flex-direction: column; gap: var(--s-3); }
-.cat-label { font: 600 var(--t-14)/1 var(--font-pixel); color: var(--c-inv-mute); margin-bottom: var(--s-1-5); }
+.cat-label { font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-inv-mute); margin-bottom: var(--s-2); }
 .slot-grid { display: flex; flex-wrap: wrap; }
 .slot-btn { border: 0; padding: 0; cursor: pointer; font: inherit; }
 .slot-btn:hover::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-40); z-index: 1; }
@@ -734,30 +712,30 @@ body {
 .slot-btn[data-name]:hover::after, .slot-btn[data-name]:focus-visible::after {
   content: attr(data-name); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
   white-space: nowrap; z-index: 5; pointer-events: none;
-  background: var(--c-tip-bg); color: var(--c-light-ink); font: 600 var(--t-14)/1 var(--font-body);
-  padding: var(--s-1-5) var(--s-2); border: 2px solid var(--c-tip-edge);
+  background: var(--c-tip-bg); color: var(--c-light-ink); font: 600 var(--t-body)/1 var(--font-body);
+  padding: var(--s-1) var(--s-2); border: 2px solid var(--c-tip-edge);
 }
 
 /* Enchantments */
-.ench-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-1-5); }
+.ench-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-2); }
 .ench {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "slot name worth" "slot meta meta"; align-items: center; align-content: center;
-  gap: var(--s-1) var(--s-2-5); min-height: 62px; padding: var(--s-1-25) var(--s-2) var(--s-1-25) var(--s-1-25); border: 2px solid transparent; cursor: pointer;
+  gap: var(--s-1) var(--s-3); min-height: 62px; padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1); border: 2px solid transparent; cursor: pointer;
   background: var(--c-well); box-shadow: var(--bevel-well);
 }
 .ench:hover { background: var(--c-hover); }
 .ench.on { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
 .ench .slot { grid-area: slot; }
-.ench-name { grid-area: name; font-weight: 800; font-size: var(--t-15); line-height: 1.25; }
-.ench-worth { grid-area: worth; font-size: var(--t-12-5); color: var(--c-inv-mute); white-space: nowrap; }
-.ench-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-0-5) var(--s-2); font-size: var(--t-12-5); color: var(--c-inv-mute); line-height: 1.35; }
+.ench-name { grid-area: name; font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
+.ench-worth { grid-area: worth; font-size: var(--t-small); color: var(--c-inv-mute); white-space: nowrap; }
+.ench-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--n-2) var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); line-height: 1.35; }
 .ench-meta .warn { color: var(--c-bad-ink); font-weight: 700; }
 .ench.blocked .ench-name { color: var(--c-inv-off); }
 .ench.blocked .ico { opacity: .5; }
-.levels { display: inline-flex; gap: var(--s-0-75); }
+.levels { display: inline-flex; gap: var(--n-3); }
 .levels button {
-  font: 800 var(--t-13)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
-  min-width: 28px; padding: var(--s-1) var(--s-1) var(--s-1-25); cursor: pointer;
+  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
+  min-width: 28px; padding: var(--s-1) var(--s-1) var(--s-1); cursor: pointer;
   background: var(--c-btn); border: 2px solid var(--c-edge);
   box-shadow: var(--bevel-btn-sm);
 }
@@ -765,19 +743,19 @@ body {
 .levels button[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); }
 
 /* Options */
-.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-2-5) var(--s-4); }
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-3) var(--s-4); }
 .opt { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-1) var(--s-3); cursor: pointer; }
 .opt .slot { grid-row: 1 / 3; }
 .opt .mc-select { grid-column: 2; justify-self: start; }
 .opt.opt-check { grid-template-columns: auto minmax(0, 1fr) auto; }
-.opt-label { font-weight: 800; font-size: var(--t-14-5); line-height: 1.25; }
+.opt-label { font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
 .mc-select {
-  font: 700 var(--t-14)/1.2 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
+  font: 700 var(--t-body)/1.2 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
   appearance: none; -webkit-appearance: none; border-radius: 0; cursor: pointer;
   background: var(--c-btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M1 2h6v1H1zM2 3h4v1H2zM3 4h2v1H3z'/%3E%3C/svg%3E") right 9px center / 14px 14px no-repeat;
   border: 2px solid var(--c-edge);
   box-shadow: var(--bevel-btn);
-  padding: var(--s-2) var(--s-8) var(--s-2-25) var(--s-2-5);
+  padding: var(--s-2) var(--s-8) var(--s-2) var(--s-3);
 }
 .mc-select:hover { border-color: var(--c-light-ink); }
 .mc-select option { background: var(--c-option-bg); color: var(--c-light-ink); }
@@ -793,37 +771,37 @@ body {
 /* Anvil plan */
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .stat {
-  background: var(--c-slot-lo); color: var(--c-light-ink); padding: var(--s-2-5) var(--s-3) var(--s-3);
+  background: var(--c-slot-lo); color: var(--c-light-ink); padding: var(--s-3) var(--s-3) var(--s-3);
   box-shadow: var(--bevel-stat); min-width: 0;
 }
-.stat .k { display: flex; justify-content: space-between; gap: var(--s-1-5); font-size: var(--t-12); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-stat-label); }
+.stat .k { display: flex; justify-content: space-between; gap: var(--s-2); font-size: var(--t-label); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-stat-label); }
 .stat .goal { color: var(--c-yellow); }
-.stat .v { font: 800 var(--t-38)/1.1 var(--font-body); color: var(--c-xp); text-shadow: var(--shadow-xp-3); font-variant-numeric: tabular-nums; }
-.stat .v small { font-size: var(--t-15); margin-left: var(--s-1-25); text-shadow: var(--shadow-xp); }
-.mini { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4-5); margin-top: var(--s-2-5); font-size: var(--t-14); }
+.stat .v { font: 800 var(--t-display)/1.1 var(--font-body); color: var(--c-xp); text-shadow: var(--shadow-xp-3); font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: var(--t-body); margin-left: var(--s-1); text-shadow: var(--shadow-xp); }
+.mini { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin-top: var(--s-3); font-size: var(--t-body); }
 .mini b { font-weight: 800; font-variant-numeric: tabular-nums; }
-.compare { margin: var(--s-2-5) 0 0; font-size: var(--t-14); }
+.compare { margin: var(--s-3) 0 0; font-size: var(--t-body); }
 .compare b { font-weight: 800; }
-.banner { margin-top: var(--s-3); padding: var(--s-2-5) var(--s-3); background: var(--c-warn-bg); color: var(--c-warn-ink); border: 2px solid var(--c-edge); font-weight: 700; font-size: var(--t-13-5); }
+.banner { margin-top: var(--s-3); padding: var(--s-3) var(--s-3); background: var(--c-warn-bg); color: var(--c-warn-ink); border: 2px solid var(--c-edge); font-weight: 700; font-size: var(--t-body); }
 
 .anvil-row { display: flex; align-items: center; gap: var(--s-2); }
-.op { font: 800 var(--t-22)/1 var(--font-body); color: var(--c-inv-ink); width: 16px; text-align: center; }
-.what { margin-top: var(--s-2-5); display: flex; flex-direction: column; gap: var(--s-1-5); font-size: var(--t-13-5); }
+.op { font: 800 var(--t-h1)/1 var(--font-body); color: var(--c-inv-ink); width: 16px; text-align: center; }
+.what { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); font-size: var(--t-body); }
 .what .lbl { font-weight: 800; }
 .what .sub { color: var(--c-inv-mute); }
-.breakdown { margin-top: var(--s-2); font-size: var(--t-12-5); color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+.breakdown { margin-top: var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
 
-.final { padding: var(--s-3-5) var(--s-4-5) var(--s-4-5); }
+.final { padding: var(--s-4) var(--s-5) var(--s-5); }
 .mc-tooltip {
-  display: flex; gap: var(--s-3); align-items: flex-start; margin: var(--s-0-5);
+  display: flex; gap: var(--s-3); align-items: flex-start; margin: var(--n-2);
   background: var(--c-tip-bg); color: var(--c-tip-text); border: 2px solid var(--c-tip-edge); outline: 2px solid var(--c-tip-bg);
-  padding: var(--s-2-5) var(--s-3); font-size: var(--t-14);
+  padding: var(--s-2) var(--s-3); font-size: var(--t-body);
 }
-.mc-tooltip .tname { color: var(--c-tip-name); font: 600 var(--t-18)/1.2 var(--font-pixel); }
-.mc-tooltip ul { list-style: none; margin: var(--s-1-5) 0 var(--s-2); padding: 0; }
+.mc-tooltip .tname { color: var(--c-tip-name); font: 600 var(--t-h2)/1.2 var(--font-pixel); }
+.mc-tooltip ul { list-style: none; margin: var(--s-2) 0 var(--s-2); padding: 0; }
 .mc-tooltip li { font-weight: 700; }
 .mc-tooltip li.curse { color: var(--c-tip-curse); }
-.mc-tooltip .foot { color: var(--c-tip-foot); font-size: var(--t-12-5); }
+.mc-tooltip .foot { color: var(--c-tip-foot); font-size: var(--t-small); }
 .empty { padding: var(--s-10) var(--s-5); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
 .empty .ico { width: 64px; height: 64px; }
 .empty p { margin: 0; max-width: 34ch; font-weight: 600; }
@@ -839,12 +817,12 @@ body {
 #view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
 /* Numbers in the body font: the pixel font's 2 and 8, and 5 and S, look alike. */
-#view-equipment .mob-stat:not(.text) .stat-value { font: 800 var(--t-22)/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
-#view-equipment .item-count { font: 800 var(--t-16)/1 var(--font-body); font-variant-numeric: tabular-nums; }
+#view-equipment .mob-stat:not(.text) .stat-value { font: 800 var(--t-h1)/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
+#view-equipment .item-count { font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; }
 /* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
    them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
 #gear-stage { height: 384px; }
-.gear-slots { position: absolute; z-index: 2; left: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-1-5); }
+.gear-slots { position: absolute; z-index: 2; left: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-2); }
 .gear-slots.hands { left: auto; right: 10px; top: auto; bottom: 60px; transform: none; }
 .gear-slots .slot-btn { box-shadow: var(--shadow-stage-slot); }
 .gear-slots .slot-btn[aria-pressed="true"] { box-shadow: var(--shadow-stage-slot-on); }
@@ -854,38 +832,38 @@ body {
 #gear-wear-label b { color: var(--c-inv-ink); }
 /* What's worn, in the picker. */
 #gear-picker .slot-btn.worn:not([aria-pressed="true"]) { background: var(--c-picked); }
-.gear-skins { margin-top: var(--s-2-5); }
+.gear-skins { margin-top: var(--s-3); }
 .gear-skins .slot-btn .ico { width: 36px; height: 36px; }
 /* The panel: what the set comes to, then a block for each thing on, the armor and what's in the hands apart, the last put on first. */
 .gear-block { box-shadow: var(--bevel-divide); }
-.gear-group-head { margin: 0; padding: var(--s-2-5) var(--s-4-5) var(--s-2); font: 600 var(--t-20)/1.2 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well);
-  box-shadow: var(--bevel-divide); padding-top: var(--s-3-25); }
+.gear-group-head { margin: 0; padding: var(--s-3) var(--s-5) var(--s-2); font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well);
+  box-shadow: var(--bevel-divide); padding-top: var(--s-3); }
 .gear-group-head + .gear-block { box-shadow: none; }
-.gear-label { margin: var(--s-3-5) 0 var(--s-1-5) !important; }
-.gear-none { margin-top: var(--s-2-5); }
+.gear-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.gear-none { margin-top: var(--s-3); }
 .curse-name { color: var(--c-bad-ink); }
 
 /* Materials: a row for each, whose name is a button that picks it. */
 .mat-table { width: 100%; border-collapse: separate; border-spacing: 0 var(--s-1); margin: calc(var(--s-1) * -1) 0; }
-.mat-table thead th { font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); text-align: center; padding: var(--s-0-5) var(--s-1); }
+.mat-table thead th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); text-align: center; padding: var(--n-2) var(--s-1); }
 .mat-table tbody th { text-align: left; padding: 0; }
-.mat-table tbody td { text-align: center; padding: 0 var(--s-1); font: 700 var(--t-14-5)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); background: var(--c-well); box-shadow: var(--bevel-well-row); }
+.mat-table tbody td { text-align: center; padding: 0 var(--s-1); font: 700 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); background: var(--c-well); box-shadow: var(--bevel-well-row); }
 .mat-btn {
   display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 40px; padding: var(--s-1) var(--s-2); text-align: left; cursor: pointer;
-  font: 700 var(--t-14)/1.25 var(--font-body); color: var(--c-inv-ink); background: var(--c-well); border: 2px solid transparent; border-radius: 0;
+  font: 700 var(--t-body)/1.25 var(--font-body); color: var(--c-inv-ink); background: var(--c-well); border: 2px solid transparent; border-radius: 0;
   box-shadow: var(--bevel-well-head);
 }
 .mat-btn .ico { width: 24px; height: 24px; }
-.mat-btn .sub { display: block; font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.mat-btn .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .mat-btn:hover { border-color: var(--c-light-ink); }
 .mat-table tbody tr.on td, .mat-btn[aria-pressed="true"] { background: var(--c-picked); box-shadow: none; }
 .mat-btn[aria-pressed="true"] { border-color: var(--c-picked-edge); }
-@media (max-width: 560px) /* --bp-compact */ {
-  .mat-table thead th { font: 700 var(--t-10)/1.2 var(--font-body); letter-spacing: -.02em; padding: var(--s-0-5) var(--s-0-25); }
+@media (max-width: 599px) /* --bp-phone */ {
+  .mat-table thead th { font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: -.02em; padding: var(--n-2) var(--n-1); }
   .mat-btn .ico { display: none; }
-  .mat-btn { padding: var(--s-1); gap: var(--s-1-25); font-size: var(--t-12-5); }
+  .mat-btn { padding: var(--s-1); gap: var(--s-1); font-size: var(--t-small); }
   .mat-btn .sub { display: none; }
-  .mat-table tbody td { font-size: var(--t-13); padding: 0 var(--s-0-5); }
+  .mat-table tbody td { font-size: var(--t-small); padding: 0 var(--n-2); }
 }
 
 /* Crafting: the grid and what comes out. */
@@ -895,14 +873,14 @@ body {
 
 /* The anvil plan, in the same column as the other sections: the books in two columns where there's room, the options, then the plan. */
 .anvil-head { margin: var(--s-4) 0 var(--s-2); }
-.anvil-head h4 { margin: 0; font: 600 var(--t-17)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
+.anvil-head h4 { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
 .anvil-plan { margin-top: var(--s-4); }
-.anvil-plan .steps { padding: 0; margin-top: var(--s-3-5); }
-.anvil-plan .final { padding: var(--s-3-5) 0 0; }
+.anvil-plan .steps { padding: 0; margin-top: var(--s-4); }
+.anvil-plan .final { padding: var(--s-4) 0 0; }
 /* A step's slots beside what goes in them. */
-.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-2-5) var(--s-4-5); }
+.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-5); }
 .step-body .anvil-row { flex: none; }
-.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-1-5) var(--s-4); }
+.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
 .step-body .what > div { flex: 1 1 160px; min-width: 0; }
 
 /* An enchanted thing's picture: the shimmer lies exactly over it, at whatever size it's drawn. */
@@ -913,8 +891,8 @@ body {
 a.name-chip.gear-banner-edit { text-decoration: none; }
 
 /* The Enchanting table section (src/table-ui.js): its choices side by side, and the three slots as boxes to pick. */
-.table-choices { flex-direction: row; flex-wrap: wrap; gap: var(--s-3-5) var(--s-8); margin: var(--s-3) 0 var(--s-1); }
-.table-choices .cat-label { margin: 0 0 var(--s-1-5); }
+.table-choices { flex-direction: row; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin: var(--s-3) 0 var(--s-1); }
+.table-choices .cat-label { margin: 0 0 var(--s-2); }
 .table-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 button.table-slot { font: inherit; color: inherit; text-align: left; border: 2px solid transparent; cursor: pointer; }
 button.table-slot:hover { border-color: var(--c-light-ink); }
@@ -922,16 +900,16 @@ button.table-slot:hover { border-color: var(--c-light-ink); }
 button.table-slot[aria-pressed="true"] { background: var(--c-picked); box-shadow: none; border-color: var(--c-picked-edge); }
 button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-pressed="true"] .stat-value, button.table-slot[aria-pressed="true"] .sub { color: var(--c-card-ink); }
 .table-levels { margin-bottom: var(--s-1); }
-.table-want { margin-bottom: var(--s-2-5); }
-.table-anvil { display: inline-flex; align-items: center; gap: var(--s-1-5); margin-top: var(--s-2); }
+.table-want { margin-bottom: var(--s-3); }
+.table-anvil { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
 .table-anvil .ico { width: 20px; height: 20px; }
 
 /* ---------- Potions ---------- */
 /* The tab is laid out as the Mobs tab is (mob.css); this is what only potions have. */
 #view-potions .name-chip .ico { width: 18px; height: 18px; }
-#view-potions .choices .cat-label { margin: 0 0 var(--s-1-5); }
-.potion-label { margin: var(--s-3-5) 0 var(--s-1-5) !important; }
-.potion-note { margin-top: var(--s-2-5) !important; }
+#view-potions .choices .cat-label { margin: 0 0 var(--s-2); }
+.potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.potion-note { margin-top: var(--s-3) !important; }
 .fx-good { color: var(--c-fx-good); }
 .fx-bad { color: var(--c-bad-ink); }
 #view-potions .item-list.wide { grid-template-columns: minmax(0, 1fr); }
@@ -939,49 +917,49 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 
 /* Versions: a button for each strength (a row) and bottle (a column). */
 .ver-table { width: calc(100% + 8px); table-layout: fixed; border-collapse: separate; border-spacing: var(--s-1); margin: calc(var(--s-1) * -1); }
-.ver-table th { font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); text-align: center; padding: var(--s-0-5); }
+.ver-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); text-align: center; padding: var(--n-2); }
 .ver-table th[scope="row"] { text-align: left; padding-right: var(--s-2); }
-.ver-table th .sub { display: block; font: 500 var(--t-12-5)/1.3 var(--font-body); color: var(--c-inv-mute); }
+.ver-table th .sub { display: block; font: 500 var(--t-small)/1.3 var(--font-body); color: var(--c-inv-mute); }
 .ver-table td { padding: 0; }
 .ver-btn {
-  display: flex; flex-direction: column; align-items: center; gap: var(--s-0-75); width: 100%; padding: var(--s-1-5) var(--s-1); cursor: pointer;
-  font: 600 var(--t-16)/1 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well); border: 2px solid transparent; border-radius: 0;
+  display: flex; flex-direction: column; align-items: center; gap: var(--n-3); width: 100%; padding: var(--s-1) var(--s-1); cursor: pointer;
+  font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well); border: 2px solid transparent; border-radius: 0;
   box-shadow: var(--bevel-well);
 }
 .ver-btn:hover { border-color: var(--c-light-ink); }
 .ver-btn[aria-pressed="true"] { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
-@media (max-width: 520px) /* --bp-narrow */ {
-  .ver-table { border-spacing: var(--s-0-5); margin: calc(var(--s-0-5) * -1); width: calc(100% + 4px); }
-  .ver-table th { font-size: var(--t-12); }
+@media (max-width: 599px) /* --bp-phone */ {
+  .ver-table { border-spacing: var(--n-2); margin: calc(var(--n-2) * -1); width: calc(100% + 4px); }
+  .ver-table th { font-size: var(--t-btn); }
   .ver-table th .sub { display: none; }
 }
 
 /* Brewing choices */
-.choices { display: flex; flex-direction: column; gap: var(--s-3-5); }
-.stepper { display: inline-flex; align-items: center; gap: var(--s-1-5); }
-.stepper output { min-width: 44px; text-align: center; font: 800 var(--t-20)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
+.choices { display: flex; flex-direction: column; gap: var(--s-4); }
+.stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
+.stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
 .stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }
-.choice-hint { font-size: var(--t-12-5); color: var(--c-inv-mute); margin-top: var(--s-1); }
+.choice-hint { font-size: var(--t-small); color: var(--c-inv-mute); margin-top: var(--s-1); }
 .brew-choices { margin-bottom: var(--s-4); }
 
 /* Stack counts, drawn like item counts in an inventory slot */
 .slot .count {
   position: absolute; right: 3px; bottom: 1px; z-index: 2;
-  font: 800 var(--t-14)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  font: 800 var(--t-body)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   font-variant-numeric: tabular-nums;
 }
 
 /* Ingredient list */
-.need { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1-5) var(--s-3-5); margin-top: var(--s-3); }
-@media (max-width: 460px) /* --bp-tiny */ { .need { grid-template-columns: minmax(0, 1fr); } }
-.need-item { display: flex; align-items: center; gap: var(--s-2-5); font-weight: 700; font-size: var(--t-14); min-width: 0; }
-.need-item .sub { font-weight: 500; color: var(--c-inv-mute); font-size: var(--t-12-5); display: block; }
+.need { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }
+@media (max-width: 599px) /* --bp-phone */ { .need { grid-template-columns: minmax(0, 1fr); } }
+.need-item { display: flex; align-items: center; gap: var(--s-3); font-weight: 700; font-size: var(--t-body); min-width: 0; }
+.need-item .sub { font-weight: 500; color: var(--c-inv-mute); font-size: var(--t-small); display: block; }
 
 /* Brewing steps */
 .brew-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .brew-row .ico { flex: none; }
-#potion-section .steps { padding: 0; margin-top: var(--s-3-5); }
-#potion-section .final { padding: var(--s-3-5) 0 0; }
+#potion-section .steps { padding: 0; margin-top: var(--s-4); }
+#potion-section .final { padding: var(--s-4) 0 0; }
 
 /* A tipped arrow's recipe */
 .arrow-craft { display: flex; align-items: center; gap: var(--s-3); }
@@ -1015,50 +993,50 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 }
 .bn-tile:hover:not(:disabled)::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
 .bn-tile:disabled { cursor: not-allowed; opacity: .45; }
-.bn-full { margin: calc(var(--s-0-5) * -1) 0 0 !important; }
+.bn-full { margin: calc(var(--n-2) * -1) 0 0 !important; }
 
 /* The layers, under the stage: the banner so far, its name, and buttons to move it or take it off. */
 .bn-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
-.bn-layer { display: flex; align-items: center; gap: var(--s-2-5); padding: var(--s-1) var(--s-1-5); background: var(--c-well); box-shadow: var(--bevel-well); }
-.bn-layer-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-14); }
-.bn-layer-name .sub { display: block; font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.bn-layer { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-1); background: var(--c-well); box-shadow: var(--bevel-well); }
+.bn-layer-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-body); }
+.bn-layer-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .bn-layer-acts { display: flex; gap: var(--s-1); flex: none; }
-.bn-btn { min-width: 30px; padding: var(--s-1) var(--s-1-5); font-size: var(--t-13); }
+.bn-btn { min-width: 30px; padding: var(--s-1) var(--s-1); font-size: var(--t-btn); }
 .bn-acts { margin-top: var(--s-2); }
-.bn-acts .bn-pic, #banner-view .bn-pic, #banner-view .sh-pic { display: inline-block; margin-right: var(--s-1-5); vertical-align: -5px; }
+.bn-acts .bn-pic, #banner-view .bn-pic, #banner-view .sh-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -5px; }
 
 /* The sections */
 .mc-tooltip li.bn-tip-layer { color: var(--c-tip-text); font-weight: 600; }
 .mc-tooltip .tname.bn-uncommon { color: var(--c-tip-uncommon); }
 .bn-steps .brew-row { flex-wrap: wrap; }
-.bn-craft { margin-top: var(--s-3); padding-top: var(--s-2-5); border-top: 2px solid var(--c-inv-lo); }
+.bn-craft { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 2px solid var(--c-inv-lo); }
 .bn-craft .arrow-craft { flex-wrap: wrap; }
 .bn-cell.slot { display: flex; align-items: center; justify-content: center; }
 .bn-pic.gr { width: 14px; height: 28px; }
-.bn-recipe { display: flex; align-items: center; gap: var(--s-0-5); flex: none; }
+.bn-recipe { display: flex; align-items: center; gap: var(--n-2); flex: none; }
 .bn-used { background: var(--c-picked); }
 #view-banners .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-banners .item-list.wide .item-chance { min-width: 4.6em; }
 /* ---------- Fireworks ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only fireworks have. */
 #view-fireworks .name-chip .ico { width: 18px; height: 18px; }
-#view-fireworks .choices .cat-label { margin: 0 0 var(--s-1-5); }
+#view-fireworks .choices .cat-label { margin: 0 0 var(--s-2); }
 #view-fireworks .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 
 /* The stars in the rocket, under the stage: each its icon, its name and colors, and buttons to pick, copy or take it off. */
 .fw-stars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
-.fw-star { display: flex; align-items: center; gap: var(--s-2-5); padding: var(--s-1) var(--s-1-5); background: var(--c-well); box-shadow: var(--bevel-well); }
+.fw-star { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-1); background: var(--c-well); box-shadow: var(--bevel-well); }
 .fw-star.on { background: var(--c-picked); box-shadow: var(--bevel-picked); }
-.fw-star-pick { display: flex; align-items: center; gap: var(--s-2-5); flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fw-star-pick { display: flex; align-items: center; gap: var(--s-3); flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fw-star-pick .ico { flex: none; }
-.fw-star-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-14); }
-.fw-star-name .sub { display: block; font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.fw-star-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-body); }
+.fw-star-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .fw-star-acts { display: flex; gap: var(--s-1); flex: none; }
 .fw-acts { margin-top: var(--s-2); }
 
 /* The star's colors and fade: each picked dye as a chip that takes it off. */
-.fw-picked { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1-5); min-height: 28px; align-items: center; }
-.fw-dye { display: inline-flex; align-items: center; gap: var(--s-1-5); }
+.fw-picked { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); min-height: 28px; align-items: center; }
+.fw-dye { display: inline-flex; align-items: center; gap: var(--s-2); }
 .fw-dye i { display: inline-block; width: 14px; height: 14px; box-shadow: var(--shadow-dye); }
 .fw-limit { margin: var(--s-1) 0 0 !important; }
 
@@ -1067,15 +1045,15 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .mc-tooltip li.fw-sub { padding-left: 1.1em; }
 .mc-tooltip li.fw-sub2 { padding-left: 2.2em; }
 .fw-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
-#firework-section .steps { padding: 0; margin-top: var(--s-3-5); }
-#firework-section .final { padding: var(--s-3-5) 0 0; }
+#firework-section .steps { padding: 0; margin-top: var(--s-4); }
+#firework-section .final { padding: var(--s-4) 0 0; }
 .fw-steps .what { margin-top: var(--s-2); }
-.fw-table { width: 100%; border-collapse: collapse; font-size: var(--t-14); margin-top: var(--s-2); }
-.fw-table th, .fw-table td { text-align: left; padding: var(--s-1-25) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); }
-.fw-table th { font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.fw-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); margin-top: var(--s-2); }
+.fw-table th, .fw-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); }
+.fw-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
 .fw-table td { font-variant-numeric: tabular-nums; }
 .fw-table tr.on td { background: var(--c-picked); }
-@media (max-width: 520px) /* --bp-narrow */ { .fw-table th, .fw-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-12-5); } }
+@media (max-width: 599px) /* --bp-phone */ { .fw-table th, .fw-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
 /* ---------- Decorated Pots ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
    whole steps so its texels stay even. */
@@ -1083,7 +1061,7 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
-#pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-1-5); vertical-align: -4px; }
+#pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -4px; }
 
 /* The sherds to put on the side picked, each as it looks on the pot. */
 .pt-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
@@ -1099,30 +1077,30 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .mc-tooltip .tname.pt-uncommon { color: var(--c-tip-uncommon); }
 .pt-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .pt-grid .slot.pt-on { background: var(--c-picked); }
-#pot-section .steps { padding: 0; margin-top: var(--s-3-5); }
-#pot-section .final { padding: var(--s-3-5) 0 0; }
+#pot-section .steps { padding: 0; margin-top: var(--s-4); }
+#pot-section .final { padding: var(--s-4) 0 0; }
 .pt-steps .what { margin-top: var(--s-2); }
-.pt-table { width: 100%; border-collapse: collapse; font-size: var(--t-14); margin-top: var(--s-2); }
-.pt-table th, .pt-table td { text-align: left; padding: var(--s-1-25) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); vertical-align: middle; }
-.pt-table th { font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.pt-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); margin-top: var(--s-2); }
+.pt-table th, .pt-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); vertical-align: middle; }
+.pt-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
 .pt-table td .pt-pic { display: inline-block; vertical-align: middle; margin-right: var(--s-2); }
 .pt-table tr.on td { background: var(--c-picked); }
-@media (max-width: 520px) /* --bp-narrow */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-12-5); } }
+@media (max-width: 599px) /* --bp-phone */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
 #view-pots .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-pots .item-list.wide .item-chance { min-width: 4.6em; }
 .pt-used { background: var(--c-picked); }
 /* ---------- Beacon ---------- */
 /* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
 #view-beacon .name-chip .ico { width: 18px; height: 18px; }
-#view-beacon .cats > div { display: grid; gap: var(--s-1-5); }
-.bc-layer { display: flex; align-items: center; gap: var(--s-2-5); flex-wrap: wrap; }
-.bc-layer-name { min-width: 5.5em; font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
-.bc-layer-name .sub { display: block; font: 500 var(--t-12-5)/1.2 var(--font-body, inherit); color: var(--c-inv-mute, inherit); }
+#view-beacon .cats > div { display: grid; gap: var(--s-2); }
+.bc-layer { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.bc-layer-name { min-width: 5.5em; font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.bc-layer-name .sub { display: block; font: 500 var(--t-small)/1.2 var(--font-body, inherit); color: var(--c-inv-mute, inherit); }
 #beacon-picker .slot-btn[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
-.bc-swatch { display: inline-block; width: 14px; height: 14px; margin-right: var(--s-1-5); vertical-align: -2px; box-shadow: var(--shadow-swatch); }
+.bc-swatch { display: inline-block; width: 14px; height: 14px; margin-right: var(--s-2); vertical-align: -2px; box-shadow: var(--shadow-swatch); }
 .bc-swatch.off { background: repeating-linear-gradient(45deg, var(--c-off-a) 0 3px, var(--c-off-b) 3px 6px); }
 .pt-table .bc-ico { display: inline-block; width: 18px; height: 18px; vertical-align: middle; margin-right: var(--s-2); }
-.bc-beam-top { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-2-5) 0; }
+.bc-beam-top { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; }
 .bc-beam-top .bc-swatch { width: 36px; height: 36px; margin: 0; }
 .bc-beam-top .sub { display: block; }
 #view-beacon .item-list.wide { grid-template-columns: minmax(0, 1fr); }
@@ -1177,22 +1155,22 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* Name tag over the villager's head; the scene moves it as the villager turns. */
 .nametag {
   position: absolute; z-index: 2; transform: translate(-50%, -100%); pointer-events: none;
-  padding: var(--s-0-75) var(--s-1-75) var(--s-1); white-space: nowrap;
-  font: 400 var(--t-15)/1 var(--font-pixel); color: var(--c-light-ink); background: var(--c-dark-45);
+  padding: var(--n-3) var(--s-2) var(--s-1); white-space: nowrap;
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); background: var(--c-dark-45);
 }
 .stage-hint {
-  position: absolute; top: 9px; right: 10px; z-index: 2; display: flex; align-items: center; gap: var(--s-1-5);
-  font: 400 var(--t-13)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-hint);
+  position: absolute; top: 9px; right: 10px; z-index: 2; display: flex; align-items: center; gap: var(--s-2);
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-hint);
   transition: opacity .6s; pointer-events: none;
 }
 .stage.turned .stage-hint { opacity: 0; }
 
 /* Biome picker, drawn like the hotbar: one strip of slots with a white frame round the picked one. */
-.biome-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2-5) var(--s-3-5); margin-top: var(--s-3); }
+.biome-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3) var(--s-4); margin-top: var(--s-3); }
 .biome-label { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
 .biome-label .cat-label { margin: 0; }
-.biome-name { font: 600 var(--t-19)/1 var(--font-pixel); color: var(--c-inv-ink); }
-.hotbar { display: flex; flex-wrap: wrap; padding: var(--s-0-5); background: var(--c-slot-lo); border: 2px solid var(--c-edge); }
+.biome-name { font: 600 var(--t-h2)/1 var(--font-pixel); color: var(--c-inv-ink); }
+.hotbar { display: flex; flex-wrap: wrap; padding: var(--n-2); background: var(--c-slot-lo); border: 2px solid var(--c-edge); }
 .hotbar .slot-btn { width: 40px; height: 40px; }
 .hotbar .slot-btn .ico { width: 28px; height: 28px; }
 .hotbar .slot-btn[aria-pressed="true"] {
@@ -1202,37 +1180,37 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 
 /* Profession picker: each villager's head in a slot, with its name. */
 .villager-pick h2 { margin-bottom: var(--s-3); }
-.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-1-5); }
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
 .prof {
-  display: flex; align-items: center; gap: var(--s-2-25); min-width: 0; padding: var(--s-0-75) var(--s-2) var(--s-0-75) var(--s-0-75); text-align: left; cursor: pointer;
-  font: 800 var(--t-13-5)/1.15 var(--font-body); color: var(--c-inv-ink);
+  display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--n-3) var(--s-2) var(--n-3) var(--n-3); text-align: left; cursor: pointer;
+  font: 800 var(--t-small)/1.15 var(--font-body); color: var(--c-inv-ink);
   background: var(--c-well); border: 2px solid transparent;
   box-shadow: var(--bevel-soft);
 }
 .prof:hover { background: var(--c-hover); }
 .prof[aria-pressed="true"] { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
 .prof-name { min-width: 0; overflow-wrap: anywhere; }
-.prof-site { display: block; margin-top: var(--s-0-5); font-weight: 600; font-size: var(--t-12); color: var(--c-inv-mute); }
+.prof-site { display: block; margin-top: var(--n-2); font-weight: 600; font-size: var(--t-small); color: var(--c-inv-mute); }
 .bust {
   width: 38px; height: 38px; flex: none; image-rendering: pixelated;
   background: var(--c-slot); box-shadow: var(--bevel-sunk);
 }
 .bust.lg { width: 56px; height: 56px; }
-@media (max-width: 520px) /* --bp-narrow */ {
+@media (max-width: 599px) /* --bp-phone */ {
   .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prof { gap: var(--s-1-75); padding-right: var(--s-1); font-size: var(--t-12-5); letter-spacing: -.01em; }
+  .prof { gap: var(--s-2); padding-right: var(--s-1); font-size: var(--t-small); letter-spacing: -.01em; }
   .prof .bust { width: 32px; height: 32px; }
   .prof-site { display: none; }
 }
-.site-line { display: flex; align-items: center; gap: var(--s-2-5); margin: var(--s-3-5) 0 0; font-size: var(--t-14); line-height: 1.4; }
+.site-line { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0 0; font-size: var(--t-body); line-height: 1.4; }
 .site-line .slot { flex: none; }
 .site-line b { font-weight: 800; }
 
 
 /* Trades, one section per level, each marked with the badge a villager wears at that level. */
 .badge {
-  display: inline-flex; align-items: center; gap: var(--s-1-5); margin: 0;
-  font: 600 var(--t-15)/1 var(--font-pixel); color: var(--c-badge-ink); padding: var(--s-0-75) var(--s-2) var(--s-1) var(--s-1); border: 2px solid var(--c-edge);
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: 0;
+  font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-badge-ink); padding: var(--n-3) var(--s-2) var(--s-1) var(--s-1); border: 2px solid var(--c-edge);
   box-shadow: var(--bevel-badge);
 }
 .badge .ico { width: 20px; height: 20px; }
@@ -1241,18 +1219,18 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .badge.l2 { background: var(--c-badge-2); }
 .badge.l3 { background: var(--c-badge-3); }
 .badge.l4 { background: var(--c-badge-4); }
-.level-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1-5); margin-top: var(--s-3-5); }
+.level-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-top: var(--s-4); }
 .level-nav .cat-label { margin: 0 var(--s-1) 0 0; }
-.level-nav button { cursor: pointer; font-size: var(--t-13); padding: var(--s-0-5) var(--s-1-75) var(--s-0-75) var(--s-0-75); }
+.level-nav button { cursor: pointer; font-size: var(--t-btn); padding: var(--n-2) var(--s-2) var(--n-3) var(--n-3); }
 .level-nav button .ico { width: 16px; height: 16px; }
 .level-nav button:hover { border-color: var(--c-light-ink); }
-.lvl { padding: var(--s-3) var(--s-4-5) var(--s-2-5); scroll-margin-top: var(--s-4); }
-.lvl:last-child { padding-bottom: var(--s-4-5); }
-.lvl-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1-5) var(--s-2-5); margin-bottom: var(--s-2); }
+.lvl { padding: var(--s-3) var(--s-5) var(--s-3); scroll-margin-top: var(--s-4); }
+.lvl:last-child { padding-bottom: var(--s-5); }
+.lvl-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
 /* Trades that hand over one of several kinds: a toggle for the list of every kind, then the list itself. */
 .kinds-btn {
-  display: inline-flex; align-items: center; gap: var(--s-1-5); margin: var(--s-1) 0 0 var(--s-2); padding: var(--s-0-75) var(--s-1-75) var(--s-1); vertical-align: 1px;
-  font: 800 var(--t-11-5)/1 var(--font-body); color: var(--c-inv-ink); cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: var(--s-1) 0 0 var(--s-2); padding: var(--n-3) var(--s-2) var(--s-1); vertical-align: 1px;
+  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-inv-ink); cursor: pointer;
   background: var(--c-inv); border: 2px solid var(--c-edge);
   box-shadow: var(--bevel-raised-sm);
 }
@@ -1260,15 +1238,15 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .kinds-btn::after { content: ""; border: 4px solid transparent; border-top-color: currentColor; margin-top: var(--s-1); }
 .kinds-btn[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) 0 0; }
 .kinds {
-  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s-1) var(--s-2-5);
-  margin-top: var(--s-0-5); padding-top: var(--s-2); border-top: 2px solid var(--c-dark-12);
+  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s-1) var(--s-3);
+  margin-top: var(--n-2); padding-top: var(--s-2); border-top: 2px solid var(--c-dark-12);
 }
-.kinds-note { grid-column: 1 / -1; margin: 0 0 var(--s-1); font-size: var(--t-12-5); color: var(--c-inv-mute); }
-.kind { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-13); font-weight: 700; line-height: 1.2; }
+.kinds-note { grid-column: 1 / -1; margin: 0 0 var(--s-1); font-size: var(--t-small); color: var(--c-inv-mute); }
+.kind { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-small); font-weight: 700; line-height: 1.2; }
 .kind .slot.sm { width: 32px; height: 32px; }
 .kind .ico { width: 24px; height: 24px; }
 .kind-name { min-width: 0; }
-.kind-detail { display: block; font-weight: 500; font-size: var(--t-11-5); color: var(--c-inv-mute); }
+.kind-detail { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .kind.hit .kind-name { color: var(--c-picked-edge); }
 .kind.here .slot { box-shadow: var(--shadow-kind-here); }
 @media (prefers-reduced-motion: no-preference) {
@@ -1277,13 +1255,13 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 }
 /* The Trades tab's picker: the jobs, then the other traders, a gap between. */
 #trade-others { margin-bottom: 0; }
-#view-trading .villager-pick .prof-grid + .cat-label { margin-top: var(--s-3-5); }
-#view-trading .group-note { margin: var(--s-2-5) 0 var(--s-1-5) var(--s-0-5); font-size: var(--t-13); opacity: .8; }
+#view-trading .villager-pick .prof-grid + .cat-label { margin-top: var(--s-4); }
+#view-trading .group-note { margin: var(--s-3) 0 var(--s-2) var(--n-2); font-size: var(--t-small); opacity: .8; }
 /* A trade whose item hangs on the villager's village kind: a button for each item, and which villagers have it. */
 .trade .variant-row { grid-column: 1 / -1; margin-top: var(--s-2); }
-.trade .variant-row .try-tags { gap: var(--s-1-5); }
+.trade .variant-row .try-tags { gap: var(--s-1); }
 .trade .variant-row .name-chip.hit { outline: 2px solid var(--c-gold-mark); }
-.trade .variant-note { margin: var(--s-1-5) 0 0; font-size: var(--t-13); opacity: .85; }
+.trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); opacity: .85; }
 
 /* ---------- Mobs ---------- */
 /* The pack's names are marked pink, the game's own green. */
@@ -1366,9 +1344,9 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* A name, drawn like the plate over a named mob: white pixel letters on dark glass. As a button it puts that
    name on the mob on the stage. */
 .name-chip {
-  display: inline-flex; align-items: center; gap: var(--s-1-5); max-width: 100%;
-  font: 400 var(--t-15)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
-  background: var(--c-plate-glass); border: 2px solid transparent; padding: var(--s-1) var(--s-2) var(--s-1-5); overflow-wrap: anywhere;
+  display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%;
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
+  background: var(--c-plate-glass); border: 2px solid transparent; padding: var(--s-1) var(--s-2) var(--s-1); overflow-wrap: anywhere;
 }
 button.name-chip { cursor: pointer; }
 button.name-chip:hover { border-color: var(--c-light-ink); }
@@ -1381,47 +1359,47 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
 /* The stage's name tag picker: a button for each section of names, opening a panel of them under the row. The
    section holding the picked name shows it. */
 .tag-group-btn .pick { color: var(--c-xp); }
-.tag-group-btn .pick::before { content: "·"; color: var(--c-plate-mute); margin-right: var(--s-1-5); }
+.tag-group-btn .pick::before { content: "·"; color: var(--c-plate-mute); margin-right: var(--s-2); }
 .tag-group-btn.picked { border-color: var(--c-on-hi); }
-.tag-group-btn .caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: var(--s-0-5); }
+.tag-group-btn .caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: var(--n-2); }
 .tag-group-btn[aria-expanded="true"] { background: var(--c-plate); border-color: var(--c-light-ink); }
 .tag-group-btn[aria-expanded="true"] .caret { border-top: 0; border-bottom: 5px solid currentColor; margin-top: 0; }
-.tag-group-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-1-5); padding: var(--s-2); background: var(--c-dark-35); border: 2px solid var(--c-plate); max-height: 240px; overflow-y: auto; }
-.name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-15)/1 var(--font-body); letter-spacing: .08em; }
+.tag-group-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-35); border: 2px solid var(--c-plate); max-height: 240px; overflow-y: auto; }
+.name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .08em; }
 
 .mob-section .trade-label { margin-top: var(--s-3); }
 .job-picker { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
 .job-chip .ico { width: 18px; height: 18px; }
-.job-site { display: flex; align-items: center; gap: var(--s-2-5); margin-top: var(--s-2-5); font-size: var(--t-14); font-weight: 600; line-height: 1.4; }
+.job-site { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
 .job-site b { font-weight: 800; }
-.pool-name { margin: 0; font: 600 var(--t-17)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
-.mob-section > .tag-note { margin-top: var(--s-2-5); }
+.pool-name { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
+.mob-section > .tag-note { margin-top: var(--s-3); }
 /* Its name tags: the game's first, then the pack's. */
 .tag-group { margin-top: var(--s-3); }
-.tag-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1-5) var(--s-2-5); margin-bottom: var(--s-2); }
-.tag-group-head h4 { margin: 0; font: 600 var(--t-17)/1.1 var(--font-pixel); color: var(--c-inv-ink); display: flex; align-items: center; gap: var(--s-2); }
+.tag-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
+.tag-group-head h4 { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); display: flex; align-items: center; gap: var(--s-2); }
 .tag-group-head h4 .src { width: 12px; height: 12px; background: var(--c-pack); box-shadow: var(--shadow-ring-2); }
 .tag-group-head h4 .src.game { background: var(--c-xp); }
-.tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1-5); }
+.tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
 .tag-row {
-  display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); align-items: start; gap: var(--s-1-5) var(--s-3-5); padding: var(--s-2) var(--s-2-5);
+  display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); align-items: start; gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-3);
   background: var(--c-well); box-shadow: var(--bevel-well);
 }
 .tag-row.on { background: var(--c-picked); box-shadow: var(--bevel-picked); }
 .tag-names { display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.tag-text { font-size: var(--t-14); font-weight: 600; line-height: 1.4; min-width: 0; }
-.tag-text .sub { display: block; margin-top: var(--s-0-75); font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.tag-text { font-size: var(--t-body); font-weight: 600; line-height: 1.4; min-width: 0; }
+.tag-text .sub { display: block; margin-top: var(--n-3); font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .tag-text .sub b { color: var(--c-inv-ink); font-weight: 800; }
-.tag-note { margin: 0; font-size: var(--t-13-5); color: var(--c-inv-mute); }
-@media (max-width: 560px) /* --bp-compact */ {
+.tag-note { margin: 0; font-size: var(--t-small); color: var(--c-inv-mute); }
+@media (max-width: 599px) /* --bp-phone */ {
   .tag-row { grid-template-columns: minmax(0, 1fr); }
 }
 /* ---------- Structures tab ---------- */
 #view-structures .name-chip .ico { width: 18px; height: 18px; }
 /* The dimensions beside the stage, as the game's world list: dark rows, a square of each one's stage with its icon on it, its name
    and two grey lines; the one shown outlined in white, in grey while one of its structures is shown. */
-.st-dims { display: grid; gap: var(--s-1); padding: var(--s-1-5); background: var(--c-dark-55); border: 2px solid var(--c-edge); }
-.st-dim { display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-1-5) var(--s-2); text-align: left; cursor: pointer;
+.st-dims { display: grid; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-55); border: 2px solid var(--c-edge); }
+.st-dim { display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-1) var(--s-2); text-align: left; cursor: pointer;
   font: inherit; color: var(--c-light-ink); background: transparent; border: 2px solid transparent; }
 .st-dim:hover { border-color: var(--c-world-hover); }
 .st-dim.here { border-color: var(--c-world-hover); background: var(--c-dark-30); }
@@ -1430,52 +1408,52 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
   background: var(--c-world-pic) center / cover no-repeat; image-rendering: auto; }
 .st-dim-pic .ico { width: 36px; height: 36px; filter: drop-shadow(1px 1px 0 var(--c-edge)); }
 .st-dim-text { min-width: 0; }
-.st-dim-text b { display: block; font: 400 var(--t-19)/1.1 var(--font-pixel); text-shadow: var(--shadow-text-2); }
-.st-dim-text small { display: block; margin-top: var(--s-0-75); font: 600 var(--t-13)/1.35 var(--font-body); color: var(--c-world-mute); }
+.st-dim-text b { display: block; font: 400 var(--t-h2)/1.1 var(--font-pixel); text-shadow: var(--shadow-text-2); }
+.st-dim-text small { display: block; margin-top: var(--n-3); font: 600 var(--t-small)/1.35 var(--font-body); color: var(--c-world-mute); }
 /* Where a dimension's square is drawn: off the page, at the stage's size. */
 .stage.st-offstage { position: fixed; left: -10000px; top: 0; width: 500px; height: 300px; visibility: hidden; pointer-events: none; }
-.st-say { padding: 0 var(--s-4-5); }
+.st-say { padding: 0 var(--s-5); }
 /* A container: its chips, its block and where it is, then its finds by group. */
-.st-boxes { margin: 0 0 var(--s-2-5); }
-.st-box-head { display: flex; align-items: center; gap: var(--s-2-5); margin-bottom: var(--s-2); }
-.st-box-head h4 { margin: 0; font: 600 var(--t-17)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
-.st-box-head p { margin: var(--s-0-5) 0 0; font-size: var(--t-13-5); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
+.st-boxes { margin: 0 0 var(--s-3); }
+.st-box-head { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-2); }
+.st-box-head h4 { margin: 0; font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.st-box-head p { margin: var(--n-2) 0 0; font-size: var(--t-small); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
 .st-loot .item-row { padding-right: var(--s-2); }
-.st-count { flex: none; font-size: var(--t-12-5); font-weight: 700; color: var(--c-inv-ink); white-space: nowrap; }
+.st-count { flex: none; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-ink); white-space: nowrap; }
 .st-loot .item-chance { min-width: 3.8em; }
 /* The best finds stand out: a gold edge. */
 .st-best-label { color: var(--c-best-ink); }
 .item-row.st-best { outline: 2px solid var(--c-best-edge); outline-offset: -2px; }
-.st-note { margin: var(--s-2-5) 0 0; font-size: var(--t-12-5); font-weight: 600; color: var(--c-inv-mute); }
+.st-note { margin: var(--s-3) 0 0; font-size: var(--t-small); font-weight: 600; color: var(--c-inv-mute); }
 /* Mobs and structures listed as buttons that open them; a structure made in kinds opens a list of them under it. */
 .st-mobs li { display: flex; min-width: 0; }
 button.st-mob { flex: 1; width: 100%; text-align: left; cursor: pointer; border: 2px solid transparent; font: inherit; color: inherit; }
 button.st-mob:hover { border-color: var(--c-light-ink); }
 .item-list.st-one { grid-template-columns: minmax(0, 1fr); }
 /* A dimension's mobs: a label for each group of biomes, the biomes under it. */
-.st-group { margin-top: var(--s-3-5) !important; }
+.st-group { margin-top: var(--s-4) !important; }
 .st-section-title + .st-group, #st-section > .st-group:first-of-type { margin-top: 0 !important; }
-.st-biomes { margin: calc(var(--s-0-5) * -1) 0 var(--s-1-5); font-size: var(--t-12-5); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
+.st-biomes { margin: calc(var(--n-2) * -1) 0 var(--s-2); font-size: var(--t-small); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
 .st-group-note { margin: 0 0 var(--s-1); }
 /* The structures, one a line: a structure with kinds is a dropdown, its kinds set in under it. */
 .st-structs .st-mob[aria-pressed="true"], .st-kinds-list .st-mob[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
 .st-structs > li { flex-direction: column; }
 .st-drop .item-name { flex: 1; }
-.st-drop::after { content: ""; flex: none; align-self: center; border: 5px solid transparent; border-top-color: currentColor; margin: var(--s-1-25) var(--s-1) 0 var(--s-2); }
-.st-drop[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1-25) * -1) var(--s-1) 0 var(--s-2); }
-.item-list.st-kinds-list { margin: var(--s-1) 0 var(--s-0-5) var(--s-6); grid-template-columns: minmax(0, 1fr); }
+.st-drop::after { content: ""; flex: none; align-self: center; border: 5px solid transparent; border-top-color: currentColor; margin: var(--s-1) var(--s-1) 0 var(--s-2); }
+.st-drop[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) var(--s-1) 0 var(--s-2); }
+.item-list.st-kinds-list { margin: var(--s-1) 0 var(--n-2) var(--s-6); grid-template-columns: minmax(0, 1fr); }
 
 /* ---------- Armor stand props ---------- */
 /* The picked prop on a little stage, beside every item in groups, each shown as its prop. The §§ is a .name-chip
    (mob.css). */
-.props-title { display: flex; align-items: center; gap: var(--s-2-5); }
-.prop-line .name-chip, .how-list .name-chip.code { padding: var(--s-0-5) var(--s-1-5) var(--s-1); vertical-align: 1px; }
+.props-title { display: flex; align-items: center; gap: var(--s-3); }
+.prop-line .name-chip, .how-list .name-chip.code { padding: var(--n-2) var(--s-1) var(--s-1); vertical-align: 1px; }
 .props-view { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
-@media (max-width: 880px) /* --bp-stack */ { .props-view { position: static; } }
+@media (max-width: 1023px) /* --bp-wide */ { .props-view { position: static; } }
 .prop-stage { height: 280px; }
 .prop-line { margin-top: var(--s-3); }
-.props-pick .cat-label, #prop-variant-bar .cat-label, #prop-row-bar .cat-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-0-5) var(--s-2); }
-.props-pick .cat-hint, #prop-variant-bar .cat-hint, #prop-row-bar .cat-hint { font: 600 var(--t-12-5)/1.3 var(--font-body); color: var(--c-inv-mute); }
+.props-pick .cat-label, #prop-variant-bar .cat-label, #prop-row-bar .cat-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--n-2) var(--s-2); }
+.props-pick .cat-hint, #prop-variant-bar .cat-hint, #prop-row-bar .cat-hint { font: 600 var(--t-small)/1.3 var(--font-body); color: var(--c-inv-mute); }
 .props-pick .slot-btn .ico { width: 36px; height: 36px; image-rendering: auto; }
 </style>
 </head>

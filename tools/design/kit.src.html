@@ -1,0 +1,141 @@
+<!-- The kit page's body (docs/design-system.md): every shared component, in its states, on the page's own CSS. build.py puts it
+     in tools/design/kit.html with src/tokens.css, components.css and style.css (and the tabs' files, in the page's order), replaces
+     {{art:<name>}} with art/<name>.png and {{tokens}} with the token tables read from src/tokens.css. Not shipped. Screenshot it after
+     changing a component: node tools/design/shoot.mjs <outdir> --kit (kit-1400.png, kit-390.png). -->
+<div class="kit">
+  <header class="kit-top">
+    <h1>Survival Toolkit · design kit</h1>
+    <p>Every shared component on the page's own CSS, and every token. The reference is <code>docs/design-system.md</code>.</p>
+  </header>
+
+  <div class="kit-cols">
+    <!-- ===== The chrome ===== -->
+    <section class="kit-box" aria-labelledby="k-chrome">
+      <h2 class="kit-h" id="k-chrome">1–3 · App shell, nav link, edition switch</h2>
+      <div class="kit-side">
+        <div class="app-brand"><img class="ico logo" src="{{art:anvil}}" alt=""><h1>Survival<br>Toolkit</h1></div>
+        <div class="seg-edition" id="kit-edition">
+          <button type="button" class="mc-btn" aria-pressed="true"><img class="ico" src="{{art:grass_block_side}}" alt="">Java</button>
+          <button type="button" class="mc-btn" aria-pressed="false"><img class="ico" src="{{art:bedrock}}" alt="">Bedrock</button>
+        </div>
+        <nav class="kit-nav">
+          <div class="nav-group"><span class="nav-label">Gear</span>
+            <a class="nav-link" href="#"><img class="ico" src="{{art:diamond_sword}}" alt="">Equipment</a>
+            <a class="nav-link" href="#" aria-current="page"><img class="ico" src="{{art:anvil}}" alt="">Anvil (current)</a>
+            <a class="nav-link kit-hover" href="#"><img class="ico" src="{{art:enchanted_book}}" alt="">Enchanting (hover)</a>
+          </div>
+        </nav>
+      </div>
+      <p class="kit-note">Phone bar: <span class="app-menu kit-inline"><img class="ico" src="{{art:anvil}}" alt=""><span>Anvil</span><span class="app-menu-caret"></span></span></p>
+    </section>
+
+    <!-- ===== The play area ===== -->
+    <section class="kit-box" aria-labelledby="k-play">
+      <h2 class="kit-h" id="k-play">4–10 · Inventory panel, play area, stage, option row, segmented control, search, picker</h2>
+      <section class="panel play kit-play" aria-label="Play area">
+        <div class="play-stage">
+          <div class="stage prop-stage kit-stage"><span class="stage-hint">Drag to turn</span></div>
+          <div class="opt-row">
+            <span class="opt-label cat-label" id="k-mat">Material</span>
+            <div class="seg" role="group" aria-labelledby="k-mat">
+              <button type="button" class="mc-btn sm name-chip" aria-pressed="false">Iron</button>
+              <button type="button" class="mc-btn sm name-chip" aria-pressed="true">Diamond</button>
+              <button type="button" class="mc-btn sm name-chip kit-hover" aria-pressed="false">Hover</button>
+              <button type="button" class="mc-btn sm name-chip kit-focus" aria-pressed="false">Focus</button>
+            </div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label cat-label" id="k-mood">Mood</span>
+            <div class="seg" role="group" aria-labelledby="k-mood">
+              <button type="button" class="name-chip" aria-pressed="true">Calm</button>
+              <button type="button" class="name-chip" aria-pressed="false">Angry</button>
+            </div>
+          </div>
+        </div>
+        <div class="play-pick">
+          <div class="play-search search">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+              <input type="search" class="mc-input" placeholder="Find an item: Pickaxe, Netherite…" aria-label="Find an item">
+            </div>
+          </div>
+          <div class="cats picker">
+            <div class="cat-label">Weapons</div>
+            <div class="slot-grid kit-cells">
+              <button type="button" class="slot slot-btn" aria-pressed="true"><img class="ico" src="{{art:diamond_sword}}" alt="Picked"></button>
+              <button type="button" class="slot slot-btn" aria-pressed="false"><img class="ico" src="{{art:bow}}" alt="Bow"></button>
+              <button type="button" class="slot slot-btn kit-focus" aria-pressed="false"><img class="ico" src="{{art:golden_apple}}" alt="Focus"></button>
+              <button type="button" class="slot slot-btn" aria-pressed="false"><img class="ico" src="{{art:bread}}" alt="Bread"></button>
+            </div>
+          </div>
+          <button type="button" class="mc-btn sm picker-more kit-show" aria-expanded="false">Show all 23 items</button>
+          <div class="search-results kit-results">
+            <button type="button" class="search-hit"><span class="slot sm"><img class="ico" src="{{art:emerald}}" alt=""></span><span><span class="who">Emerald</span><span class="deal">A search hit, floating over the picker</span></span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== The card ===== -->
+    <section class="kit-box kit-wide" aria-labelledby="k-card">
+      <h2 class="kit-h" id="k-card">11–25 · Result card, head, sub-tabs, facts, rows, steps, chips, tooltip, links</h2>
+      <article class="panel card result">
+        <div class="res-head res-top"><div class="res-title"><span class="slot"><img class="ico" src="{{art:diamond_sword}}" alt=""></span><div><h2>Diamond Sword</h2><div class="res-sub">Weapons · Java Edition</div></div></div></div>
+        <div class="sub-tabs" role="tablist" aria-label="Sections">
+          <button type="button" class="sub-tab" role="tab" aria-selected="true"><img class="ico" src="{{art:anvil}}" alt="">Anvil plan</button>
+          <button type="button" class="sub-tab kit-hover" role="tab" aria-selected="false"><img class="ico" src="{{art:book}}" alt="">Hover</button>
+          <button type="button" class="sub-tab kit-focus" role="tab" aria-selected="false">Focus</button>
+        </div>
+        <div class="mob-section">
+          <div class="section-head"><h3><img class="ico" src="{{art:book}}" alt="">Section heading</h3><span class="lvl-note">a note beside it</span></div>
+          <p class="mob-lead">A short lead says what it is, with an item in text: <span class="it"><img class="ico it-ico" src="{{art:golden_apple}}" alt="">Golden Apple</span>, a mob (<button type="button" class="it it-mob"><img class="ico it-ico" src="{{art:emerald}}" alt="">Villager</button>) and a link to the tab that explains more: <button type="button" class="tl link-btn"><img class="ico tl-ico" src="{{art:enchanted_book}}" alt=""><span>Enchanting</span><span class="tl-go" aria-hidden="true">›</span></button></p>
+          <div class="facts">
+            <div class="fact"><span class="fact-label">Damage</span><span class="fact-value num">7</span><span class="fact-note">3.5 hearts</span></div>
+            <div class="fact"><span class="fact-label">Speed</span><span class="fact-value num">1.6</span></div>
+            <div class="fact"><span class="fact-label">Kind</span><span class="fact-value">Passive</span></div>
+            <div class="fact text"><span class="fact-label">Long value</span><span class="fact-value">A value in words, smaller</span></div>
+          </div>
+          <div class="facts keys">
+            <div class="fact"><span class="fact-value num">15</span><span class="fact-note">bookshelves</span></div>
+            <div class="fact"><span class="fact-value num">2</span><span class="fact-note">blocks away</span></div>
+            <div class="fact"><span class="fact-value num">32</span><span class="fact-note">spots round it</span></div>
+          </div>
+          <div class="cat-label how-label">How it works (fact rows)</div>
+          <dl class="fact-list how-list">
+            <div class="fact-row"><dt>A label</dt><dd>Its text, one fact a row, with a line between rows; stacked on phones.</dd></div>
+            <div class="fact-row"><dt>Another</dt><dd>Names the stand <code>§§</code> in code.</dd></div>
+          </dl>
+          <div class="cat-label how-label">Item rows · trade rows · XP</div>
+          <ul class="item-list">
+            <li class="item-row"><span class="slot sm"><img class="ico" src="{{art:diamond}}" alt=""></span><span class="item-name">Diamond<span class="sub">a sub-line</span></span><span class="item-count">1–3</span><span class="item-chance">12%</span></li>
+            <li class="item-row"><span class="slot sm"><img class="ico" src="{{art:iron_ingot}}" alt=""></span><span class="item-name">Iron Ingot</span><span class="item-count">4</span></li>
+          </ul>
+          <ul class="trades kit-gap">
+            <li class="trade"><div class="trade-slots"><span class="slot sm"><img class="ico" src="{{art:emerald}}" alt=""></span><span class="slot sm"><img class="ico" src="{{art:book}}" alt=""></span></div><div class="trade-text"><span class="chip pill buy">Buy</span> <b>Enchanted Book</b> for 5–64 Emeralds<span class="sub">12 times, then it restocks</span></div></li>
+            <li class="trade hit"><div class="trade-slots"><span class="slot sm"><img class="ico" src="{{art:bread}}" alt=""></span></div><div class="trade-text"><span class="chip pill earn">Sell</span> A trade the search found (picked)</div></li>
+          </ul>
+          <div class="xp-row"><span class="xp-orb"></span>Experience<b>39</b></div>
+          <div class="cat-label how-label">Step card · chips</div>
+          <ol class="steps kit-steps">
+            <li class="step"><div class="step-top"><span class="step-no">Step 1</span><span class="chip cost">6 levels</span></div>
+              <div class="tips"><span class="chip">Plain</span><span class="chip game">Sharpness V</span><span class="chip cost">Cost 6</span><span class="chip bad">Too Expensive!</span><span class="chip game bad">Curse of Vanishing</span></div></li>
+          </ol>
+          <div class="cat-label how-label">Game tooltip · slots · empty state</div>
+          <div class="kit-row">
+            <div class="mc-tooltip kit-tip"><div class="tname">Diamond Sword</div><ul><li>Sharpness V</li><li class="curse">Curse of Vanishing</li></ul><div class="foot">minecraft:diamond_sword</div></div>
+            <span class="slot"><img class="ico" src="{{art:diamond_sword}}" alt=""></span>
+            <span class="slot glint" style="--m:url('{{art:diamond_sword}}')"><img class="ico" src="{{art:diamond_sword}}" alt=""></span>
+
+          </div>
+          <div class="empty"><img class="ico" src="{{art:book}}" alt=""><p>Empty state: one line, and a button when there's something to do.</p><button type="button" class="mc-btn sm">Put on a full diamond set</button></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===== Tokens ===== -->
+    <section class="kit-box kit-wide kit-tokens" aria-labelledby="k-tokens">
+      <h2 class="kit-h" id="k-tokens">Tokens (src/tokens.css)</h2>
+      {{tokens}}
+    </section>
+  </div>
+</div>

@@ -1,7 +1,7 @@
 /* Design tokens: every color, font, size, spacing step, bevel and shadow the page's CSS uses, and nothing else
-   (docs/redesign-plan.md, step 1). Each has today's value, so nothing looks different yet; the redesign's later steps change the
-   values here. Names are by role. Temporary names, to go in step 3c: font sizes by their pixels (--t-12-5 is 12.5px) and spacing
-   off the 4px scale by its quarter steps (--s-1-5 is 6px). `node tools/design/lint.mjs` lists what's left outside this file. */
+   (docs/redesign-plan.md, step 1). Step 1 gave each today's value; the redesign's later steps change the
+   values here (step 3c set the type and spacing scales). Names are by role. docs/design-system.md describes them;
+   `node tools/design/lint.mjs` lists any raw value left outside this file. */
 :root {
   color-scheme: dark;
 
@@ -48,7 +48,7 @@
   --c-slot-lo: #373737;
   --c-slot-on: #b9b9b9;
   --c-inv-ink: #3f3f3f;
-  --c-inv-mute: #4d4d4d;
+  --c-inv-mute: #444444;
   --c-inv-off: #6a6a6a;
   /* Light text on buttons, the stage and dark plates, and its drop shadow. */
   --c-light-ink: #ffffff;
@@ -58,7 +58,7 @@
   --c-btn: #727272;
   --c-btn-hi: #a9a9a9;
   --c-btn-lo: #3b3b3b;
-  --c-on: #4f8a2f;
+  --c-on: #4b832d;
   --c-on-hi: #86c05d;
   --c-on-lo: #284a17;
   --c-option-bg: #2b2b2b;
@@ -73,7 +73,7 @@
   --c-xp-mid: #4fb30f;
   --c-bad: #ff6060;
   --c-bad-shadow: #3f1818;
-  --c-bad-ink: #9e1a1a;
+  --c-bad-ink: #881616;
   --c-yellow: #ffff55;
   --c-focus: #ffff55;
   --c-tip-bg: #100010;
@@ -118,10 +118,10 @@
 
   /* The Structures tab: the world list's rows, and the best finds. */
   --c-world-hover: #808080;
-  --c-world-mute: #a8a8a8;
+  --c-world-mute: #d4d4d4;
   --c-world-pic: #222222;
   --c-best-edge: #c9a227;
-  --c-best-ink: #7a5b00;
+  --c-best-ink: #554000;
 
   /* The beacon's "no color" swatch stripes. */
   --c-off-a: #555555;
@@ -159,52 +159,32 @@
   --font-pixel: "Pixelify Sans", "Courier New", monospace;
   --font-body: "Karla", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --t-display: 22px;
-  --t-10: 10px;
-  --t-11: 11px;
-  --t-11-5: 11.5px;
-  --t-12: 12px;
-  --t-12-5: 12.5px;
-  --t-13: 13px;
-  --t-13-5: 13.5px;
-  --t-14: 14px;
-  --t-14-5: 14.5px;
-  --t-15: 15px;
-  --t-16: 16px;
-  --t-17: 17px;
-  --t-18: 18px;
-  --t-19: 19px;
-  --t-20: 20px;
-  --t-22: 22px;
-  --t-24: 24px;
-  --t-38: 38px;
+  /* Seven sizes, whole pixels. The pixel font only at --t-btn (14px) and up; numbers in the body font (the pixel font's 2 and 8,
+     and 5 and S, look alike), but for the big fact numbers. Line heights are set where each is used. */
+  --t-display: 26px;     /* the brand; the anvil's big XP cost (body font) */
+  --t-h1: 22px;          /* the result's title (pixel) */
+  --t-h2: 17px;          /* a section's heading (pixel); big numbers in fact cells */
+  --t-btn: 14px;         /* buttons, segmented controls, option labels in the pixel font */
+  --t-body: 15px;        /* everything you read (body) */
+  --t-small: 13px;       /* notes, sub-lines, chips (body) */
+  --t-label: 11px;       /* group labels, fact cell labels: body 700, caps, .08em */
 
   /* ---------- Spacing ---------- */
-  /* The 4px scale (--s-1 is 4px), and today's steps off it in quarters (temporary). */
-  --s-0-25: 1px;
-  --s-0-5: 2px;
-  --s-0-75: 3px;
+  /* The 4px scale: every padding, gap and margin is one of these. --s-10 and --s-12 only for the page's own frame. */
   --s-1: 4px;
-  --s-1-25: 5px;
-  --s-1-5: 6px;
-  --s-1-75: 7px;
   --s-2: 8px;
-  --s-2-25: 9px;
-  --s-2-5: 10px;
-  --s-2-75: 11px;
   --s-3: 12px;
-  --s-3-25: 13px;
-  --s-3-5: 14px;
   --s-4: 16px;
-  --s-4-5: 18px;
   --s-5: 20px;
   --s-6: 24px;
-  --s-6-5: 26px;
-  --s-7: 28px;
   --s-8: 32px;
-  --s-9: 36px;
   --s-10: 40px;
   --s-12: 48px;
+  /* Nudges: the pixel art's own offsets (a texel or a bevel), only inside a control or between a line and its sub-line, never
+     the space between blocks. */
+  --n-1: 1px;
+  --n-2: 2px;
+  --n-3: 3px;
 
   /* ---------- Bevels and shadows ---------- */
   /* Raised: the inventory panel (3px) and smaller raised boxes (2px). */
@@ -263,12 +243,10 @@
   --w-fact-label: 120px; /* a fact row's label column, on the card */
 
   /* ---------- Breakpoints ---------- */
-  /* Media queries can't read variables: these are written as numbers there, each with a comment naming its token. */
-  --bp-wide: 1024px;     /* the sidebar shows (min-width); under it, the phone bar and its tool sheet */
-  --bp-phone: 600px;     /* under it (max-width 599px): the picker is cut to two rows, with "Show all" */
-  --bp-stack: 880px;     /* the two columns (stage and picker, result and search) stack; min-width 881px is its other side */
-  --bp-two-up: 640px;    /* the four stats go two across, fact rows stack */
-  --bp-compact: 560px;   /* name tag rows stack, the material table tightens */
-  --bp-narrow: 520px;    /* two job columns, smaller table cells */
-  --bp-tiny: 460px;      /* the ingredient list goes to one column */
+  /* Two only. Media queries can't read variables: they're written as numbers there, each with a comment naming its token, and
+     the lint fails on any other width. */
+  --bp-wide: 1024px;     /* min-width: the sidebar shows and the play area is two columns; under it, the phone bar, its tool
+                            sheet, and the play area stacked */
+  --bp-phone: 600px;     /* max-width 599px: one column everywhere; the picker cut to two rows with "Show all", fact cells two
+                            across, fact rows and name tag rows stacked, tables and job columns tightened */
 }

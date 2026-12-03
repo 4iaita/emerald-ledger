@@ -46,22 +46,22 @@
 /* Name tag over the villager's head; the scene moves it as the villager turns. */
 .nametag {
   position: absolute; z-index: 2; transform: translate(-50%, -100%); pointer-events: none;
-  padding: var(--s-0-75) var(--s-1-75) var(--s-1); white-space: nowrap;
-  font: 400 var(--t-15)/1 var(--font-pixel); color: var(--c-light-ink); background: var(--c-dark-45);
+  padding: var(--n-3) var(--s-2) var(--s-1); white-space: nowrap;
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); background: var(--c-dark-45);
 }
 .stage-hint {
-  position: absolute; top: 9px; right: 10px; z-index: 2; display: flex; align-items: center; gap: var(--s-1-5);
-  font: 400 var(--t-13)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-hint);
+  position: absolute; top: 9px; right: 10px; z-index: 2; display: flex; align-items: center; gap: var(--s-2);
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-hint);
   transition: opacity .6s; pointer-events: none;
 }
 .stage.turned .stage-hint { opacity: 0; }
 
 /* Biome picker, drawn like the hotbar: one strip of slots with a white frame round the picked one. */
-.biome-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2-5) var(--s-3-5); margin-top: var(--s-3); }
+.biome-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3) var(--s-4); margin-top: var(--s-3); }
 .biome-label { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
 .biome-label .cat-label { margin: 0; }
-.biome-name { font: 600 var(--t-19)/1 var(--font-pixel); color: var(--c-inv-ink); }
-.hotbar { display: flex; flex-wrap: wrap; padding: var(--s-0-5); background: var(--c-slot-lo); border: 2px solid var(--c-edge); }
+.biome-name { font: 600 var(--t-h2)/1 var(--font-pixel); color: var(--c-inv-ink); }
+.hotbar { display: flex; flex-wrap: wrap; padding: var(--n-2); background: var(--c-slot-lo); border: 2px solid var(--c-edge); }
 .hotbar .slot-btn { width: 40px; height: 40px; }
 .hotbar .slot-btn .ico { width: 28px; height: 28px; }
 .hotbar .slot-btn[aria-pressed="true"] {
@@ -71,37 +71,37 @@
 
 /* Profession picker: each villager's head in a slot, with its name. */
 .villager-pick h2 { margin-bottom: var(--s-3); }
-.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-1-5); }
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
 .prof {
-  display: flex; align-items: center; gap: var(--s-2-25); min-width: 0; padding: var(--s-0-75) var(--s-2) var(--s-0-75) var(--s-0-75); text-align: left; cursor: pointer;
-  font: 800 var(--t-13-5)/1.15 var(--font-body); color: var(--c-inv-ink);
+  display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--n-3) var(--s-2) var(--n-3) var(--n-3); text-align: left; cursor: pointer;
+  font: 800 var(--t-small)/1.15 var(--font-body); color: var(--c-inv-ink);
   background: var(--c-well); border: 2px solid transparent;
   box-shadow: var(--bevel-soft);
 }
 .prof:hover { background: var(--c-hover); }
 .prof[aria-pressed="true"] { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
 .prof-name { min-width: 0; overflow-wrap: anywhere; }
-.prof-site { display: block; margin-top: var(--s-0-5); font-weight: 600; font-size: var(--t-12); color: var(--c-inv-mute); }
+.prof-site { display: block; margin-top: var(--n-2); font-weight: 600; font-size: var(--t-small); color: var(--c-inv-mute); }
 .bust {
   width: 38px; height: 38px; flex: none; image-rendering: pixelated;
   background: var(--c-slot); box-shadow: var(--bevel-sunk);
 }
 .bust.lg { width: 56px; height: 56px; }
-@media (max-width: 520px) /* --bp-narrow */ {
+@media (max-width: 599px) /* --bp-phone */ {
   .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prof { gap: var(--s-1-75); padding-right: var(--s-1); font-size: var(--t-12-5); letter-spacing: -.01em; }
+  .prof { gap: var(--s-2); padding-right: var(--s-1); font-size: var(--t-small); letter-spacing: -.01em; }
   .prof .bust { width: 32px; height: 32px; }
   .prof-site { display: none; }
 }
-.site-line { display: flex; align-items: center; gap: var(--s-2-5); margin: var(--s-3-5) 0 0; font-size: var(--t-14); line-height: 1.4; }
+.site-line { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0 0; font-size: var(--t-body); line-height: 1.4; }
 .site-line .slot { flex: none; }
 .site-line b { font-weight: 800; }
 
 
 /* Trades, one section per level, each marked with the badge a villager wears at that level. */
 .badge {
-  display: inline-flex; align-items: center; gap: var(--s-1-5); margin: 0;
-  font: 600 var(--t-15)/1 var(--font-pixel); color: var(--c-badge-ink); padding: var(--s-0-75) var(--s-2) var(--s-1) var(--s-1); border: 2px solid var(--c-edge);
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: 0;
+  font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-badge-ink); padding: var(--n-3) var(--s-2) var(--s-1) var(--s-1); border: 2px solid var(--c-edge);
   box-shadow: var(--bevel-badge);
 }
 .badge .ico { width: 20px; height: 20px; }
@@ -110,18 +110,18 @@
 .badge.l2 { background: var(--c-badge-2); }
 .badge.l3 { background: var(--c-badge-3); }
 .badge.l4 { background: var(--c-badge-4); }
-.level-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1-5); margin-top: var(--s-3-5); }
+.level-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-top: var(--s-4); }
 .level-nav .cat-label { margin: 0 var(--s-1) 0 0; }
-.level-nav button { cursor: pointer; font-size: var(--t-13); padding: var(--s-0-5) var(--s-1-75) var(--s-0-75) var(--s-0-75); }
+.level-nav button { cursor: pointer; font-size: var(--t-btn); padding: var(--n-2) var(--s-2) var(--n-3) var(--n-3); }
 .level-nav button .ico { width: 16px; height: 16px; }
 .level-nav button:hover { border-color: var(--c-light-ink); }
-.lvl { padding: var(--s-3) var(--s-4-5) var(--s-2-5); scroll-margin-top: var(--s-4); }
-.lvl:last-child { padding-bottom: var(--s-4-5); }
-.lvl-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1-5) var(--s-2-5); margin-bottom: var(--s-2); }
+.lvl { padding: var(--s-3) var(--s-5) var(--s-3); scroll-margin-top: var(--s-4); }
+.lvl:last-child { padding-bottom: var(--s-5); }
+.lvl-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
 /* Trades that hand over one of several kinds: a toggle for the list of every kind, then the list itself. */
 .kinds-btn {
-  display: inline-flex; align-items: center; gap: var(--s-1-5); margin: var(--s-1) 0 0 var(--s-2); padding: var(--s-0-75) var(--s-1-75) var(--s-1); vertical-align: 1px;
-  font: 800 var(--t-11-5)/1 var(--font-body); color: var(--c-inv-ink); cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: var(--s-1) 0 0 var(--s-2); padding: var(--n-3) var(--s-2) var(--s-1); vertical-align: 1px;
+  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-inv-ink); cursor: pointer;
   background: var(--c-inv); border: 2px solid var(--c-edge);
   box-shadow: var(--bevel-raised-sm);
 }
@@ -129,15 +129,15 @@
 .kinds-btn::after { content: ""; border: 4px solid transparent; border-top-color: currentColor; margin-top: var(--s-1); }
 .kinds-btn[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) 0 0; }
 .kinds {
-  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s-1) var(--s-2-5);
-  margin-top: var(--s-0-5); padding-top: var(--s-2); border-top: 2px solid var(--c-dark-12);
+  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s-1) var(--s-3);
+  margin-top: var(--n-2); padding-top: var(--s-2); border-top: 2px solid var(--c-dark-12);
 }
-.kinds-note { grid-column: 1 / -1; margin: 0 0 var(--s-1); font-size: var(--t-12-5); color: var(--c-inv-mute); }
-.kind { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-13); font-weight: 700; line-height: 1.2; }
+.kinds-note { grid-column: 1 / -1; margin: 0 0 var(--s-1); font-size: var(--t-small); color: var(--c-inv-mute); }
+.kind { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-small); font-weight: 700; line-height: 1.2; }
 .kind .slot.sm { width: 32px; height: 32px; }
 .kind .ico { width: 24px; height: 24px; }
 .kind-name { min-width: 0; }
-.kind-detail { display: block; font-weight: 500; font-size: var(--t-11-5); color: var(--c-inv-mute); }
+.kind-detail { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .kind.hit .kind-name { color: var(--c-picked-edge); }
 .kind.here .slot { box-shadow: var(--shadow-kind-here); }
 @media (prefers-reduced-motion: no-preference) {
@@ -146,10 +146,10 @@
 }
 /* The Trades tab's picker: the jobs, then the other traders, a gap between. */
 #trade-others { margin-bottom: 0; }
-#view-trading .villager-pick .prof-grid + .cat-label { margin-top: var(--s-3-5); }
-#view-trading .group-note { margin: var(--s-2-5) 0 var(--s-1-5) var(--s-0-5); font-size: var(--t-13); opacity: .8; }
+#view-trading .villager-pick .prof-grid + .cat-label { margin-top: var(--s-4); }
+#view-trading .group-note { margin: var(--s-3) 0 var(--s-2) var(--n-2); font-size: var(--t-small); opacity: .8; }
 /* A trade whose item hangs on the villager's village kind: a button for each item, and which villagers have it. */
 .trade .variant-row { grid-column: 1 / -1; margin-top: var(--s-2); }
-.trade .variant-row .try-tags { gap: var(--s-1-5); }
+.trade .variant-row .try-tags { gap: var(--s-1); }
 .trade .variant-row .name-chip.hit { outline: 2px solid var(--c-gold-mark); }
-.trade .variant-note { margin: var(--s-1-5) 0 0; font-size: var(--t-13); opacity: .85; }
+.trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); opacity: .85; }

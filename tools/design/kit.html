@@ -1,0 +1,1947 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design kit</title>
+<meta name="description" content="Equipment guide, anvil enchanting planner, enchanting table odds, potion guide with brewing plans, banner designer with loom plans, firework designer with crafting plans, decorated pot designer with where to find every sherd, beacon planner with its pyramid, powers and beam color, trade guide for every mob that trades, mobs and name tag secrets, and armor stand props for Minecraft, Java and Bedrock.">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Karla:wght@400;500;600;700;800&display=swap">
+<style>
+body { margin: 0; }
+[hidden] { display: none !important; }
+/* Design tokens: every color, font, size, spacing step, bevel and shadow the page's CSS uses, and nothing else
+   (docs/redesign-plan.md, step 1). Step 1 gave each today's value; the redesign's later steps change the
+   values here (step 3c set the type and spacing scales). Names are by role. docs/design-system.md describes them;
+   `node tools/design/lint.mjs` lists any raw value left outside this file. */
+:root {
+  color-scheme: dark;
+
+  /* ---------- Color ---------- */
+  /* The page behind everything (the deepslate tile, --stone, is set from src/ui.js). */
+  --c-page: #1d1d21;
+
+  /* The chrome: the sidebar (on the stone, a little see-through), the phone bar, its tool sheet (solid) and a tool's tile there. */
+  --c-chrome: rgba(16, 17, 20, .9);
+  --c-chrome-solid: #101114;
+  --c-chrome-tile: #1b1c20;
+  --c-chrome-hover: rgba(255, 255, 255, .08);
+  --c-chrome-edge: #000000;
+  --c-chrome-ink: #dddddd;
+  --c-chrome-mute: #8a8d93;
+
+  /* The card: what you read (the result under the play area), dark and flat on the deepslate. Its raised cells (facts, steps,
+     rows), the line between rows, its text in three strengths, a hover, the picked purple made dark, and its own light reds, blues
+     and golds for the game's colors that were picked for the gray panel. Every text color here is 4.5:1 on --c-card-raise. */
+  --c-card: rgba(27, 28, 32, .95);
+  --c-card-raise: #26282d;
+  --c-card-hover: #30333a;
+  --c-card-line: #3a3d44;
+  --c-card-ink: #ececec;
+  --c-card-ink-2: #d6d6d6;
+  --c-card-mute: #a3a7ae;
+  --c-card-picked: #3a2d58;
+  --c-card-picked-edge: #9a7fe0;
+  --c-card-bad: #ff958c;
+  --c-card-good: #a8a8ff;
+  --c-card-gold: #e8c34f;
+  /* The accent on dark: the sub-tab under you, a fact cell's edge, a link. */
+  --c-accent: #6cc644;
+
+  /* The inventory: its panel, the 1-texel black edge round everything, its sunk wells and slots, its text. */
+  --c-inv: #c6c6c6;
+  --c-inv-hi: #ffffff;
+  --c-inv-lo: #555555;
+  --c-edge: #000000;
+  --c-well: #b3b3b3;
+  --c-hover: #d3d3d3;
+  --c-slot: #8b8b8b;
+  --c-slot-hi: #ffffff;
+  --c-slot-lo: #373737;
+  --c-slot-on: #b9b9b9;
+  --c-inv-ink: #3f3f3f;
+  --c-inv-mute: #444444;
+  --c-inv-off: #6a6a6a;
+  /* Light text on buttons, the stage and dark plates, and its drop shadow. */
+  --c-light-ink: #ffffff;
+  --c-text-shadow: #3f3f3f;
+
+  /* The game's buttons, and the green "on". */
+  --c-btn: #727272;
+  --c-btn-hi: #a9a9a9;
+  --c-btn-lo: #3b3b3b;
+  --c-on: #4b832d;
+  --c-on-hi: #86c05d;
+  --c-on-lo: #284a17;
+  --c-option-bg: #2b2b2b;
+
+  /* Picked (a row, an enchantment, a slot): the purple. */
+  --c-picked: #c4b5dd;
+  --c-picked-edge: #6f45b5;
+
+  /* The game's own text colors, kept where the page shows what the game shows. */
+  --c-xp: #80ff20;
+  --c-xp-shadow: #203f08;
+  --c-xp-mid: #4fb30f;
+  --c-bad: #ff6060;
+  --c-bad-shadow: #3f1818;
+  --c-bad-ink: #881616;
+  --c-yellow: #ffff55;
+  --c-focus: #ffff55;
+  --c-tip-bg: #100010;
+  --c-tip-edge: #2c0b72;
+  --c-tip-name: #55ffff;
+  --c-tip-text: #aaaaaa;
+  --c-tip-foot: #9a9a9a;
+  --c-tip-curse: #ff5555;
+  --c-tip-good: #7f7fff;
+  --c-tip-uncommon: #ffff55;
+  --c-fx-good: #2f2fa2;
+
+  /* A warning box (the anvil's "too expensive" banner). */
+  --c-warn-bg: #3a0d0d;
+  --c-warn-ink: #ffb4ac;
+
+  /* The anvil's dark stat boxes. */
+  --c-stat-lo: #1e1e1e;
+  --c-stat-hi: #6b6b6b;
+  --c-stat-label: #d0d0d0;
+
+  /* Name plates (the name chips, the name tag picker), dark glass. */
+  --c-plate: #101010;
+  --c-plate-glass: rgba(16, 16, 16, .78);
+  --c-plate-edge: #6b6b6b;
+  --c-plate-mute: #cfcfcf;
+  --c-pack: #ff8bd8;
+  --c-gold-mark: #f2c335;
+
+  /* The search field. */
+  --c-field: #000000;
+  --c-field-edge: #a0a0a0;
+  --c-field-mute: #8f8f8f;
+
+  /* A villager's level badges, novice to master, and their text. */
+  --c-badge-0: #a3a3a3;
+  --c-badge-1: #e2e2e2;
+  --c-badge-2: #f5d04a;
+  --c-badge-3: #4ef28e;
+  --c-badge-4: #6ff0e0;
+  --c-badge-ink: #1b1b1b;
+
+  /* The Structures tab: the world list's rows, and the best finds. */
+  --c-world-hover: #808080;
+  --c-world-mute: #d4d4d4;
+  --c-world-pic: #222222;
+  --c-best-edge: #c9a227;
+  --c-best-ink: #554000;
+
+  /* The beacon's "no color" swatch stripes. */
+  --c-off-a: #555555;
+  --c-off-b: #888888;
+
+  /* The stage: its flat clouds and the ground strip's fallback grass. */
+  --c-cloud: rgba(255, 255, 255, .78);
+  --c-cloud-far: rgba(255, 255, 255, .62);
+  --c-grass: #5fae3a;
+
+  /* The enchantment shimmer. */
+  --c-glint: rgba(190, 120, 255, .45);
+  --c-glint-hi: rgba(240, 200, 255, .6);
+  --c-glint-tint: rgba(140, 60, 255, .14);
+
+  /* Overlays: black or white at an alpha, for shades, rims and hovers. */
+  --c-dark-0: rgba(0, 0, 0, 0);
+  --c-dark-12: rgba(0, 0, 0, .12);
+  --c-dark-16: rgba(0, 0, 0, .16);
+  --c-dark-25: rgba(0, 0, 0, .25);
+  --c-dark-28: rgba(0, 0, 0, .28);
+  --c-dark-30: rgba(0, 0, 0, .3);
+  --c-dark-35: rgba(0, 0, 0, .35);
+  --c-dark-45: rgba(0, 0, 0, .45);
+  --c-dark-50: rgba(0, 0, 0, .5);
+  --c-dark-55: rgba(0, 0, 0, .55);
+  --c-light-22: rgba(255, 255, 255, .22);
+  --c-light-28: rgba(255, 255, 255, .28);
+  --c-light-35: rgba(255, 255, 255, .35);
+  --c-light-40: rgba(255, 255, 255, .4);
+  --c-light-45: rgba(255, 255, 255, .45);
+  --c-light-50: rgba(255, 255, 255, .5);
+
+  /* ---------- Type ---------- */
+  --font-pixel: "Pixelify Sans", "Courier New", monospace;
+  --font-body: "Karla", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* Seven sizes, whole pixels. The pixel font only at --t-btn (14px) and up; numbers in the body font (the pixel font's 2 and 8,
+     and 5 and S, look alike), but for the big fact numbers. Line heights are set where each is used. */
+  --t-display: 26px;     /* the brand; the anvil's big XP cost (body font) */
+  --t-h1: 22px;          /* the result's title (pixel) */
+  --t-h2: 17px;          /* a section's heading (pixel); big numbers in fact cells */
+  --t-btn: 14px;         /* buttons, segmented controls, option labels in the pixel font */
+  --t-body: 15px;        /* everything you read (body) */
+  --t-small: 13px;       /* notes, sub-lines, chips (body) */
+  --t-label: 11px;       /* group labels, fact cell labels: body 700, caps, .08em */
+
+  /* ---------- Spacing ---------- */
+  /* The 4px scale: every padding, gap and margin is one of these. --s-10 and --s-12 only for the page's own frame. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  /* Nudges: the pixel art's own offsets (a texel or a bevel), only inside a control or between a line and its sub-line, never
+     the space between blocks. */
+  --n-1: 1px;
+  --n-2: 2px;
+  --n-3: 3px;
+
+  /* ---------- Bevels and shadows ---------- */
+  /* Raised: the inventory panel (3px) and smaller raised boxes (2px). */
+  --bevel-raised: inset 3px 3px 0 var(--c-inv-hi), inset -3px -3px 0 var(--c-inv-lo);
+  --bevel-raised-sm: inset 2px 2px 0 var(--c-inv-hi), inset -2px -2px 0 var(--c-inv-lo);
+  /* Sunk: a slot, and a well in the panel (a fact row, a trade, a step). */
+  --bevel-sunk: inset 2px 2px 0 var(--c-slot-lo), inset -2px -2px 0 var(--c-slot-hi);
+  --bevel-well: inset 2px 2px 0 var(--c-inv-lo), inset -2px -2px 0 var(--c-inv-hi);
+  /* The game's buttons, off and on (-sm: the 2px bottom edge of the smaller ones). */
+  --bevel-btn: inset 2px 2px 0 var(--c-btn-hi), inset -2px -3px 0 var(--c-btn-lo);
+  --bevel-btn-sm: inset 2px 2px 0 var(--c-btn-hi), inset -2px -2px 0 var(--c-btn-lo);
+  --bevel-on: inset 2px 2px 0 var(--c-on-hi), inset -2px -3px 0 var(--c-on-lo);
+  --bevel-on-sm: inset 2px 2px 0 var(--c-on-hi), inset -2px -2px 0 var(--c-on-lo);
+  /* Picked: a purple rim, and a picked slot's white and black frame. */
+  --bevel-picked: inset 0 0 0 2px var(--c-picked-edge);
+  --bevel-slot-on: inset 0 0 0 3px var(--c-light-ink), inset 0 0 0 5px var(--c-edge);
+  /* The anvil's dark stat box. */
+  --bevel-stat: inset 2px 2px 0 var(--c-stat-lo), inset -2px -2px 0 var(--c-stat-hi);
+  /* A soft rim on light blocks (a villager's row, a level badge). */
+  --bevel-soft: inset 2px 2px 0 var(--c-light-50), inset -2px -2px 0 var(--c-dark-16);
+  --bevel-badge: inset 2px 2px 0 var(--c-light-45), inset -2px -2px 0 var(--c-dark-25);
+  /* Edges between blocks: a gear block's top, a material row, its head; a pet collar's swatch; the stage's ground strip. */
+  --bevel-divide: inset 0 3px 0 var(--c-inv-lo), inset 0 5px 0 var(--c-inv-hi);
+  --bevel-well-row: inset 0 2px 0 var(--c-inv-lo), inset 0 -2px 0 var(--c-inv-hi);
+  --bevel-well-head: inset 2px 2px 0 var(--c-inv-lo), inset 0 -2px 0 var(--c-inv-hi);
+  --bevel-swatch: inset 2px 2px 0 var(--c-light-28), inset -2px -2px 0 var(--c-dark-28);
+  --bevel-ground: inset 0 3px 0 var(--c-light-22), inset 0 -2px 0 var(--c-dark-35);
+  /* Text shadows: the game's 1, 2 and 3 pixel drop. */
+  --shadow-text-1: 1px 1px 0 var(--c-text-shadow);
+  --shadow-text-2: 2px 2px 0 var(--c-text-shadow);
+  --shadow-text-3: 3px 3px 0 var(--c-text-shadow);
+  --shadow-xp: 2px 2px 0 var(--c-xp-shadow);
+  --shadow-xp-3: 3px 3px 0 var(--c-xp-shadow);
+  --shadow-bad: 2px 2px 0 var(--c-bad-shadow);
+  --shadow-hint: 1px 1px 0 var(--c-dark-50);
+  /* One-offs: a rim round a swatch, a dye, a mark; the stage's slots; the hotbar's picked slot; a kind where it's found. */
+  --shadow-swatch: inset 0 0 0 2px var(--c-dark-35);
+  --shadow-dye: inset 0 0 0 1px var(--c-dark-45);
+  --shadow-ring-1: 0 0 0 1px var(--c-edge);
+  --shadow-ring-2: 0 0 0 2px var(--c-edge);
+  --shadow-xp-orb: 0 0 0 2px var(--c-xp-shadow), inset -3px -3px 0 var(--c-xp-mid);
+  --shadow-stage-slot: var(--bevel-sunk), 0 0 0 2px var(--c-dark-35);
+  --shadow-stage-slot-on: var(--bevel-slot-on), 0 0 0 2px var(--c-dark-35);
+  --shadow-hotbar-on: 0 0 0 2px var(--c-light-ink), 0 0 0 4px var(--c-edge), var(--bevel-sunk);
+  --shadow-kind-here: var(--bevel-sunk), 0 0 0 2px var(--c-picked-edge);
+  /* Floating: the phone's tool sheet, the search results (and later tooltips). */
+  --shadow-float: 0 8px 24px var(--c-edge);
+  --shadow-float-panel: var(--bevel-raised), var(--shadow-float);  /* the search results: an inventory panel, floating */
+  /* The armor stands' flat clouds (three boxes' copies of one). */
+  --shadow-clouds: 20px -8px 0 var(--c-cloud), 236px 20px 0 var(--c-cloud-far), 262px 12px 0 var(--c-cloud-far);
+
+  /* ---------- Layout ---------- */
+  --w-page: 1400px;      /* the sidebar and the main column together */
+  --w-side: 200px;       /* the sidebar */
+  --w-opt-label: 104px;  /* an option row's label column */
+  --w-fact-label: 120px; /* a fact row's label column, on the card */
+
+  /* ---------- Breakpoints ---------- */
+  /* Two only. Media queries can't read variables: they're written as numbers there, each with a comment naming its token, and
+     the lint fails on any other width. */
+  --bp-wide: 1024px;     /* min-width: the sidebar shows and the play area is two columns; under it, the phone bar, its tool
+                            sheet, and the play area stacked */
+  --bp-phone: 600px;     /* max-width 599px: one column everywhere; the picker cut to two rows with "Show all", fact cells two
+                            across, fact rows and name tag rows stacked, tables and job columns tightened */
+}
+/* Shared components (docs/redesign-plan.md, section 2), every value a token from src/tokens.css. */
+
+/* ---------- App shell ---------- */
+/* body > .app: the sidebar (.app-side) and the main column (.app-main, which holds the tabs). From --bp-wide up the sidebar is a
+   column on the left; under it, the same element is one bar (logo, the "<tool> ▾" button, the edition switch) and the nav is a
+   sheet under it that the button opens (src/tabs.js). The brand's title shows only in the sidebar (the lede and the splash were dropped, the user's choice). */
+.app { max-width: var(--w-page); margin: 0 auto; }
+.app-side { position: relative; z-index: 30; background: var(--c-chrome); border-bottom: 2px solid var(--c-chrome-edge); color: var(--c-chrome-ink); }
+.app-side-in {
+  display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) max(var(--s-4), env(safe-area-inset-right, 0px)) var(--s-2) max(var(--s-4), env(safe-area-inset-left, 0px));
+}
+.app-brand { display: flex; align-items: center; gap: var(--s-3); flex: none; }
+.app-brand .logo { width: 32px; height: 32px; }
+.app-brand h1 { font: 600 var(--t-display)/1.05 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2); margin: 0; }
+.brand-text, .sr-only {
+  position: absolute; width: 1px; height: 1px; margin: calc(var(--n-1) * -1); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* The phone bar's tool button: the tool you're on, and a caret. */
+.app-menu {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-2);
+  padding: var(--s-2) var(--s-3); background: var(--c-chrome-tile); color: var(--c-light-ink);
+  border: 2px solid var(--c-chrome-edge); font: 600 var(--t-body)/1.2 var(--font-body); text-align: left; cursor: pointer;
+}
+.app-menu:hover { background: var(--c-chrome-hover); }
+.app-menu .ico { width: 20px; height: 20px; }
+#app-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-menu-caret { flex: none; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--c-chrome-ink); }
+.app-menu[aria-expanded="true"] .app-menu-caret { transform: rotate(180deg); }
+
+/* The tool sheet (phone): every tool, two across, under the bar; open while .app-side has .open. */
+.app-nav {
+  display: none; position: absolute; left: 0; right: 0; top: 100%;
+  max-height: calc(100dvh - var(--s-12) - var(--s-4)); overflow-y: auto;
+  padding: var(--s-3) max(var(--s-4), env(safe-area-inset-right, 0px)) var(--s-4) max(var(--s-4), env(safe-area-inset-left, 0px));
+  background: var(--c-chrome-solid); border-bottom: 2px solid var(--c-chrome-edge); box-shadow: var(--shadow-float);
+}
+.app-side.open .app-nav { display: block; }
+.nav-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1); }
+.nav-group + .nav-group { margin-top: var(--s-3); }
+.nav-label { grid-column: 1 / -1; margin: 0 0 var(--n-2); color: var(--c-chrome-mute); font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---------- Nav link ---------- */
+/* a.nav-link: a tool, its icon and name; a tile in the phone's sheet, a row in the sidebar. The tool you're on is the game's green. */
+.nav-link {
+  display: flex; align-items: center; gap: var(--s-2); min-width: 0;
+  padding: var(--s-2) var(--s-2); background: var(--c-chrome-tile); color: var(--c-chrome-ink);
+  font: 600 var(--t-body)/1.2 var(--font-body); text-decoration: none;
+}
+.nav-link .ico { width: 20px; height: 20px; }
+.nav-link:hover { background: var(--c-chrome-hover); color: var(--c-light-ink); }
+.nav-link[aria-current="page"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); color: var(--c-light-ink); text-shadow: var(--shadow-text-1); }
+.nav-link:focus-visible { outline-offset: -1px; }
+.nav-link[hidden] { display: none; }
+
+/* ---------- Edition switch ---------- */
+/* #edition: the one segmented control in the chrome, the game's buttons, smaller; text only in the phone bar. */
+.seg-edition { display: flex; flex: none; gap: var(--s-1); }
+.seg-edition .mc-btn { justify-content: center; gap: var(--s-2); font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); box-shadow: var(--bevel-btn-sm); }
+.seg-edition .mc-btn[aria-pressed="true"] { box-shadow: var(--bevel-on-sm); }
+.seg-edition .mc-btn .ico { display: none; width: 16px; height: 16px; }
+
+@media (min-width: 1024px) /* --bp-wide */ {
+  .app { display: grid; grid-template-columns: var(--w-side) minmax(0, 1fr); align-items: start; }
+  .app-side { align-self: stretch; border-bottom: 0; border-right: 2px solid var(--c-chrome-edge); }
+  .app-side-in {
+    position: sticky; top: 0; max-height: 100dvh; overflow-y: auto;
+    flex-direction: column; align-items: stretch; gap: var(--s-3);
+    padding: var(--s-5) var(--s-4) var(--s-6);
+  }
+  .app-brand { align-items: flex-start; }
+  .app-brand .logo { width: 40px; height: 40px; }
+  .brand-text { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+  .app-menu { display: none; }
+  .seg-edition .mc-btn { flex: 1; }
+  .seg-edition .mc-btn .ico { display: block; }
+  .app-nav { display: block; position: static; max-height: none; overflow: visible; padding: 0; margin-top: var(--s-1); background: none; border: 0; box-shadow: none; }
+  .nav-group { display: flex; flex-direction: column; gap: var(--n-2); }
+  .nav-group + .nav-group { margin-top: var(--s-4); }
+  .nav-label { margin-bottom: var(--s-1); }
+  .nav-link { padding: var(--s-1) var(--s-2); background: none; }
+}
+
+/* ---------- Play area ---------- */
+/* .play: one inventory panel (it's a .panel too) holding the stage and its option rows (.play-stage) and, beside it, the search
+   over the picker (.play-pick); stacked under --bp-wide. Old names kept on the same elements until step 4: .villager-panel,
+   .villager-scene, .villager-pick. The result goes full width under it (.trade-grid, one column now). */
+.play { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-5) var(--s-6); align-items: start; }
+@media (max-width: 1023px) /* --bp-wide */ { .play { grid-template-columns: minmax(0, 1fr); } }
+.play-pick { position: relative; min-width: 0; }
+/* The picked thing's name over the picker is the result head's: kept for screen readers and the scripts, not shown. */
+.play-pick > .panel-head.play-name { margin: 0; }
+.trade-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-5); }
+
+/* ---------- Option row ---------- */
+/* .opt-row: a label and a segmented control (optionRow in src/ui.js draws one; the tabs' own are in their .html). A row can hold
+   a row under it (.opt-sub: a pet's collar under its mood). Old names: .try-bar, .cat-label, .try-tags, .collar-row. */
+/* On phones the label is over its buttons; from --bp-phone up, beside them. */
+.opt-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); }
+@media (min-width: 600px) /* --bp-phone */ { .opt-row { grid-template-columns: var(--w-opt-label) minmax(0, 1fr); } }
+.opt-row[hidden] { display: none; }
+.play .opt-row > .opt-label {
+  margin: 0; min-width: 0; overflow-wrap: anywhere;
+  font: 600 var(--t-small)/1.3 var(--font-body); color: var(--c-inv-mute);
+}
+.opt-row > :not(.opt-label) { grid-column: -2; min-width: 0; }
+.opt-row > .opt-sub { grid-column: 1 / -1; margin-top: 0; }
+@media (min-width: 600px) /* --bp-phone */ { .play .opt-row > .opt-label { padding-top: var(--s-2); } }
+/* Rows under a row's label, each with a label of its own (a tropical fish's Body and Pattern under Colors). */
+.opt-row > .opt-subs { grid-column: 1 / -1; display: grid; gap: var(--s-2); }
+.opt-subs > .opt-row { margin-top: 0; }
+
+/* ---------- Segmented control ---------- */
+/* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
+   (src/ui.js). Swatches (.collar-swatch) keep their own look; a name tag section's open list (.tag-group-panel) is inside it. */
+.seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.seg > button.name-chip, .seg > a.name-chip {
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  background: var(--c-btn); border: 2px solid var(--c-edge); box-shadow: var(--bevel-btn-sm);
+  padding: var(--s-1) var(--s-2) var(--s-1);
+}
+.seg > button.name-chip:hover, .seg > a.name-chip:hover { border-color: var(--c-light-ink); }
+.seg > button.name-chip:disabled:hover { border-color: var(--c-edge); }
+.seg > button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
+.seg > button.name-chip.tag-group-btn.picked { border-color: var(--c-on-hi); }
+.seg > button.name-chip.tag-group-btn[aria-expanded="true"] { background: var(--c-btn-lo); box-shadow: none; border-color: var(--c-light-ink); }
+
+/* ---------- Search ---------- */
+/* .play-search: the field at the head of .play-pick; its results float over the picker while it has focus (Escape closes them,
+   src/ui.js). */
+.play-search { position: relative; z-index: 20; margin-bottom: var(--s-3); }
+.search-box { position: relative; }
+.search-icon { position: absolute; left: 12px; top: 50%; margin-top: calc(var(--s-2) * -1); color: var(--c-field-mute); pointer-events: none; }
+.mc-input {
+  width: 100%; margin-top: var(--n-2); border-radius: 0;
+  font: 600 var(--t-body)/1.2 var(--font-body); color: var(--c-light-ink);
+  background: var(--c-field); border: 2px solid var(--c-field-edge); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-8);
+}
+.mc-input::placeholder { color: var(--c-field-mute); }
+.mc-input:focus { border-color: var(--c-light-ink); outline: none; }
+.search-results { display: flex; flex-direction: column; gap: var(--n-2); margin-top: var(--s-3); }
+.play-search .search-results {
+  display: none; position: absolute; left: 0; right: 0; top: 100%; margin-top: var(--s-1);
+  max-height: min(60vh, 480px); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-2); background: var(--c-inv); border: 3px solid var(--c-edge); box-shadow: var(--shadow-float-panel);
+}
+.play-search:focus-within:not(.shut) .search-results { display: flex; }
+.search-results .choice-hint { margin: 0; }
+.suggest { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); }
+.suggest .mc-btn.sm { font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); }
+/* A hit: its slot or bust, then the name and what it is. */
+.search-hit {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--s-3);
+  width: 100%; text-align: left; font: inherit; color: var(--c-inv-ink); cursor: pointer;
+  background: transparent; border: 2px solid transparent; padding: var(--n-3) var(--s-1) var(--n-3) var(--n-3);
+}
+.search-hit:hover { background: var(--c-hover); }
+.search-hit[aria-current="true"] { background: var(--c-picked); }
+.search-hit .bust { width: 34px; height: 34px; }
+.search-hit .slot.sm { width: 36px; height: 36px; }
+.search-hit .slot.sm .ico { width: 26px; height: 26px; }
+.search-hit .name-chip { font-size: var(--t-btn); padding: var(--n-2) var(--s-1) var(--s-1); }
+.search-hit .who { display: flex; align-items: center; flex-wrap: wrap; gap: var(--n-2) var(--s-2); font-weight: 800; font-size: var(--t-body); }
+.search-hit .deal { display: block; font-size: var(--t-small); color: var(--c-inv-mute); }
+.search-hit .deal b { color: var(--c-inv-ink); }
+
+/* ---------- Picker grid ---------- */
+/* .picker: the slots to pick from (.cats with its groups, the traders' .prof-grid, the dimensions' list: .picker.list). One tab
+   stop, arrow keys inside (src/ui.js); data-rove="group" makes each group its own stop (a banner's dyes and patterns). On phones a
+   .picker[data-cut] is cut to two rows (.cut, its height set by src/ui.js), with "Show all N" under it (.picker-more). */
+.mob-order { margin-bottom: var(--s-3); }
+.mob-panel .cats { gap: var(--s-3); }
+.mob-panel .cat-label { margin-bottom: var(--s-1); }
+.mob-panel .slot-btn .ico { width: 30px; height: 30px; }
+.picker.cut { overflow: hidden; }
+button.picker-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); font: 700 var(--t-body)/1 var(--font-body); }
+button.picker-more[hidden] { display: none; }
+.picker-more::after { content: ""; width: 0; height: 0; margin-left: var(--s-2); border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+.picker-more[aria-expanded="true"]::after { border-top: 0; border-bottom: 5px solid currentColor; }
+@media (min-width: 600px) /* --bp-phone */ { button.picker-more { display: none; } }
+
+/* ---------- Result card ---------- */
+/* .card.result: what you read, full width under the play area, flat and dark on the deepslate (it's a .panel too, until step 4).
+   Inside it the inventory's colors and bevels take the card's values, so what each tab draws there (wells, rows, picked purple)
+   comes out flat and dark without a rule of its own; slots, the game's buttons and its tooltips keep their look. */
+.card {
+  --c-inv: var(--c-card-raise);
+  --c-inv-ink: var(--c-card-ink);
+  --c-inv-mute: var(--c-card-mute);
+  --c-inv-off: var(--c-card-mute);
+  --c-well: var(--c-card-raise);
+  --c-hover: var(--c-card-hover);
+  --c-picked: var(--c-card-picked);
+  --c-picked-edge: var(--c-card-picked-edge);
+  --c-bad-ink: var(--c-card-bad);
+  --c-fx-good: var(--c-card-good);
+  --c-best-ink: var(--c-card-gold);
+  --bevel-well: none;
+  --bevel-well-row: none;
+  --bevel-well-head: none;
+  --bevel-soft: none;
+  --bevel-raised-sm: inset 0 0 0 1px var(--c-card-line);
+  --bevel-picked: inset 0 0 0 2px var(--c-card-picked-edge);
+  --bevel-divide: inset 0 1px 0 var(--c-card-line);
+}
+.card.result {
+  padding: 0; min-width: 0;
+  background: var(--c-card); color: var(--c-card-ink-2);
+  border: 1px solid var(--c-card-line); box-shadow: none;
+}
+/* Labels in the card (a list's "Found", "Sold by"; a rules block's title): small capitals in the body font. */
+.card .cat-label {
+  font: 700 var(--t-label)/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-card-mute);
+}
+.card .how-label { margin: var(--s-5) 0 var(--s-1) !important; }
+
+/* ---------- Result head ---------- */
+/* resultHead(icon, title, sub) in src/ui.js: the icon, the title and one sub-line. Old names: .res-top, .res-title. */
+.res-head { padding: var(--s-5) var(--s-5) 0; }
+.res-title { display: flex; align-items: center; gap: var(--s-3); }
+.res-title > div { min-width: 0; }
+.card .res-title h2 { margin: 0; font: 600 var(--t-h1)/1.1 var(--font-pixel); color: var(--c-card-ink); overflow-wrap: anywhere; }
+.res-sub { margin-top: var(--s-1); font: 500 var(--t-small)/1.45 var(--font-body); color: var(--c-inv-mute); }
+.res-head .slot, .res-head .bust { background: none; box-shadow: none; }
+
+/* ---------- Sub-tabs ---------- */
+/* subTabs in src/ui.js: underline tabs on the card, the one open marked by the accent; they wrap on phones. Arrow keys, Home and
+   End move (hearSubTabs). Old names: .mob-tabs, .mob-tab. */
+.sub-tabs {
+  display: flex; flex-wrap: wrap; gap: 0 var(--s-1);
+  margin: var(--s-3) var(--s-5) 0; border-bottom: 1px solid var(--c-card-line);
+}
+.sub-tab {
+  display: inline-flex; align-items: center; gap: var(--s-2); margin-bottom: calc(var(--n-1) * -1);
+  padding: var(--s-2) var(--s-2) var(--s-2); cursor: pointer;
+  font: 600 var(--t-body)/1.2 var(--font-body); color: var(--c-card-mute);
+  background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+}
+.sub-tab .ico { width: 16px; height: 16px; }
+.sub-tab:hover { color: var(--c-card-ink); border-bottom-color: var(--c-card-line); }
+.sub-tab[aria-selected="true"] { color: var(--c-card-ink); border-bottom-color: var(--c-accent); }
+.sub-tab:focus-visible { outline-offset: -3px; }
+
+/* ---------- Section ---------- */
+/* The open sub-tab's panel (.mob-section), and its heading: sectionHead in src/ui.js. Under sub-tabs the heading would say the
+   tab's name again, so it's only for screen readers and its note shows alone (.quiet). */
+.mob-section { padding: var(--s-4) var(--s-5) var(--s-5); }
+.section-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-3); }
+.section-head h3 { margin: 0; display: flex; align-items: center; gap: var(--s-2); font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.section-head h3 .ico { width: 24px; height: 24px; }
+.section-head.quiet:not(:has(> .lvl-note)) { margin: 0; }
+.lvl-note { font: 500 var(--t-small)/1.45 var(--font-body); color: var(--c-inv-mute); }
+.mob-lead { margin: var(--s-3) 0 0; font: 400 var(--t-body)/1.5 var(--font-body); color: var(--c-inv-ink); }
+.section-head + .mob-lead { margin-top: 0; }
+.mob-section .cat-label { margin: 0 0 var(--s-2); }
+
+/* ---------- Fact cells ---------- */
+/* .facts > .fact (factCell in src/ui.js): the four-across numbers, two across on phones; flat raised cells with the accent down
+   their left. A value with a digit is in the body font (.num); a long one smaller (.text). Key numbers (.facts.keys, keyNumbers)
+   are the same cells without a label, inside a block of text. Old names: .mob-stats, .mob-stat, .stat-label, .stat-value. */
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.facts.keys { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); margin: var(--s-3) 0; }
+@media (max-width: 599px) /* --bp-phone */ { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fact {
+  display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; padding: var(--s-3) var(--s-3);
+  background: var(--c-card-raise); border-left: 3px solid var(--c-accent); box-shadow: none;
+}
+.fact-label { font: 700 var(--t-label)/1.3 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-card-mute); }
+.fact-label:empty { display: none; }
+.fact-value { font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-card-ink); overflow-wrap: anywhere; }
+.fact-value.num { font: 800 var(--t-h2)/1.1 var(--font-body); font-variant-numeric: tabular-nums; }
+.fact.text .fact-value { font: 700 var(--t-body)/1.35 var(--font-body); }
+.fact .dim { display: block; }
+.fact-note { font: 500 var(--t-small)/1.4 var(--font-body); color: var(--c-card-mute); }
+
+/* ---------- Fact rows ---------- */
+/* .fact-list > .fact-row (howItWorks draws them): a label and its text, a line between rows; stacked on phones. */
+.fact-list { margin: var(--s-3) 0 0; display: flex; flex-direction: column; }
+.mob-section .fact-list { margin-top: var(--s-3); }
+.fact-row {
+  display: grid; grid-template-columns: var(--w-fact-label) minmax(0, 1fr); gap: var(--s-1) var(--s-4);
+  padding: var(--s-3) 0; border-top: 1px solid var(--c-card-line); background: none; box-shadow: none;
+}
+.fact-row dt { font: 700 var(--t-body)/1.5 var(--font-body); color: var(--c-card-ink); }
+.fact-row dd { margin: 0; font: 400 var(--t-body)/1.5 var(--font-body); color: var(--c-card-ink-2); min-width: 0; }
+@media (max-width: 599px) /* --bp-phone */ { .fact-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Item rows ---------- */
+/* A list of items (drops, foods, finds, sources): its slot, its name and how many; flat raised rows on the card. */
+.item-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: var(--s-2); }
+.item-row {
+  display: flex; align-items: center; gap: var(--s-3); min-width: 0; padding: var(--s-1) var(--s-3) var(--s-1) var(--s-1);
+  background: var(--c-well); box-shadow: var(--bevel-well);
+}
+.item-row .slot.sm { width: 36px; height: 36px; }
+.item-row .slot .ico { width: 24px; height: 24px; }
+/* The shimmer matches the smaller icon (it's made for 32px ones). */
+.item-row .glint::after { width: 24px; height: 24px; margin: calc(var(--s-3) * -1) 0 0 calc(var(--s-3) * -1); -webkit-mask-size: 24px 24px; mask-size: 24px 24px; }
+.item-name { flex: 1; min-width: 0; font-size: var(--t-body); font-weight: 700; line-height: 1.3; }
+.item-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.item-count { flex: none; font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); }
+.item-chance { flex: none; min-width: 3.4em; text-align: right; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+/* Experience: the game's green orb and number. */
+.xp-row {
+  display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-2) var(--s-3);
+  font: 700 var(--t-body)/1 var(--font-body); background: var(--c-well); box-shadow: var(--bevel-well);
+}
+.xp-row b { margin-left: auto; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-xp); text-shadow: var(--shadow-xp); font-variant-numeric: tabular-nums; }
+.xp-orb { width: 14px; height: 14px; background: var(--c-xp); box-shadow: var(--shadow-xp-orb); }
+
+/* ---------- Trade rows ---------- */
+/* A trade (src/trade-rows.js: the Trades tab, the Mobs tab's Trades, Equipment's Sold by): its slots, then what it is. */
+.trades { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.trade {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-3);
+  background: var(--c-well); box-shadow: var(--bevel-well);
+}
+.trade-slots { display: flex; align-items: center; gap: var(--s-2); flex: none; }
+.trade-text { flex: 1 1 180px; min-width: 0; font-size: var(--t-body); font-weight: 600; }
+.trade-text b { font-weight: 800; }
+.trade-text .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.trade.hit { background: var(--c-picked); box-shadow: var(--bevel-picked); }
+
+/* ---------- Chips ---------- */
+/* .chip: a small label (an enchantment on a step, a trade's Buy or Sell, a step's cost or place). Plain; .game, the game's purple
+   (as its tooltips); .cost, the game's XP green; .bad, red. Old names kept: .pill (.earn, .buy), .tip (.curse), .cost. */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap;
+  padding: var(--s-1) var(--s-1) var(--s-1); font: 700 var(--t-small)/1 var(--font-body); font-variant-numeric: tabular-nums;
+  color: var(--c-card-ink-2); background: var(--c-card-raise); border: 1px solid var(--c-card-line);
+}
+.chip.game { color: var(--c-tip-text); background: var(--c-tip-bg); border-color: var(--c-tip-edge); }
+.chip.cost { color: var(--c-xp); background: var(--c-xp-shadow); border-color: var(--c-edge); text-shadow: var(--shadow-xp); font-weight: 800; }
+.chip.bad { color: var(--c-bad); background: var(--c-bad-shadow); border-color: var(--c-edge); text-shadow: var(--shadow-bad); }
+.chip.game.bad { color: var(--c-tip-curse); background: var(--c-tip-bg); border-color: var(--c-tip-edge); text-shadow: none; }
+.tips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+.pill { vertical-align: 1px; margin-right: var(--s-2); padding: var(--n-3) var(--s-1) var(--s-1); font-size: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
+
+/* ---------- Step cards ---------- */
+/* .step: a numbered step of a plan (the anvil's, the loom's, brewing, crafting): a flat raised block with its number, its slots and
+   its cost or place chip. */
+.steps { list-style: none; margin: 0; padding: 0 var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); }
+.step { padding: var(--s-3) var(--s-4); background: var(--c-card-raise); box-shadow: none; }
+.step-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-3); }
+.step-no { font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .02em; color: var(--c-card-ink); }
+
+/* ---------- Item and mob in text ---------- */
+/* itemRef and mobRef in src/ui.js: a 16px icon and the name, inline; a mob's is a button that opens the Mobs tab on it. */
+.it {
+  display: inline-flex; align-items: center; gap: var(--s-1); vertical-align: -3px; max-width: 100%;
+  padding: 0 var(--s-1) 0 var(--n-2); font: inherit; font-weight: 700; color: var(--c-card-ink); line-height: 1.35;
+  background: var(--c-card-raise); border: 1px solid var(--c-card-line);
+}
+.it .it-ico { width: 16px; height: 16px; }
+button.it { cursor: pointer; }
+button.it:hover { border-color: var(--c-card-ink); }
+
+/* ---------- Link to another tab ---------- */
+/* tabLink in src/ui.js: the tab's icon, a short label and ›, in the accent; howLink is one (a section's rules on another tab). */
+.tl {
+  display: inline-flex; align-items: center; gap: var(--s-2); padding: 0 0 var(--n-1); cursor: pointer;
+  font: 700 var(--t-body)/1.4 var(--font-body); color: var(--c-accent); background: none; border: 0; border-bottom: 1px dashed currentColor;
+}
+.tl .tl-ico { width: 16px; height: 16px; }
+.tl:hover { color: var(--c-card-ink); }
+.how-link { margin-top: var(--s-4); }
+.how-where { color: var(--c-card-mute); }
+.how-list code { font-family: var(--font-mono); font-size: var(--t-small); background: var(--c-card-raise); padding: var(--n-1) var(--s-1); }
+/* Layout: inventory-style panels on a deepslate backdrop; one column on phones. */
+* { box-sizing: border-box; }
+html { background: var(--c-page); }
+body {
+  min-height: 100dvh;
+  background-color: var(--c-page);
+  background-image: var(--stone, none);
+  background-size: 128px 128px;
+  image-rendering: pixelated;
+  color: var(--c-light-ink);
+  font: var(--t-body)/1.5 var(--font-body);
+}
+.wrap {
+  overflow-x: clip;
+  padding-left: max(var(--s-4), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--s-4), env(safe-area-inset-right, 0px));
+  padding-block: var(--s-6) var(--s-12);
+}
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.ico { width: 32px; height: 32px; display: block; image-rendering: pixelated; flex: none; }
+
+/* Buttons */
+.mc-btn {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  background: var(--c-btn); border: 2px solid var(--c-edge); border-radius: 0;
+  box-shadow: var(--bevel-btn);
+  padding: var(--s-2) var(--s-3) var(--s-2); cursor: pointer;
+}
+.mc-btn:hover { border-color: var(--c-light-ink); }
+.mc-btn[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
+.mc-btn .ico { width: 24px; height: 24px; }
+.mc-btn.sm { font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); }
+
+/* Panels */
+.panel {
+  background: var(--c-inv); color: var(--c-inv-ink);
+  border: 3px solid var(--c-edge);
+  box-shadow: var(--bevel-raised);
+  padding: var(--s-4) var(--s-5) var(--s-5); min-width: 0;
+}
+.panel h2 { font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); margin: 0; }
+.panel > h2 { margin-bottom: var(--s-3); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
+.head-btns { display: flex; gap: var(--s-1); }
+
+/* Slots */
+.slot {
+  position: relative; width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center;
+  background: var(--c-slot);
+  box-shadow: var(--bevel-sunk);
+}
+.slot.sm { width: 40px; height: 40px; }
+.glint::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: calc(var(--s-4) * -1) 0 0 calc(var(--s-4) * -1);
+  -webkit-mask: var(--m) center / 32px 32px no-repeat; mask: var(--m) center / 32px 32px no-repeat;
+  background:
+    linear-gradient(115deg, transparent 40%, var(--c-glint) 47%, var(--c-glint-hi) 50%, var(--c-glint) 53%, transparent 60%) 0 0 / 300% 100% no-repeat,
+    linear-gradient(var(--c-glint-tint), var(--c-glint-tint));
+  mix-blend-mode: screen; pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glint::after { animation: glint 2.8s linear infinite; }
+  @keyframes glint { from { background-position: 120% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
+}
+
+/* Item picker */
+.cats { display: flex; flex-direction: column; gap: var(--s-3); }
+.cat-label { font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-inv-mute); margin-bottom: var(--s-2); }
+.slot-grid { display: flex; flex-wrap: wrap; }
+.slot-btn { border: 0; padding: 0; cursor: pointer; font: inherit; }
+.slot-btn:hover::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-40); z-index: 1; }
+.slot-btn[aria-pressed="true"] { background: var(--c-slot-on); box-shadow: var(--bevel-slot-on); }
+.slot-btn[data-name]:hover::after, .slot-btn[data-name]:focus-visible::after {
+  content: attr(data-name); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; z-index: 5; pointer-events: none;
+  background: var(--c-tip-bg); color: var(--c-light-ink); font: 600 var(--t-body)/1 var(--font-body);
+  padding: var(--s-1) var(--s-2); border: 2px solid var(--c-tip-edge);
+}
+
+/* Enchantments */
+.ench-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-2); }
+.ench {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "slot name worth" "slot meta meta"; align-items: center; align-content: center;
+  gap: var(--s-1) var(--s-3); min-height: 62px; padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1); border: 2px solid transparent; cursor: pointer;
+  background: var(--c-well); box-shadow: var(--bevel-well);
+}
+.ench:hover { background: var(--c-hover); }
+.ench.on { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
+.ench .slot { grid-area: slot; }
+.ench-name { grid-area: name; font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
+.ench-worth { grid-area: worth; font-size: var(--t-small); color: var(--c-inv-mute); white-space: nowrap; }
+.ench-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--n-2) var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); line-height: 1.35; }
+.ench-meta .warn { color: var(--c-bad-ink); font-weight: 700; }
+.ench.blocked .ench-name { color: var(--c-inv-off); }
+.ench.blocked .ico { opacity: .5; }
+.levels { display: inline-flex; gap: var(--n-3); }
+.levels button {
+  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
+  min-width: 28px; padding: var(--s-1) var(--s-1) var(--s-1); cursor: pointer;
+  background: var(--c-btn); border: 2px solid var(--c-edge);
+  box-shadow: var(--bevel-btn-sm);
+}
+.levels button:hover { border-color: var(--c-light-ink); }
+.levels button[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); }
+
+/* Options */
+.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-3) var(--s-4); }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-1) var(--s-3); cursor: pointer; }
+.opt .slot { grid-row: 1 / 3; }
+.opt .mc-select { grid-column: 2; justify-self: start; }
+.opt.opt-check { grid-template-columns: auto minmax(0, 1fr) auto; }
+.opt-label { font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
+.mc-select {
+  font: 700 var(--t-body)/1.2 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
+  appearance: none; -webkit-appearance: none; border-radius: 0; cursor: pointer;
+  background: var(--c-btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M1 2h6v1H1zM2 3h4v1H2zM3 4h2v1H3z'/%3E%3C/svg%3E") right 9px center / 14px 14px no-repeat;
+  border: 2px solid var(--c-edge);
+  box-shadow: var(--bevel-btn);
+  padding: var(--s-2) var(--s-8) var(--s-2) var(--s-3);
+}
+.mc-select:hover { border-color: var(--c-light-ink); }
+.mc-select option { background: var(--c-option-bg); color: var(--c-light-ink); }
+.mc-check {
+  appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 28px; cursor: pointer;
+  background: var(--c-slot) center / 18px 18px no-repeat;
+  box-shadow: var(--bevel-sunk);
+}
+.mc-check:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23203f08' d='M2 5h1v2H2zM3 6h1v2H3zM4 7h1v2H4zM5 6h1v2H5zM6 5h1v2H6zM7 4h1v2H7zM8 3h1v2H8z'/%3E%3Cpath fill='%2380ff20' d='M1 4h1v2H1zM2 5h1v2H2zM3 6h1v2H3zM4 5h1v2H4zM5 4h1v2H5zM6 3h1v2H6zM7 2h1v2H7z'/%3E%3C/svg%3E");
+}
+
+/* Anvil plan */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+.stat {
+  background: var(--c-slot-lo); color: var(--c-light-ink); padding: var(--s-3) var(--s-3) var(--s-3);
+  box-shadow: var(--bevel-stat); min-width: 0;
+}
+.stat .k { display: flex; justify-content: space-between; gap: var(--s-2); font-size: var(--t-label); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-stat-label); }
+.stat .goal { color: var(--c-yellow); }
+.stat .v { font: 800 var(--t-display)/1.1 var(--font-body); color: var(--c-xp); text-shadow: var(--shadow-xp-3); font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: var(--t-body); margin-left: var(--s-1); text-shadow: var(--shadow-xp); }
+.mini { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin-top: var(--s-3); font-size: var(--t-body); }
+.mini b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.compare { margin: var(--s-3) 0 0; font-size: var(--t-body); }
+.compare b { font-weight: 800; }
+.banner { margin-top: var(--s-3); padding: var(--s-3) var(--s-3); background: var(--c-warn-bg); color: var(--c-warn-ink); border: 2px solid var(--c-edge); font-weight: 700; font-size: var(--t-body); }
+
+.anvil-row { display: flex; align-items: center; gap: var(--s-2); }
+.op { font: 800 var(--t-h1)/1 var(--font-body); color: var(--c-inv-ink); width: 16px; text-align: center; }
+.what { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); font-size: var(--t-body); }
+.what .lbl { font-weight: 800; }
+.what .sub { color: var(--c-inv-mute); }
+.breakdown { margin-top: var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+
+.final { padding: var(--s-4) var(--s-5) var(--s-5); }
+.mc-tooltip {
+  display: flex; gap: var(--s-3); align-items: flex-start; margin: var(--n-2);
+  background: var(--c-tip-bg); color: var(--c-tip-text); border: 2px solid var(--c-tip-edge); outline: 2px solid var(--c-tip-bg);
+  padding: var(--s-2) var(--s-3); font-size: var(--t-body);
+}
+.mc-tooltip .tname { color: var(--c-tip-name); font: 600 var(--t-h2)/1.2 var(--font-pixel); }
+.mc-tooltip ul { list-style: none; margin: var(--s-2) 0 var(--s-2); padding: 0; }
+.mc-tooltip li { font-weight: 700; }
+.mc-tooltip li.curse { color: var(--c-tip-curse); }
+.mc-tooltip .foot { color: var(--c-tip-foot); font-size: var(--t-small); }
+.empty { padding: var(--s-10) var(--s-5); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--s-3); }
+.empty .ico { width: 64px; height: 64px; }
+.empty p { margin: 0; max-width: 34ch; font-weight: 600; }
+
+/* Rules */
+/* How something works (howItWorks in src/ui.js): a heading over fact rows, at the end of the section it explains, on every tab. */
+
+/* Credits */
+
+/* ---------- Equipment ---------- */
+/* The tab is laid out as the Mobs tab is (mob.css); this is what only equipment has. */
+#view-equipment .name-chip .ico { width: 18px; height: 18px; }
+#view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
+#view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
+/* Numbers in the body font: the pixel font's 2 and 8, and 5 and S, look alike. */
+#view-equipment .mob-stat:not(.text) .stat-value { font: 800 var(--t-h1)/1.05 var(--font-body); font-variant-numeric: tabular-nums; }
+#view-equipment .item-count { font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; }
+/* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
+   them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
+#gear-stage { height: 384px; }
+.gear-slots { position: absolute; z-index: 2; left: 10px; top: 50%; transform: translateY(-50%); display: grid; gap: var(--s-2); }
+.gear-slots.hands { left: auto; right: 10px; top: auto; bottom: 60px; transform: none; }
+.gear-slots .slot-btn { box-shadow: var(--shadow-stage-slot); }
+.gear-slots .slot-btn[aria-pressed="true"] { box-shadow: var(--shadow-stage-slot-on); }
+.gear-slots .slot-btn[data-name]:hover::after, .gear-slots .slot-btn[data-name]:focus-visible::after { bottom: auto; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
+.gear-slots.hands .slot-btn[data-name]:hover::after, .gear-slots.hands .slot-btn[data-name]:focus-visible::after { left: auto; right: calc(100% + 8px); }
+@media (hover: none) { .gear-slots .slot-btn[data-name]:hover::after { content: none; } }
+#gear-wear-label b { color: var(--c-inv-ink); }
+/* What's worn, in the picker. */
+#gear-picker .slot-btn.worn:not([aria-pressed="true"]) { background: var(--c-picked); }
+.gear-skins { margin-top: var(--s-3); }
+.gear-skins .slot-btn .ico { width: 36px; height: 36px; }
+/* The panel: what the set comes to, then a block for each thing on, the armor and what's in the hands apart, the last put on first. */
+.gear-block { box-shadow: var(--bevel-divide); }
+.gear-group-head { margin: 0; padding: var(--s-3) var(--s-5) var(--s-2); font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well);
+  box-shadow: var(--bevel-divide); padding-top: var(--s-3); }
+.gear-group-head + .gear-block { box-shadow: none; }
+.gear-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.gear-none { margin-top: var(--s-3); }
+.curse-name { color: var(--c-bad-ink); }
+
+/* Materials: a row for each, whose name is a button that picks it. */
+.mat-table { width: 100%; border-collapse: separate; border-spacing: 0 var(--s-1); margin: calc(var(--s-1) * -1) 0; }
+.mat-table thead th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); text-align: center; padding: var(--n-2) var(--s-1); }
+.mat-table tbody th { text-align: left; padding: 0; }
+.mat-table tbody td { text-align: center; padding: 0 var(--s-1); font: 700 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); background: var(--c-well); box-shadow: var(--bevel-well-row); }
+.mat-btn {
+  display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 40px; padding: var(--s-1) var(--s-2); text-align: left; cursor: pointer;
+  font: 700 var(--t-body)/1.25 var(--font-body); color: var(--c-inv-ink); background: var(--c-well); border: 2px solid transparent; border-radius: 0;
+  box-shadow: var(--bevel-well-head);
+}
+.mat-btn .ico { width: 24px; height: 24px; }
+.mat-btn .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.mat-btn:hover { border-color: var(--c-light-ink); }
+.mat-table tbody tr.on td, .mat-btn[aria-pressed="true"] { background: var(--c-picked); box-shadow: none; }
+.mat-btn[aria-pressed="true"] { border-color: var(--c-picked-edge); }
+@media (max-width: 599px) /* --bp-phone */ {
+  .mat-table thead th { font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: -.02em; padding: var(--n-2) var(--n-1); }
+  .mat-btn .ico { display: none; }
+  .mat-btn { padding: var(--s-1); gap: var(--s-1); font-size: var(--t-small); }
+  .mat-btn .sub { display: none; }
+  .mat-table tbody td { font-size: var(--t-small); padding: 0 var(--n-2); }
+}
+
+/* Crafting: the grid and what comes out. */
+.smith-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.gear-block .mob-section .item-list { margin-top: var(--s-3); }
+.gear-block .mob-section .gear-label + .item-list { margin-top: 0; }
+
+/* The anvil plan, in the same column as the other sections: the books in two columns where there's room, the options, then the plan. */
+.anvil-head { margin: var(--s-4) 0 var(--s-2); }
+.anvil-head h4 { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
+.anvil-plan { margin-top: var(--s-4); }
+.anvil-plan .steps { padding: 0; margin-top: var(--s-4); }
+.anvil-plan .final { padding: var(--s-4) 0 0; }
+/* A step's slots beside what goes in them. */
+.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-5); }
+.step-body .anvil-row { flex: none; }
+.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.step-body .what > div { flex: 1 1 160px; min-width: 0; }
+
+/* An enchanted thing's picture: the shimmer lies exactly over it, at whatever size it's drawn. */
+.icon-glint { position: relative; display: grid; }
+.icon-glint::after { left: 0; top: 0; width: 100%; height: 100%; margin: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+
+/* The link to the Banners tab, in the shield's Banner row, as a chip. */
+a.name-chip.gear-banner-edit { text-decoration: none; }
+
+/* The Enchanting table section (src/table-ui.js): its choices side by side, and the three slots as boxes to pick. */
+.table-choices { flex-direction: row; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin: var(--s-3) 0 var(--s-1); }
+.table-choices .cat-label { margin: 0 0 var(--s-2); }
+.table-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+button.table-slot { font: inherit; color: inherit; text-align: left; border: 2px solid transparent; cursor: pointer; }
+button.table-slot:hover { border-color: var(--c-light-ink); }
+/* The slot looked at: the card's picked purple (white on the game's green was under 4.5:1 for its small text). */
+button.table-slot[aria-pressed="true"] { background: var(--c-picked); box-shadow: none; border-color: var(--c-picked-edge); }
+button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-pressed="true"] .stat-value, button.table-slot[aria-pressed="true"] .sub { color: var(--c-card-ink); }
+.table-levels { margin-bottom: var(--s-1); }
+.table-want { margin-bottom: var(--s-3); }
+.table-anvil { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
+.table-anvil .ico { width: 20px; height: 20px; }
+
+/* ---------- Potions ---------- */
+/* The tab is laid out as the Mobs tab is (mob.css); this is what only potions have. */
+#view-potions .name-chip .ico { width: 18px; height: 18px; }
+#view-potions .choices .cat-label { margin: 0 0 var(--s-2); }
+.potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.potion-note { margin-top: var(--s-3) !important; }
+.fx-good { color: var(--c-fx-good); }
+.fx-bad { color: var(--c-bad-ink); }
+#view-potions .item-list.wide { grid-template-columns: minmax(0, 1fr); }
+#view-potions .item-list.wide .item-chance { min-width: 4.6em; }
+
+/* Versions: a button for each strength (a row) and bottle (a column). */
+.ver-table { width: calc(100% + 8px); table-layout: fixed; border-collapse: separate; border-spacing: var(--s-1); margin: calc(var(--s-1) * -1); }
+.ver-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); text-align: center; padding: var(--n-2); }
+.ver-table th[scope="row"] { text-align: left; padding-right: var(--s-2); }
+.ver-table th .sub { display: block; font: 500 var(--t-small)/1.3 var(--font-body); color: var(--c-inv-mute); }
+.ver-table td { padding: 0; }
+.ver-btn {
+  display: flex; flex-direction: column; align-items: center; gap: var(--n-3); width: 100%; padding: var(--s-1) var(--s-1); cursor: pointer;
+  font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-inv-ink); background: var(--c-well); border: 2px solid transparent; border-radius: 0;
+  box-shadow: var(--bevel-well);
+}
+.ver-btn:hover { border-color: var(--c-light-ink); }
+.ver-btn[aria-pressed="true"] { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
+@media (max-width: 599px) /* --bp-phone */ {
+  .ver-table { border-spacing: var(--n-2); margin: calc(var(--n-2) * -1); width: calc(100% + 4px); }
+  .ver-table th { font-size: var(--t-btn); }
+  .ver-table th .sub { display: none; }
+}
+
+/* Brewing choices */
+.choices { display: flex; flex-direction: column; gap: var(--s-4); }
+.stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
+.stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
+.stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }
+.choice-hint { font-size: var(--t-small); color: var(--c-inv-mute); margin-top: var(--s-1); }
+.brew-choices { margin-bottom: var(--s-4); }
+
+/* Stack counts, drawn like item counts in an inventory slot */
+.slot .count {
+  position: absolute; right: 3px; bottom: 1px; z-index: 2;
+  font: 800 var(--t-body)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ingredient list */
+.need { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }
+@media (max-width: 599px) /* --bp-phone */ { .need { grid-template-columns: minmax(0, 1fr); } }
+.need-item { display: flex; align-items: center; gap: var(--s-3); font-weight: 700; font-size: var(--t-body); min-width: 0; }
+.need-item .sub { font-weight: 500; color: var(--c-inv-mute); font-size: var(--t-small); display: block; }
+
+/* Brewing steps */
+.brew-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.brew-row .ico { flex: none; }
+#potion-section .steps { padding: 0; margin-top: var(--s-4); }
+#potion-section .final { padding: var(--s-4) 0 0; }
+
+/* A tipped arrow's recipe */
+.arrow-craft { display: flex; align-items: center; gap: var(--s-3); }
+.craft-grid { display: grid; grid-template-columns: repeat(3, 40px); }
+
+/* Potion tooltip lines use the game's effect colors, lifted a little for contrast */
+.mc-tooltip .tname.plain { color: var(--c-light-ink); }
+.mc-tooltip li.good { color: var(--c-tip-good); }
+.mc-tooltip li.bad { color: var(--c-tip-curse); }
+
+/* ---------- Banners ---------- */
+/* The tab is laid out as the Potions tab is (mob.css); this is what only banners have. Banners are drawn flat, 20×40 texels, at
+   whole or half steps so their texels stay even. */
+#view-banners .name-chip .ico { width: 18px; height: 18px; }
+.bn-pic { display: block; width: 30px; height: 60px; image-rendering: pixelated; }
+.bn-pic.sm { width: 20px; height: 40px; }
+.bn-pic.xs { width: 10px; height: 20px; }
+/* A shield's front is 12×22 texels: 2.5, 2 and 1 times. */
+.sh-pic { display: block; width: 30px; height: 55px; image-rendering: pixelated; }
+.sh-pic.sm { width: 24px; height: 44px; }
+.sh-pic.xs { width: 12px; height: 22px; }
+.bn-slot.slot { width: 32px; height: 52px; }
+.mc-tooltip .bn-slot.slot { flex: none; }
+.search-hit .slot.sm:has(.bn-pic, .sh-pic) { height: 48px; }
+
+/* The patterns to add, each over the banner's color in the dye picked. */
+.bn-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.bn-tile {
+  position: relative; padding: var(--s-1); cursor: pointer; border: 0; background: var(--c-slot);
+  box-shadow: var(--bevel-sunk);
+}
+.bn-tile:hover:not(:disabled)::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
+.bn-tile:disabled { cursor: not-allowed; opacity: .45; }
+.bn-full { margin: calc(var(--n-2) * -1) 0 0 !important; }
+
+/* The layers, under the stage: the banner so far, its name, and buttons to move it or take it off. */
+.bn-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
+.bn-layer { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-1); background: var(--c-well); box-shadow: var(--bevel-well); }
+.bn-layer-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-body); }
+.bn-layer-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.bn-layer-acts { display: flex; gap: var(--s-1); flex: none; }
+.bn-btn { min-width: 30px; padding: var(--s-1) var(--s-1); font-size: var(--t-btn); }
+.bn-acts { margin-top: var(--s-2); }
+.bn-acts .bn-pic, #banner-view .bn-pic, #banner-view .sh-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -5px; }
+
+/* The sections */
+.mc-tooltip li.bn-tip-layer { color: var(--c-tip-text); font-weight: 600; }
+.mc-tooltip .tname.bn-uncommon { color: var(--c-tip-uncommon); }
+.bn-steps .brew-row { flex-wrap: wrap; }
+.bn-craft { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 2px solid var(--c-inv-lo); }
+.bn-craft .arrow-craft { flex-wrap: wrap; }
+.bn-cell.slot { display: flex; align-items: center; justify-content: center; }
+.bn-pic.gr { width: 14px; height: 28px; }
+.bn-recipe { display: flex; align-items: center; gap: var(--n-2); flex: none; }
+.bn-used { background: var(--c-picked); }
+#view-banners .item-list.wide { grid-template-columns: minmax(0, 1fr); }
+#view-banners .item-list.wide .item-chance { min-width: 4.6em; }
+/* ---------- Fireworks ---------- */
+/* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only fireworks have. */
+#view-fireworks .name-chip .ico { width: 18px; height: 18px; }
+#view-fireworks .choices .cat-label { margin: 0 0 var(--s-2); }
+#view-fireworks .item-list.wide { grid-template-columns: minmax(0, 1fr); }
+
+/* The stars in the rocket, under the stage: each its icon, its name and colors, and buttons to pick, copy or take it off. */
+.fw-stars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
+.fw-star { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-1); background: var(--c-well); box-shadow: var(--bevel-well); }
+.fw-star.on { background: var(--c-picked); box-shadow: var(--bevel-picked); }
+.fw-star-pick { display: flex; align-items: center; gap: var(--s-3); flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fw-star-pick .ico { flex: none; }
+.fw-star-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-body); }
+.fw-star-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.fw-star-acts { display: flex; gap: var(--s-1); flex: none; }
+.fw-acts { margin-top: var(--s-2); }
+
+/* The star's colors and fade: each picked dye as a chip that takes it off. */
+.fw-picked { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); min-height: 28px; align-items: center; }
+.fw-dye { display: inline-flex; align-items: center; gap: var(--s-2); }
+.fw-dye i { display: inline-block; width: 14px; height: 14px; box-shadow: var(--shadow-dye); }
+.fw-limit { margin: var(--s-1) 0 0 !important; }
+
+/* The sections */
+.mc-tooltip li.fw-line { color: var(--c-tip-text); font-weight: 600; }
+.mc-tooltip li.fw-sub { padding-left: 1.1em; }
+.mc-tooltip li.fw-sub2 { padding-left: 2.2em; }
+.fw-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+#firework-section .steps { padding: 0; margin-top: var(--s-4); }
+#firework-section .final { padding: var(--s-4) 0 0; }
+.fw-steps .what { margin-top: var(--s-2); }
+.fw-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); margin-top: var(--s-2); }
+.fw-table th, .fw-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); }
+.fw-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.fw-table td { font-variant-numeric: tabular-nums; }
+.fw-table tr.on td { background: var(--c-picked); }
+@media (max-width: 599px) /* --bp-phone */ { .fw-table th, .fw-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
+/* ---------- Decorated Pots ---------- */
+/* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
+   whole steps so its texels stay even. */
+#view-pots .name-chip .ico { width: 18px; height: 18px; }
+.pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
+.pt-pic.sm { width: 21px; height: 24px; }
+.pt-pic.xs { width: 14px; height: 16px; }
+#pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -4px; }
+
+/* The sherds to put on the side picked, each as it looks on the pot. */
+.pt-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.pt-tile {
+  position: relative; padding: var(--s-1); cursor: pointer; border: 0; background: var(--c-slot);
+  box-shadow: var(--bevel-sunk);
+}
+.pt-tile:hover::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
+.pt-tile[aria-pressed="true"] { background: var(--c-picked); box-shadow: var(--bevel-picked); }
+
+/* The sections */
+.mc-tooltip li.pt-tip-side { color: var(--c-tip-text); font-weight: 600; }
+.mc-tooltip .tname.pt-uncommon { color: var(--c-tip-uncommon); }
+.pt-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.pt-grid .slot.pt-on { background: var(--c-picked); }
+#pot-section .steps { padding: 0; margin-top: var(--s-4); }
+#pot-section .final { padding: var(--s-4) 0 0; }
+.pt-steps .what { margin-top: var(--s-2); }
+.pt-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); margin-top: var(--s-2); }
+.pt-table th, .pt-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); vertical-align: middle; }
+.pt-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.pt-table td .pt-pic { display: inline-block; vertical-align: middle; margin-right: var(--s-2); }
+.pt-table tr.on td { background: var(--c-picked); }
+@media (max-width: 599px) /* --bp-phone */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
+#view-pots .item-list.wide { grid-template-columns: minmax(0, 1fr); }
+#view-pots .item-list.wide .item-chance { min-width: 4.6em; }
+.pt-used { background: var(--c-picked); }
+/* ---------- Beacon ---------- */
+/* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
+#view-beacon .name-chip .ico { width: 18px; height: 18px; }
+#view-beacon .cats > div { display: grid; gap: var(--s-2); }
+.bc-layer { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.bc-layer-name { min-width: 5.5em; font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.bc-layer-name .sub { display: block; font: 500 var(--t-small)/1.2 var(--font-body, inherit); color: var(--c-inv-mute, inherit); }
+#beacon-picker .slot-btn[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+.bc-swatch { display: inline-block; width: 14px; height: 14px; margin-right: var(--s-2); vertical-align: -2px; box-shadow: var(--shadow-swatch); }
+.bc-swatch.off { background: repeating-linear-gradient(45deg, var(--c-off-a) 0 3px, var(--c-off-b) 3px 6px); }
+.pt-table .bc-ico { display: inline-block; width: 18px; height: 18px; vertical-align: middle; margin-right: var(--s-2); }
+.bc-beam-top { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; }
+.bc-beam-top .bc-swatch { width: 36px; height: 36px; margin: 0; }
+.bc-beam-top .sub { display: block; }
+#view-beacon .item-list.wide { grid-template-columns: minmax(0, 1fr); }
+#view-beacon .item-list.wide .item-chance { min-width: 5.5em; white-space: nowrap; }
+#beacon-stack .choice-hint { margin: 0; }
+#beacon-picker .name-chip { justify-self: start; }
+
+/* ---------- Villager trades ---------- */
+
+/* The picked villager beside its job site block, under its biome's sky and on its ground. */
+.stage {
+  --sky: #6f9cf5; --haze: #bcd5ff;
+  position: relative; height: 268px; overflow: hidden;
+  background: linear-gradient(var(--sky), var(--haze) 78%);
+  box-shadow: var(--bevel-sunk);
+}
+.stage[data-biome="desert"], .stage[data-biome="village_desert"], .stage[data-biome="desert_pyramid"] { --sky: #7fb0ee; --haze: #f1dfb4; }
+.stage[data-biome="savanna"], .stage[data-biome="village_savanna"] { --sky: #79a9e6; --haze: #f0d29c; }
+.stage[data-biome="igloo"], .stage[data-biome="village_snowy"] { --sky: #9db6e4; --haze: #eef3fb; }
+.stage[data-biome="taiga"], .stage[data-biome="village_taiga"], .stage[data-biome="trail_ruins"], .stage[data-biome="abandoned_camp"] { --sky: #6c90c6; --haze: #c8d8e6; }
+.stage[data-biome="shipwreck_beached"] { --sky: #78a7ff; --haze: #cfe2f3; }
+.stage[data-biome="buried_treasure"] { --sky: #78a7ff; --haze: #cfe2f3; }
+.stage[data-biome="jungle"], .stage[data-biome="jungle_pyramid"] { --sky: #5c9ce2; --haze: #c4e6c6; }
+.stage[data-biome="swamp_hut"] { --sky: #5f7d97; --haze: #b1bd9f; }
+/* Flat blocky clouds on the armor stands' stage (a backdrop's are drawn with what moves in it: drawClouds), and the ground: the
+   biome's top texture, darker toward the front. */
+.prop-stage::before {
+  content: ""; position: absolute; top: 34px; left: 8%; width: 44px; height: 12px;
+  background: var(--c-cloud);
+  box-shadow: var(--shadow-clouds);
+}
+.stage::after {
+  content: ""; position: absolute; left: 2px; right: 2px; bottom: 2px; height: 48px;
+  background: linear-gradient(var(--c-dark-0) 20%, var(--c-dark-30)), var(--ground, var(--c-grass)) 0 0 / 32px 32px repeat;
+  box-shadow: var(--bevel-ground);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prop-stage::before { animation: clouds 45s linear infinite alternate; }
+  @keyframes clouds { to { transform: translateX(70px); } }
+}
+/* The biome's countryside behind the scene (under the ground strip), then the scene itself. */
+.stage-backdrop, .stage-light, .stage-scene {
+  position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); image-rendering: pixelated;
+}
+/* What moves in the countryside, over its still picture. */
+.stage-motion { pointer-events: none; }
+/* Light the mob gives off behind it (the allay's halo), added to the countryside under it as the game adds it. */
+.stage-light { pointer-events: none; mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+.stage-scene { z-index: 1; cursor: grab; touch-action: pan-y; }
+.stage-scene:active { cursor: grabbing; }
+.stage-scene:focus-visible { outline-offset: -3px; }
+/* Name tag over the villager's head; the scene moves it as the villager turns. */
+.nametag {
+  position: absolute; z-index: 2; transform: translate(-50%, -100%); pointer-events: none;
+  padding: var(--n-3) var(--s-2) var(--s-1); white-space: nowrap;
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); background: var(--c-dark-45);
+}
+.stage-hint {
+  position: absolute; top: 9px; right: 10px; z-index: 2; display: flex; align-items: center; gap: var(--s-2);
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-hint);
+  transition: opacity .6s; pointer-events: none;
+}
+.stage.turned .stage-hint { opacity: 0; }
+
+/* Biome picker, drawn like the hotbar: one strip of slots with a white frame round the picked one. */
+.biome-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3) var(--s-4); margin-top: var(--s-3); }
+.biome-label { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.biome-label .cat-label { margin: 0; }
+.biome-name { font: 600 var(--t-h2)/1 var(--font-pixel); color: var(--c-inv-ink); }
+.hotbar { display: flex; flex-wrap: wrap; padding: var(--n-2); background: var(--c-slot-lo); border: 2px solid var(--c-edge); }
+.hotbar .slot-btn { width: 40px; height: 40px; }
+.hotbar .slot-btn .ico { width: 28px; height: 28px; }
+.hotbar .slot-btn[aria-pressed="true"] {
+  z-index: 2; background: var(--c-slot);
+  box-shadow: var(--shadow-hotbar-on);
+}
+
+/* Profession picker: each villager's head in a slot, with its name. */
+.villager-pick h2 { margin-bottom: var(--s-3); }
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
+.prof {
+  display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--n-3) var(--s-2) var(--n-3) var(--n-3); text-align: left; cursor: pointer;
+  font: 800 var(--t-small)/1.15 var(--font-body); color: var(--c-inv-ink);
+  background: var(--c-well); border: 2px solid transparent;
+  box-shadow: var(--bevel-soft);
+}
+.prof:hover { background: var(--c-hover); }
+.prof[aria-pressed="true"] { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
+.prof-name { min-width: 0; overflow-wrap: anywhere; }
+.prof-site { display: block; margin-top: var(--n-2); font-weight: 600; font-size: var(--t-small); color: var(--c-inv-mute); }
+.bust {
+  width: 38px; height: 38px; flex: none; image-rendering: pixelated;
+  background: var(--c-slot); box-shadow: var(--bevel-sunk);
+}
+.bust.lg { width: 56px; height: 56px; }
+@media (max-width: 599px) /* --bp-phone */ {
+  .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prof { gap: var(--s-2); padding-right: var(--s-1); font-size: var(--t-small); letter-spacing: -.01em; }
+  .prof .bust { width: 32px; height: 32px; }
+  .prof-site { display: none; }
+}
+.site-line { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0 0; font-size: var(--t-body); line-height: 1.4; }
+.site-line .slot { flex: none; }
+.site-line b { font-weight: 800; }
+
+
+/* Trades, one section per level, each marked with the badge a villager wears at that level. */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: 0;
+  font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-badge-ink); padding: var(--n-3) var(--s-2) var(--s-1) var(--s-1); border: 2px solid var(--c-edge);
+  box-shadow: var(--bevel-badge);
+}
+.badge .ico { width: 20px; height: 20px; }
+.badge.l0 { background: var(--c-badge-0); }
+.badge.l1 { background: var(--c-badge-1); }
+.badge.l2 { background: var(--c-badge-2); }
+.badge.l3 { background: var(--c-badge-3); }
+.badge.l4 { background: var(--c-badge-4); }
+.level-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-top: var(--s-4); }
+.level-nav .cat-label { margin: 0 var(--s-1) 0 0; }
+.level-nav button { cursor: pointer; font-size: var(--t-btn); padding: var(--n-2) var(--s-2) var(--n-3) var(--n-3); }
+.level-nav button .ico { width: 16px; height: 16px; }
+.level-nav button:hover { border-color: var(--c-light-ink); }
+.lvl { padding: var(--s-3) var(--s-5) var(--s-3); scroll-margin-top: var(--s-4); }
+.lvl:last-child { padding-bottom: var(--s-5); }
+.lvl-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
+/* Trades that hand over one of several kinds: a toggle for the list of every kind, then the list itself. */
+.kinds-btn {
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: var(--s-1) 0 0 var(--s-2); padding: var(--n-3) var(--s-2) var(--s-1); vertical-align: 1px;
+  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-inv-ink); cursor: pointer;
+  background: var(--c-inv); border: 2px solid var(--c-edge);
+  box-shadow: var(--bevel-raised-sm);
+}
+.kinds-btn:hover { border-color: var(--c-light-ink); }
+.kinds-btn::after { content: ""; border: 4px solid transparent; border-top-color: currentColor; margin-top: var(--s-1); }
+.kinds-btn[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) 0 0; }
+.kinds {
+  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s-1) var(--s-3);
+  margin-top: var(--n-2); padding-top: var(--s-2); border-top: 2px solid var(--c-dark-12);
+}
+.kinds-note { grid-column: 1 / -1; margin: 0 0 var(--s-1); font-size: var(--t-small); color: var(--c-inv-mute); }
+.kind { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-small); font-weight: 700; line-height: 1.2; }
+.kind .slot.sm { width: 32px; height: 32px; }
+.kind .ico { width: 24px; height: 24px; }
+.kind-name { min-width: 0; }
+.kind-detail { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.kind.hit .kind-name { color: var(--c-picked-edge); }
+.kind.here .slot { box-shadow: var(--shadow-kind-here); }
+@media (prefers-reduced-motion: no-preference) {
+  .lvl.flash .trades { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { outline: 3px solid var(--c-focus); outline-offset: 3px; } to { outline: 3px solid transparent; outline-offset: 3px; } }
+}
+/* The Trades tab's picker: the jobs, then the other traders, a gap between. */
+#trade-others { margin-bottom: 0; }
+#view-trading .villager-pick .prof-grid + .cat-label { margin-top: var(--s-4); }
+#view-trading .group-note { margin: var(--s-3) 0 var(--s-2) var(--n-2); font-size: var(--t-small); opacity: .8; }
+/* A trade whose item hangs on the villager's village kind: a button for each item, and which villagers have it. */
+.trade .variant-row { grid-column: 1 / -1; margin-top: var(--s-2); }
+.trade .variant-row .try-tags { gap: var(--s-1); }
+.trade .variant-row .name-chip.hit { outline: 2px solid var(--c-gold-mark); }
+.trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); opacity: .85; }
+
+/* ---------- Mobs ---------- */
+/* The pack's names are marked pink, the game's own green. */
+/* The mob's stage (the villager panel's layout), with the names to try under it and the mob picker beside it. */
+.mob-panel .stage { height: 300px; }
+/* In the cave there's no sky to see: a dark haze over the far rock and no clouds. */
+.stage[data-biome="cave"] { --sky: #0b0b10; --haze: #0d0d13; }
+/* A dungeon: as dark as the cave. */
+.stage[data-biome="dungeon"] { --sky: #0b0b10; --haze: #0d0d13; }
+.stage[data-biome="dungeon"]::after { filter: brightness(.55) saturate(.8); }
+/* The mineshaft's cave: as dark as the cave, no clouds. */
+.stage[data-biome="mineshaft"] { --sky: #0b0b10; --haze: #0d0d13; }
+/* Inside a woodland mansion: no sky, a dim haze over the far wall, and a dark oak floor in the torchlight. */
+.stage[data-biome="mansion"] { --sky: #120c08; --haze: #1a120b; }
+.stage[data-biome="mansion"]::after { filter: brightness(.7); }
+/* A trial chamber: no sky, a warm dim haze over the tuff, and a tuff brick floor in the bulbs' light. */
+.stage[data-biome="trial_chamber"] { --sky: #16110d; --haze: #2b241e; }
+.stage[data-biome="trial_chamber"]::after { filter: brightness(.75); }
+/* A stronghold: no sky, a cold dark haze over the stone bricks, and a stone brick floor in the torchlight. */
+.stage[data-biome="stronghold"] { --sky: #0d0d10; --haze: #18181d; }
+.stage[data-biome="stronghold"]::after { filter: brightness(.6); }
+/* The deep dark: no sky, a cold blue-gray haze over the deepslate (kept light enough for the near-black Bacteria to
+   stand out),, and an ancient city's deepslate tile floor lit by soul lanterns. */
+.stage[data-biome="deep_dark"] { --sky: #060a0c; --haze: #0c1418; }
+.stage[data-biome="deep_dark"]::after { filter: brightness(.55); }
+/* A biome at night (the plains'): a deep blue sky, lighter toward the horizon, dim clouds, and the grass in the dark (not black:
+   the mob still has to be seen against it). */
+.stage[data-biome$="_night"]::after { filter: brightness(.62) saturate(.8) hue-rotate(8deg); }
+.stage[data-biome="plains_night"] { --sky: #0b1430; --haze: #33467a; }
+/* The other biomes' nights: the swamp's murky, the desert's a little warmer at the horizon, the snowy village's bright
+   snow. */
+.stage[data-biome="swamp_hut_night"] { --sky: #0b1622; --haze: #2d3e45; }
+.stage[data-biome="swamp_hut_night"]::after { filter: brightness(.55) saturate(.8); }
+.stage[data-biome="desert_night"] { --sky: #0d1532; --haze: #4a4f78; }
+.stage[data-biome="desert_night"]::after { filter: brightness(.6) saturate(.75); }
+.stage[data-biome="igloo_night"] { --sky: #101a3c; --haze: #4c5d92; }
+.stage[data-biome="igloo_night"]::after { filter: brightness(.72) saturate(.85); }
+/* The pale garden's, where the creaking stands: its gray mist gone a cold blue-gray. */
+.stage[data-biome="pale_garden_night"] { --sky: #0e1424; --haze: #46505e; }
+.stage[data-biome="pale_garden_night"]::after { filter: brightness(.6) saturate(.7); }
+.stage[data-biome="nether"] { --sky: #1c0605; --haze: #6e2010; }
+.stage[data-biome="nether_fortress"] { --sky: #1c0605; --haze: #6e2010; }
+.stage[data-biome="bastion_remnant"] { --sky: #1a0404; --haze: #6a1418; }
+.stage[data-biome="ruined_portal_nether"] { --sky: #1c0605; --haze: #6e2010; }
+/* The biomes some name tags' looks come from: the cherry grove's clear mountain sky, the pale garden's gray mist, the
+   dappled forest's soft autumn haze, the sulfur caves' murky green fog. */
+.stage[data-biome="cherry_grove"] { --sky: #78a8e8; --haze: #f3d7e4; }
+.stage[data-biome="pale_garden"] { --sky: #a9aeab; --haze: #d9dcd7; }
+.stage[data-biome="dappled_forest"] { --sky: #7fa6d6; --haze: #ecd2ad; }
+.stage[data-biome="sulfur_caves"] { --sky: #141a07; --haze: #3a4a14; }
+.stage[data-biome="sulfur_caves"]::after { filter: brightness(.62); }
+/* The End: a dark violet void, and end stone in the dim light it gets there. */
+.stage[data-biome="end"], .stage[data-biome="end_city"], .stage[data-biome="end_island"] { --sky: #120c20; --haze: #2a2140; }
+.stage[data-biome="end"]::after, .stage[data-biome="end_city"]::after, .stage[data-biome="end_island"]::after { filter: brightness(.72) saturate(.8); }
+/* Underwater: bright near the surface, deep blue below, and the sand on the sea floor in shade. */
+.stage[data-biome="shipwreck_ocean"], .stage[data-biome="ocean_monument"] { --sky: #3a9ad8; --haze: #0f5487; }
+.stage[data-biome="shipwreck_ocean"]::after, .stage[data-biome="ocean_monument"]::after { filter: brightness(.7) saturate(.7); }
+/* A warm ocean ruin: the warm ocean's clearer, greener water. */
+.stage[data-biome="ocean_ruin_warm"] { --sky: #3fb6d2; --haze: #13708a; }
+.stage[data-biome="ocean_ruin_warm"]::after { filter: brightness(.78) saturate(.75); }
+/* A cold ocean ruin: the other oceans' colder, darker water. */
+.stage[data-biome="ocean_ruin_cold"] { --sky: #2f86b4; --haze: #0b4268; }
+.stage[data-biome="ocean_ruin_cold"]::after { filter: brightness(.7) saturate(.7); }
+/* Under a lush cave's pool: blue-green water over a clay bottom. */
+.stage[data-biome="lush_pool"] { --sky: #123a47; --haze: #1c5058; }
+.stage[data-biome="lush_pool"]::after { filter: brightness(.68) saturate(.8); }
+/* The glow squid's flooded cave: nearly black water over dark rock and gravel. */
+.stage[data-biome="flooded_cave"] { --sky: #02060f; --haze: #04121f; }
+.stage[data-biome="flooded_cave"]::after { filter: brightness(.45) saturate(.7); }
+/* The tadpole's swamp water: murky green, lighter toward the lily pads overhead, over a dim mud bottom. */
+.stage[data-biome="swamp_water"] { --sky: #5d7a4c; --haze: #2a3c22; }
+.stage[data-biome="swamp_water"]::after { filter: brightness(.68) saturate(.8); }
+/* The goat's jagged peaks in a cold white haze; the striped wolf's wooded badlands in warm dust. */
+.stage[data-biome="peaks"] { --sky: #8db3ec; --haze: #eef3fb; }
+.stage[data-biome="badlands"] { --sky: #87b3ea; --haze: #f1c9a2; }
+.collar-swatch { width: 24px; height: 24px; padding: 0; border: 2px solid var(--c-plate); box-shadow: var(--bevel-swatch); cursor: pointer; }
+.collar-swatch:hover { border-color: var(--c-plate-edge); }
+.collar-swatch[aria-pressed="true"] { border-color: var(--c-light-ink); outline: 2px solid var(--c-plate); }
+
+/* A name, drawn like the plate over a named mob: white pixel letters on dark glass. As a button it puts that
+   name on the mob on the stage. */
+.name-chip {
+  display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%;
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
+  background: var(--c-plate-glass); border: 2px solid transparent; padding: var(--s-1) var(--s-2) var(--s-1); overflow-wrap: anywhere;
+}
+button.name-chip { cursor: pointer; }
+button.name-chip:hover { border-color: var(--c-light-ink); }
+button.name-chip:disabled { cursor: not-allowed; opacity: 0.45; }
+button.name-chip:disabled:hover { border-color: inherit; }
+button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
+.name-chip.none { color: var(--c-plate-mute); font-style: italic; }
+.name-chip .src { width: 8px; height: 8px; flex: none; background: var(--c-pack); box-shadow: var(--shadow-ring-1); }
+.name-chip .src.game { background: var(--c-xp); }
+/* The stage's name tag picker: a button for each section of names, opening a panel of them under the row. The
+   section holding the picked name shows it. */
+.tag-group-btn .pick { color: var(--c-xp); }
+.tag-group-btn .pick::before { content: "·"; color: var(--c-plate-mute); margin-right: var(--s-2); }
+.tag-group-btn.picked { border-color: var(--c-on-hi); }
+.tag-group-btn .caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: var(--n-2); }
+.tag-group-btn[aria-expanded="true"] { background: var(--c-plate); border-color: var(--c-light-ink); }
+.tag-group-btn[aria-expanded="true"] .caret { border-top: 0; border-bottom: 5px solid currentColor; margin-top: 0; }
+.tag-group-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-35); border: 2px solid var(--c-plate); max-height: 240px; overflow-y: auto; }
+.name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .08em; }
+
+.mob-section .trade-label { margin-top: var(--s-3); }
+.job-picker { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+.job-chip .ico { width: 18px; height: 18px; }
+.job-site { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
+.job-site b { font-weight: 800; }
+.pool-name { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
+.mob-section > .tag-note { margin-top: var(--s-3); }
+/* Its name tags: the game's first, then the pack's. */
+.tag-group { margin-top: var(--s-3); }
+.tag-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
+.tag-group-head h4 { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); display: flex; align-items: center; gap: var(--s-2); }
+.tag-group-head h4 .src { width: 12px; height: 12px; background: var(--c-pack); box-shadow: var(--shadow-ring-2); }
+.tag-group-head h4 .src.game { background: var(--c-xp); }
+.tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.tag-row {
+  display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); align-items: start; gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-3);
+  background: var(--c-well); box-shadow: var(--bevel-well);
+}
+.tag-row.on { background: var(--c-picked); box-shadow: var(--bevel-picked); }
+.tag-names { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.tag-text { font-size: var(--t-body); font-weight: 600; line-height: 1.4; min-width: 0; }
+.tag-text .sub { display: block; margin-top: var(--n-3); font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.tag-text .sub b { color: var(--c-inv-ink); font-weight: 800; }
+.tag-note { margin: 0; font-size: var(--t-small); color: var(--c-inv-mute); }
+@media (max-width: 599px) /* --bp-phone */ {
+  .tag-row { grid-template-columns: minmax(0, 1fr); }
+}
+/* ---------- Structures tab ---------- */
+#view-structures .name-chip .ico { width: 18px; height: 18px; }
+/* The dimensions beside the stage, as the game's world list: dark rows, a square of each one's stage with its icon on it, its name
+   and two grey lines; the one shown outlined in white, in grey while one of its structures is shown. */
+.st-dims { display: grid; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-55); border: 2px solid var(--c-edge); }
+.st-dim { display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: var(--s-1) var(--s-2); text-align: left; cursor: pointer;
+  font: inherit; color: var(--c-light-ink); background: transparent; border: 2px solid transparent; }
+.st-dim:hover { border-color: var(--c-world-hover); }
+.st-dim.here { border-color: var(--c-world-hover); background: var(--c-dark-30); }
+.st-dim[aria-pressed="true"] { border-color: var(--c-light-ink); background: var(--c-dark-55); }
+.st-dim-pic { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid var(--c-edge);
+  background: var(--c-world-pic) center / cover no-repeat; image-rendering: auto; }
+.st-dim-pic .ico { width: 36px; height: 36px; filter: drop-shadow(1px 1px 0 var(--c-edge)); }
+.st-dim-text { min-width: 0; }
+.st-dim-text b { display: block; font: 400 var(--t-h2)/1.1 var(--font-pixel); text-shadow: var(--shadow-text-2); }
+.st-dim-text small { display: block; margin-top: var(--n-3); font: 600 var(--t-small)/1.35 var(--font-body); color: var(--c-world-mute); }
+/* Where a dimension's square is drawn: off the page, at the stage's size. */
+.stage.st-offstage { position: fixed; left: -10000px; top: 0; width: 500px; height: 300px; visibility: hidden; pointer-events: none; }
+.st-say { padding: 0 var(--s-5); }
+/* A container: its chips, its block and where it is, then its finds by group. */
+.st-boxes { margin: 0 0 var(--s-3); }
+.st-box-head { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-2); }
+.st-box-head h4 { margin: 0; font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.st-box-head p { margin: var(--n-2) 0 0; font-size: var(--t-small); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
+.st-loot .item-row { padding-right: var(--s-2); }
+.st-count { flex: none; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-ink); white-space: nowrap; }
+.st-loot .item-chance { min-width: 3.8em; }
+/* The best finds stand out: a gold edge. */
+.st-best-label { color: var(--c-best-ink); }
+.item-row.st-best { outline: 2px solid var(--c-best-edge); outline-offset: -2px; }
+.st-note { margin: var(--s-3) 0 0; font-size: var(--t-small); font-weight: 600; color: var(--c-inv-mute); }
+/* Mobs and structures listed as buttons that open them; a structure made in kinds opens a list of them under it. */
+.st-mobs li { display: flex; min-width: 0; }
+button.st-mob { flex: 1; width: 100%; text-align: left; cursor: pointer; border: 2px solid transparent; font: inherit; color: inherit; }
+button.st-mob:hover { border-color: var(--c-light-ink); }
+.item-list.st-one { grid-template-columns: minmax(0, 1fr); }
+/* A dimension's mobs: a label for each group of biomes, the biomes under it. */
+.st-group { margin-top: var(--s-4) !important; }
+.st-section-title + .st-group, #st-section > .st-group:first-of-type { margin-top: 0 !important; }
+.st-biomes { margin: calc(var(--n-2) * -1) 0 var(--s-2); font-size: var(--t-small); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
+.st-group-note { margin: 0 0 var(--s-1); }
+/* The structures, one a line: a structure with kinds is a dropdown, its kinds set in under it. */
+.st-structs .st-mob[aria-pressed="true"], .st-kinds-list .st-mob[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
+.st-structs > li { flex-direction: column; }
+.st-drop .item-name { flex: 1; }
+.st-drop::after { content: ""; flex: none; align-self: center; border: 5px solid transparent; border-top-color: currentColor; margin: var(--s-1) var(--s-1) 0 var(--s-2); }
+.st-drop[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) var(--s-1) 0 var(--s-2); }
+.item-list.st-kinds-list { margin: var(--s-1) 0 var(--n-2) var(--s-6); grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- Armor stand props ---------- */
+/* The picked prop on a little stage, beside every item in groups, each shown as its prop. The §§ is a .name-chip
+   (mob.css). */
+.props-title { display: flex; align-items: center; gap: var(--s-3); }
+.prop-line .name-chip, .how-list .name-chip.code { padding: var(--n-2) var(--s-1) var(--s-1); vertical-align: 1px; }
+.props-view { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 1023px) /* --bp-wide */ { .props-view { position: static; } }
+.prop-stage { height: 280px; }
+.prop-line { margin-top: var(--s-3); }
+.props-pick .cat-label, #prop-variant-bar .cat-label, #prop-row-bar .cat-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--n-2) var(--s-2); }
+.props-pick .cat-hint, #prop-variant-bar .cat-hint, #prop-row-bar .cat-hint { font: 600 var(--t-small)/1.3 var(--font-body); color: var(--c-inv-mute); }
+.props-pick .slot-btn .ico { width: 36px; height: 36px; image-rendering: auto; }
+
+.kit { max-width: 1400px; margin: 0 auto; padding: 24px 16px 48px; }
+.kit-top h1 { margin: 0; font: 600 var(--t-h1)/1.1 var(--font-pixel); }
+.kit-top p, .kit-note { color: var(--c-chrome-mute); font-size: var(--t-small); margin: 4px 0 0; }
+.kit-cols { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px; margin-top: 16px; align-items: start; }
+.kit-wide { grid-column: 1 / -1; }
+.kit-tokens { background: var(--c-chrome-solid); border: 2px solid var(--c-chrome-edge); padding: 16px; }
+.kit-h { margin: 0 0 8px; font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-chrome-mute); }
+.kit-side { background: var(--c-chrome); border: 2px solid var(--c-chrome-edge); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.kit-side .brand-text, .kit-side h1 { position: static; }
+.kit-side .seg-edition .mc-btn { flex: 1; } .kit-side .seg-edition .mc-btn .ico { display: block; }
+.kit-side .nav-group { display: flex; flex-direction: column; gap: 2px; }
+.kit-side .nav-link { padding: 4px 8px; background: none; }
+.kit-side .nav-link.kit-hover { background: var(--c-chrome-hover); color: var(--c-light-ink); }
+.kit-inline { display: inline-flex; width: 180px; vertical-align: middle; }
+.kit-stage { height: 160px; }
+.kit-play .picker-more.kit-show { display: flex; }
+.kit-results { margin-top: 12px; padding: 4px; background: var(--c-inv); box-shadow: var(--shadow-float-panel); border: 3px solid var(--c-edge); }
+.kit-cells { gap: 0; }
+.mc-btn.kit-hover, .name-chip.kit-hover { border-color: var(--c-light-ink); }
+.sub-tab.kit-hover { color: var(--c-card-ink); border-bottom-color: var(--c-card-line); }
+.kit-focus { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.sub-tab.kit-focus { outline-offset: -3px; }
+.kit-gap { margin-top: 8px; }
+.kit-steps { padding: 0; }
+.kit-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.kit-tip { position: static; display: block; max-width: 260px; }
+.kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.kit-sw { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--font-mono); color: var(--c-chrome-ink); min-width: 0; }
+.kit-sw i { flex: none; width: 28px; height: 28px; border: 1px solid #000; background-image: linear-gradient(45deg, #555 25%, transparent 25%, transparent 75%, #555 75%), linear-gradient(45deg, #555 25%, transparent 25%, transparent 75%, #555 75%); background-size: 8px 8px; background-position: 0 0, 4px 4px; position: relative; }
+.kit-sw i::after { content: ""; position: absolute; inset: 0; background: var(--v); }
+.kit-sw span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-sub { margin: 16px 0 8px; font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-chrome-mute); }
+.kit-type { display: grid; gap: 6px; } .kit-type div { display: flex; gap: 16px; align-items: baseline; }
+.kit-type code, .kit-space code { flex: none; width: 140px; font: 500 12px var(--font-mono); color: var(--c-chrome-mute); }
+.kit-space { display: grid; gap: 4px; } .kit-space div { display: flex; align-items: center; gap: 16px; }
+.kit-space b { display: block; height: 12px; background: var(--c-accent); }
+.kit-bevels { display: flex; flex-wrap: wrap; gap: 12px; } .kit-bevels div { width: 120px; height: 56px; background: var(--c-inv); border: 2px solid #000; font: 500 11px var(--font-mono); color: var(--c-inv-ink); padding: 4px; }
+@media (max-width: 1023px) { .kit-cols { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<!-- The kit page's body (docs/design-system.md): every shared component, in its states, on the page's own CSS. build.py puts it
+     in tools/design/kit.html with src/tokens.css, components.css and style.css (and the tabs' files, in the page's order), replaces
+     {{art:<name>}} with art/<name>.png and <div class="kit-sub">Color</div><div class="kit-swatches">
+<div class="kit-sw"><i style="--v:var(--c-page)"></i><span>page</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome)"></i><span>chrome</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-solid)"></i><span>chrome-solid</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-tile)"></i><span>chrome-tile</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-hover)"></i><span>chrome-hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-edge)"></i><span>chrome-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-ink)"></i><span>chrome-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-mute)"></i><span>chrome-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card)"></i><span>card</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-raise)"></i><span>card-raise</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-hover)"></i><span>card-hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-line)"></i><span>card-line</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-ink)"></i><span>card-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-ink-2)"></i><span>card-ink-2</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-mute)"></i><span>card-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-picked)"></i><span>card-picked</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-picked-edge)"></i><span>card-picked-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-bad)"></i><span>card-bad</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-good)"></i><span>card-good</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-gold)"></i><span>card-gold</span></div>
+<div class="kit-sw"><i style="--v:var(--c-accent)"></i><span>accent</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv)"></i><span>inv</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-hi)"></i><span>inv-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-lo)"></i><span>inv-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-edge)"></i><span>edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-well)"></i><span>well</span></div>
+<div class="kit-sw"><i style="--v:var(--c-hover)"></i><span>hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot)"></i><span>slot</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot-hi)"></i><span>slot-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot-lo)"></i><span>slot-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot-on)"></i><span>slot-on</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-ink)"></i><span>inv-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-mute)"></i><span>inv-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-off)"></i><span>inv-off</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-ink)"></i><span>light-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-text-shadow)"></i><span>text-shadow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-btn)"></i><span>btn</span></div>
+<div class="kit-sw"><i style="--v:var(--c-btn-hi)"></i><span>btn-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-btn-lo)"></i><span>btn-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-on)"></i><span>on</span></div>
+<div class="kit-sw"><i style="--v:var(--c-on-hi)"></i><span>on-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-on-lo)"></i><span>on-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-option-bg)"></i><span>option-bg</span></div>
+<div class="kit-sw"><i style="--v:var(--c-picked)"></i><span>picked</span></div>
+<div class="kit-sw"><i style="--v:var(--c-picked-edge)"></i><span>picked-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-xp)"></i><span>xp</span></div>
+<div class="kit-sw"><i style="--v:var(--c-xp-shadow)"></i><span>xp-shadow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-xp-mid)"></i><span>xp-mid</span></div>
+<div class="kit-sw"><i style="--v:var(--c-bad)"></i><span>bad</span></div>
+<div class="kit-sw"><i style="--v:var(--c-bad-shadow)"></i><span>bad-shadow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-bad-ink)"></i><span>bad-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-yellow)"></i><span>yellow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-focus)"></i><span>focus</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-bg)"></i><span>tip-bg</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-edge)"></i><span>tip-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-name)"></i><span>tip-name</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-text)"></i><span>tip-text</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-foot)"></i><span>tip-foot</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-curse)"></i><span>tip-curse</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-good)"></i><span>tip-good</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-uncommon)"></i><span>tip-uncommon</span></div>
+<div class="kit-sw"><i style="--v:var(--c-fx-good)"></i><span>fx-good</span></div>
+<div class="kit-sw"><i style="--v:var(--c-warn-bg)"></i><span>warn-bg</span></div>
+<div class="kit-sw"><i style="--v:var(--c-warn-ink)"></i><span>warn-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-stat-lo)"></i><span>stat-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-stat-hi)"></i><span>stat-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-stat-label)"></i><span>stat-label</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate)"></i><span>plate</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate-glass)"></i><span>plate-glass</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate-edge)"></i><span>plate-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate-mute)"></i><span>plate-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-pack)"></i><span>pack</span></div>
+<div class="kit-sw"><i style="--v:var(--c-gold-mark)"></i><span>gold-mark</span></div>
+<div class="kit-sw"><i style="--v:var(--c-field)"></i><span>field</span></div>
+<div class="kit-sw"><i style="--v:var(--c-field-edge)"></i><span>field-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-field-mute)"></i><span>field-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-0)"></i><span>badge-0</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-1)"></i><span>badge-1</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-2)"></i><span>badge-2</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-3)"></i><span>badge-3</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-4)"></i><span>badge-4</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-ink)"></i><span>badge-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-world-hover)"></i><span>world-hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-world-mute)"></i><span>world-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-world-pic)"></i><span>world-pic</span></div>
+<div class="kit-sw"><i style="--v:var(--c-best-edge)"></i><span>best-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-best-ink)"></i><span>best-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-off-a)"></i><span>off-a</span></div>
+<div class="kit-sw"><i style="--v:var(--c-off-b)"></i><span>off-b</span></div>
+<div class="kit-sw"><i style="--v:var(--c-cloud)"></i><span>cloud</span></div>
+<div class="kit-sw"><i style="--v:var(--c-cloud-far)"></i><span>cloud-far</span></div>
+<div class="kit-sw"><i style="--v:var(--c-grass)"></i><span>grass</span></div>
+<div class="kit-sw"><i style="--v:var(--c-glint)"></i><span>glint</span></div>
+<div class="kit-sw"><i style="--v:var(--c-glint-hi)"></i><span>glint-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-glint-tint)"></i><span>glint-tint</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-0)"></i><span>dark-0</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-12)"></i><span>dark-12</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-16)"></i><span>dark-16</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-25)"></i><span>dark-25</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-28)"></i><span>dark-28</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-30)"></i><span>dark-30</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-35)"></i><span>dark-35</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-45)"></i><span>dark-45</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-50)"></i><span>dark-50</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-55)"></i><span>dark-55</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-22)"></i><span>light-22</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-28)"></i><span>light-28</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-35)"></i><span>light-35</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-40)"></i><span>light-40</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-45)"></i><span>light-45</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-50)"></i><span>light-50</span></div>
+</div><div class="kit-sub">Type: seven sizes</div><div class="kit-type">
+<div><code>--t-display 26px</code><span style="font: 600 var(--t-display)/1.05 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-h1 22px</code><span style="font: 600 var(--t-h1)/1.1 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-h2 17px</code><span style="font: 600 var(--t-h2)/1.2 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-btn 14px</code><span style="font: 400 var(--t-btn)/1 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-body 15px</code><span style="font: 400 var(--t-body)/1.5 var(--font-body)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-small 13px</code><span style="font: 500 var(--t-small)/1.45 var(--font-body)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-label 11px</code><span style="font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase">Survival Toolkit 0123456789</span></div>
+</div><div class="kit-sub">Spacing: the 4px scale, and nudges</div><div class="kit-space">
+<div><code>--s-1 4px</code><b style="width: var(--s-1)"></b></div>
+<div><code>--s-2 8px</code><b style="width: var(--s-2)"></b></div>
+<div><code>--s-3 12px</code><b style="width: var(--s-3)"></b></div>
+<div><code>--s-4 16px</code><b style="width: var(--s-4)"></b></div>
+<div><code>--s-5 20px</code><b style="width: var(--s-5)"></b></div>
+<div><code>--s-6 24px</code><b style="width: var(--s-6)"></b></div>
+<div><code>--s-8 32px</code><b style="width: var(--s-8)"></b></div>
+<div><code>--s-10 40px</code><b style="width: var(--s-10)"></b></div>
+<div><code>--s-12 48px</code><b style="width: var(--s-12)"></b></div>
+<div><code>--n-1 1px</code><b style="width: var(--n-1)"></b></div>
+<div><code>--n-2 2px</code><b style="width: var(--n-2)"></b></div>
+<div><code>--n-3 3px</code><b style="width: var(--n-3)"></b></div>
+</div><div class="kit-sub">Bevels and shadows</div><div class="kit-bevels">
+<div style="box-shadow: var(--bevel-raised)">bevel-raised</div>
+<div style="box-shadow: var(--bevel-raised-sm)">bevel-raised-sm</div>
+<div style="box-shadow: var(--bevel-sunk)">bevel-sunk</div>
+<div style="box-shadow: var(--bevel-well)">bevel-well</div>
+<div style="box-shadow: var(--bevel-btn)">bevel-btn</div>
+<div style="box-shadow: var(--bevel-btn-sm)">bevel-btn-sm</div>
+<div style="box-shadow: var(--bevel-on)">bevel-on</div>
+<div style="box-shadow: var(--bevel-on-sm)">bevel-on-sm</div>
+<div style="box-shadow: var(--bevel-picked)">bevel-picked</div>
+<div style="box-shadow: var(--bevel-slot-on)">bevel-slot-on</div>
+<div style="box-shadow: var(--bevel-stat)">bevel-stat</div>
+<div style="box-shadow: var(--bevel-soft)">bevel-soft</div>
+<div style="box-shadow: var(--bevel-badge)">bevel-badge</div>
+<div style="box-shadow: var(--bevel-divide)">bevel-divide</div>
+<div style="box-shadow: var(--bevel-well-row)">bevel-well-row</div>
+<div style="box-shadow: var(--bevel-well-head)">bevel-well-head</div>
+<div style="box-shadow: var(--bevel-swatch)">bevel-swatch</div>
+<div style="box-shadow: var(--bevel-ground)">bevel-ground</div>
+</div> with the token tables read from src/tokens.css. Not shipped. Screenshot it after
+     changing a component: node tools/design/shoot.mjs <outdir> --kit (kit-1400.png, kit-390.png). -->
+<div class="kit">
+  <header class="kit-top">
+    <h1>Survival Toolkit · design kit</h1>
+    <p>Every shared component on the page's own CSS, and every token. The reference is <code>docs/design-system.md</code>.</p>
+  </header>
+
+  <div class="kit-cols">
+    <!-- ===== The chrome ===== -->
+    <section class="kit-box" aria-labelledby="k-chrome">
+      <h2 class="kit-h" id="k-chrome">1–3 · App shell, nav link, edition switch</h2>
+      <div class="kit-side">
+        <div class="app-brand"><img class="ico logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAAXNSR0IArs4c6QAAATxJREFUKJFdUdFuwyAMvBICwdGkTmpUrdpn9GH//zut1khVCYaS7MGVxcoDAvuOuzO78/kHwEgEgMgBcN5TCAAAxGXJzJfrrBirUOc9gBYqVwohxizF/edHN03HUkqMaa2bMUgprdtWnk8lx2UZgh+CNwb3+/JSUBEF6Z6ZReERIwD7iHE67AFcrvNINN/ukqQFyXplYM6SqW0TOaG19UeMzNl679SVVJWmBwH83mYAtoVOh708LJpiVQadmR/RMefudPoupZRSAIw0iHvX9zK6HUwp1RjRGTgXw5xHIhGVoEROzLRf5LwXWatepd1+qmYdiTSPaWO1TJkJ87/hMufuePyqtS4prdsqpSWlEAbX9+u21lprrdZ2zLnW+rL0Nlnm/HubvXdtS11ZQaiTlvlmTypWX1XEW2JtyfoDSQnvPjiB9bkAAAAASUVORK5CYII=" alt=""><h1>Survival<br>Toolkit</h1></div>
+        <div class="seg-edition" id="kit-edition">
+          <button type="button" class="mc-btn" aria-pressed="true"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAcNJREFUOI11kcFu00AURY/Hnri268TBSqmqRGmFKjaIRfkAvoev4WPYsIIFUpZsYIdQG7WKgCg0jbFdx7HLInlTu5S7mpn77nv33bHevH119+tHAcDBoUtR1mSrDf24A4Dn2eR5RVHWuFpxvVhzNPSYXeWU5R1KhIJstQGgKGvz5nk2rlYAHA09ADNAyfTxiY+chQSYXeXmfL1Yt960tlBaW0YI4HedlqAfd1iuSuNoep7RhALoxZrpeYbWFkCrIYCrFdlqY5r7XYeirO8zaOYgGURdTT/uGNvSSGsLVyuirubg0EXFk9qIJKDxiW9E8aQ2q8i9Ga5xIDtKQZ5XqHe39II94knd+pX+hy0P4IwH+yzI8N6v2QsUp8c9ko8Vn0/XxEDkO0T+PstPG27SbcPRwGX0BZK0wgkDm7NvPstgw2iwzSEMbF7PQpJBZe5hYAOYmtYvCJmkFQ8hHDs3giStCINdBiJMnjxj/fQlSVpxOS94DMJN53+2GUhh5DuExQX8hM7OsnDiYplt1wwDm8h3+HpxgzMauMbO/5CklRE38eK4d5/Bw/0v54WZFgY29vD5o82d5kUmwb9ph7+/Q2OQ1P0F2wPRWB0s0CgAAAAASUVORK5CYII=" alt="">Java</button>
+          <button type="button" class="mc-btn" aria-pressed="false"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAARFJREFUOI11UrGRgDAMU+6yAAOkgWyQoydTZAFWYApWYBfSs4KpGIAR+OJPeSfwrsB2bEmWSSk9IgId3nt8Bft03YpISUzTVAo55/JgnudqyHEcAICu62BCCM993yXBb/5/oeGinDNsjBHDMAAAzvPEdV0gKt2oaWoqJoTwAHhtZoNu1gM5yLaiaE1EpBqskTBvKRDh601fvFsaJqX06IJzDgCKFtxGWjq897DOuSJizhn7vpdijBEAqnq7zGgjcZPWQGukL8GcBf6Msm1bpQENIyKIMX7SM33fP+M4vsRp3anhM7eua02BNIDaCy38l4itkBoNaXBoi6w6Y2uSrwfaTP9aeVkWAL/mAlBOqwfzxD+MmspnDbJdqwAAAABJRU5ErkJggg==" alt="">Bedrock</button>
+        </div>
+        <nav class="kit-nav">
+          <div class="nav-group"><span class="nav-label">Gear</span>
+            <a class="nav-link" href="#"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=" alt="">Equipment</a>
+            <a class="nav-link" href="#" aria-current="page"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAAXNSR0IArs4c6QAAATxJREFUKJFdUdFuwyAMvBICwdGkTmpUrdpn9GH//zut1khVCYaS7MGVxcoDAvuOuzO78/kHwEgEgMgBcN5TCAAAxGXJzJfrrBirUOc9gBYqVwohxizF/edHN03HUkqMaa2bMUgprdtWnk8lx2UZgh+CNwb3+/JSUBEF6Z6ZReERIwD7iHE67AFcrvNINN/ukqQFyXplYM6SqW0TOaG19UeMzNl679SVVJWmBwH83mYAtoVOh708LJpiVQadmR/RMefudPoupZRSAIw0iHvX9zK6HUwp1RjRGTgXw5xHIhGVoEROzLRf5LwXWatepd1+qmYdiTSPaWO1TJkJ87/hMufuePyqtS4prdsqpSWlEAbX9+u21lprrdZ2zLnW+rL0Nlnm/HubvXdtS11ZQaiTlvlmTypWX1XEW2JtyfoDSQnvPjiB9bkAAAAASUVORK5CYII=" alt="">Anvil (current)</a>
+            <a class="nav-link kit-hover" href="#"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAzUExURWYmE4QMBpVRJPdfMUUUFdErI4A+F7xtKEsYDPrWStyWE7RzQdGaV/31X/LTlsRhCgAAAJSZW3AAAAARdFJOU/////////////////////8AJa2ZYgAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAIJJREFUKFNdzkESwyAIBVBARVQauf9p8zU2nSlu4A0CFH/xA6KdP8BMJCKr2MApJdRbNlIur+Ct5q8oJtUqZpBSBAnA9EjrPBxiDhGp7dO6D0ODX1qram9z4hOF6XWpDuc+2WytXeI+MJbPYZCxNpcE2ZfaWhgZ9/IDgRKRmfOBNyJusAMJF/evJhIAAAAASUVORK5CYII=" alt="">Enchanting (hover)</a>
+          </div>
+        </nav>
+      </div>
+      <p class="kit-note">Phone bar: <span class="app-menu kit-inline"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAAXNSR0IArs4c6QAAATxJREFUKJFdUdFuwyAMvBICwdGkTmpUrdpn9GH//zut1khVCYaS7MGVxcoDAvuOuzO78/kHwEgEgMgBcN5TCAAAxGXJzJfrrBirUOc9gBYqVwohxizF/edHN03HUkqMaa2bMUgprdtWnk8lx2UZgh+CNwb3+/JSUBEF6Z6ZReERIwD7iHE67AFcrvNINN/ukqQFyXplYM6SqW0TOaG19UeMzNl679SVVJWmBwH83mYAtoVOh708LJpiVQadmR/RMefudPoupZRSAIw0iHvX9zK6HUwp1RjRGTgXw5xHIhGVoEROzLRf5LwXWatepd1+qmYdiTSPaWO1TJkJ87/hMufuePyqtS4prdsqpSWlEAbX9+u21lprrdZ2zLnW+rL0Nlnm/HubvXdtS11ZQaiTlvlmTypWX1XEW2JtyfoDSQnvPjiB9bkAAAAASUVORK5CYII=" alt=""><span>Anvil</span><span class="app-menu-caret"></span></span></p>
+    </section>
+
+    <!-- ===== The play area ===== -->
+    <section class="kit-box" aria-labelledby="k-play">
+      <h2 class="kit-h" id="k-play">4–10 · Inventory panel, play area, stage, option row, segmented control, search, picker</h2>
+      <section class="panel play kit-play" aria-label="Play area">
+        <div class="play-stage">
+          <div class="stage prop-stage kit-stage"><span class="stage-hint">Drag to turn</span></div>
+          <div class="opt-row">
+            <span class="opt-label cat-label" id="k-mat">Material</span>
+            <div class="seg" role="group" aria-labelledby="k-mat">
+              <button type="button" class="mc-btn sm name-chip" aria-pressed="false">Iron</button>
+              <button type="button" class="mc-btn sm name-chip" aria-pressed="true">Diamond</button>
+              <button type="button" class="mc-btn sm name-chip kit-hover" aria-pressed="false">Hover</button>
+              <button type="button" class="mc-btn sm name-chip kit-focus" aria-pressed="false">Focus</button>
+            </div>
+          </div>
+          <div class="opt-row">
+            <span class="opt-label cat-label" id="k-mood">Mood</span>
+            <div class="seg" role="group" aria-labelledby="k-mood">
+              <button type="button" class="name-chip" aria-pressed="true">Calm</button>
+              <button type="button" class="name-chip" aria-pressed="false">Angry</button>
+            </div>
+          </div>
+        </div>
+        <div class="play-pick">
+          <div class="play-search search">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+              <input type="search" class="mc-input" placeholder="Find an item: Pickaxe, Netherite…" aria-label="Find an item">
+            </div>
+          </div>
+          <div class="cats picker">
+            <div class="cat-label">Weapons</div>
+            <div class="slot-grid kit-cells">
+              <button type="button" class="slot slot-btn" aria-pressed="true"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=" alt="Picked"></button>
+              <button type="button" class="slot slot-btn" aria-pressed="false"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAtUExURXE5Dcp/N45NGlAlC6xuJ9ueVFRiaK2+wc+ANpekpjlFUOajUnGChf/PlAAAAP/4frUAAAAPdFJOU///////////////////ANTcmKEAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABnSURBVChTXc7RFoAgCAPQySzTiv//3MCMrL3orh4F+ssXgAkAJOEDJHKWJWAtRYTkNt5Ya22k6m57B5Z6NFtPP7yhRe8Ae+vpDsgOo98w9Q52IbpDWuj/jdjwIjZPxMBHeuPfTlG9AOPuC2KKoEu+AAAAAElFTkSuQmCC" alt="Bow"></button>
+              <button type="button" class="slot slot-btn kit-focus" aria-pressed="false"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAADAFBMVEVXPQZxOQ0wFgCigxusbid3PRaKYw2NSgmwWQXWjQptMAvtvSP/9pQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC2he7GAAABAHRSTlP/////////////////AP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////NwfhZQAAAHNJREFUeNpNj1EWxCAIAyl2G6L1/tfdiNZ2PnxmBEXrGxNac38c3q2UsoWfPy92jZAC8NPt2gJBuCujpkAjanUzMgXivhvJFhEqkWCTEZRZIuEWMQwBrBaViMyxXpli3jnnUPvIo2BOWjOO8+cvNemv+PAHuxQJi3wd7/8AAAAASUVORK5CYII=" alt="Focus"></button>
+              <button type="button" class="slot slot-btn" aria-pressed="false"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAASUExURXlBEF4tCrRsI5xYHdeTQgAAAEMLDM0AAAAGdFJOU///////ALO/pL8AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABfSURBVChTXc9RDsAgCAPQAnL/K6+tsCzjR/saNaJ/8wIQEVo3JqcoF5DnVFkMrIvEBQb1yUMUw/SJqlOG6cUCFtMrG1L72wvC701/ARpdOJCSzQQKT2wWNH+FzYbPdD/J/QNrmuAoiwAAAABJRU5ErkJggg==" alt="Bread"></button>
+            </div>
+          </div>
+          <button type="button" class="mc-btn sm picker-more kit-show" aria-expanded="false">Show all 23 items</button>
+          <div class="search-results kit-results">
+            <button type="button" class="search-hit"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsIAAA7CARUoSoAAAAEESURBVDhPYxhwwAil4YDVkvU/iGbT0QHzQeDXlStQFgPD7+O/UfSgcGCa1x5b3wCiVzKscgDRMLDKajmYj24IHIAM2PR/Sz0IM5Ua/2cKVoVgIJvhdsD/6P9x+2GWwACKSdyphv8DZukeWF521eFfmiwDy5VvYPF/x94yMNz7xMAUo8jwp24XA8NlhD4mKA0HS+98cmCyEgaz/+hwQTTjARgGkAroawDIS+gAxQBYfMP8DQpEWHhAwQEoDQcYLgBpAsUA06zHDP+W3AdjEPjXoX2AqeIqSroAAawJiSHWlOG/JA+YCXU2WPO/W7fBYsjRiJGiQIb8/vIbysMCkDQPBsDAAAA7BGJaiE3inAAAAABJRU5ErkJggg==" alt=""></span><span><span class="who">Emerald</span><span class="deal">A search hit, floating over the picker</span></span></button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== The card ===== -->
+    <section class="kit-box kit-wide" aria-labelledby="k-card">
+      <h2 class="kit-h" id="k-card">11–25 · Result card, head, sub-tabs, facts, rows, steps, chips, tooltip, links</h2>
+      <article class="panel card result">
+        <div class="res-head res-top"><div class="res-title"><span class="slot"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=" alt=""></span><div><h2>Diamond Sword</h2><div class="res-sub">Weapons · Java Edition</div></div></div></div>
+        <div class="sub-tabs" role="tablist" aria-label="Sections">
+          <button type="button" class="sub-tab" role="tab" aria-selected="true"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAAXNSR0IArs4c6QAAATxJREFUKJFdUdFuwyAMvBICwdGkTmpUrdpn9GH//zut1khVCYaS7MGVxcoDAvuOuzO78/kHwEgEgMgBcN5TCAAAxGXJzJfrrBirUOc9gBYqVwohxizF/edHN03HUkqMaa2bMUgprdtWnk8lx2UZgh+CNwb3+/JSUBEF6Z6ZReERIwD7iHE67AFcrvNINN/ukqQFyXplYM6SqW0TOaG19UeMzNl679SVVJWmBwH83mYAtoVOh708LJpiVQadmR/RMefudPoupZRSAIw0iHvX9zK6HUwp1RjRGTgXw5xHIhGVoEROzLRf5LwXWatepd1+qmYdiTSPaWO1TJkJ87/hMufuePyqtS4prdsqpSWlEAbX9+u21lprrdZ2zLnW+rL0Nlnm/HubvXdtS11ZQaiTlvlmTypWX1XEW2JtyfoDSQnvPjiB9bkAAAAASUVORK5CYII=" alt="">Anvil plan</button>
+          <button type="button" class="sub-tab kit-hover" role="tab" aria-selected="false"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt="">Hover</button>
+          <button type="button" class="sub-tab kit-focus" role="tab" aria-selected="false">Focus</button>
+        </div>
+        <div class="mob-section">
+          <div class="section-head"><h3><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt="">Section heading</h3><span class="lvl-note">a note beside it</span></div>
+          <p class="mob-lead">A short lead says what it is, with an item in text: <span class="it"><img class="ico it-ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAADAFBMVEVXPQZxOQ0wFgCigxusbid3PRaKYw2NSgmwWQXWjQptMAvtvSP/9pQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC2he7GAAABAHRSTlP/////////////////AP//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////NwfhZQAAAHNJREFUeNpNj1EWxCAIAyl2G6L1/tfdiNZ2PnxmBEXrGxNac38c3q2UsoWfPy92jZAC8NPt2gJBuCujpkAjanUzMgXivhvJFhEqkWCTEZRZIuEWMQwBrBaViMyxXpli3jnnUPvIo2BOWjOO8+cvNemv+PAHuxQJi3wd7/8AAAAASUVORK5CYII=" alt="">Golden Apple</span>, a mob (<button type="button" class="it it-mob"><img class="ico it-ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsIAAA7CARUoSoAAAAEESURBVDhPYxhwwAil4YDVkvU/iGbT0QHzQeDXlStQFgPD7+O/UfSgcGCa1x5b3wCiVzKscgDRMLDKajmYj24IHIAM2PR/Sz0IM5Ua/2cKVoVgIJvhdsD/6P9x+2GWwACKSdyphv8DZukeWF521eFfmiwDy5VvYPF/x94yMNz7xMAUo8jwp24XA8NlhD4mKA0HS+98cmCyEgaz/+hwQTTjARgGkAroawDIS+gAxQBYfMP8DQpEWHhAwQEoDQcYLgBpAsUA06zHDP+W3AdjEPjXoX2AqeIqSroAAawJiSHWlOG/JA+YCXU2WPO/W7fBYsjRiJGiQIb8/vIbysMCkDQPBsDAAAA7BGJaiE3inAAAAABJRU5ErkJggg==" alt="">Villager</button>) and a link to the tab that explains more: <button type="button" class="tl link-btn"><img class="ico tl-ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAzUExURWYmE4QMBpVRJPdfMUUUFdErI4A+F7xtKEsYDPrWStyWE7RzQdGaV/31X/LTlsRhCgAAAJSZW3AAAAARdFJOU/////////////////////8AJa2ZYgAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAIJJREFUKFNdzkESwyAIBVBARVQauf9p8zU2nSlu4A0CFH/xA6KdP8BMJCKr2MApJdRbNlIur+Ct5q8oJtUqZpBSBAnA9EjrPBxiDhGp7dO6D0ODX1qram9z4hOF6XWpDuc+2WytXeI+MJbPYZCxNpcE2ZfaWhgZ9/IDgRKRmfOBNyJusAMJF/evJhIAAAAASUVORK5CYII=" alt=""><span>Enchanting</span><span class="tl-go" aria-hidden="true">›</span></button></p>
+          <div class="facts">
+            <div class="fact"><span class="fact-label">Damage</span><span class="fact-value num">7</span><span class="fact-note">3.5 hearts</span></div>
+            <div class="fact"><span class="fact-label">Speed</span><span class="fact-value num">1.6</span></div>
+            <div class="fact"><span class="fact-label">Kind</span><span class="fact-value">Passive</span></div>
+            <div class="fact text"><span class="fact-label">Long value</span><span class="fact-value">A value in words, smaller</span></div>
+          </div>
+          <div class="facts keys">
+            <div class="fact"><span class="fact-value num">15</span><span class="fact-note">bookshelves</span></div>
+            <div class="fact"><span class="fact-value num">2</span><span class="fact-note">blocks away</span></div>
+            <div class="fact"><span class="fact-value num">32</span><span class="fact-note">spots round it</span></div>
+          </div>
+          <div class="cat-label how-label">How it works (fact rows)</div>
+          <dl class="fact-list how-list">
+            <div class="fact-row"><dt>A label</dt><dd>Its text, one fact a row, with a line between rows; stacked on phones.</dd></div>
+            <div class="fact-row"><dt>Another</dt><dd>Names the stand <code>§§</code> in code.</dd></div>
+          </dl>
+          <div class="cat-label how-label">Item rows · trade rows · XP</div>
+          <ul class="item-list">
+            <li class="item-row"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAVUExURQtvrRajykj/9SnW4M7//A42XgAAAFdgd8IAAAAHdFJOU////////wAaSwNGAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAXklEQVQoU23NCwrAIAwD0DQ2vf+Rl87PQBZQzBMt6so/YGVDkMMhu3ghs4XM7FYIn0y9hV4AUoh+dYBSWAK/UPKHA+FZ1BwrT4gxh7xQ8m2mf9xg2X2BadYPTi6oegAcWAQzxU0RngAAAABJRU5ErkJggg==" alt=""></span><span class="item-name">Diamond<span class="sub">a sub-line</span></span><span class="item-count">1–3</span><span class="item-chance">12%</span></li>
+            <li class="item-row"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAYUExURXGChdng4a2+wVlnbTlFUPH3+IydoAAAADikL8EAAAAIdFJOU/////////8A3oO9WQAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAGBJREFUKFNdzlsOACEIQ9ECKvvf8WCpIRk/DPfMQ5G/NYAeHwBmnMVwM/MQBJztV8BUm0UietIueO2xCnyz9/aIc+FcYeI0lLxcPKUE9TaT96iP6nmnLlZ/VzbkpGBW5gdOqASMbYNWYAAAAABJRU5ErkJggg==" alt=""></span><span class="item-name">Iron Ingot</span><span class="item-count">4</span></li>
+          </ul>
+          <ul class="trades kit-gap">
+            <li class="trade"><div class="trade-slots"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsIAAA7CARUoSoAAAAEESURBVDhPYxhwwAil4YDVkvU/iGbT0QHzQeDXlStQFgPD7+O/UfSgcGCa1x5b3wCiVzKscgDRMLDKajmYj24IHIAM2PR/Sz0IM5Ua/2cKVoVgIJvhdsD/6P9x+2GWwACKSdyphv8DZukeWF521eFfmiwDy5VvYPF/x94yMNz7xMAUo8jwp24XA8NlhD4mKA0HS+98cmCyEgaz/+hwQTTjARgGkAroawDIS+gAxQBYfMP8DQpEWHhAwQEoDQcYLgBpAsUA06zHDP+W3AdjEPjXoX2AqeIqSroAAawJiSHWlOG/JA+YCXU2WPO/W7fBYsjRiJGiQIb8/vIbysMCkDQPBsDAAAA7BGJaiE3inAAAAABJRU5ErkJggg==" alt=""></span><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt=""></span></div><div class="trade-text"><span class="chip pill buy">Buy</span> <b>Enchanted Book</b> for 5–64 Emeralds<span class="sub">12 times, then it restocks</span></div></li>
+            <li class="trade hit"><div class="trade-slots"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAASUExURXlBEF4tCrRsI5xYHdeTQgAAAEMLDM0AAAAGdFJOU///////ALO/pL8AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABfSURBVChTXc9RDsAgCAPQAnL/K6+tsCzjR/saNaJ/8wIQEVo3JqcoF5DnVFkMrIvEBQb1yUMUw/SJqlOG6cUCFtMrG1L72wvC701/ARpdOJCSzQQKT2wWNH+FzYbPdD/J/QNrmuAoiwAAAABJRU5ErkJggg==" alt=""></span></div><div class="trade-text"><span class="chip pill earn">Sell</span> A trade the search found (picked)</div></li>
+          </ul>
+          <div class="xp-row"><span class="xp-orb"></span>Experience<b>39</b></div>
+          <div class="cat-label how-label">Step card · chips</div>
+          <ol class="steps kit-steps">
+            <li class="step"><div class="step-top"><span class="step-no">Step 1</span><span class="chip cost">6 levels</span></div>
+              <div class="tips"><span class="chip">Plain</span><span class="chip game">Sharpness V</span><span class="chip cost">Cost 6</span><span class="chip bad">Too Expensive!</span><span class="chip game bad">Curse of Vanishing</span></div></li>
+          </ol>
+          <div class="cat-label how-label">Game tooltip · slots · empty state</div>
+          <div class="kit-row">
+            <div class="mc-tooltip kit-tip"><div class="tname">Diamond Sword</div><ul><li>Sharpness V</li><li class="curse">Curse of Vanishing</li></ul><div class="foot">minecraft:diamond_sword</div></div>
+            <span class="slot"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=" alt=""></span>
+            <span class="slot glint" style="--m:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=')"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=" alt=""></span>
+
+          </div>
+          <div class="empty"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt=""><p>Empty state: one line, and a button when there's something to do.</p><button type="button" class="mc-btn sm">Put on a full diamond set</button></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===== Tokens ===== -->
+    <section class="kit-box kit-wide kit-tokens" aria-labelledby="k-tokens">
+      <h2 class="kit-h" id="k-tokens">Tokens (src/tokens.css)</h2>
+      <div class="kit-sub">Color</div><div class="kit-swatches">
+<div class="kit-sw"><i style="--v:var(--c-page)"></i><span>page</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome)"></i><span>chrome</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-solid)"></i><span>chrome-solid</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-tile)"></i><span>chrome-tile</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-hover)"></i><span>chrome-hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-edge)"></i><span>chrome-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-ink)"></i><span>chrome-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-chrome-mute)"></i><span>chrome-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card)"></i><span>card</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-raise)"></i><span>card-raise</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-hover)"></i><span>card-hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-line)"></i><span>card-line</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-ink)"></i><span>card-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-ink-2)"></i><span>card-ink-2</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-mute)"></i><span>card-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-picked)"></i><span>card-picked</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-picked-edge)"></i><span>card-picked-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-bad)"></i><span>card-bad</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-good)"></i><span>card-good</span></div>
+<div class="kit-sw"><i style="--v:var(--c-card-gold)"></i><span>card-gold</span></div>
+<div class="kit-sw"><i style="--v:var(--c-accent)"></i><span>accent</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv)"></i><span>inv</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-hi)"></i><span>inv-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-lo)"></i><span>inv-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-edge)"></i><span>edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-well)"></i><span>well</span></div>
+<div class="kit-sw"><i style="--v:var(--c-hover)"></i><span>hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot)"></i><span>slot</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot-hi)"></i><span>slot-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot-lo)"></i><span>slot-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-slot-on)"></i><span>slot-on</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-ink)"></i><span>inv-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-mute)"></i><span>inv-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-inv-off)"></i><span>inv-off</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-ink)"></i><span>light-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-text-shadow)"></i><span>text-shadow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-btn)"></i><span>btn</span></div>
+<div class="kit-sw"><i style="--v:var(--c-btn-hi)"></i><span>btn-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-btn-lo)"></i><span>btn-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-on)"></i><span>on</span></div>
+<div class="kit-sw"><i style="--v:var(--c-on-hi)"></i><span>on-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-on-lo)"></i><span>on-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-option-bg)"></i><span>option-bg</span></div>
+<div class="kit-sw"><i style="--v:var(--c-picked)"></i><span>picked</span></div>
+<div class="kit-sw"><i style="--v:var(--c-picked-edge)"></i><span>picked-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-xp)"></i><span>xp</span></div>
+<div class="kit-sw"><i style="--v:var(--c-xp-shadow)"></i><span>xp-shadow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-xp-mid)"></i><span>xp-mid</span></div>
+<div class="kit-sw"><i style="--v:var(--c-bad)"></i><span>bad</span></div>
+<div class="kit-sw"><i style="--v:var(--c-bad-shadow)"></i><span>bad-shadow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-bad-ink)"></i><span>bad-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-yellow)"></i><span>yellow</span></div>
+<div class="kit-sw"><i style="--v:var(--c-focus)"></i><span>focus</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-bg)"></i><span>tip-bg</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-edge)"></i><span>tip-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-name)"></i><span>tip-name</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-text)"></i><span>tip-text</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-foot)"></i><span>tip-foot</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-curse)"></i><span>tip-curse</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-good)"></i><span>tip-good</span></div>
+<div class="kit-sw"><i style="--v:var(--c-tip-uncommon)"></i><span>tip-uncommon</span></div>
+<div class="kit-sw"><i style="--v:var(--c-fx-good)"></i><span>fx-good</span></div>
+<div class="kit-sw"><i style="--v:var(--c-warn-bg)"></i><span>warn-bg</span></div>
+<div class="kit-sw"><i style="--v:var(--c-warn-ink)"></i><span>warn-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-stat-lo)"></i><span>stat-lo</span></div>
+<div class="kit-sw"><i style="--v:var(--c-stat-hi)"></i><span>stat-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-stat-label)"></i><span>stat-label</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate)"></i><span>plate</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate-glass)"></i><span>plate-glass</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate-edge)"></i><span>plate-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-plate-mute)"></i><span>plate-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-pack)"></i><span>pack</span></div>
+<div class="kit-sw"><i style="--v:var(--c-gold-mark)"></i><span>gold-mark</span></div>
+<div class="kit-sw"><i style="--v:var(--c-field)"></i><span>field</span></div>
+<div class="kit-sw"><i style="--v:var(--c-field-edge)"></i><span>field-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-field-mute)"></i><span>field-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-0)"></i><span>badge-0</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-1)"></i><span>badge-1</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-2)"></i><span>badge-2</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-3)"></i><span>badge-3</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-4)"></i><span>badge-4</span></div>
+<div class="kit-sw"><i style="--v:var(--c-badge-ink)"></i><span>badge-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-world-hover)"></i><span>world-hover</span></div>
+<div class="kit-sw"><i style="--v:var(--c-world-mute)"></i><span>world-mute</span></div>
+<div class="kit-sw"><i style="--v:var(--c-world-pic)"></i><span>world-pic</span></div>
+<div class="kit-sw"><i style="--v:var(--c-best-edge)"></i><span>best-edge</span></div>
+<div class="kit-sw"><i style="--v:var(--c-best-ink)"></i><span>best-ink</span></div>
+<div class="kit-sw"><i style="--v:var(--c-off-a)"></i><span>off-a</span></div>
+<div class="kit-sw"><i style="--v:var(--c-off-b)"></i><span>off-b</span></div>
+<div class="kit-sw"><i style="--v:var(--c-cloud)"></i><span>cloud</span></div>
+<div class="kit-sw"><i style="--v:var(--c-cloud-far)"></i><span>cloud-far</span></div>
+<div class="kit-sw"><i style="--v:var(--c-grass)"></i><span>grass</span></div>
+<div class="kit-sw"><i style="--v:var(--c-glint)"></i><span>glint</span></div>
+<div class="kit-sw"><i style="--v:var(--c-glint-hi)"></i><span>glint-hi</span></div>
+<div class="kit-sw"><i style="--v:var(--c-glint-tint)"></i><span>glint-tint</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-0)"></i><span>dark-0</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-12)"></i><span>dark-12</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-16)"></i><span>dark-16</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-25)"></i><span>dark-25</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-28)"></i><span>dark-28</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-30)"></i><span>dark-30</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-35)"></i><span>dark-35</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-45)"></i><span>dark-45</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-50)"></i><span>dark-50</span></div>
+<div class="kit-sw"><i style="--v:var(--c-dark-55)"></i><span>dark-55</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-22)"></i><span>light-22</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-28)"></i><span>light-28</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-35)"></i><span>light-35</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-40)"></i><span>light-40</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-45)"></i><span>light-45</span></div>
+<div class="kit-sw"><i style="--v:var(--c-light-50)"></i><span>light-50</span></div>
+</div><div class="kit-sub">Type: seven sizes</div><div class="kit-type">
+<div><code>--t-display 26px</code><span style="font: 600 var(--t-display)/1.05 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-h1 22px</code><span style="font: 600 var(--t-h1)/1.1 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-h2 17px</code><span style="font: 600 var(--t-h2)/1.2 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-btn 14px</code><span style="font: 400 var(--t-btn)/1 var(--font-pixel)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-body 15px</code><span style="font: 400 var(--t-body)/1.5 var(--font-body)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-small 13px</code><span style="font: 500 var(--t-small)/1.45 var(--font-body)">Survival Toolkit 0123456789</span></div>
+<div><code>--t-label 11px</code><span style="font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase">Survival Toolkit 0123456789</span></div>
+</div><div class="kit-sub">Spacing: the 4px scale, and nudges</div><div class="kit-space">
+<div><code>--s-1 4px</code><b style="width: var(--s-1)"></b></div>
+<div><code>--s-2 8px</code><b style="width: var(--s-2)"></b></div>
+<div><code>--s-3 12px</code><b style="width: var(--s-3)"></b></div>
+<div><code>--s-4 16px</code><b style="width: var(--s-4)"></b></div>
+<div><code>--s-5 20px</code><b style="width: var(--s-5)"></b></div>
+<div><code>--s-6 24px</code><b style="width: var(--s-6)"></b></div>
+<div><code>--s-8 32px</code><b style="width: var(--s-8)"></b></div>
+<div><code>--s-10 40px</code><b style="width: var(--s-10)"></b></div>
+<div><code>--s-12 48px</code><b style="width: var(--s-12)"></b></div>
+<div><code>--n-1 1px</code><b style="width: var(--n-1)"></b></div>
+<div><code>--n-2 2px</code><b style="width: var(--n-2)"></b></div>
+<div><code>--n-3 3px</code><b style="width: var(--n-3)"></b></div>
+</div><div class="kit-sub">Bevels and shadows</div><div class="kit-bevels">
+<div style="box-shadow: var(--bevel-raised)">bevel-raised</div>
+<div style="box-shadow: var(--bevel-raised-sm)">bevel-raised-sm</div>
+<div style="box-shadow: var(--bevel-sunk)">bevel-sunk</div>
+<div style="box-shadow: var(--bevel-well)">bevel-well</div>
+<div style="box-shadow: var(--bevel-btn)">bevel-btn</div>
+<div style="box-shadow: var(--bevel-btn-sm)">bevel-btn-sm</div>
+<div style="box-shadow: var(--bevel-on)">bevel-on</div>
+<div style="box-shadow: var(--bevel-on-sm)">bevel-on-sm</div>
+<div style="box-shadow: var(--bevel-picked)">bevel-picked</div>
+<div style="box-shadow: var(--bevel-slot-on)">bevel-slot-on</div>
+<div style="box-shadow: var(--bevel-stat)">bevel-stat</div>
+<div style="box-shadow: var(--bevel-soft)">bevel-soft</div>
+<div style="box-shadow: var(--bevel-badge)">bevel-badge</div>
+<div style="box-shadow: var(--bevel-divide)">bevel-divide</div>
+<div style="box-shadow: var(--bevel-well-row)">bevel-well-row</div>
+<div style="box-shadow: var(--bevel-well-head)">bevel-well-head</div>
+<div style="box-shadow: var(--bevel-swatch)">bevel-swatch</div>
+<div style="box-shadow: var(--bevel-ground)">bevel-ground</div>
+</div>
+    </section>
+  </div>
+</div>
+<script>/* the deepslate behind everything, as the page draws it */ document.body.style.backgroundImage = "url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAT9JREFUOI1lU7GuwjAMPKRMuFGYoFSMIH4D6Y1I79N5M4KxCi0TVQgrb6jOuCFS1Vjxne/sZHY8/r4BIIQKXMPwRM4ZACAiKM8BIMYeIgLXdXd4LwrgSukTiwiG4akxc7vuDlfXyy92JqeU9QMA7+WL3BFAEivfe0HTrCbkc1no/no5w5XSbUywlc9iJHJNs5qw3mKr/iwQwAR4i+3YRAsKocK62eDvdFI1nELOGV13VzLac6xiE0rvrHq9nJFSRl0v1Y5jEitxT+IQKrzyQ0k4cuZrE8tRlZ5ZnSulDO8FbrvbAwBe+aEjJOn47ydAe2/msoCjPILp3U7mlR+IsdeY9rQHt9hqVXsIAOtmA7us/xAqzA6Hn7ftQSkTGB+OPbe90h6Ucu1IRT5jpRXGjs2zXd/uFmpLRCbvhPJ5pf8BUBjmXK349pMAAAAASUVORK5CYII=)";</script>
+</body>
+</html>

@@ -26,6 +26,10 @@ body { margin: 0; }
 """
 
 
+CSS = ["tokens.css", "components.css", "style.css", "gear.css", "potion.css", "banner.css", "firework.css", "pot.css", "beacon.css",
+       "trade.css", "mob.css", "structure.css", "prop.css"]
+
+
 def build_page():
     body = read("body.html")
     for part in ("gear.html", "anvil.html", "enchanting.html", "potion.html", "banner.html", "firework.html", "pot.html", "beacon.html", "trade.html", "mob.html", "structure.html", "prop.html"):
@@ -33,7 +37,7 @@ def build_page():
     scripts = ["brew-data.js", "potion-data.js", "art.js", "icons.js", "icons2.js", "icons3.js", "icons4.js", "icons5.js", "gear-data.js", "table-data.js", "table-book.js",
                "villager.js", "backdrop-motion.js", "backdrop.js", "trade-tables.js", "trade-data.js", "mob-models.js", "player-models.js", "particles.js", "mobs.js", "player.js", "mob-data.js", "mob-info.js", "tag-data.js", "tag-data-more.js", "prop-data.js", "prop-data-more.js",
                "ui.js", "tabs.js", "trade-rows.js", "mob-ui.js", "trade-ui.js", "item-stage.js", "potion-ui.js", "prop-ui.js", "anvil-ui.js", "anvil-tab.js", "table-ui.js", "table-tab.js", "banner-data.js", "banner-art.js", "gear-ui.js", "banner-ui.js", "firework-data.js", "firework-show.js", "firework-ui.js", "pot-data.js", "pot-ui.js", "beacon-data.js", "beacon-ui.js", "structure-loot.js", "dimension-spawns.js", "structure-data.js", "structure-ui.js"]
-    out = (head + read("tokens.css") + read("components.css") + read("style.css") + read("gear.css") + read("potion.css") + read("banner.css") + read("firework.css") + read("pot.css") + read("beacon.css") + read("trade.css") + read("mob.css") + read("structure.css") + read("prop.css") + "</style>\n</head>\n<body>\n" + body +
+    out = (head + "".join(read(f) for f in CSS) + "</style>\n</head>\n<body>\n" + body +
            '\n<script id="solver">\n' + read("solver.js") + "</script>\n<script>\n" +
            art_script() + "\n" + effects_script() + "\n" + frames_script() + "\n" + skins_script() + "\n" + mob_skins_script() + "\n" + banners_script() + "\n" + pots_script() + "\n" + "\n".join(read(f) for f in scripts) +
            "</script>\n</body>\n</html>\n")
@@ -240,6 +244,93 @@ def build_icons():
     print("icons: favicon.ico, icon.svg, apple-touch-icon.png")
 
 
+# ---------- The design kit ----------
+# tools/design/kit.html: every shared component and every token on the page's own CSS (docs/design-system.md), not shipped.
+
+KIT_CSS = """
+.kit { max-width: 1400px; margin: 0 auto; padding: 24px 16px 48px; }
+.kit-top h1 { margin: 0; font: 600 var(--t-h1)/1.1 var(--font-pixel); }
+.kit-top p, .kit-note { color: var(--c-chrome-mute); font-size: var(--t-small); margin: 4px 0 0; }
+.kit-cols { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px; margin-top: 16px; align-items: start; }
+.kit-wide { grid-column: 1 / -1; }
+.kit-tokens { background: var(--c-chrome-solid); border: 2px solid var(--c-chrome-edge); padding: 16px; }
+.kit-h { margin: 0 0 8px; font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-chrome-mute); }
+.kit-side { background: var(--c-chrome); border: 2px solid var(--c-chrome-edge); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.kit-side .brand-text, .kit-side h1 { position: static; }
+.kit-side .seg-edition .mc-btn { flex: 1; } .kit-side .seg-edition .mc-btn .ico { display: block; }
+.kit-side .nav-group { display: flex; flex-direction: column; gap: 2px; }
+.kit-side .nav-link { padding: 4px 8px; background: none; }
+.kit-side .nav-link.kit-hover { background: var(--c-chrome-hover); color: var(--c-light-ink); }
+.kit-inline { display: inline-flex; width: 180px; vertical-align: middle; }
+.kit-stage { height: 160px; }
+.kit-play .picker-more.kit-show { display: flex; }
+.kit-results { margin-top: 12px; padding: 4px; background: var(--c-inv); box-shadow: var(--shadow-float-panel); border: 3px solid var(--c-edge); }
+.kit-cells { gap: 0; }
+.mc-btn.kit-hover, .name-chip.kit-hover { border-color: var(--c-light-ink); }
+.sub-tab.kit-hover { color: var(--c-card-ink); border-bottom-color: var(--c-card-line); }
+.kit-focus { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.sub-tab.kit-focus { outline-offset: -3px; }
+.kit-gap { margin-top: 8px; }
+.kit-steps { padding: 0; }
+.kit-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.kit-tip { position: static; display: block; max-width: 260px; }
+.kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.kit-sw { display: flex; align-items: center; gap: 8px; font: 500 12px/1.3 var(--font-mono); color: var(--c-chrome-ink); min-width: 0; }
+.kit-sw i { flex: none; width: 28px; height: 28px; border: 1px solid #000; background-image: linear-gradient(45deg, #555 25%, transparent 25%, transparent 75%, #555 75%), linear-gradient(45deg, #555 25%, transparent 25%, transparent 75%, #555 75%); background-size: 8px 8px; background-position: 0 0, 4px 4px; position: relative; }
+.kit-sw i::after { content: ""; position: absolute; inset: 0; background: var(--v); }
+.kit-sw span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-sub { margin: 16px 0 8px; font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c-chrome-mute); }
+.kit-type { display: grid; gap: 6px; } .kit-type div { display: flex; gap: 16px; align-items: baseline; }
+.kit-type code, .kit-space code { flex: none; width: 140px; font: 500 12px var(--font-mono); color: var(--c-chrome-mute); }
+.kit-space { display: grid; gap: 4px; } .kit-space div { display: flex; align-items: center; gap: 16px; }
+.kit-space b { display: block; height: 12px; background: var(--c-accent); }
+.kit-bevels { display: flex; flex-wrap: wrap; gap: 12px; } .kit-bevels div { width: 120px; height: 56px; background: var(--c-inv); border: 2px solid #000; font: 500 11px var(--font-mono); color: var(--c-inv-ink); padding: 4px; }
+@media (max-width: 1023px) { .kit-cols { grid-template-columns: minmax(0, 1fr); } }
+"""
+
+
+def kit_tokens():
+    """The token tables: colors as swatches, the seven type sizes set in their font, the spacing scale as bars, the bevels."""
+    import re
+    text = re.sub(r"/\*.*?\*/", "", read("tokens.css"), flags=re.S)
+    toks = re.findall(r"(--[a-z0-9-]+):\s*([^;]+);", text)
+    colors = [n for n, v in toks if n.startswith("--c-")]
+    out = ['<div class="kit-sub">Color</div><div class="kit-swatches">']
+    out += [f'<div class="kit-sw"><i style="--v:var({n})"></i><span>{n[4:]}</span></div>' for n in colors]
+    out.append('</div><div class="kit-sub">Type: seven sizes</div><div class="kit-type">')
+    fonts = {"display": "600 var(--t-display)/1.05 var(--font-pixel)", "h1": "600 var(--t-h1)/1.1 var(--font-pixel)",
+             "h2": "600 var(--t-h2)/1.2 var(--font-pixel)", "btn": "400 var(--t-btn)/1 var(--font-pixel)",
+             "body": "400 var(--t-body)/1.5 var(--font-body)", "small": "500 var(--t-small)/1.45 var(--font-body)",
+             "label": "700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase"}
+    px = dict(toks)
+    for k, f in fonts.items():
+        out.append(f'<div><code>--t-{k} {px["--t-" + k]}</code><span style="font: {f}">Survival Toolkit 0123456789</span></div>')
+    out.append('</div><div class="kit-sub">Spacing: the 4px scale, and nudges</div><div class="kit-space">')
+    for n, v in toks:
+        if re.fullmatch(r"--[sn]-\d+", n):
+            out.append(f'<div><code>{n} {v}</code><b style="width: var({n})"></b></div>')
+    out.append('</div><div class="kit-sub">Bevels and shadows</div><div class="kit-bevels">')
+    for n, v in toks:
+        if n.startswith("--bevel-"):
+            out.append(f'<div style="box-shadow: var({n})">{n[2:]}</div>')
+    out.append("</div>")
+    return "\n".join(out)
+
+
+def build_kit():
+    import re
+    body = (root / "tools" / "design" / "kit.src.html").read_text()
+    art = lambda m: "data:image/png;base64," + base64.b64encode((root / "art" / f"{m.group(1)}.png").read_bytes()).decode()
+    body = re.sub(r"\{\{art:([a-z0-9_]+)\}\}", art, body).replace("{{tokens}}", kit_tokens())
+    page = (head.replace("<title>Survival Toolkit</title>", "<title>Design kit</title>")
+            + "".join(read(f) for f in CSS) + KIT_CSS + "</style>\n</head>\n<body>\n" + body
+            + '<script>/* the deepslate behind everything, as the page draws it */ document.body.style.backgroundImage = "url({})";</script>\n</body>\n</html>\n'.format(
+                "data:image/png;base64," + base64.b64encode((root / "art" / "deepslate.png").read_bytes()).decode()))
+    (root / "tools" / "design" / "kit.html").write_text(page)
+    print(f"tools/design/kit.html: {len(page)} bytes")
+
+
 if __name__ == "__main__":
     build_page()
+    build_kit()
     build_icons()

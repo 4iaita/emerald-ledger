@@ -3,7 +3,8 @@
 Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is at the end ("The Mobs tab's controls and facts",
 "Finding what's unused"). For the Structures tab, read "The Structures tab" (its backgrounds are the Mobs tab's, in "Gallery numbers");
 for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Anvil and Enchanting tabs, "The Anvil and Enchanting tabs"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
-tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Beacon tab, "The Beacon tab"; for the Armor Stands tab, "Armor Stands, section by section". To bring the page up to a new Minecraft or Actions & Stuff version, read "Updating to a new version" (the `/update-sources` skill).
+tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Beacon tab, "The Beacon tab"; for the Armor Stands tab, "Armor Stands, section by section". To bring the page up to a new Minecraft or Actions & Stuff version, read "Updating to a new version" (the `/update-sources` skill). For
+anything about the page's look (CSS, layout, a new tab, how text is written), read "Design system" first.
 
 The user reviews the mob stage backgrounds by number (`#24 · village_plains`) from a numbered gallery, then asks for changes
 one at a time. This is how to do that quickly.
@@ -707,6 +708,30 @@ with its beam; each layer its own block. `src/beacon-data.js`: the numbers and f
   `glass_cyan`); `haste` added to `EFFECTS` (`art/effects/haste.png`).
 - Checked in a headless Chrome: 5,040 renders (every tier, primary, secondary, seven glass stacks, section, edition) and the search: no
   errors, no "undefined"/"NaN"/"null", no icon falling back to the book; no sideways scroll at 390; the tab bar at 1400, 1024, 768, 390.
+
+## Design system
+
+Every value is a token from `src/tokens.css`; every shared part is in `src/components.css` (the oldest still in `src/style.css`) and
+described in `docs/design-system.md`. A tab's own CSS file only holds what that tab alone draws, and uses tokens for every value.
+`node tools/design/lint.mjs` lists raw values and checks every text color pair's contrast: the shared CSS is at zero (it fails
+otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesign-plan.md`).
+
+- Two surfaces: the inventory panel (`.play`) for the stage, its options and the picker; the dark card (`.card`) for everything you
+  read. Never a panel inside a panel. Inside `.card` the inventory's color tokens take the card's values.
+- Choices are segmented controls (`optionRow`, `.seg`), never nav-looking buttons; navigation is the sidebar and the sub-tabs.
+- Type: seven sizes (`--t-display` 26, `-h1` 22, `-h2` 17, `-btn` 14, `-body` 15, `-small` 13, `-label` 11), whole pixels; the pixel
+  font only at 14px and up; numbers in the body font.
+- Spacing: the 4px scale (`--s-1` to `--s-8`, `--s-10`/`-12` for the page frame); `--n-1`..`--n-3` only as nudges inside a control. Two
+  breakpoints, 1024 (sidebar, two-column play area) and 600 (phone), written as numbers with a `/* --bp-* */` comment.
+- Contrast: 4.5:1 (3:1 from 18px); a new text color or background gets a line in the lint's `PAIRS`.
+- The game's tooltip look (`.mc-tooltip`, `.chip.game`) only where the page shows what the game shows.
+- Text: a short lead, then points; key numbers on their own (`keyNumbers`); items as `itemRef`, mobs as `mobRef`; a `tabLink` where
+  another tab explains it; every fact kept; no tab intros ("Writing" in `docs/design-system.md`).
+- A new tab: copy the skeleton in `docs/design-system.md`, add it to its sidebar group in `src/body.html` and to `VIEWS`.
+- After a change to a component: `python3 build.py` (it also writes `tools/design/kit.html`, every component and token on the real
+  CSS), `node tools/design/shoot.mjs <dir> --kit`, and every tab at 1400 and 390, both editions, before and after
+  (`node tools/design/shoot.mjs <dir> [--page <old index.html>]`), compared; then `python3 tools/update/update.py check`.
+- Old class names (`villager-*`, `mob-*`, `try-*`, `trade-*`) stay beside the new ones until each tab's step 4: scripts find elements by them.
 
 ## How it works, on every tab
 

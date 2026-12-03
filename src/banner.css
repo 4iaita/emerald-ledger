@@ -22,27 +22,27 @@
 }
 .bn-tile:hover:not(:disabled)::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
 .bn-tile:disabled { cursor: not-allowed; opacity: .45; }
-.bn-full { margin: calc(var(--s-0-5) * -1) 0 0 !important; }
+.bn-full { margin: calc(var(--n-2) * -1) 0 0 !important; }
 
 /* The layers, under the stage: the banner so far, its name, and buttons to move it or take it off. */
 .bn-layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
-.bn-layer { display: flex; align-items: center; gap: var(--s-2-5); padding: var(--s-1) var(--s-1-5); background: var(--c-well); box-shadow: var(--bevel-well); }
-.bn-layer-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-14); }
-.bn-layer-name .sub { display: block; font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.bn-layer { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-1); background: var(--c-well); box-shadow: var(--bevel-well); }
+.bn-layer-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-body); }
+.bn-layer-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .bn-layer-acts { display: flex; gap: var(--s-1); flex: none; }
-.bn-btn { min-width: 30px; padding: var(--s-1) var(--s-1-5); font-size: var(--t-13); }
+.bn-btn { min-width: 30px; padding: var(--s-1) var(--s-1); font-size: var(--t-btn); }
 .bn-acts { margin-top: var(--s-2); }
-.bn-acts .bn-pic, #banner-view .bn-pic, #banner-view .sh-pic { display: inline-block; margin-right: var(--s-1-5); vertical-align: -5px; }
+.bn-acts .bn-pic, #banner-view .bn-pic, #banner-view .sh-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -5px; }
 
 /* The sections */
 .mc-tooltip li.bn-tip-layer { color: var(--c-tip-text); font-weight: 600; }
 .mc-tooltip .tname.bn-uncommon { color: var(--c-tip-uncommon); }
 .bn-steps .brew-row { flex-wrap: wrap; }
-.bn-craft { margin-top: var(--s-3); padding-top: var(--s-2-5); border-top: 2px solid var(--c-inv-lo); }
+.bn-craft { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 2px solid var(--c-inv-lo); }
 .bn-craft .arrow-craft { flex-wrap: wrap; }
 .bn-cell.slot { display: flex; align-items: center; justify-content: center; }
 .bn-pic.gr { width: 14px; height: 28px; }
-.bn-recipe { display: flex; align-items: center; gap: var(--s-0-5); flex: none; }
+.bn-recipe { display: flex; align-items: center; gap: var(--n-2); flex: none; }
 .bn-used { background: var(--c-picked); }
 #view-banners .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-banners .item-list.wide .item-chance { min-width: 4.6em; }

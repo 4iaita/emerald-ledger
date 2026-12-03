@@ -1,6 +1,7 @@
 // Full-page screenshots of every tab, at 1400 and 390 wide, in Java and Bedrock, for comparing the page before and after a
 // change (docs/redesign-plan.md, section 5):
-//   node tools/design/shoot.mjs <outdir> [--page <index.html>] [--tabs equipment,mobs,...] [--motion]
+//   node tools/design/shoot.mjs <outdir> [--page <index.html>] [--tabs equipment,mobs,...] [--widths 1400,390] [--motion]
+//   node tools/design/shoot.mjs <outdir> --kit   (the design kit, tools/design/kit.html, at each width)
 // Writes <tab>-<width>-<edition>.png (46 with every tab: Armor Stands is Bedrock only) and metrics.json (each page's height and scroll width, and any errors).
 // A fresh Chrome profile each run, so saved choices don't carry over. By default the page is drawn with reduced motion, so it
 // stands still and two runs give the same pixels; --motion leaves motion on (pictures then differ run to run).
@@ -13,11 +14,12 @@ import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const opt = n => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
-const out = args.find((a, i) => !a.startsWith("--") && !["--page", "--tabs"].includes(args[i - 1]));
+const out = args.find((a, i) => !a.startsWith("--") && !["--page", "--tabs", "--widths"].includes(args[i - 1]));
 if (!out) { console.error("usage: node tools/design/shoot.mjs <outdir> [--page <index.html>] [--tabs a,b] [--motion]"); process.exit(2); }
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const page = resolve(opt("--page") || join(root, "index.html"));
 const motion = args.includes("--motion");
+const widths = (opt("--widths") || "1400,390").split(",").map(Number);
 mkdirSync(out, { recursive: true });
 
 const port = 9400 + Math.floor(Math.random() * 500), profile = mkdtempSync(join(tmpdir(), "shoot-"));
@@ -50,7 +52,22 @@ try {
   if (!motion) await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 
   const metrics = {};
-  for (const w of [1400, 390]) {
+  if (args.includes("--kit")) {
+    // The design kit (tools/design/kit.html, written by build.py): one full-page picture a width.
+    for (const w of widths) {
+      await send("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 768 });
+      await send("Page.navigate", { url: `file://${join(root, "tools", "design", "kit.html")}` });
+      await sleep(1500);
+      await run("document.fonts.ready.then(() => true)");
+      const m = await run(`({ height: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth })`);
+      metrics[`kit-${w}`] = m;
+      const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: w, height: m.height, scale: 1 } });
+      writeFileSync(join(out, `kit-${w}.png`), Buffer.from(r.result.data, "base64"));
+    }
+    console.log(`kit: ${Object.keys(metrics).map(k => `${k}.png`).join(", ")} in ${out}${errors.length ? `, errors: ${errors.join("; ")}` : ""}`);
+    done(errors.length ? 1 : 0); await new Promise(() => {});  // done() exits
+  }
+  for (const w of widths) {
     await send("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 768 });
     await send("Page.navigate", { url: `file://${page}#equipment` });
     await sleep(5000);

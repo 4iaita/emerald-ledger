@@ -1,23 +1,23 @@
 /* ---------- Fireworks ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only fireworks have. */
 #view-fireworks .name-chip .ico { width: 18px; height: 18px; }
-#view-fireworks .choices .cat-label { margin: 0 0 var(--s-1-5); }
+#view-fireworks .choices .cat-label { margin: 0 0 var(--s-2); }
 #view-fireworks .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 
 /* The stars in the rocket, under the stage: each its icon, its name and colors, and buttons to pick, copy or take it off. */
 .fw-stars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
-.fw-star { display: flex; align-items: center; gap: var(--s-2-5); padding: var(--s-1) var(--s-1-5); background: var(--c-well); box-shadow: var(--bevel-well); }
+.fw-star { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-1) var(--s-1); background: var(--c-well); box-shadow: var(--bevel-well); }
 .fw-star.on { background: var(--c-picked); box-shadow: var(--bevel-picked); }
-.fw-star-pick { display: flex; align-items: center; gap: var(--s-2-5); flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fw-star-pick { display: flex; align-items: center; gap: var(--s-3); flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fw-star-pick .ico { flex: none; }
-.fw-star-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-14); }
-.fw-star-name .sub { display: block; font-weight: 500; font-size: var(--t-12-5); color: var(--c-inv-mute); }
+.fw-star-name { flex: 1; min-width: 0; font-weight: 700; font-size: var(--t-body); }
+.fw-star-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .fw-star-acts { display: flex; gap: var(--s-1); flex: none; }
 .fw-acts { margin-top: var(--s-2); }
 
 /* The star's colors and fade: each picked dye as a chip that takes it off. */
-.fw-picked { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1-5); min-height: 28px; align-items: center; }
-.fw-dye { display: inline-flex; align-items: center; gap: var(--s-1-5); }
+.fw-picked { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-2); min-height: 28px; align-items: center; }
+.fw-dye { display: inline-flex; align-items: center; gap: var(--s-2); }
 .fw-dye i { display: inline-block; width: 14px; height: 14px; box-shadow: var(--shadow-dye); }
 .fw-limit { margin: var(--s-1) 0 0 !important; }
 
@@ -26,12 +26,12 @@
 .mc-tooltip li.fw-sub { padding-left: 1.1em; }
 .mc-tooltip li.fw-sub2 { padding-left: 2.2em; }
 .fw-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
-#firework-section .steps { padding: 0; margin-top: var(--s-3-5); }
-#firework-section .final { padding: var(--s-3-5) 0 0; }
+#firework-section .steps { padding: 0; margin-top: var(--s-4); }
+#firework-section .final { padding: var(--s-4) 0 0; }
 .fw-steps .what { margin-top: var(--s-2); }
-.fw-table { width: 100%; border-collapse: collapse; font-size: var(--t-14); margin-top: var(--s-2); }
-.fw-table th, .fw-table td { text-align: left; padding: var(--s-1-25) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); }
-.fw-table th { font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.fw-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); margin-top: var(--s-2); }
+.fw-table th, .fw-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); }
+.fw-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
 .fw-table td { font-variant-numeric: tabular-nums; }
 .fw-table tr.on td { background: var(--c-picked); }
-@media (max-width: 520px) /* --bp-narrow */ { .fw-table th, .fw-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-12-5); } }
+@media (max-width: 599px) /* --bp-phone */ { .fw-table th, .fw-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }

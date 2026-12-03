@@ -1,0 +1,225 @@
+# Survival Toolkit: design system
+
+The reference for how the page looks and reads. Built in the redesign (`docs/redesign-plan.md`, steps 1 to 3c, 2026-12-03); every tab
+moves onto it in step 4. CLAUDE.md's "Design system" section is the short version.
+
+- **Tokens:** `src/tokens.css`, every value the CSS uses, nothing else. First in `build.py`'s `CSS` list.
+- **Components:** `src/components.css` (second), the shared parts; `src/style.css` still holds the oldest shared ones (buttons, slots,
+  the tooltip, the empty state). Markup helpers are in `src/ui.js`.
+- **A tab's own file** (`src/<tab>.css`) holds only what that tab alone draws, every value a token.
+- **The kit:** `tools/design/kit.html`, written by `python3 build.py` from `tools/design/kit.src.html` and the page's own CSS (not
+  shipped): every component in its states and every token on one page. `node tools/design/shoot.mjs <outdir> --kit` screenshots it.
+- **The lint:** `node tools/design/lint.mjs` (`--list` for each value and line). It counts raw values (colors, font sizes, spacing,
+  shadows, media widths) outside `tokens.css`, fails if the shared CSS (`components.css`, `style.css`) has any, and checks the contrast
+  of every text color pair. Each tab's file goes to zero in its step 4 session.
+
+## Tokens
+
+Names are by role, never by color. The values are in `src/tokens.css`, each with a comment saying what it's for.
+
+### Color
+
+| group | tokens | for |
+|---|---|---|
+| Page | `--c-page` | behind everything; the deepslate tile (`--stone`) is set over it by `src/ui.js` |
+| Chrome | `--c-chrome`, `-solid`, `-tile`, `-hover`, `-edge`, `-ink`, `-mute` | the sidebar, the phone bar and its tool sheet |
+| Card | `--c-card`, `-raise`, `-hover`, `-line`, `-ink`, `-ink-2`, `-mute`, `-picked`, `-picked-edge`, `-bad`, `-good`, `-gold`; `--c-accent` | what you read: dark, flat; the accent marks the open sub-tab, fact cells and links |
+| Inventory | `--c-inv`, `-hi`, `-lo`, `-ink`, `-mute`, `-off`; `--c-edge`, `--c-well`, `--c-hover`; `--c-slot`, `-hi`, `-lo`, `-on` | the play area: the game's gray panel, its wells and slots |
+| Buttons | `--c-btn`, `-hi`, `-lo`; `--c-on`, `-hi`, `-lo`; `--c-light-ink`, `--c-text-shadow` | the game's buttons; green is "on" |
+| Picked | `--c-picked`, `--c-picked-edge` | the purple of a picked row or slot |
+| Game | `--c-xp*`, `--c-bad*`, `--c-yellow`, `--c-tip-*`, `--c-fx-good` | only where the page shows what the game shows (tooltips, XP, "Too Expensive!") |
+| Focus | `--c-focus` | the 3px yellow outline (`:focus-visible`), everywhere |
+| One part's own | `--c-warn-*`, `--c-stat-*`, `--c-plate*`, `--c-pack`, `--c-gold-mark`, `--c-field*`, `--c-badge-*`, `--c-world-*`, `--c-best-*`, `--c-off-*`, `--c-cloud*`, `--c-grass`, `--c-glint*` | the warning box, the anvil's stat boxes, name plates, the search field, level badges, the world list, the beacon's "no color", the stage's clouds and grass, the shimmer |
+| Overlays | `--c-dark-NN`, `--c-light-NN` | black or white at NN% for shades, rims and hovers |
+
+Inside a `.card`, the inventory's tokens take the card's values (`--c-inv-ink` is `--c-card-ink`, `--c-well` is `--c-card-raise`, and so
+on, in `src/components.css`), so a tab's rows drawn for the gray panel come out dark and flat on the card with no rule of their own.
+
+A stage's own colors (`--sky`, `--haze` and `--ground` per biome, in `src/mob.css` and `src/trade.css`) are the scene's data, like its
+textures: not tokens, and listed apart by the lint.
+
+**Contrast.** Every text color is at least 4.5:1 on every background it's drawn on (3:1 for text 18px and up). The lint checks each pair
+(its `PAIRS` list: add a pair when a new text color or background comes in). Step 3c darkened `--c-inv-mute` (#444), `--c-bad-ink`,
+`--c-best-ink` and `--c-on`, and lightened `--c-world-mute`, to get there.
+
+### Type
+
+Two families: `--font-pixel` (Pixelify Sans) for headings, buttons and big words; `--font-body` (Karla) for everything you read.
+`--font-mono` for code (`§§`). Seven sizes, whole pixels:
+
+| token | size | font | for |
+|---|---|---|---|
+| `--t-display` | 26 | pixel 600 | the brand; the anvil's big XP cost (in the body font, as it's a number) |
+| `--t-h1` | 22 | pixel 600 | the result's title; Equipment's big stat numbers (body) |
+| `--t-h2` | 17 | pixel 600 | a section's heading; big numbers in fact cells (body, 800) |
+| `--t-btn` | 14 | pixel 400 | buttons, segmented controls, labels in the pixel font |
+| `--t-body` | 15 | body 400 | everything you read, names in rows (700) |
+| `--t-small` | 13 | body 500 | notes, sub-lines, chips |
+| `--t-label` | 11 | body 700, caps, .08em | group labels, fact cell labels, pills |
+
+- **The pixel font only at 14px and up** (the lint fails a `font:` with `--font-pixel` under `--t-btn`).
+- **Numbers in the body font:** the pixel font's 2 and 8, and 5 and S, look alike. `factCell` sets a value with a digit in the body
+  font by itself (`.num`).
+- Line heights are set where a size is used (1 for buttons, 1.1 to 1.2 for headings, 1.4 to 1.5 for text).
+
+### Spacing
+
+The 4px scale: `--s-1` 4, `--s-2` 8, `--s-3` 12, `--s-4` 16, `--s-5` 20, `--s-6` 24, `--s-8` 32, and `--s-10` 40, `--s-12` 48 for the page's
+own frame. Every padding, gap and margin is one of these.
+
+Nudges, `--n-1` 1px, `--n-2` 2px, `--n-3` 3px: the pixel art's own offsets (a texel, a bevel), only inside a control or between a line
+and its sub-line, never the space between blocks. Pixel art's sizes (slots 44/40, icons 32/24/20/16, bevels 2/3) are widths, not
+spacing.
+
+### Edges, elevation and motion
+
+- No rounded corners.
+- **Flat:** the card's 1px `--c-card-line`, or nothing.
+- **Raised:** `--bevel-raised` (the inventory panel; `-sm` for smaller boxes), `--bevel-btn` and `--bevel-on` (the game's buttons; `-sm`
+  for the smaller ones).
+- **Sunk:** `--bevel-sunk` (slots, the search field), `--bevel-well` (a well in the panel).
+- **Picked:** `--bevel-picked` (a purple rim), `--bevel-slot-on` (a picked slot's white and black frame).
+- **Floating:** `--shadow-float`, only for the phone's tool sheet, the search results (`--shadow-float-panel`) and tooltips.
+- Text shadows: `--shadow-text-1/2/3` (the game's 1, 2 and 3 pixel drop), `--shadow-xp`, `--shadow-bad`.
+- Motion only inside `prefers-reduced-motion: no-preference`.
+
+### Layout and breakpoints
+
+`--w-page` 1400 (the sidebar and the main column), `--w-side` 200, `--w-opt-label` 104 (an option row's label column), `--w-fact-label`
+120 (a fact row's label column).
+
+Two breakpoints. Media queries can't read variables, so they're written as numbers with a comment naming the token, and the lint fails
+on any other width:
+
+- `--bp-wide` 1024: `min-width: 1024px` the sidebar shows and the play area is two columns (stage, picker); `max-width: 1023px` the
+  phone bar with its tool sheet, and the play area stacked.
+- `--bp-phone` 600: `max-width: 599px` one column everywhere: the picker cut to two rows with "Show all", option labels over their
+  buttons, fact cells two across, fact rows and name tag rows stacked, tables and job columns tightened, the ingredient list one
+  column; `min-width: 600px` the other side.
+
+## Components
+
+Each: what it's for · its markup or helper · variants and states. Old class names (`villager-*`, `mob-*`, `try-*`, `trade-*`) stay on
+the same elements beside the new ones until each tab's step 4 removes them; scripts that find elements by an old class keep working.
+
+1. **App shell** · `body > .app` > `aside.app-side` (`.app-side-in`: `.app-brand`, `button.app-menu`, `#edition`, `nav.app-nav`) and
+   `main.app-main` (`src/body.html`) · from 1024 up the sidebar is a column; under it a bar whose "<tool> ▾" button opens the nav as a
+   sheet (`.app-side.open`), closed by a pick, Escape or a click outside (`src/tabs.js`, which also sets the button's label).
+2. **Nav link** · `a.nav-link#tab-<view>` with a 20px icon, in `.nav-group` under a `.nav-label` · hover; current
+   (`aria-current="page"`: the green bevel); focus. Tiles two across in the phone sheet. Armor Stands' is hidden in Java.
+3. **Edition switch** · `#edition.seg-edition > button.mc-btn[data-ed]` (scripts click `#edition button[data-ed=...]`) · on is green;
+   icons only in the sidebar.
+4. **Inventory panel** · `.panel` · the game's gray, raised (`--bevel-raised`, 3px black edge). The play area only; nothing inside it is
+   a raised panel again.
+5. **Play area** · `section.panel.play` > `.play-stage` (the stage and its option rows) + `.play-pick` (the search over the picker) · two
+   columns from 1024, stacked under.
+6. **Stage frame** · `.stage` (`.prop-stage`: plain sky, clouds and grass; else a backdrop's `data-biome`) with `canvas.stage-scene`,
+   `.stage-hint` ("Drag to turn", hidden once turned) · its colors are the scene's (`--sky`, `--haze`).
+7. **Option row** · `optionRow(id, label, items, {sub})` · `.opt-row` > `.opt-label` + `.seg[role=group][aria-labelledby]` · the label
+   beside its buttons from 600 up, over them on phones; `.opt-sub` a row inside a row, `.opt-subs` rows under a label. The tabs' fixed rows
+   are in their `.html` with the same classes.
+8. **Segmented control** · `.seg > button[aria-pressed]` (`.mc-btn.sm` or `.name-chip`) · one tab stop, arrow keys, Home and End move
+   (roving tabindex, `src/ui.js`); on is green; hover a white edge; focus the yellow outline. For choices, never navigation.
+9. **Search** · `.play-search` > `label.sr-only` + `.search-box` (`svg.search-icon`, `input.mc-input`) + `.search-results` (`.search-hit`
+   buttons) · the results float over the picker while the field has focus (`--shadow-float-panel`); Escape closes them, a second clears.
+10. **Picker grid** · `.picker` (`.cats` with `.cat-label` + `.slot-grid` of `button.slot.slot-btn`; the traders' `.prof-grid`; the
+    world list `.picker.list`) · one tab stop with arrow keys (`data-rove="group"`: a stop per group); picked: `aria-pressed` (the white and
+    black frame); on phones `data-cut="<noun>"` cuts it to two rows with `button.picker-more` ("Show all N <noun>" / "Show fewer").
+11. **Result card** · `article.panel.card.result` in `.trade-grid` under the play area · dark and flat, `--c-card`, 1px line.
+12. **Result head** · `resultHead(icon, title, sub, id)` · `.res-head` > `.res-title` (the icon, `h2` in `--t-h1`, `.res-sub`: one line,
+    "Passive · Overworld").
+13. **Sub-tabs** · `subTabs(pre, [[key, title, icon]], on, label)` and `hearSubTabs(root, keys, on, pick)` · `.sub-tabs > button.sub-tab
+    [role=tab]` · underline tabs; open: the accent underline; hover: a line; they wrap on phones. `GOOD_TO_KNOW` is the last one where a tab
+    has rules.
+14. **Fact cells** · `factCell(label, value, sub, cls)`, `factCells(cells)` · `.facts > .fact` (`.fact-label`, `.fact-value`, `.fact-note`)
+    · four across, two on phones; a value with a digit `.num` (body font), a long one `.text`.
+15. **Fact rows** · `howItWorks(title, [[label, text]], html)` · `.how-label` over `dl.fact-list > .fact-row` (`dt`, `dd`) · a line between
+    rows, the label column 120px, stacked on phones. A row with no text is left out.
+16. **Section heading** · `sectionHead(id, icon, title, note, shown)` · `.section-head` > `h3` (`--t-h2`) + `.lvl-note`; under sub-tabs the
+    `h3` is for screen readers only (`.quiet`), as the sub-tab says it; `shown` for one that says something else (Your set). In a card,
+    `.cat-label` is a small capital label (`--t-label`).
+17. **Step card** · `ol.steps > li.step` > `.step-top` (`.step-no`, a cost chip) + the step's slots and text · flat raised blocks (the anvil,
+    loom, brewing and crafting plans).
+18. **Game tooltip** · `.mc-tooltip` (`.tname`, `ul > li`, `li.curse`, `.foot`) · the game's purple box, only where the page shows what the
+    game shows (an item's name and lines).
+19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse). Old names: `.pill`
+    (`.earn`, `.buy`), `.tip`, `.cost`.
+20. **Empty state** · `.empty` (a 64px icon, one line, a button when there's something to do) · no helper yet: Equipment's, with "Put on a
+    full diamond set", is step 4's.
+21. **Link button** · `.link-btn` · a button that reads as a link; `tabLink` is the one in use.
+22. **Slot** · `.slot` (44px, `.sm` 40px), `plainSlot(name)`, `glintSlot(name)` (the enchantment shimmer, masked to the icon) · sunk;
+    picked `--bevel-slot-on`.
+23. **Item in text** · `itemRef(key, text)` · `span.it` (16px icon, the name as the game names it); an item with no picture of its own is
+    plain text, never the book. **Mob in text** · `mobRef(key, text)` · `button.it.it-mob`, opens the Mobs tab on it.
+24. **Link to another tab** · `tabLink(tab, text, attrs)` · `button.tl` (the tab's icon, the label, ›, in the accent); with `data-how-tab`
+    and `data-item`/`data-mat`/`data-who` it opens that tab's Good to know there (`howLink(tab, title, attrs)` is the one-line form at a
+    section's end).
+25. **Key numbers** · `keyNumbers([[number, words]])` · `.facts.keys`: fact cells without a label, inside a block of text, for the two to
+    four numbers a fact turns on.
+
+Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, `.item-count`, `.item-chance`), the XP row
+(`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`), the game's buttons (`.mc-btn`, `.mc-btn.sm`), name plates
+(`.name-chip`).
+
+## Writing
+
+How the page's text is written, for new text and for step 4's review (`docs/redesign-mockups/copy.png` is the example):
+
+- **Every fact stays.** Shorter means easier to scan, never less true. A review lists a block's facts before and after, and they match.
+- **A short lead, then points.** One short sentence says what it is; the rest goes in short points (a `ul`, or `howItWorks` rows), one
+  fact each. Under about 25 words a block stays a sentence.
+- **Key numbers.** When a fact turns on numbers, they go in `keyNumbers` (15 bookshelves, 2 blocks away), not inside a sentence.
+- **Items and mobs with icons.** An item, block or mob named in text is `itemRef` or `mobRef`, the first time it's named in a block.
+- **Link, don't repeat.** Where another tab explains it (curing a zombie villager: Mobs; enchanting: Enchanting; brewing: Potions), one
+  `tabLink` instead of the explanation.
+- **Plain words.** Short sentences, everyday words; game terms as the game spells them. The page's own voice stays: no "isn't
+  documented" or "as in Java" notes, no command rows (CLAUDE.md, "No commands, no notes").
+- **No tab intros.** What a tool does is shown by its picker and sections, not described above them; instructions go in its Good to know.
+
+## A new tab
+
+1. `src/<tab>.html`, this skeleton (and add it to `build_page`'s list in `build.py`):
+
+   ```html
+   <section id="view-<tab>" aria-label="<Tab name>" hidden>
+     <section class="panel play" aria-label="<what's on the stage>">
+       <div class="play-stage">
+         <div class="stage prop-stage" id="<tab>-stage">
+           <canvas class="stage-scene" id="<tab>-art" tabindex="0" role="img"></canvas>
+           <span class="stage-hint" aria-hidden="true">Drag to turn</span>
+         </div>
+         <div class="opt-row">
+           <span class="opt-label cat-label" id="<tab>-kind-label">Kind</span>
+           <div class="seg" id="<tab>-kind" role="group" aria-labelledby="<tab>-kind-label"></div>
+         </div>
+       </div>
+       <div class="play-pick">
+         <div class="play-search search" role="search">
+           <label class="sr-only" for="<tab>-search">Find a …</label>
+           <div class="search-box">
+             <svg class="search-icon" …></svg>
+             <input type="search" class="mc-input" id="<tab>-search" placeholder="Find a …: A, B, C…" autocomplete="off" spellcheck="false">
+           </div>
+           <div class="search-results" id="<tab>-results" aria-live="polite"></div>
+         </div>
+         <div class="cats picker" id="<tab>-picker" data-cut="<noun>" role="group" aria-label="…"></div>
+       </div>
+     </section>
+     <div class="trade-grid">
+       <article class="panel card result" id="<tab>-result"></article>
+     </div>
+   </section>
+   ```
+
+2. Its link in the sidebar group it belongs to (`src/body.html`: Gear, Make or World), and its key in `VIEWS` (`src/tabs.js`).
+3. Draw option rows with `optionRow`, the head with `resultHead`, sections with `subTabs` / `hearSubTabs` and `sectionHead`, numbers with
+   `factCells` and `keyNumbers`, rules with `howItWorks` (in Good to know), items in text with `itemRef`, other tabs with `tabLink`.
+4. A CSS file of its own only for what nothing else draws, every value a token; `node tools/design/lint.mjs` at zero for it.
+
+## Checking a change
+
+- `python3 build.py`, then `node tools/design/lint.mjs` (no raw values in the shared CSS, every contrast pair passing).
+- `node tools/design/shoot.mjs <dir>` before (on the committed page: `--page`) and after: every tab at 1400 and 390, both editions;
+  `--widths` for others (600 and 1024 are the edges); `--kit` for the kit.
+- `python3 tools/update/update.py check`: no console errors, no "undefined"/"NaN"/"null", no sideways scroll, no book stand-ins.
+- The keyboard: the sidebar or sheet, a picker, an option row, the sub-tabs, with the focus outline visible.

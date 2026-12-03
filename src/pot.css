@@ -5,7 +5,7 @@
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
-#pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-1-5); vertical-align: -4px; }
+#pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -4px; }
 
 /* The sherds to put on the side picked, each as it looks on the pot. */
 .pt-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
@@ -21,15 +21,15 @@
 .mc-tooltip .tname.pt-uncommon { color: var(--c-tip-uncommon); }
 .pt-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .pt-grid .slot.pt-on { background: var(--c-picked); }
-#pot-section .steps { padding: 0; margin-top: var(--s-3-5); }
-#pot-section .final { padding: var(--s-3-5) 0 0; }
+#pot-section .steps { padding: 0; margin-top: var(--s-4); }
+#pot-section .final { padding: var(--s-4) 0 0; }
 .pt-steps .what { margin-top: var(--s-2); }
-.pt-table { width: 100%; border-collapse: collapse; font-size: var(--t-14); margin-top: var(--s-2); }
-.pt-table th, .pt-table td { text-align: left; padding: var(--s-1-25) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); vertical-align: middle; }
-.pt-table th { font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.pt-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); margin-top: var(--s-2); }
+.pt-table th, .pt-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); vertical-align: middle; }
+.pt-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
 .pt-table td .pt-pic { display: inline-block; vertical-align: middle; margin-right: var(--s-2); }
 .pt-table tr.on td { background: var(--c-picked); }
-@media (max-width: 520px) /* --bp-narrow */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-12-5); } }
+@media (max-width: 599px) /* --bp-phone */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
 #view-pots .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-pots .item-list.wide .item-chance { min-width: 4.6em; }
 .pt-used { background: var(--c-picked); }

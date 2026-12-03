@@ -1,15 +1,15 @@
 /* ---------- Beacon ---------- */
 /* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
 #view-beacon .name-chip .ico { width: 18px; height: 18px; }
-#view-beacon .cats > div { display: grid; gap: var(--s-1-5); }
-.bc-layer { display: flex; align-items: center; gap: var(--s-2-5); flex-wrap: wrap; }
-.bc-layer-name { min-width: 5.5em; font: 600 var(--t-14)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
-.bc-layer-name .sub { display: block; font: 500 var(--t-12-5)/1.2 var(--font-body, inherit); color: var(--c-inv-mute, inherit); }
+#view-beacon .cats > div { display: grid; gap: var(--s-2); }
+.bc-layer { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.bc-layer-name { min-width: 5.5em; font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.bc-layer-name .sub { display: block; font: 500 var(--t-small)/1.2 var(--font-body, inherit); color: var(--c-inv-mute, inherit); }
 #beacon-picker .slot-btn[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
-.bc-swatch { display: inline-block; width: 14px; height: 14px; margin-right: var(--s-1-5); vertical-align: -2px; box-shadow: var(--shadow-swatch); }
+.bc-swatch { display: inline-block; width: 14px; height: 14px; margin-right: var(--s-2); vertical-align: -2px; box-shadow: var(--shadow-swatch); }
 .bc-swatch.off { background: repeating-linear-gradient(45deg, var(--c-off-a) 0 3px, var(--c-off-b) 3px 6px); }
 .pt-table .bc-ico { display: inline-block; width: 18px; height: 18px; vertical-align: middle; margin-right: var(--s-2); }
-.bc-beam-top { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-2-5) 0; }
+.bc-beam-top { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; }
 .bc-beam-top .bc-swatch { width: 36px; height: 36px; margin: 0; }
 .bc-beam-top .sub { display: block; }
 #view-beacon .item-list.wide { grid-template-columns: minmax(0, 1fr); }

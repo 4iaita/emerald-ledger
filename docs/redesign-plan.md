@@ -306,6 +306,10 @@ Split in three sessions so each is small enough to look at:
   4.5:1 on every text in the card. `keyNumbers` exists but isn't used yet (each fit is a text rewrite: step 4).
 - **3c — Type and spacing values.** The seven type sizes and the spacing scale replace the temporary tokens; contrast
   fixes; `docs/design-system.md` and `tools/design/kit.html` written; the lint at zero for shared CSS.
+  *Done 2026-12-03:* the seven sizes and the 4px scale (`--n-1`..`--n-3` for 1–3px nudges inside controls; ties round up, but in a
+  control's padding down, and gaps between buttons are 4px); breakpoints 1024 and 600 only (the play area stacks under 1024, the
+  560/520/460 rules from 599 down); contrast fixed and checked by the lint (`PAIRS`); `build.py` writes `tools/design/kit.html` from
+  `tools/design/kit.src.html`; `shoot.mjs` takes `--widths` and `--kit`; CLAUDE.md has the "Design system" section.
 
 - **Files:** `src/components.css`, `src/style.css`, `src/trade.css`, `src/mob.css` (the shared rules move out of them),
   `src/ui.js` (helpers), every `src/*.html` (class names), the `*-ui.js` files only where they write those classes.
