@@ -360,11 +360,11 @@ function renderTry() {
   const picked = t && tagGroup(t, mobTab.mob), plate = t && (t.names.includes(mobTab.say) ? mobTab.say : t.names[0]);
   const say = t && (plate === picked ? groupSay(t, picked) : plate);
   $("tag-try").innerHTML = `<button type="button" class="name-chip none" data-tag="" data-say="" aria-pressed="${!t}">No name</button>` +
-    order.map(g => `<button type="button" class="name-chip tag-group-btn${g === picked ? " picked" : ""}" data-tag-group="${g}" aria-expanded="${g === tagGroupOpen}"${g === tagGroupOpen ? ` aria-controls="tag-try-panel"` : ""}>` +
+    order.map(g => `<button type="button" class="name-chip drop-btn${g === picked ? " picked" : ""}" data-tag-group="${g}" aria-expanded="${g === tagGroupOpen}"${g === tagGroupOpen ? ` aria-controls="tag-try-panel"` : ""}>` +
       `<span class="src${g === "Game" ? " game" : ""}" aria-hidden="true"></span>${g}${g === picked ? `<span class="pick">${esc(say)}</span>` : ""}<span class="caret" aria-hidden="true"></span></button>`).join("") +
     // The open section's names, each by one spelling (the Name tags section below lists every spelling), the picked
     // one by the spelling on the plate.
-    (tagGroupOpen ? `<div class="tag-group-panel" id="tag-try-panel" role="group" aria-label="${tagGroupOpen} names">${groups.get(tagGroupOpen).map(x => {
+    (tagGroupOpen ? `<div class="drop-panel" id="tag-try-panel" role="group" aria-label="${tagGroupOpen} names">${groups.get(tagGroupOpen).map(x => {
       const on = Boolean(t) && t.names[0] === x.names[0];
       return nameChip(x, on ? plate : groupSay(x, tagGroupOpen), on);
     }).join("")}</div>` : "");
@@ -382,21 +382,21 @@ function tagRow(t) {
   if (t.any) notes.push("Works on every mob.");
   return `<li class="tag-row${on ? " on" : ""}">
     <div class="tag-names">${t.names.map(n => nameChip(t, n, on && (mobTab.say === n || (!t.names.includes(mobTab.say) && n === t.names[0])))).join("")}</div>
-    <div class="tag-text">${esc(t.what)}${notes.map(n => `<span class="sub">${n}</span>`).join("")}</div>
+    <div class="tag-text">${prose(t.what)}${notes.map(n => `<span class="sub">${n}</span>`).join("")}</div>
   </li>`;
 }
 
 // How name tags work, under a mob's names: the game's rules, then the pack's on Bedrock ([edition, label, text]).
 const TAG_RULES = [
-  ["", "Getting one", "Craft a name tag from paper and an iron, gold or copper nugget, or find one in dungeon and mineshaft chests, while fishing, or for sale from a wandering trader."],
-  ["", "Naming", "Rename it in an anvil, which costs 1 level, then use it on the mob. The tag is used up, and a named mob no longer despawns (wandering traders still do)."],
+  ["", "Getting one", { lead: "Craft one, find one or buy one.", points: ["Craft it from {paper|paper} and an {iron_nugget|iron}, {gold_nugget|gold} or {copper_nugget|copper nugget}.", "Find it in dungeon and mineshaft chests, or while fishing.", "Buy it from a [[wandering_trader|wandering trader]]."] }],
+  ["", "Naming", { lead: "Rename it in an {anvil|anvil}, which costs 1 level, then use it on the mob.", points: ["The tag is used up.", "A named mob no longer despawns (wandering traders still do)."] }],
   ["", "Capitals", "The game’s own names are case sensitive: Toast works, toast doesn’t."],
   ["bedrock", "The pack’s capitals", "Actions &amp; Stuff takes its names with a capital first letter or all in lower case."],
-  ["bedrock", "Only looks", "Actions &amp; Stuff is a resource pack, so its names only change looks. A mob that looks like a baby is still grown up, with a grown mob’s health, size and drops."],
-  ["bedrock", "Random looks", "The pack also gives some looks to a few mobs at random. It picks again each time the mob loads, so name it to keep the look."],
+  ["bedrock", "Only looks", { lead: "Actions & Stuff is a resource pack, so its names only change looks.", points: ["A mob that looks like a baby is still grown up, with a grown mob’s health, size and drops."] }],
+  ["bedrock", "Random looks", { lead: "The pack also gives some looks to a few mobs at random.", points: ["It picks again each time the mob loads, so name it to keep the look."] }],
   ["bedrock", "Pack version", "The pack’s names here are from Actions &amp; Stuff 1.9, read from the pack itself."],
 ];
-const tagRules = () => howItWorks("How name tags work", TAG_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, text]), true);
+const tagRules = () => howItWorks("How name tags work", TAG_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, typeof text === "string" ? text : prose(text)]), true);
 
 // A mob's name tags section: every name that does something to it, the game's first, then the pack's.
 function tagSection(m) {
@@ -409,7 +409,7 @@ function tagSection(m) {
     </section>
     ${packOn() ? `<section class="tag-group">
       <div class="tag-group-head"><h4><span class="src" aria-hidden="true"></span>With Actions &amp; Stuff</h4><span class="lvl-note">Resource pack</span></div>
-      ${pack.length ? `<ul class="tag-list">${pack.map(tagRow).join("")}</ul>` : `<p class="tag-note">The pack has no names for this mob.</p>`}
+      ${pack.length ? `<ul class="tag-list">${pack.map(tagRow).join("")}</ul>` : emptyState("ui:name_tag", "The pack has no names for this mob.")}
     </section>` : ""}
     ${tagRules()}`;
 }
@@ -444,7 +444,7 @@ function aboutSection(m) {
   // Every dimension it's found in (its own, if MOB_DIMENSIONS doesn't say more).
   const dims = (MOB_DIMENSIONS[m.k] || [mobDim(m)]).map(d => MOB_DIMS.find(([k]) => k === d)[1]);
   const typedAttack = typeof info.attack === "string";
-  const row = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
+  const row = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(text)}</dd></div>` : "");
   return `${sectionHead("mob-section-title", "ui:mob", "Overview")}
     <div class="facts mob-stats">
       ${stat("Health", typeof info.hp === "number" ? `${info.hp}` : esc(info.hp), hearts, typeof info.hp === "number" ? "" : " text")}
@@ -469,8 +469,8 @@ function tameSection(m) {
   return `${sectionHead("mob-section-title", "drop:Lead", "Taming", note)}
     ${t.items ? itemList(t.items, t.label) : ""}
     <dl class="fact-list">
-      <div class="fact-row"><dt>How</dt><dd>${esc(t.how)}</dd></div>
-      ${t.after ? `<div class="fact-row"><dt>Once tamed</dt><dd>${esc(t.after)}</dd></div>` : ""}
+      <div class="fact-row"><dt>How</dt><dd>${prose(t.how)}</dd></div>
+      ${t.after ? `<div class="fact-row"><dt>Once tamed</dt><dd>${prose(t.after)}</dd></div>` : ""}
     </dl>`;
 }
 
@@ -479,7 +479,7 @@ function rideSection(m) {
   const r = MOB_RIDING[m.k];
   return `${sectionHead("mob-section-title", "drop:Saddle", "Riding", r.needs ? `Needs ${r.needs.map(n => n.toLowerCase()).join(" and ")}` : "Nothing needed")}
     ${r.needs ? itemList(r.needs) : ""}
-    <p class="mob-lead">${esc(r.how)}</p>`;
+    <div class="mob-lead">${prose(r.how)}</div>`;
 }
 
 // A job site block with its picture.
@@ -491,17 +491,17 @@ function jobTradeSection(m) {
   const job = (variantInfo() || {}).k, v = VILLAGERS.find(x => x.k === job);
   const how = tradeHow(job && isJob(job) ? job : "farmer");
   // A button for each job (the stage's Variant buttons, with each one's job site block).
-  const jobs = `<div class="job-picker" role="group" aria-label="Job">${MOB_VARIANTS[m.k].map(x => {
+  const jobs = `<div class="seg" role="group" aria-label="Job">${MOB_VARIANTS[m.k].map(x => {
     const site = (VILLAGERS.find(w => w.k === x.k) || {}).site;
     return `<button type="button" class="name-chip job-chip" data-job="${x.k}" aria-pressed="${x.k === job}"${site ? ` title="Job site: ${esc(site)}"` : ""}>${site && ICONS[`site:${site}`] ? iconImg(`site:${site}`) : ""}${esc(x.n)}</button>`;
   }).join("")}</div>`;
   const biome = rowKind(rowsOf(m.k)[0]).k;
   if (!v) {
-    const why = job === "nitwit" ? "A nitwit never takes a job, so it never trades."
-      : "An unemployed villager doesn't trade until it takes a job: put a job site block near it.";
+    const why = job === "nitwit" ? { lead: "A nitwit never takes a job, so it never trades.", points: ["Pick a job above to see its trades."] }
+      : { lead: "An unemployed villager doesn't trade until it takes a job.", points: ["Put a job site block near it.", "Pick a job above to see its trades."] };
     return `${sectionHead("mob-section-title", "ui:emerald", "Trades", "No trades")}
       ${jobs}
-      <p class="mob-lead">${why} Pick a job above to see its trades.</p>
+      <div class="mob-lead">${prose(why)}</div>
       ${how}`;
   }
   const levels = jobLevels(v.k, biome), all = levels.flat().flatMap(g => g.trades), earn = all.filter(isEarn).length;
@@ -537,18 +537,20 @@ function tradeSection(m) {
     ${tradeHow(m.k)}`;
 }
 
+// What every mob that's fed to breed shares.
+const BREED_NOTE = { lead: "Feed two grown ones and they make a baby.", keys: [["5 minutes", "before they can breed again"], ["20 minutes", "for a baby to grow up"]], points: ["Feed a baby and it grows up sooner."] };
 // Breeding: what to feed it, or how more of it come about when it can't be bred.
 function breedSection(m) {
   const { breed } = mobInfo(m.k);
   if (!breed.food) {
     return `${sectionHead("mob-section-title", "drop:Wheat", "Breeding", "Can't be bred")}
-      <p class="mob-lead">${esc(breed.no)}</p>`;
+      <div class="mob-lead">${prose(breed.no)}</div>`;
   }
   const fed = m.k !== "villager";
   return `${sectionHead("mob-section-title", "drop:Wheat", "Breeding", `Bred with ${plural(breed.food.length, "item")}`)}
     ${itemList(breed.food)}
-    ${breed.how ? `<p class="mob-lead">${esc(breed.how)}</p>` : ""}
-    ${fed ? `<p class="tag-note">Feed two grown ones and they make a baby. They can breed again after 5 minutes, and a baby grows up in 20, sooner if you feed it.</p>` : ""}`;
+    ${breed.how ? `<div class="mob-lead">${prose(breed.how)}</div>` : ""}
+    ${fed ? `<div class="mob-lead">${prose(BREED_NOTE)}</div>` : ""}`;
 }
 
 // Drops: every item, how many and when, then the experience.
@@ -557,7 +559,7 @@ function dropsSection(m) {
   return `${sectionHead("mob-section-title", "drop:Bone", "Drops", drops.length ? plural(drops.length, "item") : "No items")}
     ${drops.length ? `<ul class="item-list">${drops.map(([item, count, when]) => `<li class="item-row">${infoSlot(item)}
       <span class="item-name">${esc(item)}${when ? `<span class="sub">${esc(when)}</span>` : ""}</span>
-      <span class="item-count">${esc(count)}</span></li>`).join("")}</ul>` : `<p class="mob-lead">It drops no items.</p>`}
+      <span class="item-count">${esc(count)}</span></li>`).join("")}</ul>` : emptyState("drop:Bone", "It drops no items.")}
     <div class="xp-row"><span class="xp-orb" aria-hidden="true"></span><span>Experience</span><b>${esc(xp)}</b></div>
     ${drops.length ? `<p class="tag-note">Looting raises most counts by one a level.${GAME_BABIES.has(m.k) && mobBehavior(m) !== "aggressive" ? " Babies drop nothing." : ""}</p>` : ""}`;
 }

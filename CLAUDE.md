@@ -426,6 +426,19 @@ Left still: the End's sky, the nether's magma and light.
   isn't repeated from Spawns.
 - The unpacked Actions & Stuff pack is `../textures/full-pack`. `src/mob-models.js` is generated; change it through the import
   scripts (they only write with `--write`).
+- Its text (redesign step 4, 2026-12-03): a block is a string, or `{ lead, keys, points }` drawn by `prose()` (`src/ui.js`): `MOB_INFO`'s
+  `spawn`, `about`, `breed.how` and `breed.no`, `MOB_TAMING`'s `how` and `after`, `MOB_RIDING`'s `how`, a name tag's `what` and
+  `TAG_RULES`' text. In the strings `{item_id|words}` is an item with its icon, `[[mob|words]]` a mob, `<<tab|words>>` another tab.
+  Anything of 25 words or more is a lead and points (198 blocks were rewritten; the user's choice included all 167 name tag looks, as
+  in `tools/design/out/4-mobs/`, gitignored). Name tag looks have no item icons (a costume's parts). The shared breeding note is
+  `BREED_NOTE` (two key numbers). Fields the Structures tab reads as strings stay strings: `MOB_INFO.<mob>.hp`, `attack`, the phantom's,
+  wandering trader's, trader llama's, skeleton horse's and ender dragon's `spawn`, and the zombie villager's `about`.
+- Its parts (step 4): the name tag sections are a dropdown in the option row (`.drop-btn`, `.drop-panel`), the picker's order a
+  `.picker-sort`, the villager's job buttons a `.seg` (on the card, so no arrow-key roving: that's only inside `.play`), "It drops no
+  items." and "The pack has no names for this mob." `emptyState`. Its own CSS (`src/mob.css`) is the stages' scene colors, the job
+  buttons' icons and the name tag section; the name plates, swatches, the job site line and the pool names it used to hold are in
+  `src/components.css`. `node tools/design/mob-text.mjs <index.html> <out.json>` lists every text block the tab shows (every mob,
+  section, job, edition) with its `units` (its lead and points one by one), to diff a page before and after.
 
 ## The Structures tab
 

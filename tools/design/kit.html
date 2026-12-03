@@ -359,6 +359,9 @@ body { margin: 0; }
 .play-pick { position: relative; min-width: 0; }
 /* The picked thing's name over the picker is the result head's: kept for screen readers and the scripts, not shown. */
 .play-pick > .panel-head.play-name { margin: 0; }
+/* A play area's stage is 300 tall (every tab whose play area is still .mob-panel: all but Trades and Armor Stands, whose stage is
+   src/trade.css's 268). */
+.mob-panel .stage { height: 300px; }
 .trade-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; margin-top: var(--s-5); }
 
 /* ---------- Option row ---------- */
@@ -381,7 +384,7 @@ body { margin: 0; }
 
 /* ---------- Segmented control ---------- */
 /* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
-   (src/ui.js). Swatches (.collar-swatch) keep their own look; a name tag section's open list (.tag-group-panel) is inside it. */
+   (src/ui.js). Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
 .seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .seg > button.name-chip, .seg > a.name-chip {
   font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
@@ -391,8 +394,41 @@ body { margin: 0; }
 .seg > button.name-chip:hover, .seg > a.name-chip:hover { border-color: var(--c-light-ink); }
 .seg > button.name-chip:disabled:hover { border-color: var(--c-edge); }
 .seg > button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
-.seg > button.name-chip.tag-group-btn.picked { border-color: var(--c-on-hi); }
-.seg > button.name-chip.tag-group-btn[aria-expanded="true"] { background: var(--c-btn-lo); box-shadow: none; border-color: var(--c-light-ink); }
+.seg > button.name-chip.drop-btn.picked { border-color: var(--c-on-hi); }
+.seg > button.name-chip.drop-btn[aria-expanded="true"] { background: var(--c-btn-lo); box-shadow: none; border-color: var(--c-light-ink); }
+
+/* A swatch: a dye's color as a button (a collar, a fish's colors, a carpet, a prop's design); picked, a white edge. */
+.collar-swatch { width: 24px; height: 24px; padding: 0; border: 2px solid var(--c-plate); box-shadow: var(--bevel-swatch); cursor: pointer; }
+.collar-swatch:hover { border-color: var(--c-plate-edge); }
+.collar-swatch[aria-pressed="true"] { border-color: var(--c-light-ink); outline: 2px solid var(--c-plate); }
+
+/* A dropdown in an option row, for more choices than fit as buttons (the Mobs tab's name tags: a button for each section of
+   names). .drop-btn opens .drop-panel under the row (aria-expanded); the button of the section holding the pick shows it (.pick). */
+.drop-btn .pick { color: var(--c-xp); }
+.drop-btn .pick::before { content: "·"; color: var(--c-plate-mute); margin-right: var(--s-2); }
+.drop-btn.picked { border-color: var(--c-on-hi); }
+.drop-btn .caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: var(--n-2); }
+.drop-btn[aria-expanded="true"] { background: var(--c-plate); border-color: var(--c-light-ink); }
+.drop-btn[aria-expanded="true"] .caret { border-top: 0; border-bottom: 5px solid currentColor; margin-top: 0; }
+.drop-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-35); border: 2px solid var(--c-plate); max-height: 240px; overflow-y: auto; }
+
+/* ---------- Name plate ---------- */
+/* .name-chip: a name drawn like the plate over a named mob, white pixel letters on dark glass; as a button it puts that name on the
+   mob (in a .seg it takes the game's button look). .src marks where it's from: the pack pink, the game green. .code: §§ and such. */
+.name-chip {
+  display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%;
+  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
+  background: var(--c-plate-glass); border: 2px solid transparent; padding: var(--s-1) var(--s-2) var(--s-1); overflow-wrap: anywhere;
+}
+button.name-chip { cursor: pointer; }
+button.name-chip:hover { border-color: var(--c-light-ink); }
+button.name-chip:disabled { cursor: not-allowed; opacity: 0.45; }
+button.name-chip:disabled:hover { border-color: inherit; }
+button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
+.name-chip.none { color: var(--c-plate-mute); font-style: italic; }
+.name-chip .src { width: 8px; height: 8px; flex: none; background: var(--c-pack); box-shadow: var(--shadow-ring-1); }
+.name-chip .src.game { background: var(--c-xp); }
+.name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .08em; }
 
 /* ---------- Search ---------- */
 /* .play-search: the field at the head of .play-pick; its results float over the picker while it has focus (Escape closes them,
@@ -437,7 +473,8 @@ body { margin: 0; }
 /* .picker: the slots to pick from (.cats with its groups, the traders' .prof-grid, the dimensions' list: .picker.list). One tab
    stop, arrow keys inside (src/ui.js); data-rove="group" makes each group its own stop (a banner's dyes and patterns). On phones a
    .picker[data-cut] is cut to two rows (.cut, its height set by src/ui.js), with "Show all N" under it (.picker-more). */
-.mob-order { margin-bottom: var(--s-3); }
+/* .picker-sort: a select over the picker that orders or groups it (the Mobs tab's A to Z, Dimension, Behavior). */
+.picker-sort { margin-bottom: var(--s-3); }
 .mob-panel .cats { gap: var(--s-3); }
 .mob-panel .cat-label { margin-bottom: var(--s-1); }
 .mob-panel .slot-btn .ico { width: 30px; height: 30px; }
@@ -522,6 +559,8 @@ button.picker-more[hidden] { display: none; }
 .mob-lead { margin: var(--s-3) 0 0; font: 400 var(--t-body)/1.5 var(--font-body); color: var(--c-inv-ink); }
 .section-head + .mob-lead { margin-top: 0; }
 .mob-section .cat-label { margin: 0 0 var(--s-2); }
+.mob-section > .tag-note { margin-top: var(--s-3); }
+.tag-note { margin: 0; font-size: var(--t-small); color: var(--c-inv-mute); }
 
 /* ---------- Fact cells ---------- */
 /* .facts > .fact (factCell in src/ui.js): the four-across numbers, two across on phones; flat raised cells with the accent down
@@ -589,6 +628,11 @@ button.picker-more[hidden] { display: none; }
 .trade-text b { font-weight: 800; }
 .trade-text .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .trade.hit { background: var(--c-picked); box-shadow: var(--bevel-picked); }
+.mob-section .trade-label { margin-top: var(--s-3); }
+/* A pool's name over its trades (the wandering trader's), and a job site line (jobSite: its block and what it does). */
+.pool-name { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
+.job-site { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
+.job-site b { font-weight: 800; }
 
 /* ---------- Chips ---------- */
 /* .chip: a small label (an enchantment on a step, a trade's Buy or Sell, a step's cost or place). Plain; .game, the game's purple
@@ -623,6 +667,27 @@ button.picker-more[hidden] { display: none; }
 .it .it-ico { width: 16px; height: 16px; }
 button.it { cursor: pointer; }
 button.it:hover { border-color: var(--c-card-ink); }
+
+/* ---------- Text blocks ---------- */
+/* prose() in src/ui.js: a short lead, key numbers, then points, one fact each (docs/design-system.md, "Writing"). It goes in a fact
+   row's dd or a section's .mob-lead block. */
+.prose-lead { margin: 0; }
+.points { margin: var(--s-1) 0 0; padding-left: var(--s-5); list-style: disc; }
+.points.cols { columns: 2 14em; column-gap: var(--s-6); margin-top: var(--s-1); }
+.points.cols > li { break-inside: avoid; }
+.prose-lead + .points, .facts.keys + .points { margin-top: var(--s-2); }
+.points > li + li { margin-top: var(--s-1); }
+.points.cols > li + li { margin-top: 0; }
+.points > li::marker { color: var(--c-card-mute); }
+.prose-note { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--c-card-mute); }
+.mob-lead > .facts.keys:first-child, dd > .facts.keys:first-child { margin-top: 0; }
+div.mob-lead > .points:first-child, dd > .points:first-child { margin-top: 0; }
+
+/* ---------- Empty state ---------- */
+/* emptyState(icon, text, action) in src/ui.js (.empty, src/style.css): an icon, one line, a button when there's something to do. In
+   a section it's smaller, on a raised block. */
+.mob-section .empty { padding: var(--s-6) var(--s-4); gap: var(--s-2); background: var(--c-card-raise); color: var(--c-card-ink-2); }
+.mob-section .empty .ico { width: 32px; height: 32px; }
 
 /* ---------- Link to another tab ---------- */
 /* tabLink in src/ui.js: the tab's icon, a short label and ›, in the accent; howLink is one (a section's rules on another tab). */
@@ -1264,9 +1329,9 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); opacity: .85; }
 
 /* ---------- Mobs ---------- */
-/* The pack's names are marked pink, the game's own green. */
-/* The mob's stage (the villager panel's layout), with the names to try under it and the mob picker beside it. */
-.mob-panel .stage { height: 300px; }
+/* What only the Mobs tab draws: its stages' scene colors (each biome's --sky and --haze, and how dim its ground strip is; the
+   rest are in src/trade.css), the job buttons' icons, and the name tag section. Its parts that other tabs share (name plates,
+   swatches, the dropdown in an option row, the picker's sort, the job site line) are in src/components.css. */
 /* In the cave there's no sky to see: a dark haze over the far rock and no clouds. */
 .stage[data-biome="cave"] { --sky: #0b0b10; --haze: #0d0d13; }
 /* A dungeon: as dark as the cave. */
@@ -1337,44 +1402,11 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 /* The goat's jagged peaks in a cold white haze; the striped wolf's wooded badlands in warm dust. */
 .stage[data-biome="peaks"] { --sky: #8db3ec; --haze: #eef3fb; }
 .stage[data-biome="badlands"] { --sky: #87b3ea; --haze: #f1c9a2; }
-.collar-swatch { width: 24px; height: 24px; padding: 0; border: 2px solid var(--c-plate); box-shadow: var(--bevel-swatch); cursor: pointer; }
-.collar-swatch:hover { border-color: var(--c-plate-edge); }
-.collar-swatch[aria-pressed="true"] { border-color: var(--c-light-ink); outline: 2px solid var(--c-plate); }
-
-/* A name, drawn like the plate over a named mob: white pixel letters on dark glass. As a button it puts that
-   name on the mob on the stage. */
-.name-chip {
-  display: inline-flex; align-items: center; gap: var(--s-2); max-width: 100%;
-  font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
-  background: var(--c-plate-glass); border: 2px solid transparent; padding: var(--s-1) var(--s-2) var(--s-1); overflow-wrap: anywhere;
-}
-button.name-chip { cursor: pointer; }
-button.name-chip:hover { border-color: var(--c-light-ink); }
-button.name-chip:disabled { cursor: not-allowed; opacity: 0.45; }
-button.name-chip:disabled:hover { border-color: inherit; }
-button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); border-color: var(--c-edge); }
-.name-chip.none { color: var(--c-plate-mute); font-style: italic; }
-.name-chip .src { width: 8px; height: 8px; flex: none; background: var(--c-pack); box-shadow: var(--shadow-ring-1); }
-.name-chip .src.game { background: var(--c-xp); }
-/* The stage's name tag picker: a button for each section of names, opening a panel of them under the row. The
-   section holding the picked name shows it. */
-.tag-group-btn .pick { color: var(--c-xp); }
-.tag-group-btn .pick::before { content: "·"; color: var(--c-plate-mute); margin-right: var(--s-2); }
-.tag-group-btn.picked { border-color: var(--c-on-hi); }
-.tag-group-btn .caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: var(--n-2); }
-.tag-group-btn[aria-expanded="true"] { background: var(--c-plate); border-color: var(--c-light-ink); }
-.tag-group-btn[aria-expanded="true"] .caret { border-top: 0; border-bottom: 5px solid currentColor; margin-top: 0; }
-.tag-group-panel { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--s-1); padding: var(--s-2); background: var(--c-dark-35); border: 2px solid var(--c-plate); max-height: 240px; overflow-y: auto; }
-.name-chip.code { flex: none; white-space: nowrap; font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .08em; }
-
-.mob-section .trade-label { margin-top: var(--s-3); }
-.job-picker { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+/* A villager's job buttons (its Trades), each with its job site block. */
 .job-chip .ico { width: 18px; height: 18px; }
-.job-site { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
-.job-site b { font-weight: 800; }
-.pool-name { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
-.mob-section > .tag-note { margin-top: var(--s-3); }
-/* Its name tags: the game's first, then the pack's. */
+
+/* The name tag section: the game's names first, then the pack's (a pink mark for the pack, green for the game), each a row of its
+   spellings beside what it does. */
 .tag-group { margin-top: var(--s-3); }
 .tag-group-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
 .tag-group-head h4 { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); display: flex; align-items: center; gap: var(--s-2); }
@@ -1388,9 +1420,9 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
 .tag-row.on { background: var(--c-picked); box-shadow: var(--bevel-picked); }
 .tag-names { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .tag-text { font-size: var(--t-body); font-weight: 600; line-height: 1.4; min-width: 0; }
+.tag-text .points { font-weight: 500; }
 .tag-text .sub { display: block; margin-top: var(--n-3); font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .tag-text .sub b { color: var(--c-inv-ink); font-weight: 800; }
-.tag-note { margin: 0; font-size: var(--t-small); color: var(--c-inv-mute); }
 @media (max-width: 599px) /* --bp-phone */ {
   .tag-row { grid-template-columns: minmax(0, 1fr); }
 }

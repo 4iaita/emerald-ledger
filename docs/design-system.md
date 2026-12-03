@@ -144,8 +144,9 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     game shows (an item's name and lines).
 19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse). Old names: `.pill`
     (`.earn`, `.buy`), `.tip`, `.cost`.
-20. **Empty state** · `.empty` (a 64px icon, one line, a button when there's something to do) · no helper yet: Equipment's, with "Put on a
-    full diamond set", is step 4's.
+20. **Empty state** · `emptyState(icon, text, action)` · `.empty` (a 64px icon, one line, a button when there's something to do); in a
+    section (`.mob-section .empty`) smaller, a 32px icon on a raised block (the Mobs tab's "It drops no items.", "The pack has no names for
+    this mob."). Equipment's, with "Put on a full diamond set", is its step 4.
 21. **Link button** · `.link-btn` · a button that reads as a link; `tabLink` is the one in use.
 22. **Slot** · `.slot` (44px, `.sm` 40px), `plainSlot(name)`, `glintSlot(name)` (the enchantment shimmer, masked to the icon) · sunk;
     picked `--bevel-slot-on`.
@@ -156,10 +157,23 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     section's end).
 25. **Key numbers** · `keyNumbers([[number, words]])` · `.facts.keys`: fact cells without a label, inside a block of text, for the two to
     four numbers a fact turns on.
+26. **Text block** · `prose(t)` · a string as it is, or `{ lead, keys, points, note }`: `p.prose-lead`, key numbers, `ul.points` (one fact
+    a point; a point `{ head, list }` is a few words over a short list in two columns, `.points.cols`) and `p.prose-note`. It goes in a
+    fact row's `dd`, a section's `div.mob-lead` or a name tag row. Inside every string (`richText`): `{item_id}` or `{item_id|words}` is an
+    `itemRef`, `[[mob]]` or `[[mob|words]]` a `mobRef`, `<<tab|words>>` a `tabLink`; the rest is escaped. (Step 4, Mobs.)
+27. **Dropdown in an option row** · `button.name-chip.drop-btn[aria-expanded]` in the row's `.seg`, opening `div.drop-panel` under the row
+    · for more choices than fit as buttons (the Mobs tab's name tags: a button for each section of names); the section holding the pick
+    is `.picked` and shows it (`.pick`). (Was `.tag-group-btn`, `.tag-group-panel`.)
+28. **Swatch** · `button.collar-swatch[aria-pressed]` with its color as `background` · a dye as a choice (a collar, a fish's colors, a
+    carpet, a prop's design); picked: a white edge.
+29. **Name plate** · `.name-chip` · a name as the plate over a named mob (white pixel letters on dark glass), `.src` (pink: the pack;
+    `.game` green), `.none`, `.code` (§§); in a `.seg` it takes the game's button look.
+30. **Picker sort** · `div.picker-sort > select.mc-select` over the picker · orders or groups it (the Mobs tab's Alphabetical, Dimension,
+    Behavior). (Was `.mob-order`.)
 
 Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, `.item-count`, `.item-chance`), the XP row
-(`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`), the game's buttons (`.mc-btn`, `.mc-btn.sm`), name plates
-(`.name-chip`).
+(`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`; `.pool-name`, `.trade-label`, and `.job-site`, drawn by `jobSite`
+in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`).
 
 ## Writing
 
@@ -169,7 +183,12 @@ How the page's text is written, for new text and for step 4's review (`docs/rede
 - **A short lead, then points.** One short sentence says what it is; the rest goes in short points (a `ul`, or `howItWorks` rows), one
   fact each. Under about 25 words a block stays a sentence.
 - **Key numbers.** When a fact turns on numbers, they go in `keyNumbers` (15 bookshelves, 2 blocks away), not inside a sentence.
-- **Items and mobs with icons.** An item, block or mob named in text is `itemRef` or `mobRef`, the first time it's named in a block.
+  One number alone stays in its sentence ("grows up in 20 minutes").
+- **In the data, not the markup.** A block of 25 words or more becomes `{ lead, keys, points }` in the tab's data file, drawn by `prose()`
+  (component 26); a list of many short pairs (each profession's mask, each variant's color) is a point `{ head, list }`. A field another
+  tab reads as a string (the Structures tab quotes some of the Mobs tab's spawns and health) stays a string.
+- **Items and mobs with icons.** An item, block or mob named in text is `itemRef` or `mobRef`, the first time it's named in a block. Not
+  inside a look's description (a name tag's costume): an item there is part of the costume, not the item.
 - **Link, don't repeat.** Where another tab explains it (curing a zombie villager: Mobs; enchanting: Enchanting; brewing: Potions), one
   `tabLink` instead of the explanation.
 - **Plain words.** Short sentences, everyday words; game terms as the game spells them. The page's own voice stays: no "isn't

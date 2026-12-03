@@ -336,6 +336,10 @@ Stands.
   strings: they may become small structures (`{ lead, points, keys }`) that the shared helpers draw. The user sees
   the longest blocks before and after, side by side, before the rest of the tab is done, and decides on anything
   that changes meaning.
+- *Mobs done 2026-12-03:* its parts on components (a dropdown in an option row, the picker sort, swatches, name plates, the job
+  buttons a `.seg`, empty states by `emptyState`; the shared rules `src/mob.css` held moved to `src/components.css`); its 198 blocks of
+  25+ words (167 of them name tag looks, the user's choice) rewritten as lead and points by `prose()`; checked with
+  `tools/design/mob-text.mjs` (every block, before and after, words compared: `tools/design/out/4-mobs/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

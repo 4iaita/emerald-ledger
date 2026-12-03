@@ -1,6 +1,6 @@
   <section id="view-mobs" aria-label="Mobs" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Mob">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Mob">
+      <div class="play-stage">
         <div class="stage" id="mob-stage" data-biome="plains">
           <canvas class="stage-backdrop" id="mob-backdrop" aria-hidden="true"></canvas>
           <canvas class="stage-scene" id="mob-art" tabindex="0" role="img"></canvas>
@@ -10,78 +10,78 @@
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar" id="age-bar" hidden>
+        <div class="opt-row" id="age-bar" hidden>
           <span class="opt-label cat-label" id="age-label">Age</span>
-          <div class="seg try-tags" id="age-try" role="group" aria-labelledby="age-label"></div>
+          <div class="seg" id="age-try" role="group" aria-labelledby="age-label"></div>
         </div>
-        <div class="opt-row try-bar" id="variant-bar" hidden>
+        <div class="opt-row" id="variant-bar" hidden>
           <span class="opt-label cat-label" id="variant-label">Variant</span>
-          <div class="seg try-tags" id="variant-try" role="group" aria-labelledby="variant-label"></div>
+          <div class="seg" id="variant-try" role="group" aria-labelledby="variant-label"></div>
         </div>
         <div id="kind-rows"></div>
-        <div class="opt-row try-bar" id="marks-bar" hidden>
+        <div class="opt-row" id="marks-bar" hidden>
           <span class="opt-label cat-label" id="marks-label">Markings</span>
-          <div class="seg try-tags" id="marks-try" role="group" aria-labelledby="marks-label"></div>
+          <div class="seg" id="marks-try" role="group" aria-labelledby="marks-label"></div>
         </div>
-        <div class="opt-row try-bar" id="tint-bar" hidden>
+        <div class="opt-row" id="tint-bar" hidden>
           <span class="opt-label cat-label">Colors</span>
           <div class="opt-subs" id="tint-rows"></div>
         </div>
-        <div class="opt-row try-bar" id="saddle-bar" hidden>
+        <div class="opt-row" id="saddle-bar" hidden>
           <span class="opt-label cat-label" id="saddle-label">Saddle</span>
-          <div class="seg try-tags" id="saddle-try" role="group" aria-labelledby="saddle-label"></div>
+          <div class="seg" id="saddle-try" role="group" aria-labelledby="saddle-label"></div>
         </div>
-        <div class="opt-row try-bar" id="chest-bar" hidden>
+        <div class="opt-row" id="chest-bar" hidden>
           <span class="opt-label cat-label" id="chest-label">Chest</span>
-          <div class="seg try-tags" id="chest-try" role="group" aria-labelledby="chest-label"></div>
+          <div class="seg" id="chest-try" role="group" aria-labelledby="chest-label"></div>
         </div>
-        <div class="opt-row try-bar" id="carpet-bar" hidden>
+        <div class="opt-row" id="carpet-bar" hidden>
           <span class="opt-label cat-label" id="carpet-label">Carpet</span>
-          <div class="seg try-tags" id="carpet-try" role="group" aria-labelledby="carpet-label"></div>
+          <div class="seg" id="carpet-try" role="group" aria-labelledby="carpet-label"></div>
         </div>
-        <div class="opt-row try-bar" id="wool-bar" hidden>
+        <div class="opt-row" id="wool-bar" hidden>
           <span class="opt-label cat-label" id="wool-label">Wool</span>
-          <div class="seg try-tags" id="wool-try" role="group" aria-labelledby="wool-label"></div>
+          <div class="seg" id="wool-try" role="group" aria-labelledby="wool-label"></div>
         </div>
-        <div class="opt-row try-bar" id="shear-bar" hidden>
+        <div class="opt-row" id="shear-bar" hidden>
           <span class="opt-label cat-label" id="shear-label">Shearing</span>
-          <div class="seg try-tags" id="shear-try" role="group" aria-labelledby="shear-label"></div>
+          <div class="seg" id="shear-try" role="group" aria-labelledby="shear-label"></div>
         </div>
-        <div class="opt-row try-bar" id="size-bar" hidden>
+        <div class="opt-row" id="size-bar" hidden>
           <span class="opt-label cat-label" id="size-label">Size</span>
-          <div class="seg try-tags" id="size-try" role="group" aria-labelledby="size-label"></div>
+          <div class="seg" id="size-try" role="group" aria-labelledby="size-label"></div>
         </div>
-        <div class="opt-row try-bar" id="mood-bar" hidden>
+        <div class="opt-row" id="mood-bar" hidden>
           <span class="opt-label cat-label" id="mood-label">Mood</span>
-          <div class="seg try-tags" id="mood-try" role="group" aria-labelledby="mood-label"></div>
-          <div class="opt-row opt-sub collar-row" id="collar-row" hidden>
+          <div class="seg" id="mood-try" role="group" aria-labelledby="mood-label"></div>
+          <div class="opt-row opt-sub" id="collar-row" hidden>
             <span class="opt-label cat-label" id="collar-label"></span>
-            <div class="seg try-tags" id="collar-try" role="group" aria-labelledby="collar-label"></div>
+            <div class="seg" id="collar-try" role="group" aria-labelledby="collar-label"></div>
           </div>
         </div>
-        <div class="opt-row try-bar" id="armor-bar" hidden>
+        <div class="opt-row" id="armor-bar" hidden>
           <span class="opt-label cat-label" id="armor-label">Armor</span>
-          <div class="seg try-tags" id="armor-try" role="group" aria-labelledby="armor-label"></div>
-          <div class="opt-row opt-sub collar-row" id="armor-dye-row" hidden>
+          <div class="seg" id="armor-try" role="group" aria-labelledby="armor-label"></div>
+          <div class="opt-row opt-sub" id="armor-dye-row" hidden>
             <span class="opt-label cat-label" id="armor-dye-label"></span>
-            <div class="seg try-tags" id="armor-dye-try" role="group" aria-labelledby="armor-dye-label"></div>
+            <div class="seg" id="armor-dye-try" role="group" aria-labelledby="armor-dye-label"></div>
           </div>
-          <div class="opt-row opt-sub collar-row" id="armor-wear-row" hidden>
+          <div class="opt-row opt-sub" id="armor-wear-row" hidden>
             <span class="opt-label cat-label" id="armor-wear-label">Condition</span>
-            <div class="seg try-tags" id="armor-wear-try" role="group" aria-labelledby="armor-wear-label"></div>
+            <div class="seg" id="armor-wear-try" role="group" aria-labelledby="armor-wear-label"></div>
           </div>
-          <div class="opt-row opt-sub collar-row" id="armor-glint-row" hidden>
+          <div class="opt-row opt-sub" id="armor-glint-row" hidden>
             <span class="opt-label cat-label" id="armor-glint-label">Enchantment</span>
-            <div class="seg try-tags" id="armor-glint-try" role="group" aria-labelledby="armor-glint-label"></div>
+            <div class="seg" id="armor-glint-try" role="group" aria-labelledby="armor-glint-label"></div>
           </div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="tag-try-label">Name tag</span>
-          <div class="seg try-tags" id="tag-try" role="group" aria-labelledby="tag-try-label"></div>
+          <div class="seg" id="tag-try" role="group" aria-labelledby="tag-try-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="mob-search">Find a mob</label>
           <div class="search-box">
@@ -90,10 +90,8 @@
           </div>
           <div class="search-results" id="mob-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="mob-name"></h2>
-        </div>
-        <div class="mob-order">
+        <h2 class="sr-only" id="mob-name"></h2>
+        <div class="picker-sort">
           <select class="mc-select" id="mob-order" aria-label="Order">
             <option value="az">Alphabetical</option>
             <option value="dim">Dimension</option>
@@ -105,6 +103,6 @@
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="mob-result"></article>
+      <article class="panel card result" id="mob-result"></article>
     </div>
   </section>

@@ -36,8 +36,13 @@ const keyNumbers = list => `<div class="facts keys">${list.map(([n, words]) => f
 // the loot and the trades draw (lootIcon), and an item with no picture of its own is plain text, never the book.
 function itemRef(key, text) {
   const name = text || (typeof STRUCTURE_NAMES !== "undefined" && STRUCTURE_NAMES.items[key]) || key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
-  const ico = typeof lootIcon === "function" ? lootIcon(key, "") : null;
-  if (!ico || ICONS[ico] === ICONS["ui:book"] && key !== "book") return `<span class="it">${esc(name)}</span>`;
+  let ico = typeof lootIcon === "function" ? lootIcon(key, "") : null;
+  if (!ico || ICONS[ico] === ICONS["ui:book"] && key !== "book") {
+    // The Mobs tab's pictures go by the item's name (its drops, foods and finds: drop:<Name>).
+    const named = [text, name, key.replace(/_/g, " ")].filter(Boolean).map(n => `drop:${n.replace(/\b\w/g, c => c.toUpperCase())}`).find(n => ICONS[n]);
+    if (!named) return `<span class="it">${esc(name)}</span>`;
+    ico = named;
+  }
   return `<span class="it">${iconImg(ico, "ico it-ico")}${esc(name)}</span>`;
 }
 // A mob named in text: its icon and name, a button that opens the Mobs tab on it.
@@ -54,6 +59,33 @@ document.addEventListener("click", e => {
   pickMob(b.dataset.mobRef, "");
   window.scrollTo(0, 0);
 });
+
+// Text from a tab's data (docs/design-system.md, "Writing"). In a string, {item_id} or {item_id|words} is an item with its icon
+// (itemRef), [[mob]] or [[mob|words]] a mob (mobRef), <<tab|words>> a link to another tab (tabLink); the rest is plain text.
+function richText(s) {
+  let html = "", at = 0;
+  for (const m of String(s).matchAll(/\{([a-z0-9_]+)(?:\|([^}]*))?\}|\[\[([a-z0-9_]+)(?:\|([^\]]*))?\]\]|<<([a-z]+)\|([^>]*)>>/g)) {
+    html += esc(s.slice(at, m.index));
+    html += m[1] ? itemRef(m[1], m[2]) : m[3] ? mobRef(m[3], m[4]) : tabLink(m[5], m[6]);
+    at = m.index + m[0].length;
+  }
+  return html + esc(String(s).slice(at));
+}
+// A block of text: a string (one sentence or two, under about 25 words), or { lead, keys, points, note }: a short lead, key
+// numbers ([[number, words]]: keyNumbers), points (one fact each) and a note after them. Each string is richText. A point can be
+// { head, list }: a few words, then a list of short items in columns (each profession's mask).
+const point = x => (typeof x === "string" ? richText(x)
+  : `${richText(x.head)}<ul class="points cols">${x.list.map(y => `<li>${richText(y)}</li>`).join("")}</ul>`);
+function prose(t) {
+  if (!t) return "";
+  if (typeof t === "string") return richText(t);
+  if (Array.isArray(t)) t = { points: t };
+  return `${t.lead ? `<p class="prose-lead">${richText(t.lead)}</p>` : ""}${t.keys ? keyNumbers(t.keys) : ""}${
+    t.points ? `<ul class="points">${t.points.map(x => `<li>${point(x)}</li>`).join("")}</ul>` : ""}${
+    t.note ? `<p class="prose-note">${richText(t.note)}</p>` : ""}`;
+}
+// An empty state: an icon, one line and, when there's something to do, a button (HTML).
+const emptyState = (icon, text, action = "") => `<div class="empty">${iconImg(icon)}<p>${text}</p>${action}</div>`;
 
 // A link to another tab: the tab's icon (its sidebar link's), a short label and ›. attrs: what that tab should open (data-how-tab
 // with data-item, data-mat or data-who opens its Good to know there; without, the tab as it is).
