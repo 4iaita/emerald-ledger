@@ -662,6 +662,37 @@ button.picker-more[hidden] { display: none; }
 .step-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-3); }
 .step-no { font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .02em; color: var(--c-card-ink); }
 
+/* The parts a plan's steps and needs are drawn with (the Potions tab's brewing, and the loom, firework, pot and beacon plans):
+   .brew-row a step's slots in a row (.op the + between them, .what its words under them); .need > .need-item what it takes, a slot with a
+   count (countSlot: .slot .count, drawn as the game draws a stack) and its name; .arrow-craft > .craft-grid a 3 by 3 crafting grid, an
+   arrow and what it makes. */
+.brew-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.brew-row .ico { flex: none; }
+.slot .count {
+  position: absolute; right: 3px; bottom: 1px; z-index: 2;
+  font: 800 var(--t-body)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.need { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }
+@media (max-width: 599px) /* --bp-phone */ { .need { grid-template-columns: minmax(0, 1fr); } }
+.need-item { display: flex; align-items: center; gap: var(--s-3); font-weight: 700; font-size: var(--t-body); min-width: 0; }
+.need-item .sub { font-weight: 500; color: var(--c-inv-mute); font-size: var(--t-small); display: block; }
+.arrow-craft { display: flex; align-items: center; gap: var(--s-3); }
+.craft-grid { display: grid; grid-template-columns: repeat(3, 40px); }
+/* The game's tooltip naming a thing the game names in white (a potion, a firework, a pot). */
+.mc-tooltip .tname.plain { color: var(--c-light-ink); }
+
+/* ---------- Inside a section ---------- */
+/* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. Their old names,
+   .potion-label and .potion-note, are still on the Banners, Beacon, Fireworks, Decorated Pots and Structures tabs. A .stepper is a
+   number with − and + (how many bottles, bookshelves); a .choice-hint a line under a control. */
+.sec-label, .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.sec-note, .potion-note { margin-top: var(--s-3) !important; }
+.stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
+.stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
+.stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }
+.choice-hint { font-size: var(--t-small); color: var(--c-inv-mute); margin-top: var(--s-1); }
+
 /* ---------- Item and mob in text ---------- */
 /* itemRef and mobRef in src/ui.js: a 16px icon and the name, inline; a mob's is a button that opens the Mobs tab on it. */
 .it {
@@ -822,18 +853,7 @@ body {
 .mc-select:hover { border-color: var(--c-light-ink); }
 .mc-select option { background: var(--c-option-bg); color: var(--c-light-ink); }
 
-/* The Potions tab's brewing plan (the anvil's, before step 4) */
-.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
-.stat {
-  background: var(--c-slot-lo); color: var(--c-light-ink); padding: var(--s-3) var(--s-3) var(--s-3);
-  box-shadow: var(--bevel-stat); min-width: 0;
-}
-.stat .k { display: flex; justify-content: space-between; gap: var(--s-2); font-size: var(--t-label); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-stat-label); }
-.stat .goal { color: var(--c-yellow); }
-.stat .v { font: 800 var(--t-display)/1.1 var(--font-body); color: var(--c-xp); text-shadow: var(--shadow-xp-3); font-variant-numeric: tabular-nums; }
-.stat .v small { font-size: var(--t-body); margin-left: var(--s-1); text-shadow: var(--shadow-xp); }
-.mini { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin-top: var(--s-3); font-size: var(--t-body); }
-.mini b { font-weight: 800; font-variant-numeric: tabular-nums; }
+/* A line under a plan's numbers (the anvil's, brewing's) */
 .compare { margin: var(--s-3) 0 0; font-size: var(--t-body); }
 .compare b { font-weight: 800; }
 
@@ -1000,14 +1020,11 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 /* Plan it on the anvil. */
 .table-anvil { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
 .table-anvil .ico { width: 20px; height: 20px; }
-
-/* ---------- Potions ---------- */
-/* The tab is laid out as the Mobs tab is (mob.css); this is what only potions have. */
-#view-potions .choices .cat-label { margin: 0 0 var(--s-2); }
-.potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
-.potion-note { margin-top: var(--s-3) !important; }
-.fx-good { color: var(--c-fx-good); }
-.fx-bad { color: var(--c-bad-ink); }
+/* ---------- Potions ----------
+ * Drawn by src/potion-ui.js: what only potions have. The rest is components: the result card, fact cells and rows, item rows,
+ * option rows on the card (the brewing plan's strength, bottle and how many), key numbers, step cards and the game's tooltip. */
+.mob-section .fx-good { color: var(--c-fx-good); }
+.mob-section .fx-bad { color: var(--c-bad-ink); }
 #view-potions .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 #view-potions .item-list.wide .item-chance { min-width: 4.6em; }
 
@@ -1030,39 +1047,14 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
   .ver-table th .sub { display: none; }
 }
 
-/* Brewing choices */
-.choices { display: flex; flex-direction: column; gap: var(--s-4); }
-.stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
-.stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
-.stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }
-.choice-hint { font-size: var(--t-small); color: var(--c-inv-mute); margin-top: var(--s-1); }
-.brew-choices { margin-bottom: var(--s-4); }
-
-/* Stack counts, drawn like item counts in an inventory slot */
-.slot .count {
-  position: absolute; right: 3px; bottom: 1px; z-index: 2;
-  font: 800 var(--t-body)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Ingredient list */
-.need { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }
-@media (max-width: 599px) /* --bp-phone */ { .need { grid-template-columns: minmax(0, 1fr); } }
-.need-item { display: flex; align-items: center; gap: var(--s-3); font-weight: 700; font-size: var(--t-body); min-width: 0; }
-.need-item .sub { font-weight: 500; color: var(--c-inv-mute); font-size: var(--t-small); display: block; }
-
-/* Brewing steps */
-.brew-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
-.brew-row .ico { flex: none; }
+/* Brewing: its choices as option rows on the card, each label beside its control, then the numbers, the needs and the steps. */
+.brew-opts { margin: var(--s-1) 0 var(--s-4); }
+.brew-opts .opt-row { align-items: center; margin-top: var(--s-2); }
+.brew-opts .choice-hint { margin-top: 0; }
 #potion-section .steps { padding: 0; margin-top: var(--s-4); }
 #potion-section .final { padding: var(--s-4) 0 0; }
 
-/* A tipped arrow's recipe */
-.arrow-craft { display: flex; align-items: center; gap: var(--s-3); }
-.craft-grid { display: grid; grid-template-columns: repeat(3, 40px); }
-
-/* Potion tooltip lines use the game's effect colors, lifted a little for contrast */
-.mc-tooltip .tname.plain { color: var(--c-light-ink); }
+/* The tooltip's effect lines in the game's colors, lifted a little for contrast. */
 .mc-tooltip li.good { color: var(--c-tip-good); }
 .mc-tooltip li.bad { color: var(--c-tip-curse); }
 

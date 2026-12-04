@@ -142,8 +142,11 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
 17. **Step card** · `ol.steps > li.step` > `.step-top` (`.step-no`, a cost chip) + the step's slots and text · flat raised blocks (the anvil,
     loom, brewing and crafting plans).
     The anvil's (`src/anvil.css`): `.step-body` (its slots, `.anvil-row`, beside `.what`) and `.breakdown`, the sum under them.
+    A plan's parts (`src/components.css`, step 4, Potions): `.brew-row` (a step's slots in a row, `.op` the + between them, `.what` its
+    words), `.need > .need-item` (what it takes: `countSlot(name, n)`, a slot with the game's stack count `.slot .count`, and its name),
+    `.arrow-craft > .craft-grid` (a 3 by 3 crafting grid, an arrow and what it makes). Brewing, the loom, fireworks, pots and the beacon.
 18. **Game tooltip** · `.mc-tooltip` (`.tname`, `ul > li`, `li.curse`, `.foot`) · the game's purple box, only where the page shows what the
-    game shows (an item's name and lines).
+    game shows (an item's name and lines). `.tname.plain`: a name the game writes in white (a potion, a firework, a pot).
 19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse). Old names: `.pill`
     (`.earn`, `.buy`), `.tip`, `.cost`.
 20. **Empty state** · `emptyState(icon, text, action)` · `.empty` (a 64px icon, one line, a button when there's something to do); in a
@@ -189,7 +192,10 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
 
 Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` on Equipment is one to a line), the XP row
 (`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`; `.pool-name`, `.trade-label`, and `.job-site`, drawn by `jobSite`
-in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`).
+in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`). Inside a section: `.cat-label.sec-label` over a part of it (the Potions tab's Effect,
+Found ready-made) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Banners, Beacon, Fireworks, Decorated
+Pots and Structures tabs: change them in those tabs' step 4); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
+a `.choice-hint` (a line beside or under a control).
 
 ## Writing
 

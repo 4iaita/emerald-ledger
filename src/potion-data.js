@@ -52,14 +52,15 @@ const POTION_INFO = {
     also: "A beacon gives Strength I on a pyramid of 3 levels, II on a full one. A zombie villager being cured has it.",
     immune: NO_BOSSES },
   healing: {
-    good: "A quick rescue in a fight, for you or (as a splash potion) for friends, villagers and pets. A splash of it hurts undead mobs.",
+    good: { lead: "A quick rescue in a fight.", points: ["For you, or as a splash potion for friends, villagers and pets.", "A splash of it hurts undead mobs."] },
     about: "Undead mobs (zombies, skeletons, phantoms, the Wither and their kin) are hurt by it instead. It works at once, so it can’t be extended.",
     also: "Nothing else gives it: there’s no food or beacon for it.",
     immune: "The ender dragon." },
   regeneration: {
     good: "Long fights, drunk before they start. A full Regeneration I heals about 9 hearts.",
     about: "The level II one heals as much in half the time.",
-    also: "Golden apples, a totem of undying, a beacon on a full pyramid (as its second power), a villager whose trade you unlock, and suspicious stew made with an oxeye daisy.",
+    also: ["{golden_apple|Golden apples}", "A {totem_of_undying|totem of undying}", "A beacon on a full pyramid, as its second power",
+      "A villager whose trade you unlock", "{suspicious_stew|Suspicious stew} made with an {oxeye_daisy|oxeye daisy}"],
     immune: "The ender dragon and all undead mobs." },
   fire_resistance: {
     good: "The Nether: swimming in lava, fighting blazes and gathering magma.",
@@ -78,17 +79,21 @@ const POTION_INFO = {
     immune: "All mobs: it does nothing for them." },
   invisibility: {
     good: "Walking past mobs, and surprising other players.",
-    about: "Take your armor off: each piece, the item in your hand and the effect’s particles can still be seen. With no armor, mobs notice you from 7% of the usual distance; each piece worn adds to that, up to 70% with all four.",
+    about: { lead: "Take your armor off: each piece, the item in your hand and the effect’s particles can still be seen.",
+      keys: [["7%", "of the usual distance mobs notice you from, with no armor"], ["70%", "with all four pieces worn"]],
+      points: ["Each piece worn adds to that."] },
     also: "Nothing else gives it to a player.",
     immune: "The Wither and the ender dragon. Wardens, cats and villagers notice you as ever." },
   slow_falling: {
     good: "The End: the dragon’s fling, shulkers and the edges of the islands. And building high up.",
-    about: "Running jumps clear 5 blocks, not 4, and you don’t trample crops. Critical hits and a mace’s smash don’t work while you have it, and an ender pearl still hurts.",
+    about: { lead: "Running jumps clear 5 blocks, not 4, and you don’t trample crops.",
+      points: ["Critical hits and a {mace|mace’s} smash don’t work while you have it.", "An {ender_pearl|ender pearl} still hurts."] },
     also: "Nothing else gives it.",
     immune: "The Wither and the ender dragon; flying mobs and shulkers don’t fall." },
   turtle_master: {
     good: "Holding your ground for a few seconds, as a tank with a shield would.",
-    about: "Two effects at once, so you can hardly walk while you have it. Resistance doesn’t help against hunger or the void, and armor wears as usual.",
+    about: { lead: "Two effects at once, so you can hardly walk while you have it.",
+      points: ["Resistance doesn’t help against hunger or the void.", "Armor wears as usual."] },
     also: "A beacon gives Resistance I or II, and an enchanted golden apple Resistance I. Nothing else gives both.",
     immune: NO_BOSSES },
   slowness: {
@@ -133,14 +138,19 @@ const POTION_INFO = {
     immune: "Silverfish, the Wither, the ender dragon and creakings tied to a heart." },
   water: {
     good: "The start of every potion. Used on dirt, coarse dirt or rooted dirt it makes mud.",
-    about: { java: "Splashed, it puts out fire on the block it hits and the four beside it, and burning mobs too, and hurts endermen, blazes, striders and snow golems half a heart. The lingering one makes no cloud.",
-      bedrock: "Splashed, it puts out fire on the block it hits and the four beside it, and burning mobs too, and hurts endermen, blazes, striders and snow golems half a heart. The lingering one leaves a cloud that puts out burning mobs." } },
+    about: { java: { lead: "Splashed, it puts out fire.", points: ["On the block it hits and the four beside it, and on burning mobs.",
+      "It hurts [[enderman|endermen]], [[blaze|blazes]], [[strider|striders]] and [[snow_golem|snow golems]] half a heart.", "The lingering one makes no cloud."] },
+      bedrock: { lead: "Splashed, it puts out fire.", points: ["On the block it hits and the four beside it, and on burning mobs.",
+      "It hurts [[enderman|endermen]], [[blaze|blazes]], [[strider|striders]] and [[snow_golem|snow golems]] half a heart.", "The lingering one leaves a cloud that puts out burning mobs."] } } },
   awkward: {
     good: "The start of every potion with an effect, except Weakness.",
     about: "It has no effect of its own." },
   mundane: {
     good: { java: "Nothing: it’s a dead end.", bedrock: "Only Weakness: brew it with a fermented spider eye." },
-    about: "It’s what comes of putting redstone, sugar, a rabbit’s foot, a glistering melon slice, a spider eye, magma cream, blaze powder, a ghast tear, a breeze rod, stone, a cobweb or a slime block straight into a water bottle: the nether wart was forgotten." },
+    about: { lead: "It’s what comes of putting an ingredient straight into a water bottle: the nether wart was forgotten.",
+      points: [{ head: "Any of these:", list: ["{redstone|redstone}", "{sugar|sugar}", "{rabbit_foot|rabbit’s foot}", "{glistering_melon_slice|glistering melon slice}",
+        "{spider_eye|spider eye}", "{magma_cream|magma cream}", "{blaze_powder|blaze powder}", "{ghast_tear|ghast tear}", "{breeze_rod|breeze rod}",
+        "{stone|stone}", "{cobweb|cobweb}", "{slime_block|slime block}"] }] } },
   thick: {
     good: { java: "Nothing: it’s a dead end.", bedrock: "Only Weakness: brew it with a fermented spider eye." },
     about: "It’s what comes of putting glowstone dust straight into a water bottle: the nether wart was forgotten." },
@@ -232,15 +242,21 @@ const FLETCHER_SKIPS = new Set(["slow_falling", "wind_charging", "weaving", "ooz
 const FORM_FACTS = {
   drink: { n: "Drinkable", text: "Takes 1.6 seconds to drink and gives the glass bottle back. Drinking another one starts its time over; it doesn’t add up." },
   splash: { n: "Splash", text: "Thrown. Everything within 4 blocks of where it breaks gets it: the farther off, the shorter (or, for Healing and Harming, the weaker)." },
-  lingering: { n: "Lingering", text: "Thrown. Leaves a cloud 3 blocks wide each way that shrinks away over 30 seconds, sooner with each one it touches. Effects last a quarter as long; Healing and Harming are half as strong." },
+  lingering: { n: "Lingering", text: { lead: "Thrown. Leaves a cloud 3 blocks wide each way.",
+    points: ["It shrinks away over 30 seconds, sooner with each one it touches.", "Effects last a quarter as long.", "Healing and Harming are half as strong."] } },
   arrow: { n: "Tipped arrow", text: "Gives the effect to what it hits, for an eighth of the time. Infinity doesn’t save tipped arrows." },
 };
+// The tipped arrow section's Good to know.
+const ARROW_ABOUT = `${FORM_FACTS.arrow.text} They stack to 64.`;
 const BREW_RULES = [
-  ["", "Each step", "Each step puts one ingredient in the top slot and brews up to three bottles below it. A step takes 20 seconds and uses one charge of fuel; one blaze powder gives 20 charges."],
-  ["", "Brewing stand", "Craft a brewing stand from a blaze rod and 3 cobblestone (blackstone or cobbled deepslate works too), or find one in a village church, an igloo’s basement or an end city ship."],
-  ["", "Awkward Potion", "Most potions start as an Awkward Potion: water bottles brewed with nether wart. Weakness is the exception and starts straight from water bottles."],
-  ["", "Redstone and glowstone", "Redstone Dust makes the effect last longer. Glowstone Dust makes it stronger but shorter. A potion takes one or the other, not both."],
-  ["", "Fermented spider eye", "A Fermented Spider Eye corrupts a potion into another one, such as Swiftness into Slowness or Night Vision into Invisibility."],
-  ["", "Splash and lingering", "Gunpowder turns a potion into a splash potion with the same duration. Dragon’s Breath turns a splash potion into a lingering one, whose cloud gives a quarter of the duration."],
+  ["", "Each step", { lead: "Each step puts one ingredient in the top slot and brews up to three bottles below it.",
+    points: ["A step takes 20 seconds and uses one charge of fuel.", "One {blaze_powder|blaze powder} gives 20 charges."] }],
+  ["", "Brewing stand", { lead: "Craft a {brewing_stand|brewing stand} from a {blaze_rod|blaze rod} and 3 {cobblestone|cobblestone}.",
+    points: ["{blackstone|Blackstone} or {cobbled_deepslate|cobbled deepslate} works too.", "Or find one in a village church, an igloo’s basement or an end city ship."] }],
+  ["", "Awkward Potion", "Most potions start as an Awkward Potion: water bottles brewed with {nether_wart|nether wart}. Weakness is the exception and starts straight from water bottles."],
+  ["", "Redstone and glowstone", "{redstone|Redstone Dust} makes the effect last longer. {glowstone_dust|Glowstone Dust} makes it stronger but shorter. A potion takes one or the other, not both."],
+  ["", "Fermented spider eye", "A {fermented_spider_eye|Fermented Spider Eye} corrupts a potion into another one, such as Swiftness into Slowness or Night Vision into Invisibility."],
+  ["", "Splash and lingering", { points: ["{gunpowder|Gunpowder} turns a potion into a splash potion with the same duration.",
+    "{dragon_breath|Dragon’s Breath} turns a splash potion into a lingering one, whose cloud gives a quarter of the duration."] }],
   ["bedrock", "Bedrock’s times", "On Bedrock, extended Regeneration and Poison last 2:00 instead of Java’s 1:30, and Poison II lasts 0:22 instead of 0:21."],
 ];

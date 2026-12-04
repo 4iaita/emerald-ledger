@@ -85,6 +85,10 @@ const shownPotionSection = p => (potionSections(p).some(([s]) => s === brew.sect
 const sectionIcon = (s, p) => ({ about: potionIcon("drink", p.color), versions: "ui:clock", brewing: "site:Brewing Stand", items: "b:nether_wart", find: "src:chest", arrow: p.base ? "" : potionIcon("arrow", p.color) }[s]);
 const potionHead = (s, p, note = "") => sectionHead("potion-section-title", sectionIcon(s, p), POTION_SECTIONS.find(([k]) => k === s)[1], note);
 const potionFact = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
+// A fact row of this tab's own: its text a block for prose() (a string, or { lead, keys, points }), picked by edition first.
+const brewFact = (label, t) => (t ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(t)}</dd></div>` : "");
+// A text that's a block or { java, bedrock } of blocks: an edition's has a java or bedrock key and nothing of a block's.
+const brewText = t => (t && typeof t === "object" && !Array.isArray(t) && ("java" in t || "bedrock" in t) ? t[state.edition] : t);
 const sourceRow = x => `<li class="item-row"><span class="slot sm">${iconImg(x.icon)}</span>
   <span class="item-name">${esc(x.n)}<span class="sub">${esc(x.what)}</span></span>${x.chance ? `<span class="item-chance">${esc(forEdition(x.chance))}</span>` : ""}</li>`;
 
@@ -96,20 +100,19 @@ function potionAbout(p) {
   const version = [brew.mod === "long" ? "Extended" : brew.mod === "strong" ? `Level ${strongSuffix(p)}` : "", FORM_LABEL[brew.form].toLowerCase()].filter(Boolean).join(", ");
   const from = main === "water_bottle" ? "At any water" : p.path.length > 1 ? `Added to ${potionTitle(p.path[p.path.length - 2][1]).replace(/^Potion of /, "")}` : "Added to a Water Bottle";
   return `${potionHead("about", p)}
-    <div class="facts mob-stats">
-      ${stat("Lasts", lasts, version[0].toUpperCase() + version.slice(1), false)}
-      ${stat("Kind", kind, { Helpful: "Good for whoever gets it", Harmful: "Bad for whoever gets it", Mixed: "Good and bad at once", None: "No effect" }[kind], false)}
-      ${stat("Made with", main === "water_bottle" ? "Glass Bottle" : esc(BREW_ITEMS[main]), esc(from))}
-      ${stat("Comes", p.base ? "One way" : modsFor(p).map(m => ({ base: "Normal", long: "Extended", strong: `Level ${strongSuffix(p)}` })[m]).map(x => `<span class="dim">${x}</span>`).join(""), "")}
-    </div>
-    ${fx.length ? `<div class="cat-label potion-label">${fx.length > 1 ? "Effects" : "Effect"}</div>
+    ${factCells([
+      stat("Lasts", lasts, version[0].toUpperCase() + version.slice(1), false),
+      stat("Kind", kind, { Helpful: "Good for whoever gets it", Harmful: "Bad for whoever gets it", Mixed: "Good and bad at once", None: "No effect" }[kind], false),
+      stat("Made with", main === "water_bottle" ? "Glass Bottle" : esc(BREW_ITEMS[main]), esc(from)),
+      stat("Comes", p.base ? "One way" : modsFor(p).map(m => ({ base: "Normal", long: "Extended", strong: `Level ${strongSuffix(p)}` })[m]).map(x => `<span class="dim">${x}</span>`).join(""), "")])}
+    ${fx.length ? `<div class="cat-label sec-label">${fx.length > 1 ? "Effects" : "Effect"}</div>
     <ul class="item-list fx-list">${fx.map(e => `<li class="item-row"><span class="slot sm">${iconImg(fxIcon(e, p))}</span>
       <span class="item-name"><span class="${e.bad ? "fx-bad" : "fx-good"}">${esc(fxText(e))}</span><span class="sub">${esc(forEdition(EFFECT_LEVELS[e.name][e.level]))}</span></span></li>`).join("")}</ul>` : ""}
     <dl class="fact-list">
-      ${potionFact("Good for", forEdition(info.good))}
-      ${potionFact("Good to know", forEdition(info.about))}
-      ${potionFact("No effect on", forEdition(info.immune))}
-      ${potionFact("Also from", info.also)}
+      ${brewFact("Good for", brewText(info.good))}
+      ${brewFact("Good to know", brewText(info.about))}
+      ${brewFact("No effect on", brewText(info.immune))}
+      ${brewFact("Also from", brewText(info.also))}
     </dl>`;
 }
 
@@ -127,25 +130,23 @@ function potionVersions(p) {
       <thead><tr><td></td>${forms.map(f => `<th scope="col">${FORM_LABEL[f]}</th>`).join("")}</tr></thead>
       <tbody>${mods.map(m => `<tr><th scope="row">${label[m]}<span class="sub">${pickedFx(p, m, "drink").map(e => esc(fxName(e))).join("<br>")}</span></th>${forms.map(f => cell(m, f)).join("")}</tr>`).join("")}</tbody>
     </table>
-    ${missing.length ? `<p class="tag-note potion-note">This potion can’t be ${missing.join(" or ")}.</p>` : ""}
-    <dl class="fact-list">${forms.map(f => potionFact(FORM_FACTS[f].n, FORM_FACTS[f].text)).join("")}</dl>`;
+    ${missing.length ? `<p class="tag-note sec-note">This potion can’t be ${missing.join(" or ")}.</p>` : ""}
+    <dl class="fact-list">${forms.map(f => brewFact(FORM_FACTS[f].n, FORM_FACTS[f].text)).join("")}</dl>`;
 }
 
 // Brewing: the plan for the picked version. Whether its rules are open is kept across re-renders.
 function potionBrewing(p) {
   const plan = brewPlan(p, brew), arrows = brew.form === "arrow", fx = pickedFx();
-  const perBatch = Math.min(brew.count, BOTTLES_PER_BATCH), final = pickedState(), alt = forEdition(BREW_ALT[p.k]);
-  const controls = `<div class="choices brew-choices">
-      ${modsFor(p).length > 1 ? `<div><div class="cat-label">Strength</div><div class="try-tags" role="group" aria-label="Strength">${modChips(p)}</div></div>` : ""}
-      <div><div class="cat-label">Bottle</div><div class="try-tags" role="group" aria-label="Bottle">${formChips(p)}</div></div>
-      <div><div class="cat-label">${arrows ? "How many lingering potions" : "How many bottles"}</div>
-        <div class="stepper">
+  const perBatch = Math.min(brew.count, BOTTLES_PER_BATCH), final = pickedState(), alt = brewText(BREW_ALT[p.k]);
+  const row = (id, label, control, hint = "") => `<div class="opt-row"><span class="opt-label cat-label" id="${id}-label">${label}</span>${control}${hint ? `<span class="choice-hint">${hint}</span>` : ""}</div>`;
+  const controls = `<div class="brew-opts">
+      ${modsFor(p).length > 1 ? row("brew-mod", "Strength", `<div class="seg" role="group" aria-labelledby="brew-mod-label">${modChips(p)}</div>`) : ""}
+      ${row("brew-form", "Bottle", `<div class="seg" role="group" aria-labelledby="brew-form-label">${formChips(p)}</div>`)}
+      ${row("brew-count", arrows ? "How many lingering potions" : "How many bottles", `<div class="stepper" role="group" aria-labelledby="brew-count-label">
           <button type="button" class="mc-btn sm" id="brew-less" aria-label="Fewer bottles"${brew.count <= 1 ? " disabled" : ""}>−</button>
           <output id="brew-count" aria-live="polite">${brew.count}</output>
           <button type="button" class="mc-btn sm" id="brew-more" aria-label="More bottles"${brew.count >= 64 ? " disabled" : ""}>+</button>
-        </div>
-        <div class="choice-hint">${arrows ? "Each tips 8 arrows. " : ""}A brewing stand holds 3 bottles, so ingredients are counted per batch of 3.</div>
-      </div>
+        </div>`, `${arrows ? "Each tips 8 arrows. " : ""}A brewing stand holds 3 bottles, so ingredients are counted per batch of 3.`)}
     </div>`;
   const need = plan.items.map(([item, n]) =>
     `<div class="need-item">${countSlot("b:" + item, n)}<span>${esc(BREW_ITEMS[item])}<span class="sub">× ${n}</span></span></div>`).join("") +
@@ -173,15 +174,8 @@ function potionBrewing(p) {
   const foot = { drink: "Drink it.", splash: "Thrown. Gives the same duration as drinking it.", lingering: "Thrown as a cloud that gives a quarter of the potion’s duration.", arrow: "Shot from a bow or crossbow. Gives an eighth of the potion’s duration." }[brew.form];
   return `${potionHead("brewing", p, `${state.edition === "java" ? "Java" : "Bedrock"} Edition`)}
     ${controls}
-    ${plan.steps.length ? `<div class="stats">
-      <div class="stat"><div class="k">Brewing time</div><div class="v">${fmtTime(plan.seconds)}<small>min</small></div></div>
-      <div class="stat"><div class="k">Blaze powder</div><div class="v">${plan.fuel}<small>fuel</small></div></div>
-    </div>
-    <div class="mini">
-      <span>Bottles <b>${brew.count}</b></span>
-      <span>Batches <b>${plan.batches}</b></span>
-      <span>Steps per batch <b>${plan.steps.length}</b></span>
-    </div>
+    ${plan.steps.length ? `${keyNumbers([[fmtTime(plan.seconds), "brewing time"], [plan.fuel, "blaze powder as fuel"],
+      [plan.batches, `${plan.batches === 1 ? "batch" : "batches"} for ${plural(brew.count, "bottle")}`], [plan.steps.length, plan.steps.length === 1 ? "step a batch" : "steps a batch"]])}
     <p class="compare">${plan.batches > 1 ? `Run the steps below once for each of the <b>${plan.batches}</b> batches. Time is for a single brewing stand.` : "Time is for a single brewing stand."}</p>`
     : `<p class="mob-lead">No brewing needed: use a ${itemRef("glass_bottle", "glass bottle")} on any water.</p>`}
     <div class="need">${need}</div>
@@ -196,8 +190,8 @@ function potionBrewing(p) {
         </div>
       </div>
     </div>
-    ${alt ? `<dl class="fact-list">${potionFact("Another way", alt)}</dl>` : ""}
-    ${howItWorks("How brewing works", BREW_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, text]), true)}`;
+    ${alt ? `<dl class="fact-list">${brewFact("Another way", alt)}</dl>` : ""}
+    ${howItWorks("How brewing works", BREW_RULES.filter(([ed]) => !ed || ed === state.edition).map(([, label, text]) => [label, prose(text)]), true)}`;
 }
 
 // Ingredients: what the picked version takes, each with where it comes from.
@@ -207,15 +201,15 @@ function potionItems(p) {
   return `${potionHead("items", p, esc(stateTitle(pickedState())))}
     <ul class="item-list wide">${items.map(k => row("b:" + k, BREW_ITEMS[k], INGREDIENT_FROM[k])).join("")}${brew.form === "arrow" ? row("b:arrow", "Arrow", "Craft from flint, a stick and a feather; skeletons; fletchers sell them") : ""}${
     plan.fuel && !items.includes("blaze_powder") ? row("b:blaze_powder", "Blaze Powder", `Fuel for the stand. ${INGREDIENT_FROM.blaze_powder}`) : ""}</ul>
-    <p class="tag-note potion-note">For one batch you need one of each, and up to 3 water bottles.${plan.fuel && items.includes("blaze_powder") ? ` The brewing stand takes one more ${itemRef("blaze_powder", "blaze powder")} as fuel.` : ""}</p>`;
+    <p class="tag-note sec-note">For one batch you need one of each, and up to 3 water bottles.${plan.fuel && items.includes("blaze_powder") ? ` The brewing stand takes one more ${itemRef("blaze_powder", "blaze powder")} as fuel.` : ""}</p>`;
 }
 
 // Where to find: the places and mobs that have it ready-made.
 function potionFind(p) {
   const list = (POTION_SOURCES[p.k] || []).filter(x => !x.ed || x.ed === state.edition), thrown = WITCH_THROWS[p.k];
   return `${potionHead("find", p, list.length ? plural(list.length, "place") : "Only by brewing")}
-    ${list.length ? `<ul class="item-list wide">${list.map(sourceRow).join("")}</ul>` : `<p class="mob-lead">It isn’t found anywhere ready-made: brew it.</p>`}
-    ${thrown ? `<dl class="fact-list">${potionFact("Witches", thrown)}</dl>` : ""}`;
+    ${list.length ? `<ul class="item-list wide">${list.map(sourceRow).join("")}</ul>` : emptyState(potionIcon("drink", p.color), "It isn’t found anywhere ready-made: brew it.")}
+    ${thrown ? `<dl class="fact-list">${brewFact("Witches", thrown)}</dl>` : ""}`;
 }
 
 // Tipped arrow: what each version does, how to make it and where it's found.
@@ -226,14 +220,14 @@ function potionArrow(p) {
   return `${potionHead("arrow", p, esc(potionTitle(p.k, "arrow")))}
     <div class="arrow-craft"><div class="craft-grid">${grid}</div>${iconImg("ui:arrow")}${countSlot(arrow, 8)}</div>
     <p class="mob-lead">Craft 8 arrows around a lingering potion. An extended or stronger one gives arrows of that kind.</p>
-    <div class="cat-label potion-label">Effect</div>
+    <div class="cat-label sec-label">Effect</div>
     <ul class="item-list wide">${modsFor(p).map(m => `<li class="item-row"><span class="slot sm">${iconImg(arrow)}</span>
       <span class="item-name">${{ base: "Normal", long: "Extended", strong: `Level ${strongSuffix(p)}` }[m]}<span class="sub">${pickedFx(p, m, "arrow").map(e => esc(fxText(e))).join(", ")}</span></span></li>`).join("")}</ul>
-    <div class="cat-label potion-label">Found ready-made</div>
-    ${list.length ? `<ul class="item-list wide">${list.map(sourceRow).join("")}</ul>` : `<p class="mob-lead">Nowhere: craft it.</p>`}
+    <div class="cat-label sec-label">Found ready-made</div>
+    ${list.length ? `<ul class="item-list wide">${list.map(sourceRow).join("")}</ul>` : emptyState(arrow, "Nowhere: craft it.")}
     <dl class="fact-list">
-      ${state.edition === "bedrock" ? potionFact("Cauldron", "Pour the potion into a cauldron and use arrows on it, with no lingering potion needed: three bottles tip up to 64 arrows.") : ""}
-      ${potionFact("Good to know", `${FORM_FACTS.arrow.text} They stack to 64.`)}
+      ${state.edition === "bedrock" ? brewFact("Cauldron", "Pour the potion into a cauldron and use arrows on it, with no lingering potion needed: three bottles tip up to 64 arrows.") : ""}
+      ${brewFact("Good to know", ARROW_ABOUT)}
     </dl>`;
 }
 

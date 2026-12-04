@@ -1704,6 +1704,7 @@ const LOOT_MODELS = {
 // Blocks drawn as cubes: [side, top, right side] textures, if not the block's own name for both.
 const LOOT_CUBES = {
   chiseled_bookshelf: ["chiseled_bookshelf_empty", "chiseled_bookshelf_top", "chiseled_bookshelf_side"],
+  cobbled_deepslate: [],
   tuff: [], moss_block: [], diamond_block: [], emerald_block: [], iron_block: [], gold_block: [], bamboo_planks: [], oak_planks: [],
   acacia_planks: ["planks_acacia"], obsidian: [], scaffolding: ["scaffolding_side", "scaffolding_top"], heavy_core: [],
   gilded_blackstone: [], crying_obsidian: [], lodestone: ["lodestone_side", "lodestone_top"], ancient_debris: ["ancient_debris_side", "ancient_debris_top"],

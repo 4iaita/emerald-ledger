@@ -393,6 +393,37 @@ button.picker-more[hidden] { display: none; }
 .step-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); flex-wrap: wrap; margin-bottom: var(--s-3); }
 .step-no { font: 800 var(--t-body)/1 var(--font-body); letter-spacing: .02em; color: var(--c-card-ink); }
 
+/* The parts a plan's steps and needs are drawn with (the Potions tab's brewing, and the loom, firework, pot and beacon plans):
+   .brew-row a step's slots in a row (.op the + between them, .what its words under them); .need > .need-item what it takes, a slot with a
+   count (countSlot: .slot .count, drawn as the game draws a stack) and its name; .arrow-craft > .craft-grid a 3 by 3 crafting grid, an
+   arrow and what it makes. */
+.brew-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+.brew-row .ico { flex: none; }
+.slot .count {
+  position: absolute; right: 3px; bottom: 1px; z-index: 2;
+  font: 800 var(--t-body)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.need { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-4); margin-top: var(--s-3); }
+@media (max-width: 599px) /* --bp-phone */ { .need { grid-template-columns: minmax(0, 1fr); } }
+.need-item { display: flex; align-items: center; gap: var(--s-3); font-weight: 700; font-size: var(--t-body); min-width: 0; }
+.need-item .sub { font-weight: 500; color: var(--c-inv-mute); font-size: var(--t-small); display: block; }
+.arrow-craft { display: flex; align-items: center; gap: var(--s-3); }
+.craft-grid { display: grid; grid-template-columns: repeat(3, 40px); }
+/* The game's tooltip naming a thing the game names in white (a potion, a firework, a pot). */
+.mc-tooltip .tname.plain { color: var(--c-light-ink); }
+
+/* ---------- Inside a section ---------- */
+/* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. Their old names,
+   .potion-label and .potion-note, are still on the Banners, Beacon, Fireworks, Decorated Pots and Structures tabs. A .stepper is a
+   number with − and + (how many bottles, bookshelves); a .choice-hint a line under a control. */
+.sec-label, .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.sec-note, .potion-note { margin-top: var(--s-3) !important; }
+.stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
+.stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
+.stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }
+.choice-hint { font-size: var(--t-small); color: var(--c-inv-mute); margin-top: var(--s-1); }
+
 /* ---------- Item and mob in text ---------- */
 /* itemRef and mobRef in src/ui.js: a 16px icon and the name, inline; a mob's is a button that opens the Mobs tab on it. */
 .it {

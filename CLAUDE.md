@@ -541,7 +541,7 @@ tab's Trades sections stay, on the same data.
 
 ## The Potions tab
 
-Was the Brewing Guide (`#brewing` still opens its Brewing section). It's laid out as the Mobs tab is and uses its styles (`src/mob.css`).
+Was the Brewing Guide (`#brewing` still opens its Brewing section). It's laid out as the Mobs tab is; what only it draws is in `src/potion.css` (the Versions table, the brewing options).
 
 - `src/brew-data.js`: recipes and durations (`POTIONS`, also used by the trades, and `BASE_POTIONS`). `src/potion-data.js`: everything else it
   tells, from the Minecraft Wiki, by edition where they differ (`forEdition`). `src/potion-ui.js`: the tab; it loads after `mob-ui.js`, whose helpers it uses.
@@ -550,6 +550,14 @@ Was the Brewing Guide (`#brewing` still opens its Brewing section). It's laid ou
 - `potionIcon(form, color)` finds the pack's own bottle by the potion's color, so colors must stay unique (`drink_`, `splash_`, `lingering_` and `arrow_`
   in `art/`; `POTIONS` in `import_textures.py`). Effects' icons and the swirls are in `art/effects/` (`EFFECT_ART`).
 - Left out: Luck and Decay (can't be brewed) and Freezing (2026's last drop; the pack has no bottle for it yet).
+- Its parts (redesign step 4, 2026-12-04): the Brewing section's strength, bottle and how many are option rows on the card (`.brew-opts`;
+  the same `data-mod`/`data-form` buttons as under the stage), its numbers `keyNumbers`, its steps step cards, the potion the game's tooltip,
+  nothing found ready-made `emptyState`. Its text is blocks for `prose()`: `POTION_INFO`'s fields, `FORM_FACTS`' texts, `BREW_ALT`,
+  `BREW_RULES` and `ARROW_ABOUT`, drawn by `brewFact(label, t)` after `brewText` picks the edition (`{ java, bedrock }` of blocks).
+  `potionFact` stays a plain-text row for the Equipment tab. The user approved lead and points with item chips (12 blocks of 25+ words).
+  `node tools/design/potion-sections.mjs <page> <out.json>` hashes every section (every potion, strength, bottle, section and edition,
+  Brewing at 1 to 64 bottles: 3,824 keys, 10 s; numbers sorted, apart from the words), `--diff a b [--words]` compares; `potion-text.mjs`
+  lists its text, `potion-shots.mjs` takes ten views at 1400 and 390.
 
 ## The Banners tab
 

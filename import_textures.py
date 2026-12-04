@@ -158,7 +158,7 @@ FILES = {
     "door_jungle_upper": "blocks/door_jungle_upper", "door_jungle_lower": "blocks/door_jungle_lower",
     "glass_yellow": "blocks/glass_yellow", "glass_orange": "blocks/glass_orange",
     # The nether backdrop.
-    "deepslate": "blocks/deepslate/deepslate", "glow_lichen": "blocks/glow_lichen",
+    "deepslate": "blocks/deepslate/deepslate", "cobbled_deepslate": "blocks/deepslate/cobbled_deepslate", "glow_lichen": "blocks/glow_lichen",
     "moss_block": "blocks/moss_block", "clay": "blocks/clay", "big_dripleaf_top": "blocks/big_dripleaf_top", "big_dripleaf_stem": "blocks/big_dripleaf_stem",
     "big_dripleaf_side2": "blocks/big_dripleaf_side2", "small_dripleaf_top": "blocks/small_dripleaf_top",
     "small_dripleaf_stem_top": "blocks/small_dripleaf_stem_top", "small_dripleaf_stem_bottom": "blocks/small_dripleaf_stem_bottom",

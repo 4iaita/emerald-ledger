@@ -1,6 +1,6 @@
   <section id="view-potions" aria-label="Potions" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Potion">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Potion">
+      <div class="play-stage">
         <div class="stage prop-stage" id="potion-stage" data-biome="plains">
           <canvas class="stage-scene" id="potion-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -8,17 +8,17 @@
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar" id="potion-mod-bar">
+        <div class="opt-row" id="potion-mod-bar">
           <span class="opt-label cat-label" id="potion-mod-label">Strength</span>
-          <div class="seg try-tags" id="potion-mod" role="group" aria-labelledby="potion-mod-label"></div>
+          <div class="seg" id="potion-mod" role="group" aria-labelledby="potion-mod-label"></div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="potion-form-label">Bottle</span>
-          <div class="seg try-tags" id="potion-form" role="group" aria-labelledby="potion-form-label"></div>
+          <div class="seg" id="potion-form" role="group" aria-labelledby="potion-form-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="potion-search">Find a potion</label>
           <div class="search-box">
@@ -27,14 +27,12 @@
           </div>
           <div class="search-results" id="potion-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="potion-name"></h2>
-        </div>
+        <h2 class="sr-only" id="potion-name"></h2>
         <div class="cats picker" id="potion-picker" data-cut="potions" role="group" aria-label="Potion"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="potion-result"></article>
+      <article class="panel card result" id="potion-result"></article>
     </div>
   </section>

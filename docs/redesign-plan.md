@@ -358,6 +358,14 @@ Stands.
   the empty state; Good to know (`TABLE_FACTS`) and "How do I get"'s rows as lead and points with item chips (the chiseled bookshelf's
   icon added from the pack) and a link to the Anvil tab. Sections checked with `tools/design/table-sections.mjs` (24,568, the same
   numbers), text with `table-text.mjs` (`tools/design/out/4-enchanting/`).
+- *Potions done 2026-12-04:* its aliases gone (villager-panel/-scene/-pick, try-bar, try-tags, the panel-head play-name wrapper,
+  mob-result in `potion.html`; try-tags in the Brewing section); the Brewing section's strength, bottle and how many as option rows on
+  the card, its numbers as key numbers (brewing time, blaze powder, batches for the bottles, steps a batch; `.stats`, `.stat`, `.mini` gone
+  from `style.css`), "not found ready-made" as empty states; the plan's parts other tabs share (`.brew-row`, `.need`, `.need-item`,
+  `.slot .count`, `.arrow-craft`, `.craft-grid`, `.stepper`, `.choice-hint`, `.tname.plain`, `.sec-label`/`.sec-note` with the old
+  `.potion-label`/`.potion-note`) moved from `potion.css` to `components.css`; its 12 blocks of 25+ words as lead and points with item
+  chips (`POTION_INFO`, `FORM_FACTS.lingering`, `BREW_RULES`; cobbled deepslate's icon added from the pack). Sections checked with
+  `tools/design/potion-sections.mjs` (3,824, the same numbers), text with `potion-text.mjs` (`tools/design/out/4-potions/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);
