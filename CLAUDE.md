@@ -986,6 +986,16 @@ the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchantin
   `ANVIL_OVER` are blocks for `prose()` (the user approved the rewrite). `node tools/design/anvil-plans.mjs <page> <out.json>` hashes
   every item's plan and list (choices and words apart, 7,968 keys, 10 s), `--diff a b` compares; `anvil-text.mjs` lists its text,
   `anvil-shots.mjs` takes seven views at 1400 and 390.
+- The Enchanting table's parts (redesign step 4, 2026-12-04), in `src/table.css`, the same on both tabs: the bookshelves' stepper and the
+  item or book (a `.seg` of name chips) as option rows on the card, the slots as fact cells you press (`button.fact.table-slot`), the
+  level a slot shows a `.seg` of `.mc-btn.sm`, how many come as `keyNumbers`, the wanted enchantment and level as option rows with
+  dropdowns (their selects `aria-labelledby` the row's label), an always-empty slot `emptyState`. On the Enchanting tab its head
+  leaves out the edition note (the tab's head says it). Its text is blocks for `prose()`: `TABLE_FACTS` (`both()` where the editions
+  differ; `tableRules` draws them with `gearText`) and "How do I get"'s rows (`gearFact`: Each try, By the hints, A book), the user's
+  approval of lead and points (2026-12-04). `node tools/design/table-sections.mjs <page> <out.json>` hashes every section (every item,
+  material, 0 to 15 bookshelves, item or book, slot, edition, and at 15 each level a slot shows: 24,568 keys, about 65 s; numbers
+  sorted, apart from the words), `--diff a b [--words]` compares; `table-text.mjs` lists its text, `table-shots.mjs` takes nine
+  views at 1400 and 390.
 
 ## Updating to a new version
 

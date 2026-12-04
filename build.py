@@ -26,7 +26,7 @@ body { margin: 0; }
 """
 
 
-CSS = ["tokens.css", "components.css", "style.css", "gear.css", "anvil.css", "potion.css", "banner.css", "firework.css", "pot.css", "beacon.css",
+CSS = ["tokens.css", "components.css", "style.css", "gear.css", "anvil.css", "table.css", "potion.css", "banner.css", "firework.css", "pot.css", "beacon.css",
        "trade.css", "mob.css", "structure.css", "prop.css"]
 
 

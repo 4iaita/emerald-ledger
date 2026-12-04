@@ -351,6 +351,13 @@ Stands.
   the options as option rows (Creative a segmented control), the books' levels the game's small buttons in a `.seg`, the tooltip's foot a
   note under it, its warning and Good to know as lead and points (`ANVIL_OVER`, `ANVIL_RULES`, `prose()`), linking the Enchanting and
   Trades tabs. Plans checked with `tools/design/anvil-plans.mjs` (7,968, the same choices), text with `anvil-text.mjs` (`tools/design/out/4-anvil/`).
+- *Enchanting done 2026-12-04:* the table's rules out of `gear.css` into `src/table.css` (both tabs' section), `.opts`/`.opt` gone from
+  `style.css`; its aliases gone (villager-panel/-scene/-pick, try-bar, try-tags, the panel-head play-name wrapper, mob-result in
+  `enchanting.html`; `mob-stats`, `stat-label`, `try-tags` in the section); the choices and the wanted enchantment as option rows on
+  the card, the slots fact cells you press, a slot's level the game's small buttons, how many come key numbers, an always-empty slot
+  the empty state; Good to know (`TABLE_FACTS`) and "How do I get"'s rows as lead and points with item chips (the chiseled bookshelf's
+  icon added from the pack) and a link to the Anvil tab. Sections checked with `tools/design/table-sections.mjs` (24,568, the same
+  numbers), text with `table-text.mjs` (`tools/design/out/4-enchanting/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

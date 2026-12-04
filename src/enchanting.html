@@ -1,6 +1,6 @@
   <section id="view-enchanting" aria-label="Enchanting" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Item">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Item">
+      <div class="play-stage">
         <div class="stage prop-stage" id="enchanting-stage" data-biome="plains">
           <canvas class="stage-scene" id="enchanting-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -8,13 +8,13 @@
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar" id="enchanting-mat-bar">
+        <div class="opt-row" id="enchanting-mat-bar">
           <span class="opt-label cat-label" id="enchanting-mat-label">Material</span>
-          <div class="seg try-tags" id="enchanting-mat" role="group" aria-labelledby="enchanting-mat-label"></div>
+          <div class="seg" id="enchanting-mat" role="group" aria-labelledby="enchanting-mat-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="enchanting-search">Find an item</label>
           <div class="search-box">
@@ -23,14 +23,12 @@
           </div>
           <div class="search-results" id="enchanting-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="enchanting-name"></h2>
-        </div>
+        <h2 class="sr-only" id="enchanting-name"></h2>
         <div class="cats picker" id="enchanting-picker" data-cut="items" role="group" aria-label="Item"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="enchanting-result"></article>
+      <article class="panel card result" id="enchanting-result"></article>
     </div>
   </section>

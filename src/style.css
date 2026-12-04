@@ -78,13 +78,7 @@ body {
   padding: var(--s-1) var(--s-2); border: 2px solid var(--c-tip-edge);
 }
 
-/* Options */
-.opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-3) var(--s-4); }
-.opt { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-1) var(--s-3); cursor: pointer; }
-.opt .slot { grid-row: 1 / 3; }
-.opt .mc-select { grid-column: 2; justify-self: start; }
-.opt.opt-check { grid-template-columns: auto minmax(0, 1fr) auto; }
-.opt .opt-label { font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
+/* The dropdown (src/dropdown.js gives it the page's own list from 600px up). */
 .mc-select {
   font: 700 var(--t-body)/1.2 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
   appearance: none; -webkit-appearance: none; border-radius: 0; cursor: pointer;

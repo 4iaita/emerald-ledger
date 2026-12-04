@@ -40,7 +40,10 @@ const keyNumbers = list => `<div class="facts keys">${list.map(([n, words]) => f
 let itemRefEarly = false;
 addEventListener("load", () => { if (itemRefEarly && typeof renderGear === "function") renderGear(); });
 function itemRef(key, text) {
-  const name = text || (typeof STRUCTURE_NAMES !== "undefined" && STRUCTURE_NAMES.items[key]) || key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  // (typeof doesn't keep a const of a later script from throwing while it's still to run: hence the try.)
+  let known = null;
+  if (!text) try { known = STRUCTURE_NAMES.items[key]; } catch (_) { itemRefEarly = true; }
+  const name = text || known || key.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   // lootIcon reads consts of src/structure-data.js, which loads after the tabs that draw at load (a saved Equipment set with
   // a trim calls this then): until that script has run, they throw, so fall back to the Mobs tab's pictures or plain text.
   let ico = null;

@@ -1,0 +1,27 @@
+/* ---------- The enchanting table ----------
+ * Drawn by src/table-ui.js on the Enchanting tab and in the Equipment tab's Enchanting table section, the same in both: the choices
+ * (option rows on the card: the bookshelves' stepper, the item or a book), the three slots as fact cells to pick, the level a slot
+ * shows (the game's small buttons), what comes (item rows, key numbers), and how to get an enchantment (option rows with dropdowns,
+ * fact cells and fact rows). Everything else it uses is a component. */
+
+/* Labels over the slots and the numbers, and the option rows on the card, each label beside its control. */
+.mob-section .cat-label.table-label { margin: var(--s-5) 0 var(--s-2); }
+.table-opts, .table-want { margin: var(--s-3) 0 var(--s-1); }
+.table-opts .opt-row, .table-want .opt-row, .opt-row.table-level { align-items: center; margin-top: var(--s-2); }
+.table-want .opt-row > .mc-select { justify-self: start; }
+.table-opts .choice-hint { margin-top: 0; }
+.opt-row.table-level { margin-top: var(--s-5); }
+.table-hint { margin-bottom: var(--s-3); }
+
+/* The slots: fact cells as buttons. The slot looked at: the card's picked purple (white on the game's green was under 4.5:1 for its
+   small text). */
+.table-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+button.table-slot { font: inherit; color: inherit; text-align: left; border: 2px solid transparent; cursor: pointer; }
+button.table-slot:hover { border-color: var(--c-light-ink); }
+button.table-slot[aria-pressed="true"] { background: var(--c-picked); box-shadow: none; border-color: var(--c-picked-edge); }
+button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note) { color: var(--c-card-ink); }
+.table-slots + .empty { margin-top: var(--s-3); }
+
+/* Plan it on the anvil. */
+.table-anvil { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
+.table-anvil .ico { width: 20px; height: 20px; }

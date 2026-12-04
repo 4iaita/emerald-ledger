@@ -195,22 +195,57 @@ function tableSlotAll(keys, ench, book, shelves, slot) {
 
 if (typeof module !== "undefined") module.exports = { TABLE_ENCH, tableBookKeys, tableSlot, tableJitter, tablePower, tableResult, tableOffer, tableSlotAll, tableLevel };
 
-// How the table works, for the section's last part ([label, text], a text that differs by edition both(java, bedrock)). The
-// bookshelves' rules: Java's tags enchantment_power_provider (bookshelf) and enchantment_power_transmitter (#replaceable); Bedrock's
-// from the wiki. The rest is from Java's code and data; where Bedrock's isn't known, it's shown as Java's.
+// How the table works: the Enchanting tab's Good to know ([label, a block for prose(), or both(java, bedrock) of them; "" leaves the row
+// out]). The bookshelves' rules: Java's tags enchantment_power_provider (bookshelf) and enchantment_power_transmitter (#replaceable);
+// Bedrock's from the wiki. The rest is from Java's code and data; where Bedrock's isn't known, it's shown as Java's.
 const TABLE_FACTS = [
-  ["Making one", "4 obsidian, 2 diamonds and a book, on a crafting table."],
-  ["Bookshelves", both(
-    "Up to 15 raise the slots’ levels. Each stands two blocks from the table, level with it or a block higher, anywhere round it: 32 places, and more than 15 add nothing. The block halfway between, at the bookshelf’s height, must be air or as thin: grass, a snow layer, water, fire. A torch or a carpet there cuts that bookshelf off. Chiseled bookshelves don’t count.",
-    "Up to 15 raise the slots’ levels. Each stands two blocks from the table, level with it or a block higher, anywhere round it: 32 places, and more than 15 add nothing. The two blocks halfway between, level with the table and the one above, must both be air: a torch, a carpet or a snow layer there cuts that bookshelf off. Chiseled bookshelves don’t count.")],
-  ["Levels and lapis", "A slot needs at least the level it shows, but costs only 1, 2 or 3 levels, top to bottom, and as much lapis lazuli. A slot whose level would be under its own number stays empty: with few bookshelves the bottom one sometimes does."],
-  ["Enchantability", "What picks the enchantments is the slot’s level, plus 1 and two random bonuses of up to a quarter of the item’s enchantability each, then moved up to 15% either way. Gold armor’s 25 can take a level 30 slot to 49; a book’s 1 takes it to 36 at most."],
-  ["More than one", "After the first enchantment, another comes with a chance of (that level + 1) in 50, the level halving each time, and never one that clashes with one it has. A book then loses one of them at random."],
-  ["The offers", "They come from a number of your own, the seed, which changes only when you enchant something. Taking the item out and putting it back, or going to another table with as many bookshelves, shows the same offers, and another item of the same enchantability the same levels."],
-  ["Rerolling", "To see new offers, enchant something cheap: a book in the top slot costs 1 level and 1 lapis, and you keep the enchanted book."],
-  ["Hints", "Hovering over a slot shows one of the enchantments it gives, at its level. Whatever else comes with it isn’t shown. A book’s hint is never the one it loses."],
-  ["What goes in", "An item that can be enchanted and isn’t yet, or a book; a damaged one is fine. The elytra, shield, shears, brush, flint and steel and the sticks don’t go in: they only take books, on an anvil."],
+  ["Making one", "4 {obsidian|obsidian}, 2 {diamond|diamonds} and a {book|book}, on a crafting table."],
+  ["Bookshelves", both({
+    lead: "Up to 15 {bookshelf|bookshelves} raise the slots’ levels; more add nothing.",
+    points: ["Each stands two blocks from the table, level with it or a block higher, anywhere round it: 32 places.",
+      "The block halfway between, at the bookshelf’s height, must be air or as thin: grass, a snow layer, water, fire.",
+      "A {torch|torch} or a carpet there cuts that bookshelf off.", "{chiseled_bookshelf|Chiseled bookshelves} don’t count."],
+  }, {
+    lead: "Up to 15 {bookshelf|bookshelves} raise the slots’ levels; more add nothing.",
+    points: ["Each stands two blocks from the table, level with it or a block higher, anywhere round it: 32 places.",
+      "The two blocks halfway between, level with the table and the one above, must both be air.",
+      "A {torch|torch}, a carpet or a snow layer there cuts that bookshelf off.", "{chiseled_bookshelf|Chiseled bookshelves} don’t count."],
+  })],
+  ["Levels and lapis", {
+    lead: "A slot needs at least the level it shows.",
+    points: ["It costs only 1, 2 or 3 levels, top to bottom, and as much {lapis_lazuli|lapis lazuli}.",
+      "A slot whose level would be under its own number stays empty: with few bookshelves the bottom one sometimes does."],
+  }],
+  ["Enchantability", {
+    lead: "The slot’s level picks the enchantments, once it’s changed:",
+    points: ["Plus 1, and two random bonuses of up to a quarter of the item’s enchantability each.", "Then moved up to 15% either way.",
+      "Gold armor’s 25 can take a level 30 slot to 49; a book’s 1 takes it to 36 at most."],
+  }],
+  ["More than one", {
+    lead: "After the first enchantment, another comes with a chance of (that level + 1) in 50.",
+    points: ["The level halves each time.", "Never one that clashes with one it has.", "A book then loses one of them at random."],
+  }],
+  ["The offers", {
+    lead: "They come from a number of your own, the seed, which changes only when you enchant something.",
+    points: ["Taking the item out and putting it back shows the same offers.", "So does going to another table with as many bookshelves.",
+      "Another item of the same enchantability shows the same levels."],
+  }],
+  ["Rerolling", {
+    lead: "To see new offers, enchant something cheap.",
+    points: ["A {book|book} in the top slot costs 1 level and 1 lapis, and you keep the {enchanted_book|enchanted book}."],
+  }],
+  ["Hints", {
+    lead: "Hovering over a slot shows one of the enchantments it gives, at its level.",
+    points: ["Whatever else comes with it isn’t shown.", "A book’s hint is never the one it loses."],
+  }],
+  ["What goes in", {
+    lead: "An item that can be enchanted and isn’t yet, or a book; a damaged one is fine.",
+    points: ["The {elytra|elytra}, {shield|shield}, {shears|shears}, {brush|brush}, {flint_and_steel|flint and steel} and the sticks don’t go in: they only take books, on <<anvil|an anvil>>."],
+  }],
   ["Never from it", "Mending, Frost Walker, Soul Speed, Swift Sneak, Wind Burst and the two curses: they’re treasure, found, fished or traded."],
   // Only the edition picked: in Bedrock the table gives all of these, so there's nothing to say.
-  ["Only from books", both("The table never gives an axe Sharpness, Smite or Bane of Arthropods, armor but the chestplate Thorns, or the mace Smite, Bane of Arthropods or Fire Aspect: those go on from books, on an anvil.", "")],
+  ["Only from books", both({
+    lead: "The table never gives these: they go on from books, on an anvil.",
+    points: ["An axe: Sharpness, Smite or Bane of Arthropods.", "Armor but the chestplate: Thorns.", "The mace: Smite, Bane of Arthropods or Fire Aspect."],
+  }, "")],
 ];

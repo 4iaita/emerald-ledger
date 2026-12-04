@@ -117,7 +117,8 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
    `.stage-hint` ("Drag to turn", hidden once turned) · its colors are the scene's (`--sky`, `--haze`).
 7. **Option row** · `optionRow(id, label, items, {sub})` · `.opt-row` > `.opt-label` + `.seg[role=group][aria-labelledby]` · the label
    beside its buttons from 600 up, over them on phones; `.opt-sub` a row inside a row, `.opt-subs` rows under a label. The tabs' fixed rows
-   are in their `.html` with the same classes.
+   are in their `.html` with the same classes. On the card they're the same rows (the anvil's options; the Enchanting table's
+   bookshelves' stepper, item or book, its level and the enchantment wanted), the label a `.cat-label`, a hint under the control.
 8. **Segmented control** · `.seg > button[aria-pressed]` (`.mc-btn.sm` or `.name-chip`; an `a.name-chip` is a link among them, the shield's "Change it in the Banners tab") · one tab stop, arrow keys, Home and End move
    (roving tabindex, `src/ui.js`); on is green; hover a white edge; focus the yellow outline. For choices, never navigation.
 9. **Search** · `.play-search` > `label.sr-only` + `.search-box` (`svg.search-icon`, `input.mc-input`) + `.search-results` (`.search-hit`
@@ -164,7 +165,8 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     and `data-item`/`data-mat`/`data-who` it opens that tab's Good to know there (`howLink(tab, title, attrs)` is the one-line form at a
     section's end).
 25. **Key numbers** · `keyNumbers([[number, words]])` · `.facts.keys`: fact cells without a label, inside a block of text, for the two to
-    four numbers a fact turns on. The anvil plan's cost is four of them.
+    four numbers a fact turns on. The anvil plan's cost is four of them; the Enchanting table's how many come is up to four. A fact cell
+    can be a `button.fact[aria-pressed]` to pick (the Enchanting table's three slots, `src/table.css`: picked the card's purple).
 26. **Text block** · `prose(t)` · a string as it is, or `{ lead, keys, points, note }`: `p.prose-lead`, key numbers, `ul.points` (one fact
     a point; a point `{ head, list }` is a few words over a short list in two columns, `.points.cols`) and `p.prose-note`. It goes in a
     fact row's `dd`, a section's `div.mob-lead` or a name tag row. Inside every string (`richText`): `{item_id}` or `{item_id|words}` is an
