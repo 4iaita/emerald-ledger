@@ -130,7 +130,7 @@ const TRADE_HOW = {
   ],
   gifts: () => (state.edition === "java" ? [
     ["Gifts", { lead: "With Hero of the Village, villagers throw you a gift now and then.",
-      keys: [["5 blocks", "or nearer"], ["30 s–5½ min", "wait before each gift"]],
+      keys: [["5 blocks", "or nearer"], ["30 s–5 min 30 s", "wait before each gift"]],
       points: ["You get Hero of the Village for winning a raid."] }],
     ["Who throws them", { lead: "Only while they work, idle or meet at the {bell|bell}, not while they sleep.",
       points: ["Babies throw a {poppy|poppy}.", "Unemployed villagers throw {wheat_seeds|wheat seeds}.", "Nitwits throw nothing."] }],
