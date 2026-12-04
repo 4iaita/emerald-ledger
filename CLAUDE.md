@@ -978,6 +978,14 @@ the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchantin
   15,936 table sections (every item, material, 0 to 15 bookshelves, item or book, slot, edition) identical; the tabs kept apart (picking
   in one leaves the others), a shared item's plan the same in both copies; no console errors, no sideways scroll at 390.
 - Told the user and left: the section says "won't take a elytra" (as on Equipment).
+- Its parts (redesign step 4, 2026-12-04), in `src/anvil.css`, the same on both tabs: the books as enchantment cards (`.ench`, their
+  levels a `.seg` of `.mc-btn.sm`), the options as option rows on the card (the goal and uses dropdowns, "Game mode" a `.seg`:
+  Survival, Creative; it was a checkbox), the cost as `keyNumbers` (levels in all, XP points, anvil jobs, the priciest job; "(the goal)"
+  on the one optimized), the steps as step cards, the item as the game's tooltip with its anvil uses in a note under it (the game
+  doesn't show them), no order fitting the warning box (`.anvil-warn`, `ANVIL_OVER`), no books `emptyState`. `ANVIL_RULES` and
+  `ANVIL_OVER` are blocks for `prose()` (the user approved the rewrite). `node tools/design/anvil-plans.mjs <page> <out.json>` hashes
+  every item's plan and list (choices and words apart, 7,968 keys, 10 s), `--diff a b` compares; `anvil-text.mjs` lists its text,
+  `anvil-shots.mjs` takes seven views at 1400 and 390.
 
 ## Updating to a new version
 

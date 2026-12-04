@@ -40,6 +40,7 @@ function ddEnhance(sel) {
   b.setAttribute("aria-controls", `${id}-dd-list`);
   const named = sel.labels && sel.labels[0] && sel.labels[0].querySelector(".opt-label");
   if (named) { named.id ||= `${id}-label`; b.setAttribute("aria-labelledby", `${named.id} ${b.id}`); }
+  else if (sel.getAttribute("aria-labelledby")) b.setAttribute("aria-labelledby", `${sel.getAttribute("aria-labelledby")} ${b.id}`);
   else if (sel.getAttribute("aria-label")) b.setAttribute("aria-label", sel.getAttribute("aria-label"));
   b.innerHTML = `<img class="ico dd-ico" alt="" hidden><span class="dd-text"></span>`;
   sel.classList.add("dd-on");

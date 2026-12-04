@@ -774,7 +774,6 @@ body {
 .panel h2 { font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); margin: 0; }
 .panel > h2 { margin-bottom: var(--s-3); }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
-.head-btns { display: flex; gap: var(--s-1); }
 
 /* Slots */
 .slot {
@@ -811,39 +810,13 @@ body {
   padding: var(--s-1) var(--s-2); border: 2px solid var(--c-tip-edge);
 }
 
-/* Enchantments */
-.ench-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-2); }
-.ench {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "slot name worth" "slot meta meta"; align-items: center; align-content: center;
-  gap: var(--s-1) var(--s-3); min-height: 62px; padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1); border: 2px solid transparent; cursor: pointer;
-  background: var(--c-well); box-shadow: var(--bevel-well);
-}
-.ench:hover { background: var(--c-hover); }
-.ench.on { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
-.ench .slot { grid-area: slot; }
-.ench-name { grid-area: name; font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
-.ench-worth { grid-area: worth; font-size: var(--t-small); color: var(--c-inv-mute); white-space: nowrap; }
-.ench-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--n-2) var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); line-height: 1.35; }
-.ench-meta .warn { color: var(--c-bad-ink); font-weight: 700; }
-.ench.blocked .ench-name { color: var(--c-inv-off); }
-.ench.blocked .ico { opacity: .5; }
-.levels { display: inline-flex; gap: var(--n-3); }
-.levels button {
-  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
-  min-width: 28px; padding: var(--s-1) var(--s-1) var(--s-1); cursor: pointer;
-  background: var(--c-btn); border: 2px solid var(--c-edge);
-  box-shadow: var(--bevel-btn-sm);
-}
-.levels button:hover { border-color: var(--c-light-ink); }
-.levels button[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on-sm); }
-
 /* Options */
 .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-3) var(--s-4); }
 .opt { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-1) var(--s-3); cursor: pointer; }
 .opt .slot { grid-row: 1 / 3; }
 .opt .mc-select { grid-column: 2; justify-self: start; }
 .opt.opt-check { grid-template-columns: auto minmax(0, 1fr) auto; }
-.opt-label { font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
+.opt .opt-label { font-weight: 800; font-size: var(--t-body); line-height: 1.25; }
 .mc-select {
   font: 700 var(--t-body)/1.2 var(--font-body); color: var(--c-light-ink); text-shadow: var(--shadow-text-1);
   appearance: none; -webkit-appearance: none; border-radius: 0; cursor: pointer;
@@ -854,16 +827,8 @@ body {
 }
 .mc-select:hover { border-color: var(--c-light-ink); }
 .mc-select option { background: var(--c-option-bg); color: var(--c-light-ink); }
-.mc-check {
-  appearance: none; -webkit-appearance: none; margin: 0; width: 28px; height: 28px; cursor: pointer;
-  background: var(--c-slot) center / 18px 18px no-repeat;
-  box-shadow: var(--bevel-sunk);
-}
-.mc-check:checked {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23203f08' d='M2 5h1v2H2zM3 6h1v2H3zM4 7h1v2H4zM5 6h1v2H5zM6 5h1v2H6zM7 4h1v2H7zM8 3h1v2H8z'/%3E%3Cpath fill='%2380ff20' d='M1 4h1v2H1zM2 5h1v2H2zM3 6h1v2H3zM4 5h1v2H4zM5 4h1v2H5zM6 3h1v2H6zM7 2h1v2H7z'/%3E%3C/svg%3E");
-}
 
-/* Anvil plan */
+/* The Potions tab's brewing plan (the anvil's, before step 4) */
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
 .stat {
   background: var(--c-slot-lo); color: var(--c-light-ink); padding: var(--s-3) var(--s-3) var(--s-3);
@@ -877,14 +842,11 @@ body {
 .mini b { font-weight: 800; font-variant-numeric: tabular-nums; }
 .compare { margin: var(--s-3) 0 0; font-size: var(--t-body); }
 .compare b { font-weight: 800; }
-.banner { margin-top: var(--s-3); padding: var(--s-3) var(--s-3); background: var(--c-warn-bg); color: var(--c-warn-ink); border: 2px solid var(--c-edge); font-weight: 700; font-size: var(--t-body); }
 
-.anvil-row { display: flex; align-items: center; gap: var(--s-2); }
 .op { font: 800 var(--t-h1)/1 var(--font-body); color: var(--c-inv-ink); width: 16px; text-align: center; }
 .what { margin-top: var(--s-3); display: flex; flex-direction: column; gap: var(--s-2); font-size: var(--t-body); }
 .what .lbl { font-weight: 800; }
 .what .sub { color: var(--c-inv-mute); }
-.breakdown { margin-top: var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
 
 .final { padding: var(--s-4) var(--s-5) var(--s-5); }
 .mc-tooltip {
@@ -963,18 +925,6 @@ body {
 .gear-block .mob-section .item-list { margin-top: var(--s-3); }
 .gear-block .mob-section .gear-label + .item-list { margin-top: 0; }
 
-/* The anvil plan, in the same column as the other sections: the books in two columns where there's room, the options, then the plan. */
-.anvil-head { margin: var(--s-4) 0 var(--s-2); }
-.anvil-head h4 { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
-.anvil-plan { margin-top: var(--s-4); }
-.anvil-plan .steps { padding: 0; margin-top: var(--s-4); }
-.anvil-plan .final { padding: var(--s-4) 0 0; }
-/* A step's slots beside what goes in them. */
-.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-5); }
-.step-body .anvil-row { flex: none; }
-.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
-.step-body .what > div { flex: 1 1 160px; min-width: 0; }
-
 /* An enchanted thing's picture: the shimmer lies exactly over it, at whatever size it's drawn. */
 .icon-glint { position: relative; display: grid; }
 .icon-glint::after { left: 0; top: 0; width: 100%; height: 100%; margin: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
@@ -992,6 +942,57 @@ button.table-slot[aria-pressed="true"] .stat-label, button.table-slot[aria-press
 .table-want { margin-bottom: var(--s-3); }
 .table-anvil { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
 .table-anvil .ico { width: 20px; height: 20px; }
+/* ---------- The anvil plan ----------
+ * Drawn by src/anvil-ui.js on the Anvil tab and in the Equipment tab's Anvil plan section, the same in both: the books to pick
+ * (enchantment cards with their levels), the options (option rows on the card), then the plan: key numbers, the books one at a time,
+ * the steps (step cards) and the item as the game's tooltip shows it. Everything else it uses is a component. */
+
+/* The labels over the books (with Full set and Clear beside it) and over the options. */
+.anvil-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; margin: var(--s-5) 0 var(--s-2); }
+.mob-section .anvil-head .cat-label, .mob-section .anvil-opts > .cat-label { margin: 0; }
+
+/* An enchantment card: its book, its name, what the book is worth, and its levels (the game's small buttons) or why it can't be
+   picked. Picked: the card's purple. Two or three across where there's room. */
+.ench-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-2); }
+.ench {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "slot name worth" "slot meta meta"; align-items: center; align-content: center;
+  gap: var(--s-1) var(--s-3); min-height: 62px; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-1); border: 2px solid transparent; cursor: pointer;
+  background: var(--c-well); box-shadow: var(--bevel-well);
+}
+.ench:hover { background: var(--c-hover); }
+.ench.on { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
+.ench .slot { grid-area: slot; }
+.ench-name { grid-area: name; font: 700 var(--t-body)/1.25 var(--font-body); color: var(--c-inv-ink); }
+.ench-worth { grid-area: worth; font-size: var(--t-small); color: var(--c-inv-mute); white-space: nowrap; }
+.ench-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); line-height: 1.35; }
+.ench-meta .warn { color: var(--c-bad-ink); font-weight: 700; }
+.ench.blocked .ench-name { color: var(--c-inv-off); }
+.ench.blocked .ico { opacity: .5; }
+.levels .mc-btn.sm { min-width: 28px; justify-content: center; }
+
+/* The options: option rows on the card, each label beside its dropdown or buttons. */
+.anvil-opts { margin-top: var(--s-5); }
+.anvil-opts .opt-row { align-items: center; margin-top: var(--s-2); }
+.anvil-opts .opt-row > .mc-select { justify-self: start; }
+
+/* The plan. */
+.anvil-plan { margin-top: var(--s-5); }
+.anvil-plan .facts.keys { margin-top: 0; }
+.anvil-plan .compare { margin-top: 0; color: var(--c-card-ink-2); }
+.anvil-plan .steps { padding: 0; margin-top: var(--s-4); }
+.anvil-plan .final { padding: var(--s-4) 0 0; }
+.anvil-uses { margin-top: var(--s-2); }
+
+/* When no order fits under the limit: the warning box. */
+.anvil-warn { margin-top: var(--s-3); padding: var(--s-3); background: var(--c-warn-bg); color: var(--c-warn-ink); border: 2px solid var(--c-edge); font: 700 var(--t-body)/1.45 var(--font-body); }
+.anvil-warn .points > li::marker { color: currentColor; }
+
+/* A step card's slots beside what goes in them, and the sum under them. */
+.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-5); }
+.anvil-row { flex: none; display: flex; align-items: center; gap: var(--s-2); }
+.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
+.step-body .what > div { flex: 1 1 160px; min-width: 0; }
+.breakdown { margin-top: var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
 
 /* ---------- Potions ---------- */
 /* The tab is laid out as the Mobs tab is (mob.css); this is what only potions have. */
@@ -1619,8 +1620,8 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
   </section>
 
   <section id="view-anvil" aria-label="Anvil" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Item">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Item">
+      <div class="play-stage">
         <div class="stage prop-stage" id="anvil-stage" data-biome="plains">
           <canvas class="stage-scene" id="anvil-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -1628,13 +1629,13 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar" id="anvil-mat-bar">
+        <div class="opt-row" id="anvil-mat-bar">
           <span class="opt-label cat-label" id="anvil-mat-label">Material</span>
-          <div class="seg try-tags" id="anvil-mat" role="group" aria-labelledby="anvil-mat-label"></div>
+          <div class="seg" id="anvil-mat" role="group" aria-labelledby="anvil-mat-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="anvil-search">Find an item</label>
           <div class="search-box">
@@ -1643,15 +1644,13 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           </div>
           <div class="search-results" id="anvil-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="anvil-name"></h2>
-        </div>
+        <h2 class="sr-only" id="anvil-name"></h2>
         <div class="cats picker" id="anvil-picker" data-cut="items" role="group" aria-label="Item"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="anvil-result"></article>
+      <article class="panel card result" id="anvil-result"></article>
     </div>
   </section>
   <section id="view-enchanting" aria-label="Enchanting" hidden>
@@ -14338,6 +14337,7 @@ function ddEnhance(sel) {
   b.setAttribute("aria-controls", `${id}-dd-list`);
   const named = sel.labels && sel.labels[0] && sel.labels[0].querySelector(".opt-label");
   if (named) { named.id ||= `${id}-label`; b.setAttribute("aria-labelledby", `${named.id} ${b.id}`); }
+  else if (sel.getAttribute("aria-labelledby")) b.setAttribute("aria-labelledby", `${sel.getAttribute("aria-labelledby")} ${b.id}`);
   else if (sel.getAttribute("aria-label")) b.setAttribute("aria-label", sel.getAttribute("aria-label"));
   b.innerHTML = `<img class="ico dd-ico" alt="" hidden><span class="dd-text"></span>`;
   sel.classList.add("dd-on");
@@ -16989,34 +16989,56 @@ function sanitizePicked() {
   for (const k of Object.keys(state.picked)) if (!allowed.has(k)) delete state.picked[k];
 }
 
-// How the cost is worked out: the Anvil tab's Good to know ([label, HTML]).
+// When every order has a job too expensive for Survival (a block for prose()).
+const ANVIL_OVER = {
+  lead: "Every possible order has a job of 40+ levels, so this can't be done in Survival.",
+  points: ["Drop an enchantment.", "Or use an item with fewer previous anvil uses.", "Or switch to Creative."],
+};
+// How the cost is worked out: the Anvil tab's Good to know ([label, a block for prose()]).
 const ANVIL_RULES = [
-  ["Each job", `Each anvil job costs <code>left penalty + right penalty + enchantment cost</code>. The penalty is <code>2ⁿ − 1</code>, where n is how many times that item or book has been through an anvil. The result keeps the higher count plus one.`],
-  ["Enchantment cost", `Enchantment cost is the level of each enchantment on the right-hand book times its book multiplier, shown under each enchantment. Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here. Impaling is cheaper on Bedrock (1 per level instead of 2).`],
-  ["Too Expensive!", `In Survival, a job costing 40 levels or more is refused as “Too Expensive!”. The planner never suggests one unless Creative mode is on.`],
-  ["XP points", `XP points assume you pay each job right at that level, for example by leveling up between jobs. If you pay every job from one big pool of levels, only the total levels matter, so pick “Fewest levels”.`],
-  ["Books", `Assumes one fresh book per enchantment (from the enchanting table, a librarian or loot) with no anvil uses yet. Enchantments already on the item can be left unchecked; set the item’s previous anvil uses instead.`],
-  ["The search", `The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb.`],
+  ["Each job", {
+    lead: "Each anvil job costs the left penalty, plus the right penalty, plus the enchantment cost.",
+    points: ["The penalty is 2ⁿ − 1, where n is how many times that item or book has been through an anvil.",
+      "The result keeps the higher of the two counts, plus one."],
+  }],
+  ["Enchantment cost", {
+    lead: "Each enchantment on the right-hand book costs its level times its book multiplier, shown under each enchantment.",
+    points: ["Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here.",
+      "Impaling is cheaper in Bedrock: 1 per level instead of 2."],
+  }],
+  ["Too Expensive!", { lead: "In Survival, a job costing 40 levels or more is refused as “Too Expensive!”.", points: ["The planner never suggests one unless Creative mode is on."] }],
+  ["XP points", {
+    lead: "XP points assume you pay each job right at that level, for example by leveling up between jobs.",
+    points: ["If you pay every job from one big pool of levels, only the total levels matter: pick “Fewest levels”."],
+  }],
+  ["Books", {
+    lead: "The plan takes one fresh {enchanted_book|book} per enchantment, with no anvil uses yet.",
+    points: ["From <<enchanting|the enchanting table>>, a <<trading|librarian>> or loot.",
+      "Enchantments already on the item can be left unchecked: set the item’s previous anvil uses instead."],
+  }],
+  ["The search", "The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb."],
 ];
 
-// pre: what its ids start with ("gear", "anvil"), as both can be on the page at once.
+// pre: what its ids start with ("gear", "anvil"), as both can be on the page at once. Its options are option rows on the card: the
+// goal and the item's uses dropdowns, the game mode a segmented control.
 function anvilSection(pre) {
-  const option = (id, icon, label, control, cls = "") => `<label class="opt${cls}" for="${id}"><span class="slot sm">${iconImg(icon)}</span><span class="opt-label">${label}</span>${control}</label>`;
-  const picker = (id, value, list) => `<select class="mc-select" id="${id}" data-opt="${id.slice(pre.length + 1)}">${list.map(([v, text]) => `<option value="${v}"${String(value) === String(v) ? " selected" : ""}>${text}</option>`).join("")}</select>`;
+  const row = (id, label, control) => `<div class="opt-row"><span class="opt-label cat-label" id="${id}-label">${label}</span>${control}</div>`;
+  const picker = (id, value, list) => `<select class="mc-select" id="${id}" data-opt="${id.slice(pre.length + 1)}" aria-labelledby="${id}-label">${list.map(([v, text]) => `<option value="${v}"${String(value) === String(v) ? " selected" : ""}>${text}</option>`).join("")}</select>`;
+  const mode = (on, text) => `<button type="button" class="mc-btn sm" data-opt="opt-creative" data-v="${on}" aria-pressed="${state.creative === on}">${text}</button>`;
   return `<p class="mob-lead">Pick the enchantment books you have. The planner finds the anvil order that costs the least XP, with no job over 39 levels.</p>
-    <div class="panel-head anvil-head">
-      <h4>Enchantments</h4>
-      <div class="head-btns">
+    <div class="anvil-head">
+      <span class="cat-label">Enchantments</span>
+      <div class="seg">
         <button type="button" class="mc-btn sm" data-anvil-all="full">Full set</button>
         <button type="button" class="mc-btn sm" data-anvil-all="clear">Clear</button>
       </div>
     </div>
     <div class="ench-list" data-anvil-list></div>
-    <div class="panel-head anvil-head"><h4>Options</h4></div>
-    <div class="opts">
-      ${option(`${pre}-opt-mode`, "ui:orb", "Optimize for", picker(`${pre}-opt-mode`, state.mode, [["xp", "Fewest XP points"], ["levels", "Fewest levels"]]))}
-      ${option(`${pre}-opt-work`, "ui:anvil", "Item’s previous anvil uses", picker(`${pre}-opt-work`, state.itemUses, [[0, "0 (fresh item)"], ...[1, 2, 3, 4, 5].map(n => [n, `${n} (penalty ${penalty(n)})`])]))}
-      ${option(`${pre}-opt-creative`, "ui:command", "Creative mode (no 39-level limit)", `<input type="checkbox" class="mc-check" id="${pre}-opt-creative" data-opt="opt-creative"${state.creative ? " checked" : ""}>`, " opt-check")}
+    <div class="anvil-opts">
+      <span class="cat-label">Options</span>
+      ${row(`${pre}-opt-mode`, "Optimize for", picker(`${pre}-opt-mode`, state.mode, [["xp", "Fewest XP points"], ["levels", "Fewest levels"]]))}
+      ${row(`${pre}-opt-work`, "Item’s previous anvil uses", picker(`${pre}-opt-work`, state.itemUses, [[0, "0 (fresh item)"], ...[1, 2, 3, 4, 5].map(n => [n, `${n} (penalty ${penalty(n)})`])]))}
+      ${row(`${pre}-opt-creative`, "Game mode", `<div class="seg" role="group" aria-labelledby="${pre}-opt-creative-label">${mode(false, "Survival")}${mode(true, "Creative: no 39-level limit")}</div>`)}
     </div>
     <div class="anvil-plan" data-anvil-plan aria-live="polite"></div>
     ${pre === "gear" ? howLink("anvil", "How the cost is calculated", `data-item="${state.item}" data-mat="${gearMat(currentItem()) || ""}"`) : ""}`;
@@ -17063,8 +17085,8 @@ function enchantsHtml({ item, picked }) {
     const m = bookMultiplier(k, state.edition);
     const clash = Object.keys(picked).filter(o => conflicts(o, k));
     const levels = e.max > 1
-      ? `<div class="levels" role="group" aria-label="${esc(e.n)} level">${Array.from({ length: e.max }, (_, i) => i + 1).map(l =>
-          `<button type="button" data-lvl="${l}" data-ench="${k}" aria-pressed="${on && l === lvl}">${ROMAN[l]}</button>`).join("")}</div>`
+      ? `<div class="seg levels" role="group" aria-label="${esc(e.n)} level">${Array.from({ length: e.max }, (_, i) => i + 1).map(l =>
+          `<button type="button" class="mc-btn sm" data-lvl="${l}" data-ench="${k}" aria-pressed="${on && l === lvl}">${ROMAN[l]}</button>`).join("")}</div>`
       : "";
     // Its levels and what they cost each; one that clashes with a picked one says so instead.
     const blocked = !on && clash.length > 0;
@@ -17083,7 +17105,7 @@ function planHtml({ item, mat, picked }) {
   const books = Object.entries(picked).map(([key, level]) => ({
     key, level, val: level * bookMultiplier(key, state.edition),
   }));
-  if (!books.length) return `<div class="empty">${iconImg("ui:book")}<p>Select at least one enchantment to see the cheapest anvil order for your ${esc(itemName.toLowerCase())}.</p></div>`;
+  if (!books.length) return emptyState("ui:book", `Select at least one enchantment to see the cheapest anvil order for your ${esc(itemName.toLowerCase())}.`);
 
   const opts = { itemUses: state.itemUses, mode: state.mode };
   let res = solve(books, { ...opts, cap: !state.creative });
@@ -17137,19 +17159,15 @@ function planHtml({ item, mat, picked }) {
       <div class="breakdown">Enchantments ${s.parts.ench} + left penalty ${s.parts.leftPen} + right penalty ${s.parts.rightPen}</div>
     </li>`).join("");
 
-  const goal = mode => state.mode === mode ? `<span class="goal">Goal</span>` : "";
+  // The numbers: what it costs (the goal marked), how many jobs and the priciest; then the books one at a time, the steps, and the
+  // item as the game's tooltip shows it.
+  const goal = mode => (state.mode === mode ? " (the goal)" : "");
   const nextPen = penalty(res.uses);
   return `
-    <div class="stats">
-      <div class="stat"><div class="k">Total cost ${goal("levels")}</div><div class="v">${res.levels}<small>levels</small></div></div>
-      <div class="stat"><div class="k">XP points ${goal("xp")}</div><div class="v">${Math.round(res.xp).toLocaleString()}<small>points</small></div></div>
-    </div>
-    <div class="mini">
-      <span>Anvil jobs <b>${steps.length}</b></span>
-      <span>Priciest job <b>${priciest}</b> levels</span>
-    </div>
+    ${keyNumbers([[res.levels, `levels in all${goal("levels")}`], [Math.round(res.xp).toLocaleString(), `XP points${goal("xp")}`],
+      [steps.length, steps.length === 1 ? "anvil job" : "anvil jobs"], [priciest, "levels for the priciest job"]])}
     <p class="compare">${compare}</p>
-    ${overLimit ? `<div class="banner">Every possible order has a job of 40+ levels, so this can't be done in Survival. Drop an enchantment, use an item with fewer previous anvil uses, or switch to Creative.</div>` : ""}
+    ${overLimit ? `<div class="anvil-warn">${prose(ANVIL_OVER)}</div>` : ""}
     <ol class="steps">${stepHtml}</ol>
     <div class="final">
       <div class="mc-tooltip">
@@ -17157,10 +17175,10 @@ function planHtml({ item, mat, picked }) {
         <div>
           <div class="tname">${esc(itemName)}</div>
           <ul>${books.map(b => `<li class="${ENCH[b.key].curse ? "curse" : ""}">${levelText(b.key, b.level)}</li>`).join("")}</ul>
-          <div class="foot">Anvil uses: ${res.uses}. The next anvil job on it adds a penalty of ${nextPen} level${nextPen === 1 ? "" : "s"}.</div>
         </div>
       </div>
-    </div>`;
+    </div>
+    <p class="prose-note anvil-uses">Anvil uses: ${res.uses}. The next anvil job on it adds a penalty of ${nextPen} level${nextPen === 1 ? "" : "s"}.</p>`;
 }
 
 // After a change: both copies, and the Anvil tab's stage (its item shimmers once it has a book); its plan is saved with the
@@ -17183,8 +17201,14 @@ function hearAnvil(root) {
   const inside = sel => refocus(`#${root.id} ${sel}`);
   root.addEventListener("click", e => {
     const all = e.target.closest("button[data-anvil-all]"), lv = e.target.closest("button[data-lvl]"), row = e.target.closest(".ench");
+    const mode = e.target.closest('button[data-opt="opt-creative"]');
     const { item, picked } = planFor(root);
-    if (all) {
+    if (mode) {
+      state.creative = mode.dataset.v === "true";
+      for (const b of document.querySelectorAll('button[data-opt="opt-creative"]')) b.setAttribute("aria-pressed", String(b.dataset.v === String(state.creative)));
+      renderPlan();
+      save();
+    } else if (all) {
       setPlan(item.k, all.dataset.anvilAll === "full" ? fullSet(item, state.edition) : {});
       renderAnvil();
     } else if (lv) {
@@ -17208,13 +17232,10 @@ function hearAnvil(root) {
   });
   // The options are drawn as they're saved, so the other copy's are set to match.
   root.addEventListener("change", e => {
-    const set = { "opt-mode": () => { state.mode = e.target.value; }, "opt-work": () => { state.itemUses = +e.target.value; }, "opt-creative": () => { state.creative = e.target.checked; } }[e.target.dataset.opt];
+    const set = { "opt-mode": () => { state.mode = e.target.value; }, "opt-work": () => { state.itemUses = +e.target.value; } }[e.target.dataset.opt];
     if (!set) return;
     set();
-    for (const el of document.querySelectorAll(`[data-opt="${e.target.dataset.opt}"]`)) {
-      if (el.type === "checkbox") el.checked = state.creative;
-      else el.value = String(e.target.dataset.opt === "opt-mode" ? state.mode : state.itemUses);
-    }
+    for (const el of document.querySelectorAll(`select[data-opt="${e.target.dataset.opt}"]`)) el.value = String(e.target.dataset.opt === "opt-mode" ? state.mode : state.itemUses);
     renderPlan();
     save();
   });
@@ -17351,7 +17372,7 @@ function renderAnvilTab() {
   $("anvil-result").innerHTML = `${itemTabTitle(item, mat, anvilTitleSlot(item, mat))}
     ${subTabs("anvil", [["plan", "Anvil plan", "ui:anvil"], GOOD_TO_KNOW], on, "Anvil")}
     <section class="mob-section" id="anvil-section" role="tabpanel" aria-labelledby="anvil-tab-${on}">${on === "plan" ? anvilSection("anvil")
-      : `${sectionHead("anvil-uses-title", "ui:book", "Good to know")}${howItWorks("How the cost is calculated", ANVIL_RULES, true)}`}</section>`;
+      : `${sectionHead("anvil-uses-title", "ui:book", "Good to know")}${howItWorks("How the cost is calculated", ANVIL_RULES.map(([l, t]) => [l, prose(t)]), true)}`}</section>`;
   renderEnchants();
   renderPlan();
   showAnvilTab();

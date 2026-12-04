@@ -29,7 +29,7 @@ Names are by role, never by color. The values are in `src/tokens.css`, each with
 | Picked | `--c-picked`, `--c-picked-edge` | the purple of a picked row or slot |
 | Game | `--c-xp*`, `--c-bad*`, `--c-yellow`, `--c-tip-*`, `--c-fx-good` | only where the page shows what the game shows (tooltips, XP, "Too Expensive!") |
 | Focus | `--c-focus` | the 3px yellow outline (`:focus-visible`), everywhere |
-| One part's own | `--c-warn-*`, `--c-stat-*`, `--c-plate*`, `--c-pack`, `--c-gold-mark`, `--c-field*`, `--c-badge-*`, `--c-world-*`, `--c-best-*`, `--c-off-*`, `--c-cloud*`, `--c-grass`, `--c-glint*` | the warning box, the anvil's stat boxes, name plates, the search field, level badges, the world list, the beacon's "no color", the stage's clouds and grass, the shimmer |
+| One part's own | `--c-warn-*`, `--c-stat-*`, `--c-plate*`, `--c-pack`, `--c-gold-mark`, `--c-field*`, `--c-badge-*`, `--c-world-*`, `--c-best-*`, `--c-off-*`, `--c-cloud*`, `--c-grass`, `--c-glint*` | the warning box, the brewing plan's stat boxes, name plates, the search field, level badges, the world list, the beacon's "no color", the stage's clouds and grass, the shimmer |
 | Overlays | `--c-dark-NN`, `--c-light-NN` | black or white at NN% for shades, rims and hovers |
 
 Inside a `.card`, the inventory's tokens take the card's values (`--c-inv-ink` is `--c-card-ink`, `--c-well` is `--c-card-raise`, and so
@@ -49,7 +49,7 @@ Two families: `--font-pixel` (Pixelify Sans) for headings, buttons and big words
 
 | token | size | font | for |
 |---|---|---|---|
-| `--t-display` | 26 | pixel 600 | the brand; the anvil's big XP cost (in the body font, as it's a number) |
+| `--t-display` | 26 | pixel 600 | the brand; the brewing plan's big numbers (in the body font, as they're numbers) |
 | `--t-h1` | 22 | pixel 600 | the result's title |
 | `--t-h2` | 17 | pixel 600 | a section's heading; big numbers in fact cells (body, 800) |
 | `--t-btn` | 14 | pixel 400 | buttons, segmented controls, labels in the pixel font |
@@ -140,6 +140,7 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     `.cat-label` is a small capital label (`--t-label`).
 17. **Step card** · `ol.steps > li.step` > `.step-top` (`.step-no`, a cost chip) + the step's slots and text · flat raised blocks (the anvil,
     loom, brewing and crafting plans).
+    The anvil's (`src/anvil.css`): `.step-body` (its slots, `.anvil-row`, beside `.what`) and `.breakdown`, the sum under them.
 18. **Game tooltip** · `.mc-tooltip` (`.tname`, `ul > li`, `li.curse`, `.foot`) · the game's purple box, only where the page shows what the
     game shows (an item's name and lines).
 19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse). Old names: `.pill`
@@ -163,7 +164,7 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     and `data-item`/`data-mat`/`data-who` it opens that tab's Good to know there (`howLink(tab, title, attrs)` is the one-line form at a
     section's end).
 25. **Key numbers** · `keyNumbers([[number, words]])` · `.facts.keys`: fact cells without a label, inside a block of text, for the two to
-    four numbers a fact turns on.
+    four numbers a fact turns on. The anvil plan's cost is four of them.
 26. **Text block** · `prose(t)` · a string as it is, or `{ lead, keys, points, note }`: `p.prose-lead`, key numbers, `ul.points` (one fact
     a point; a point `{ head, list }` is a few words over a short list in two columns, `.points.cols`) and `p.prose-note`. It goes in a
     fact row's `dd`, a section's `div.mob-lead` or a name tag row. Inside every string (`richText`): `{item_id}` or `{item_id|words}` is an
@@ -181,7 +182,7 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     Enchanting table's wanted enchantment and level, the Mobs sort). From 600px up the select is hidden and `button.dd-btn` (the same
     look) opens `ul.dd-list[role=listbox]`: the reading card's dark gray in the body font, the picked row a green edge and a check
     (2026-12-04, the user's pick of three, over the game's tooltip and the inventory panel). Under 600px the select shows, for the
-    system's picker. An `<option>` may carry `data-icon` (an ICONS name) and `data-tone="bad"` (red: curses). Keep listening to the
+    system's picker. Its name: a `<label>`'s `.opt-label`, else the select's `aria-labelledby` (an option row's label), else its `aria-label`. An `<option>` may carry `data-icon` (an ICONS name) and `data-tone="bad"` (red: curses). Keep listening to the
     select's `change` and setting its `value` from code: both reach the button. Keyboard: the ARIA select-only combobox.
 
 Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` on Equipment is one to a line), the XP row

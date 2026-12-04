@@ -56,18 +56,6 @@
 .gear-block .mob-section .item-list { margin-top: var(--s-3); }
 .gear-block .mob-section .gear-label + .item-list { margin-top: 0; }
 
-/* The anvil plan, in the same column as the other sections: the books in two columns where there's room, the options, then the plan. */
-.anvil-head { margin: var(--s-4) 0 var(--s-2); }
-.anvil-head h4 { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
-.anvil-plan { margin-top: var(--s-4); }
-.anvil-plan .steps { padding: 0; margin-top: var(--s-4); }
-.anvil-plan .final { padding: var(--s-4) 0 0; }
-/* A step's slots beside what goes in them. */
-.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-5); }
-.step-body .anvil-row { flex: none; }
-.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
-.step-body .what > div { flex: 1 1 160px; min-width: 0; }
-
 /* An enchanted thing's picture: the shimmer lies exactly over it, at whatever size it's drawn. */
 .icon-glint { position: relative; display: grid; }
 .icon-glint::after { left: 0; top: 0; width: 100%; height: 100%; margin: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }

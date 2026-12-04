@@ -9,34 +9,56 @@ function sanitizePicked() {
   for (const k of Object.keys(state.picked)) if (!allowed.has(k)) delete state.picked[k];
 }
 
-// How the cost is worked out: the Anvil tab's Good to know ([label, HTML]).
+// When every order has a job too expensive for Survival (a block for prose()).
+const ANVIL_OVER = {
+  lead: "Every possible order has a job of 40+ levels, so this can't be done in Survival.",
+  points: ["Drop an enchantment.", "Or use an item with fewer previous anvil uses.", "Or switch to Creative."],
+};
+// How the cost is worked out: the Anvil tab's Good to know ([label, a block for prose()]).
 const ANVIL_RULES = [
-  ["Each job", `Each anvil job costs <code>left penalty + right penalty + enchantment cost</code>. The penalty is <code>2ⁿ − 1</code>, where n is how many times that item or book has been through an anvil. The result keeps the higher count plus one.`],
-  ["Enchantment cost", `Enchantment cost is the level of each enchantment on the right-hand book times its book multiplier, shown under each enchantment. Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here. Impaling is cheaper on Bedrock (1 per level instead of 2).`],
-  ["Too Expensive!", `In Survival, a job costing 40 levels or more is refused as “Too Expensive!”. The planner never suggests one unless Creative mode is on.`],
-  ["XP points", `XP points assume you pay each job right at that level, for example by leveling up between jobs. If you pay every job from one big pool of levels, only the total levels matter, so pick “Fewest levels”.`],
-  ["Books", `Assumes one fresh book per enchantment (from the enchanting table, a librarian or loot) with no anvil uses yet. Enchantments already on the item can be left unchecked; set the item’s previous anvil uses instead.`],
-  ["The search", `The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb.`],
+  ["Each job", {
+    lead: "Each anvil job costs the left penalty, plus the right penalty, plus the enchantment cost.",
+    points: ["The penalty is 2ⁿ − 1, where n is how many times that item or book has been through an anvil.",
+      "The result keeps the higher of the two counts, plus one."],
+  }],
+  ["Enchantment cost", {
+    lead: "Each enchantment on the right-hand book costs its level times its book multiplier, shown under each enchantment.",
+    points: ["Bedrock only charges for levels the left item gains, so with fresh books both editions charge the same here.",
+      "Impaling is cheaper in Bedrock: 1 per level instead of 2."],
+  }],
+  ["Too Expensive!", { lead: "In Survival, a job costing 40 levels or more is refused as “Too Expensive!”.", points: ["The planner never suggests one unless Creative mode is on."] }],
+  ["XP points", {
+    lead: "XP points assume you pay each job right at that level, for example by leveling up between jobs.",
+    points: ["If you pay every job from one big pool of levels, only the total levels matter: pick “Fewest levels”."],
+  }],
+  ["Books", {
+    lead: "The plan takes one fresh {enchanted_book|book} per enchantment, with no anvil uses yet.",
+    points: ["From <<enchanting|the enchanting table>>, a <<trading|librarian>> or loot.",
+      "Enchantments already on the item can be left unchecked: set the item’s previous anvil uses instead."],
+  }],
+  ["The search", "The search tries every possible merge order, so the plan shown is the true minimum, not a rule of thumb."],
 ];
 
-// pre: what its ids start with ("gear", "anvil"), as both can be on the page at once.
+// pre: what its ids start with ("gear", "anvil"), as both can be on the page at once. Its options are option rows on the card: the
+// goal and the item's uses dropdowns, the game mode a segmented control.
 function anvilSection(pre) {
-  const option = (id, icon, label, control, cls = "") => `<label class="opt${cls}" for="${id}"><span class="slot sm">${iconImg(icon)}</span><span class="opt-label">${label}</span>${control}</label>`;
-  const picker = (id, value, list) => `<select class="mc-select" id="${id}" data-opt="${id.slice(pre.length + 1)}">${list.map(([v, text]) => `<option value="${v}"${String(value) === String(v) ? " selected" : ""}>${text}</option>`).join("")}</select>`;
+  const row = (id, label, control) => `<div class="opt-row"><span class="opt-label cat-label" id="${id}-label">${label}</span>${control}</div>`;
+  const picker = (id, value, list) => `<select class="mc-select" id="${id}" data-opt="${id.slice(pre.length + 1)}" aria-labelledby="${id}-label">${list.map(([v, text]) => `<option value="${v}"${String(value) === String(v) ? " selected" : ""}>${text}</option>`).join("")}</select>`;
+  const mode = (on, text) => `<button type="button" class="mc-btn sm" data-opt="opt-creative" data-v="${on}" aria-pressed="${state.creative === on}">${text}</button>`;
   return `<p class="mob-lead">Pick the enchantment books you have. The planner finds the anvil order that costs the least XP, with no job over 39 levels.</p>
-    <div class="panel-head anvil-head">
-      <h4>Enchantments</h4>
-      <div class="head-btns">
+    <div class="anvil-head">
+      <span class="cat-label">Enchantments</span>
+      <div class="seg">
         <button type="button" class="mc-btn sm" data-anvil-all="full">Full set</button>
         <button type="button" class="mc-btn sm" data-anvil-all="clear">Clear</button>
       </div>
     </div>
     <div class="ench-list" data-anvil-list></div>
-    <div class="panel-head anvil-head"><h4>Options</h4></div>
-    <div class="opts">
-      ${option(`${pre}-opt-mode`, "ui:orb", "Optimize for", picker(`${pre}-opt-mode`, state.mode, [["xp", "Fewest XP points"], ["levels", "Fewest levels"]]))}
-      ${option(`${pre}-opt-work`, "ui:anvil", "Item’s previous anvil uses", picker(`${pre}-opt-work`, state.itemUses, [[0, "0 (fresh item)"], ...[1, 2, 3, 4, 5].map(n => [n, `${n} (penalty ${penalty(n)})`])]))}
-      ${option(`${pre}-opt-creative`, "ui:command", "Creative mode (no 39-level limit)", `<input type="checkbox" class="mc-check" id="${pre}-opt-creative" data-opt="opt-creative"${state.creative ? " checked" : ""}>`, " opt-check")}
+    <div class="anvil-opts">
+      <span class="cat-label">Options</span>
+      ${row(`${pre}-opt-mode`, "Optimize for", picker(`${pre}-opt-mode`, state.mode, [["xp", "Fewest XP points"], ["levels", "Fewest levels"]]))}
+      ${row(`${pre}-opt-work`, "Item’s previous anvil uses", picker(`${pre}-opt-work`, state.itemUses, [[0, "0 (fresh item)"], ...[1, 2, 3, 4, 5].map(n => [n, `${n} (penalty ${penalty(n)})`])]))}
+      ${row(`${pre}-opt-creative`, "Game mode", `<div class="seg" role="group" aria-labelledby="${pre}-opt-creative-label">${mode(false, "Survival")}${mode(true, "Creative: no 39-level limit")}</div>`)}
     </div>
     <div class="anvil-plan" data-anvil-plan aria-live="polite"></div>
     ${pre === "gear" ? howLink("anvil", "How the cost is calculated", `data-item="${state.item}" data-mat="${gearMat(currentItem()) || ""}"`) : ""}`;
@@ -83,8 +105,8 @@ function enchantsHtml({ item, picked }) {
     const m = bookMultiplier(k, state.edition);
     const clash = Object.keys(picked).filter(o => conflicts(o, k));
     const levels = e.max > 1
-      ? `<div class="levels" role="group" aria-label="${esc(e.n)} level">${Array.from({ length: e.max }, (_, i) => i + 1).map(l =>
-          `<button type="button" data-lvl="${l}" data-ench="${k}" aria-pressed="${on && l === lvl}">${ROMAN[l]}</button>`).join("")}</div>`
+      ? `<div class="seg levels" role="group" aria-label="${esc(e.n)} level">${Array.from({ length: e.max }, (_, i) => i + 1).map(l =>
+          `<button type="button" class="mc-btn sm" data-lvl="${l}" data-ench="${k}" aria-pressed="${on && l === lvl}">${ROMAN[l]}</button>`).join("")}</div>`
       : "";
     // Its levels and what they cost each; one that clashes with a picked one says so instead.
     const blocked = !on && clash.length > 0;
@@ -103,7 +125,7 @@ function planHtml({ item, mat, picked }) {
   const books = Object.entries(picked).map(([key, level]) => ({
     key, level, val: level * bookMultiplier(key, state.edition),
   }));
-  if (!books.length) return `<div class="empty">${iconImg("ui:book")}<p>Select at least one enchantment to see the cheapest anvil order for your ${esc(itemName.toLowerCase())}.</p></div>`;
+  if (!books.length) return emptyState("ui:book", `Select at least one enchantment to see the cheapest anvil order for your ${esc(itemName.toLowerCase())}.`);
 
   const opts = { itemUses: state.itemUses, mode: state.mode };
   let res = solve(books, { ...opts, cap: !state.creative });
@@ -157,19 +179,15 @@ function planHtml({ item, mat, picked }) {
       <div class="breakdown">Enchantments ${s.parts.ench} + left penalty ${s.parts.leftPen} + right penalty ${s.parts.rightPen}</div>
     </li>`).join("");
 
-  const goal = mode => state.mode === mode ? `<span class="goal">Goal</span>` : "";
+  // The numbers: what it costs (the goal marked), how many jobs and the priciest; then the books one at a time, the steps, and the
+  // item as the game's tooltip shows it.
+  const goal = mode => (state.mode === mode ? " (the goal)" : "");
   const nextPen = penalty(res.uses);
   return `
-    <div class="stats">
-      <div class="stat"><div class="k">Total cost ${goal("levels")}</div><div class="v">${res.levels}<small>levels</small></div></div>
-      <div class="stat"><div class="k">XP points ${goal("xp")}</div><div class="v">${Math.round(res.xp).toLocaleString()}<small>points</small></div></div>
-    </div>
-    <div class="mini">
-      <span>Anvil jobs <b>${steps.length}</b></span>
-      <span>Priciest job <b>${priciest}</b> levels</span>
-    </div>
+    ${keyNumbers([[res.levels, `levels in all${goal("levels")}`], [Math.round(res.xp).toLocaleString(), `XP points${goal("xp")}`],
+      [steps.length, steps.length === 1 ? "anvil job" : "anvil jobs"], [priciest, "levels for the priciest job"]])}
     <p class="compare">${compare}</p>
-    ${overLimit ? `<div class="banner">Every possible order has a job of 40+ levels, so this can't be done in Survival. Drop an enchantment, use an item with fewer previous anvil uses, or switch to Creative.</div>` : ""}
+    ${overLimit ? `<div class="anvil-warn">${prose(ANVIL_OVER)}</div>` : ""}
     <ol class="steps">${stepHtml}</ol>
     <div class="final">
       <div class="mc-tooltip">
@@ -177,10 +195,10 @@ function planHtml({ item, mat, picked }) {
         <div>
           <div class="tname">${esc(itemName)}</div>
           <ul>${books.map(b => `<li class="${ENCH[b.key].curse ? "curse" : ""}">${levelText(b.key, b.level)}</li>`).join("")}</ul>
-          <div class="foot">Anvil uses: ${res.uses}. The next anvil job on it adds a penalty of ${nextPen} level${nextPen === 1 ? "" : "s"}.</div>
         </div>
       </div>
-    </div>`;
+    </div>
+    <p class="prose-note anvil-uses">Anvil uses: ${res.uses}. The next anvil job on it adds a penalty of ${nextPen} level${nextPen === 1 ? "" : "s"}.</p>`;
 }
 
 // After a change: both copies, and the Anvil tab's stage (its item shimmers once it has a book); its plan is saved with the
@@ -203,8 +221,14 @@ function hearAnvil(root) {
   const inside = sel => refocus(`#${root.id} ${sel}`);
   root.addEventListener("click", e => {
     const all = e.target.closest("button[data-anvil-all]"), lv = e.target.closest("button[data-lvl]"), row = e.target.closest(".ench");
+    const mode = e.target.closest('button[data-opt="opt-creative"]');
     const { item, picked } = planFor(root);
-    if (all) {
+    if (mode) {
+      state.creative = mode.dataset.v === "true";
+      for (const b of document.querySelectorAll('button[data-opt="opt-creative"]')) b.setAttribute("aria-pressed", String(b.dataset.v === String(state.creative)));
+      renderPlan();
+      save();
+    } else if (all) {
       setPlan(item.k, all.dataset.anvilAll === "full" ? fullSet(item, state.edition) : {});
       renderAnvil();
     } else if (lv) {
@@ -228,13 +252,10 @@ function hearAnvil(root) {
   });
   // The options are drawn as they're saved, so the other copy's are set to match.
   root.addEventListener("change", e => {
-    const set = { "opt-mode": () => { state.mode = e.target.value; }, "opt-work": () => { state.itemUses = +e.target.value; }, "opt-creative": () => { state.creative = e.target.checked; } }[e.target.dataset.opt];
+    const set = { "opt-mode": () => { state.mode = e.target.value; }, "opt-work": () => { state.itemUses = +e.target.value; } }[e.target.dataset.opt];
     if (!set) return;
     set();
-    for (const el of document.querySelectorAll(`[data-opt="${e.target.dataset.opt}"]`)) {
-      if (el.type === "checkbox") el.checked = state.creative;
-      else el.value = String(e.target.dataset.opt === "opt-mode" ? state.mode : state.itemUses);
-    }
+    for (const el of document.querySelectorAll(`select[data-opt="${e.target.dataset.opt}"]`)) el.value = String(e.target.dataset.opt === "opt-mode" ? state.mode : state.itemUses);
     renderPlan();
     save();
   });

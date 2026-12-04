@@ -346,6 +346,11 @@ Stands.
   chips went from 32px to it); its 60 blocks of 25+ words as lead and points (`gearFact`, `gearRow`'s sub lines), checked with
   `tools/design/gear-text.mjs` and `gear-text-diff.mjs` (`tools/design/out/4-equipment/`). The Anvil plan's and Enchanting table's insides
   (their rules in `gear.css`, their text) are left to those tabs' sessions.
+- *Anvil done 2026-12-04:* its rules out of `style.css` and `gear.css` into `src/anvil.css` (both tabs' plan); its aliases gone
+  (villager-panel/-scene/-pick, try-bar, try-tags, the panel-head play-name wrapper, mob-result in `anvil.html`); the cost as key numbers,
+  the options as option rows (Creative a segmented control), the books' levels the game's small buttons in a `.seg`, the tooltip's foot a
+  note under it, its warning and Good to know as lead and points (`ANVIL_OVER`, `ANVIL_RULES`, `prose()`), linking the Enchanting and
+  Trades tabs. Plans checked with `tools/design/anvil-plans.mjs` (7,968, the same choices), text with `anvil-text.mjs` (`tools/design/out/4-anvil/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);
