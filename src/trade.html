@@ -1,6 +1,6 @@
   <section id="view-trading" aria-label="Trades" hidden>
-    <section class="panel play villager-panel" aria-label="Trader">
-      <div class="play-stage villager-scene">
+    <section class="panel play" aria-label="Trader">
+      <div class="play-stage">
         <div class="stage" id="trade-stage" data-biome="village_plains">
           <canvas class="stage-backdrop" id="trade-backdrop" aria-hidden="true"></canvas>
           <canvas class="stage-scene" id="trade-art" tabindex="0" role="img"></canvas>
@@ -12,7 +12,7 @@
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="trade-search">Find a trade</label>
           <div class="search-box">
@@ -21,9 +21,7 @@
           </div>
           <div class="search-results" id="trade-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="trader-name"></h2>
-        </div>
+        <h2 class="sr-only" id="trader-name"></h2>
         <div class="picker" id="trade-picker" data-cut="traders">
           <div class="cat-label">Villagers</div>
           <div class="prof-grid" id="trade-jobs" role="group" aria-label="Villager job"></div>
@@ -34,6 +32,6 @@
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="trade-result"></article>
+      <article class="panel card result" id="trade-result"></article>
     </div>
   </section>

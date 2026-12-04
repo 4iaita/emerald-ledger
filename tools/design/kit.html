@@ -245,8 +245,6 @@ body { margin: 0; }
   --shadow-xp-orb: 0 0 0 2px var(--c-xp-shadow), inset -3px -3px 0 var(--c-xp-mid);
   --shadow-stage-slot: var(--bevel-sunk), 0 0 0 2px var(--c-dark-35);
   --shadow-stage-slot-on: var(--bevel-slot-on), 0 0 0 2px var(--c-dark-35);
-  --shadow-hotbar-on: 0 0 0 2px var(--c-light-ink), 0 0 0 4px var(--c-edge), var(--bevel-sunk);
-  --shadow-kind-here: var(--bevel-sunk), 0 0 0 2px var(--c-picked-edge);
   /* Floating: the phone's tool sheet, the search results (and later tooltips). */
   --shadow-float: 0 8px 24px var(--c-edge);
   --shadow-float-panel: var(--bevel-raised), var(--shadow-float);  /* the search results: an inventory panel, floating */
@@ -633,15 +631,64 @@ button.picker-more[hidden] { display: none; }
 .trade-text b { font-weight: 800; }
 .trade-text .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .trade.hit { background: var(--c-picked); box-shadow: var(--bevel-picked); }
-.mob-section .trade-label { margin-top: var(--s-3); }
 /* A pool's name over its trades (the wandering trader's), and a job site line (jobSite: its block and what it does). */
 .pool-name { margin: 0; font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); }
 .job-site { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-size: var(--t-body); font-weight: 600; line-height: 1.4; }
 .job-site b { font-weight: 800; }
 
+/* A villager's levels (jobLevelsHtml) and the wandering trader's pools (poolsHtml): each a .lvl with its head (.lvl-head: the level's
+   .badge, the one a villager wears at that level, or a .pool-name, and how many it offers) over its rows; .group-note over a group
+   when a level has more than one. A row's item that comes in kinds: .kinds-btn opens .kinds (a .kinds-note, a block of text, over
+   each .kind). A row whose item hangs on the village kind: .variant-row, a .seg of name chips and which villages have it. */
+.badge {
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: 0;
+  font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-badge-ink); padding: var(--n-3) var(--s-2) var(--s-1) var(--s-1); border: 2px solid var(--c-edge);
+  box-shadow: var(--bevel-badge);
+}
+.badge .ico { width: 20px; height: 20px; }
+.badge.l0 { background: var(--c-badge-0); }
+.badge.l1 { background: var(--c-badge-1); }
+.badge.l2 { background: var(--c-badge-2); }
+.badge.l3 { background: var(--c-badge-3); }
+.badge.l4 { background: var(--c-badge-4); }
+.lvl { padding: var(--s-3) var(--s-5) var(--s-3); scroll-margin-top: var(--s-4); }
+.lvl:last-child { padding-bottom: var(--s-5); }
+.lvl-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
+/* Trades that hand over one of several kinds: a toggle for the list of every kind, then the list itself. */
+.kinds-btn {
+  display: inline-flex; align-items: center; gap: var(--s-2); margin: var(--s-1) 0 0 var(--s-2); padding: var(--n-3) var(--s-2) var(--s-1); vertical-align: 1px;
+  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-inv-ink); cursor: pointer;
+  background: var(--c-inv); border: 2px solid var(--c-edge);
+  box-shadow: var(--bevel-raised-sm);
+}
+.kinds-btn:hover { border-color: var(--c-light-ink); }
+.kinds-btn::after { content: ""; border: 4px solid transparent; border-top-color: currentColor; margin-top: var(--s-1); }
+.kinds-btn[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) 0 0; }
+.kinds {
+  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s-1) var(--s-3);
+  margin-top: var(--n-2); padding-top: var(--s-2); border-top: 2px solid var(--c-dark-12);
+}
+.kinds-note { grid-column: 1 / -1; margin: 0 0 var(--s-1); font-size: var(--t-small); color: var(--c-inv-mute); }
+.kind { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-small); font-weight: 700; line-height: 1.2; }
+.kind .slot.sm { width: 32px; height: 32px; }
+.kind .ico { width: 24px; height: 24px; }
+.kind-name { min-width: 0; }
+.kind-detail { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
+.kind.hit .kind-name { color: var(--c-picked-edge); }
+@media (prefers-reduced-motion: no-preference) {
+  .lvl.flash .trades { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { outline: 3px solid var(--c-focus); outline-offset: 3px; } to { outline: 3px solid transparent; outline-offset: 3px; } }
+}
+.group-note { margin: var(--s-3) 0 var(--s-2) var(--n-2); font-size: var(--t-small); color: var(--c-inv-mute); }
+.trade .variant-row { grid-column: 1 / -1; margin-top: var(--s-2); }
+.trade .variant-row .seg { gap: var(--s-1); }
+.trade .variant-row .name-chip.hit { outline: 2px solid var(--c-gold-mark); }
+.trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--c-inv-mute); }
+
 /* ---------- Chips ---------- */
 /* .chip: a small label (an enchantment on a step, a trade's Buy or Sell, a step's cost or place). Plain; .game, the game's purple
-   (as its tooltips); .cost, the game's XP green; .bad, red. Old names kept: .pill (.earn, .buy), .tip (.curse), .cost. */
+   (as its tooltips); .cost, the game's XP green; .bad, red; .tag, small capitals before a line (a trade's Buy or Sell). Old names
+   kept: .tip (.curse), .cost. */
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap;
   padding: var(--s-1) var(--s-1) var(--s-1); font: 700 var(--t-small)/1 var(--font-body); font-variant-numeric: tabular-nums;
@@ -652,7 +699,7 @@ button.picker-more[hidden] { display: none; }
 .chip.bad { color: var(--c-bad); background: var(--c-bad-shadow); border-color: var(--c-edge); text-shadow: var(--shadow-bad); }
 .chip.game.bad { color: var(--c-tip-curse); background: var(--c-tip-bg); border-color: var(--c-tip-edge); text-shadow: none; }
 .tips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-.pill { vertical-align: 1px; margin-right: var(--s-2); padding: var(--n-3) var(--s-1) var(--s-1); font-size: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
+.chip.tag { vertical-align: 1px; margin-right: var(--s-2); padding: var(--n-3) var(--s-1) var(--s-1); font-size: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
 
 /* ---------- Step cards ---------- */
 /* .step: a numbered step of a plan (the anvil's, the loom's, brewing, crafting): a flat raised block with its number, its slots and
@@ -1192,9 +1239,11 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 #beacon-stack .choice-hint { margin: 0; }
 #beacon-picker .name-chip { justify-self: start; }
 
-/* ---------- Villager trades ---------- */
+/* ---------- The stage, and the Trades tab ----------
+   The stage (every tab's: component 6) and each scene's sky and haze by its biome; then the Trades tab's own parts: its picker of
+   traders and the level nav. A trade row's parts are in components.css (Trade rows), as the Mobs tab draws them too. */
 
-/* The picked villager beside its job site block, under its biome's sky and on its ground. */
+/* The stage, under its biome's sky and on its ground. */
 .stage {
   --sky: #6f9cf5; --haze: #bcd5ff;
   position: relative; height: 268px; overflow: hidden;
@@ -1249,20 +1298,8 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 }
 .stage.turned .stage-hint { opacity: 0; }
 
-/* Biome picker, drawn like the hotbar: one strip of slots with a white frame round the picked one. */
-.biome-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3) var(--s-4); margin-top: var(--s-3); }
-.biome-label { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
-.biome-label .cat-label { margin: 0; }
-.biome-name { font: 600 var(--t-h2)/1 var(--font-pixel); color: var(--c-inv-ink); }
-.hotbar { display: flex; flex-wrap: wrap; padding: var(--n-2); background: var(--c-slot-lo); border: 2px solid var(--c-edge); }
-.hotbar .slot-btn { width: 40px; height: 40px; }
-.hotbar .slot-btn .ico { width: 28px; height: 28px; }
-.hotbar .slot-btn[aria-pressed="true"] {
-  z-index: 2; background: var(--c-slot);
-  box-shadow: var(--shadow-hotbar-on);
-}
-
 /* Profession picker: each villager's head in a slot, with its name. */
+/* (Other tabs' pickers still have .villager-pick: their step 4.) */
 .villager-pick h2 { margin-bottom: var(--s-3); }
 .prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
 .prof {
@@ -1286,66 +1323,21 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
   .prof .bust { width: 32px; height: 32px; }
   .prof-site { display: none; }
 }
+/* The Armor Stands tab's held item line (src/prop.html). */
 .site-line { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0 0; font-size: var(--t-body); line-height: 1.4; }
 .site-line .slot { flex: none; }
 .site-line b { font-weight: 800; }
 
 
-/* Trades, one section per level, each marked with the badge a villager wears at that level. */
-.badge {
-  display: inline-flex; align-items: center; gap: var(--s-2); margin: 0;
-  font: 600 var(--t-btn)/1 var(--font-pixel); color: var(--c-badge-ink); padding: var(--n-3) var(--s-2) var(--s-1) var(--s-1); border: 2px solid var(--c-edge);
-  box-shadow: var(--bevel-badge);
-}
-.badge .ico { width: 20px; height: 20px; }
-.badge.l0 { background: var(--c-badge-0); }
-.badge.l1 { background: var(--c-badge-1); }
-.badge.l2 { background: var(--c-badge-2); }
-.badge.l3 { background: var(--c-badge-3); }
-.badge.l4 { background: var(--c-badge-4); }
+/* The Trades tab's picker: the jobs, then the other traders, a gap between. */
+#trade-others { margin-bottom: 0; }
+#view-trading .play-pick .prof-grid + .cat-label { margin-top: var(--s-4); }
+/* "Jump to": a villager's levels, each a badge that scrolls its trades into view. */
 .level-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-top: var(--s-4); }
 .level-nav .cat-label { margin: 0 var(--s-1) 0 0; }
 .level-nav button { cursor: pointer; font-size: var(--t-btn); padding: var(--n-2) var(--s-2) var(--n-3) var(--n-3); }
 .level-nav button .ico { width: 16px; height: 16px; }
 .level-nav button:hover { border-color: var(--c-light-ink); }
-.lvl { padding: var(--s-3) var(--s-5) var(--s-3); scroll-margin-top: var(--s-4); }
-.lvl:last-child { padding-bottom: var(--s-5); }
-.lvl-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
-/* Trades that hand over one of several kinds: a toggle for the list of every kind, then the list itself. */
-.kinds-btn {
-  display: inline-flex; align-items: center; gap: var(--s-2); margin: var(--s-1) 0 0 var(--s-2); padding: var(--n-3) var(--s-2) var(--s-1); vertical-align: 1px;
-  font: 800 var(--t-small)/1 var(--font-body); color: var(--c-inv-ink); cursor: pointer;
-  background: var(--c-inv); border: 2px solid var(--c-edge);
-  box-shadow: var(--bevel-raised-sm);
-}
-.kinds-btn:hover { border-color: var(--c-light-ink); }
-.kinds-btn::after { content: ""; border: 4px solid transparent; border-top-color: currentColor; margin-top: var(--s-1); }
-.kinds-btn[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) 0 0; }
-.kinds {
-  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: var(--s-1) var(--s-3);
-  margin-top: var(--n-2); padding-top: var(--s-2); border-top: 2px solid var(--c-dark-12);
-}
-.kinds-note { grid-column: 1 / -1; margin: 0 0 var(--s-1); font-size: var(--t-small); color: var(--c-inv-mute); }
-.kind { display: flex; align-items: center; gap: var(--s-2); min-width: 0; font-size: var(--t-small); font-weight: 700; line-height: 1.2; }
-.kind .slot.sm { width: 32px; height: 32px; }
-.kind .ico { width: 24px; height: 24px; }
-.kind-name { min-width: 0; }
-.kind-detail { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
-.kind.hit .kind-name { color: var(--c-picked-edge); }
-.kind.here .slot { box-shadow: var(--shadow-kind-here); }
-@media (prefers-reduced-motion: no-preference) {
-  .lvl.flash .trades { animation: flash 1.2s ease-out; }
-  @keyframes flash { from { outline: 3px solid var(--c-focus); outline-offset: 3px; } to { outline: 3px solid transparent; outline-offset: 3px; } }
-}
-/* The Trades tab's picker: the jobs, then the other traders, a gap between. */
-#trade-others { margin-bottom: 0; }
-#view-trading .villager-pick .prof-grid + .cat-label { margin-top: var(--s-4); }
-#view-trading .group-note { margin: var(--s-3) 0 var(--s-2) var(--n-2); font-size: var(--t-small); opacity: .8; }
-/* A trade whose item hangs on the villager's village kind: a button for each item, and which villagers have it. */
-.trade .variant-row { grid-column: 1 / -1; margin-top: var(--s-2); }
-.trade .variant-row .try-tags { gap: var(--s-1); }
-.trade .variant-row .name-chip.hit { outline: 2px solid var(--c-gold-mark); }
-.trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); opacity: .85; }
 
 /* ---------- Mobs ---------- */
 /* What only the Mobs tab draws: its stages' scene colors (each biome's --sky and --haze, and how dim its ground strip is; the

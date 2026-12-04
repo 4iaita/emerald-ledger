@@ -508,7 +508,7 @@ function jobTradeSection(m) {
   return `${sectionHead("mob-section-title", "ui:emerald", "Trades", `${esc(villagerName(v))} · ${plural(tradeCount(all), "trade")}, ${earn} paying emeralds`)}
     ${jobs}
     ${jobSite(v.site, `Job site: <b>${esc(v.site)}</b>. An unemployed villager that claims one becomes ${article(villagerName(v))} ${esc(villagerName(v))}.`)}
-    <p class="mob-lead">${esc(v.tip)}</p>
+    <div class="mob-lead">${prose(v.tip)}</div>
     ${jobLevelsHtml(levels, "", `mob-${v.k}`)}
     ${how}`;
 }
@@ -532,7 +532,7 @@ function tradeSection(m) {
   const t = MOB_TRADES[m.k], rows = TRADE_TABLES[state.edition].barter;
   return `${sectionHead("mob-section-title", t.icon, "Trades", `Barters ${plural(rows.length, "item")} for a ${t.gives.toLowerCase()}`)}
     ${itemList([t.gives], "Give it")}
-    <div class="cat-label trade-label">Get one of these</div>
+    <div class="cat-label sec-label">Get one of these</div>
     ${chanceList(rows)}
     ${tradeHow(m.k)}`;
 }

@@ -538,6 +538,15 @@ tab's Trades sections stay, on the same data.
 - New icons (copied alone, in `FILES`): the five village maps and the swamp hut map, cooked mutton and rabbit.
 - To check it: in a headless Chrome, every job, trader, section, variant button and edition, at 1400 and 390 wide: no errors, no
   "undefined"/"NaN"/"null", no book or gray stand-in icons (the librarian's own icon is the book: not one), no sideways scroll.
+- Its parts (redesign step 4, 2026-12-04): a trade row's shared parts (levels, badges, group notes, the kinds button and list, the
+  village variants as a `.seg` of name chips) are in `src/components.css`, as the Mobs tab draws them too; Buy and Sell are `.chip.tag`,
+  the label over a barter's or gift's list `.sec-label`; Bedrock's no gifts is `emptyState`. `src/trade.css` keeps the stage (every
+  tab's) and the scenes' colors, the trader picker and the level nav. Its text is blocks for `prose()`: `TRADE_HOW`'s rows (drawn by
+  `tradeHowList`), the job tips (`VILLAGERS`' `tip`, also on the Mobs tab) and a kinds list's `note`. The user approved lead and points
+  with item chips in the tips. `node tools/design/trade-sections.mjs <page> <out.json>` hashes every trade the page draws (every
+  trader, section, variant and edition, searches, the Mobs tab's villager in every job and village kind, the wandering trader and
+  piglin, Equipment's Where to find: 912 keys, 12 s; its rows, its numbers sorted, its words), `--diff a b [--words]` compares;
+  `trade-text.mjs` lists its text, `trade-shots.mjs` takes 17 views (with the Mobs and Equipment tabs') at 1400 and 390.
 
 ## The Potions tab
 

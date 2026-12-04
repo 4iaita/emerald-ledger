@@ -90,7 +90,7 @@ function itemIcon(name) {
 
 // What an item in a trade can turn out to be, or null: list, its kinds; cycle, whether its slot steps through them
 // (enchanted things look the same whatever they carry, so they stay still); button, the label of the button that shows
-// the list; note, a line above the list.
+// the list; note, a block of text above the list (prose()).
 const inEdition = k => ENCH[k] && (!ENCH[k].only || ENCH[k].only === state.edition);
 const enchantKind = k => ({ name: ENCH[k].n, short: ENCH[k].n, icon: `e:${k}` });
 const GEAR = /^Enchanted (?:.+ )?(Helmet|Chestplate|Leggings|Boots|Sword|Axe|Pickaxe|Shovel|Bow|Crossbow|Fishing Rod)$/;
@@ -106,14 +106,16 @@ function kindsOf(it, t) {
     const list = Object.keys(ENCH).filter(k => !UNSOLD_BOOKS.includes(k) && inEdition(k))
       .map(k => ({ ...enchantKind(k), detail: ENCH[k].max > 1 ? `I–${ROMAN[ENCH[k].max]}` : "" }));
     return { list, cycle: false, button: `All ${list.length} enchantments`,
-      note: "One enchantment, at any of its levels: anything but Soul Speed, Swift Sneak and Wind Burst. A higher level costs more, and Mending and the other treasure enchantments twice as much." };
+      note: { lead: "One enchantment, at any of its levels.", points: ["Anything but Soul Speed, Swift Sneak and Wind Burst.",
+        "A higher level costs more, and Mending and the other treasure enchantments twice as much."] } };
   }
   const gear = it.name.match(GEAR);
   if (gear) {
     const keys = [...TABLE_ENCHANTS[gear[1]], ...((state.edition === "bedrock" && BEDROCK_TABLE_EXTRA[gear[1]]) || [])];
     const list = keys.filter(inEdition).map(enchantKind);
     return { list, cycle: false, button: `${list.length} possible enchantments`,
-      note: "Enchanted like an enchanting table at level 5 to 19, which adds as many emeralds to its price: one or more of these, never Mending or another treasure enchantment." };
+      note: { lead: "Enchanted like an <<enchanting|enchanting table>> at level 5 to 19.", points: ["Those levels add as many emeralds to its price.",
+        "One or more of these, never Mending or another treasure enchantment."] } };
   }
   if (it.name === "Tipped Arrow") return { ...tippedKinds(), cycle: true, button: `All ${tippedKinds().list.length} effects` };
   if (t && t.how === "stew" && it.name === "Suspicious Stew") return { ...stewKinds(), cycle: false, button: "6 effects" };
@@ -186,7 +188,7 @@ function tradeRow(t, q, id, stock = "") {
     t = t.varies === "g" ? { ...t, gives: item(t.gives) } : { ...t, wants: t.wants.map((it, i) => (String(i) === t.varies ? item(it) : it)) };
     const where = v.kinds.length === VILLAGE_KINDS.length ? "every village" : `${kindList(v.kinds).toLowerCase()} villages`;
     variantBar = `<div class="variant-row">
-      <div class="try-tags" role="group" aria-label="Variant">${t.variants.map((x, i) => `<button type="button" class="name-chip${q && x.name.toLowerCase().includes(q) ? " hit" : ""}" data-variant-of="${id}" data-variant="${i}" aria-pressed="${i === at}">${esc(labels[i])}</button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="Variant">${t.variants.map((x, i) => `<button type="button" class="name-chip${q && x.name.toLowerCase().includes(q) ? " hit" : ""}" data-variant-of="${id}" data-variant="${i}" aria-pressed="${i === at}">${esc(labels[i])}</button>`).join("")}</div>
       <p class="variant-note">${t.varies === "g" ? "Sold" : "Bought"} by villagers from ${esc(where)}.</p>
     </div>`;
   }
@@ -198,12 +200,12 @@ function tradeRow(t, q, id, stock = "") {
   const noteText = esc(tradeNote(t, stock));
   const note = noteText || more ? `<span class="sub">${noteText}${more}</span>` : "";
   const list = kinds ? `<div class="kinds" id="kinds-${id}"${open ? "" : " hidden"}>
-    ${kinds.note ? `<p class="kinds-note">${esc(kinds.note)}</p>` : ""}${kinds.list.map(k => kindChip(k, q)).join("")}
+    ${kinds.note ? `<div class="kinds-note">${prose(kinds.note)}</div>` : ""}${kinds.list.map(k => kindChip(k, q)).join("")}
   </div>` : "";
   return `
   <li class="trade${matches(t, q) ? " hit" : ""}">
     <div class="trade-slots">${t.wants.map(it => itemSlot(it, q, t)).join('<span class="op">+</span>')}${iconImg("ui:arrow")}${itemSlot(t.gives, q, t)}</div>
-    <div class="trade-text"><span class="chip pill ${verb === "Sell" ? "cost earn" : "buy"}">${verb}</span>${html}${note}</div>
+    <div class="trade-text"><span class="chip tag${verb === "Sell" ? " cost" : ""}">${verb}</span>${html}${note}</div>
     ${variantBar}${list}
   </li>`;
 }

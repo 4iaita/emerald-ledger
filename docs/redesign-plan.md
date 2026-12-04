@@ -366,6 +366,14 @@ Stands.
   `.potion-label`/`.potion-note`) moved from `potion.css` to `components.css`; its 12 blocks of 25+ words as lead and points with item
   chips (`POTION_INFO`, `FORM_FACTS.lingering`, `BREW_RULES`; cobbled deepslate's icon added from the pack). Sections checked with
   `tools/design/potion-sections.mjs` (3,824, the same numbers), text with `potion-text.mjs` (`tools/design/out/4-potions/`).
+- *Trades done 2026-12-04:* its aliases gone (villager-panel/-scene/-pick, the panel-head play-name wrapper, mob-result in `trade.html`);
+  the trade rows' shared parts (levels' badges and heads, group notes, the kinds button and list, the village variants) moved from
+  `trade.css` to `components.css`, as the Mobs tab draws them too; the variants a `.seg` of name chips (was `try-tags`), Buy and Sell
+  `.chip.tag` (was `.pill`), the label over a barter's or gift's list `.sec-label` (was `.trade-label`, the Mobs tab's too), Bedrock's
+  no gifts the empty state; the dead biome hotbar and `.kind.here` gone. Its 13 blocks of 25+ words as lead and points (`TRADE_HOW`
+  through `prose()`, the book and gear kinds notes), the job tips with item chips, links to the Mobs and Enchanting tabs. Every trade
+  checked with `tools/design/trade-sections.mjs` (912 keys: the same rows and numbers), text with `trade-text.mjs`
+  (`tools/design/out/4-trades/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

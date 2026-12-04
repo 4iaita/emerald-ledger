@@ -147,11 +147,11 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     `.arrow-craft > .craft-grid` (a 3 by 3 crafting grid, an arrow and what it makes). Brewing, the loom, fireworks, pots and the beacon.
 18. **Game tooltip** · `.mc-tooltip` (`.tname`, `ul > li`, `li.curse`, `.foot`) · the game's purple box, only where the page shows what the
     game shows (an item's name and lines). `.tname.plain`: a name the game writes in white (a potion, a firework, a pot).
-19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse). Old names: `.pill`
-    (`.earn`, `.buy`), `.tip`, `.cost`.
+19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse), `.tag` (small
+    capitals before a line: a trade's Buy, and Sell as `.tag.cost`; was `.pill`). Old names: `.tip`, `.cost`.
 20. **Empty state** · `emptyState(icon, text, action)` · `.empty` (a 64px icon, one line, a button when there's something to do); in a
     section (`.mob-section .empty`) smaller, a 32px icon on a raised block (the Mobs tab's "It drops no items.", "The pack has no names for
-    this mob."); in the card itself the big form, with a `.mc-btn` (Equipment's "Nothing equipped…" with "Put on a full diamond set").
+    this mob.", the Trades tab's "Villagers don’t throw gifts in Bedrock Edition."); in the card itself the big form, with a `.mc-btn` (Equipment's "Nothing equipped…" with "Put on a full diamond set").
 21. **Link button** · `.link-btn` · a button that reads as a link; `tabLink` is the one in use.
 22. **Slot** · `.slot` (44px, `.sm` 40px), `plainSlot(name)`, `glintSlot(name)` (the enchantment shimmer, masked to the icon) · sunk;
     picked `--bevel-slot-on`.
@@ -191,9 +191,11 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     select's `change` and setting its `value` from code: both reach the button. Keyboard: the ARIA select-only combobox.
 
 Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` on Equipment is one to a line), the XP row
-(`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`; `.pool-name`, `.trade-label`, and `.job-site`, drawn by `jobSite`
-in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`). Inside a section: `.cat-label.sec-label` over a part of it (the Potions tab's Effect,
-Found ready-made) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Banners, Beacon, Fireworks, Decorated
+(`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`, on the Trades and Mobs tabs: a level's `.lvl` with its `.lvl-head`
+(the level's `.badge`, or a `.pool-name`) and a `.group-note`; an item's kinds, `button.kinds-btn` opening `.kinds` (a `.kinds-note`, a
+`prose()` block, over each `.kind`); a row's village variants, `.variant-row` with a `.seg` of name chips and a `.variant-note`; all in
+`src/components.css`, step 4, Trades), `.job-site`, drawn by `jobSite` in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`). Inside a section: `.cat-label.sec-label` over a part of it (the Potions tab's Effect,
+Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Banners, Beacon, Fireworks, Decorated
 Pots and Structures tabs: change them in those tabs' step 4); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
 a `.choice-hint` (a line beside or under a control).
 

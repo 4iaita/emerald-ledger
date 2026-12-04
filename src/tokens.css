@@ -229,8 +229,6 @@
   --shadow-xp-orb: 0 0 0 2px var(--c-xp-shadow), inset -3px -3px 0 var(--c-xp-mid);
   --shadow-stage-slot: var(--bevel-sunk), 0 0 0 2px var(--c-dark-35);
   --shadow-stage-slot-on: var(--bevel-slot-on), 0 0 0 2px var(--c-dark-35);
-  --shadow-hotbar-on: 0 0 0 2px var(--c-light-ink), 0 0 0 4px var(--c-edge), var(--bevel-sunk);
-  --shadow-kind-here: var(--bevel-sunk), 0 0 0 2px var(--c-picked-edge);
   /* Floating: the phone's tool sheet, the search results (and later tooltips). */
   --shadow-float: 0 8px 24px var(--c-edge);
   --shadow-float-panel: var(--bevel-raised), var(--shadow-float);  /* the search results: an inventory panel, floating */
