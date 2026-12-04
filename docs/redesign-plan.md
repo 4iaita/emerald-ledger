@@ -374,6 +374,13 @@ Stands.
   through `prose()`, the book and gear kinds notes), the job tips with item chips, links to the Mobs and Enchanting tabs. Every trade
   checked with `tools/design/trade-sections.mjs` (912 keys: the same rows and numbers), text with `trade-text.mjs`
   (`tools/design/out/4-trades/`).
+- *Structures done 2026-12-05:* a structure's kinds a `select.mc-select` in an option row under its line (the `.st-drop` list gone),
+  a Loot box's choice a `.seg`, empty boxes, mobs and lists the empty state, `.sec-label`/`.sec-note` (was `.potion-label`, `.st-note`);
+  `src/structure.css` at zero raw values. Its 499 blocks of 25+ words as lead and points with item and mob chips (every `where`, `say`,
+  loot and mob fact, a box's where and note, a mob row's how, the shared helpers above `STRUCTURES`; `prose()`, and `proseIn` inside
+  buttons), the list's lines and the search showing only each say's lead. Every view checked with `tools/design/structure-sections.mjs`
+  (477 keys: the same rows and numbers but the lists and the buried treasure's one "X"), text with `structure-text.mjs` and
+  `structure-chips.mjs` (`tools/design/out/4-structures/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

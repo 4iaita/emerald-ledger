@@ -463,6 +463,22 @@ dropdown), Loot, Mobs and Where it is; with no structure picked, a dimension's S
   trial_spawner) and Bedrock's (Mojang/bedrock-samples: loot tables, spawn rules); the wiki only for what neither has. Fetch them as
   `tools/structure-loot.py`'s header says. Where Bedrock's facts can't be found, Java's are shown with no note (see "No commands, no notes").
 
+- Its parts and text (redesign step 4, 2026-12-05): a picked structure's kinds are a `select.mc-select` in an option row under its line in
+  the Structures list (`st-kind-<k>`; the old `.st-drop` list is gone); a Loot box's choice a `.seg`, its where and note blocks; empty
+  boxes, no mobs and no structures `emptyState`; `.sec-label`/`.sec-note` (no `.potion-label`/`.st-note`). Its text is blocks for
+  `prose()`: `say`, a kind's `say`, every `where` field, `lootFacts` and `mobFacts` texts, a box's `where` and `note`, a mob row's `how`,
+  `DIM_HOW` lines; `stText` picks the edition of a `both(...)` of blocks. A mob row and a structure's line are buttons: drawn by `proseIn`
+  (spans), so no mob chips or tab links in a mob row's `how` or in a `say`'s lead (the list line shows only the lead, `leadOf`; the
+  rest is under the title once picked; search matches `plainOf`). Helpers build blocks: `stJoin(head, more)` (one string under 25
+  words, else lead and points), `stSentences` (a kind's Good to know), and the structures' shared texts above `STRUCTURES`. Items with no
+  icon are plain words (the chip check lists them). 499 blocks of 25+ words became lead and points (the user's "all of them", with item
+  and mob chips); the longest unit went from 139 words to 61; about 170 lists and long single sentences are still 25+ in one unit.
+  Tools: `structure-walk.mjs` (every view: dimension, structure, kind, section, box, edition, searches), `structure-sections.mjs
+  <page> <out.json>` (hashes rows, numbers sorted and words of 477 views; `--diff a b [--words]`, `--show <page> <key>`),
+  `structure-text.mjs` (every block and its units), `structure-chips.mjs` (every chip has its icon), `structure-shots.mjs` (blocks
+  before and after, `VIEWS` to pick); `tools/design/out/4-structures/` (gitignored) has the before page and dumps. Checked: the same
+  rows and numbers in every view but the Structures lists (lines show leads) and the buried treasure's Java where (one "X" fewer).
+
 ### Adding a structure (the steps the sessions followed)
 
 1. Read its files in both editions and its wiki page (the web-fetch agent); ask the user, one question at a time with options, how to

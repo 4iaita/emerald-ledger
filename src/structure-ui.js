@@ -87,10 +87,10 @@ const lootRow = ([id, kind, lo, hi, p, where]) => {
 };
 function boxList(box) {
   const rows = boxRows(box).filter(r => r[1] !== "*").sort((a, b) => b[4] - a[4]);
-  if (!rows.length) return '<p class="mob-lead">Nothing in this edition.</p>';
+  if (!rows.length) return emptyState(ST_BLOCKS[box.block], "Nothing in this edition.");
   return LOOT_GROUPS.map(([g, label]) => {
     const mine = rows.filter(r => lootGroup(r[0]) === g);
-    return mine.length ? `<div class="cat-label potion-label${g === "best" ? " st-best-label" : ""}">${label}</div><ul class="item-list wide st-loot">${mine.map(lootRow).join("")}</ul>` : "";
+    return mine.length ? `<div class="cat-label sec-label${g === "best" ? " st-best-label" : ""}">${label}</div><ul class="item-list wide st-loot">${mine.map(lootRow).join("")}</ul>` : "";
   }).join("");
 }
 
@@ -100,8 +100,24 @@ const DIM_SECTIONS = [["structures", "Structures"], ["mobs", "Mobs"]];
 const stSections = () => (st.k ? ST_SECTIONS : DIM_SECTIONS);
 const stSectionIcon = k => ({ loot: "ui:logo", mobs: "ui:mob", where: "st:compass", structures: "st:map" }[k]);
 const stHead = (k, note = "") => sectionHead("st-section-title", stSectionIcon(k), stSections().find(([s]) => s === k)[1], note);
+// The tab's text (docs/design-system.md, "Writing"): a block for prose() (a string, or { lead, keys, points, note }), or both(java,
+// bedrock) of blocks; stText picks the edition's (byEdition can't tell a block from { java, bedrock }).
+const stText = t => (t && typeof t === "object" && !Array.isArray(t) && ("java" in t || "bedrock" in t) ? t[stEdition()] : t);
+// A block inside a button (a mob row's how, a structure's line), where only phrasing goes: prose's parts as spans; no keys, and no
+// mob chips or tab links (buttons) in it.
+function proseIn(t) {
+  if (!t) return "";
+  if (typeof t === "string") return richText(t);
+  if (Array.isArray(t)) t = { points: t };
+  return `${t.lead ? `<span class="prose-lead">${richText(t.lead)}</span>` : ""}${t.points ? `<span class="points">${t.points.map(x => `<span>${richText(x)}</span>`).join("")}</span>` : ""}${t.note ? `<span class="prose-note">${richText(t.note)}</span>` : ""}`;
+}
+// A block as plain words (search, a line's lead): item and mob chips as their words or names.
+const plainOf = t => (!t ? "" : typeof t === "string" ? t.replace(/\{([a-z0-9_]+)(?:\|([^}]*))?\}|\[\[([a-z0-9_]+)(?:\|([^\]]*))?\]\]|<<[a-z]+\|([^>]*)>>/g,
+  (_, id, w, mob, mw, tw) => w || mw || tw || (id ? STRUCTURE_NAMES.items[id] || titled(id.replace(/_/g, " ")) : mobName(mobOf(mob))))
+  : Array.isArray(t) ? t.map(plainOf).join(" ") : [t.lead, ...(t.keys || []).map(k => k.join(" ")), ...(t.points || []), t.note].filter(Boolean).map(plainOf).join(" "));
+const leadOf = t => (t && typeof t === "object" ? t.lead || "" : t || "");
 // A fact only one edition has is both(text, "") or both("", text): no row in the other.
-const stFact = (label, text) => { const t = byEdition(text, stEdition()); return t ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(t)}</dd></div>` : ""; };
+const stFact = (label, text) => { const t = stText(text); return t ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(t)}</dd></div>` : ""; };
 
 // A structure's containers in the edition picked (a box with ed is only in that one: the village's fisher cottage chest).
 const stBoxes = s => (s.loot || []).filter(b => !b.ed || b.ed === stEdition());
@@ -109,14 +125,15 @@ function lootSection(s) {
   const boxes = stBoxes(s);
   const facts = s.lootFacts ? `<dl class="fact-list">${s.lootFacts.map(([l, t]) => stFact(l, t)).join("")}</dl>` : "";
   // No containers (the swamp hut): what's to be had there is its facts.
-  if (!boxes.length) return `${stHead("loot")}<p class="mob-lead">It has no containers of its own.</p>${facts}`;
+  if (!boxes.length) return `${stHead("loot")}${emptyState(ST_BLOCKS.chest, "It has no containers of its own.")}${facts}`;
   const box = boxes.find(b => b.k === st.box) || boxes[0];
   return `${stHead("loot", plural(boxes.length, "kind of container", "kinds of container"))}
-    <div class="try-tags st-boxes" role="group" aria-label="Container">${boxes.map(b => `<button type="button" class="name-chip" data-box="${b.k}" aria-pressed="${b === box}">${iconImg(ST_BLOCKS[b.block])}${esc(b.n)}</button>`).join("")}</div>
+    <div class="seg st-boxes" role="group" aria-label="Container">${boxes.map(b => `<button type="button" class="name-chip" data-box="${b.k}" aria-pressed="${b === box}">${iconImg(ST_BLOCKS[b.block])}${esc(b.n)}</button>`).join("")}</div>
     <div class="st-box">
-      <div class="st-box-head">${plainSlot(ST_BLOCKS[box.block])}<div><h4>${esc(box.n)}</h4><p>${esc(byEdition(box.where, stEdition()))}</p></div></div>
+      <div class="st-box-head">${plainSlot(ST_BLOCKS[box.block])}<h4>${esc(box.n)}</h4></div>
+      <div class="mob-lead st-text">${prose(stText(box.where))}</div>
       ${boxList(box)}
-      <p class="st-note">${esc(box.note || `The chance is that one ${box.pick ? "reward" : "container"} has at least one; × is how many come together.`)}</p>
+      <div class="sec-note st-text">${prose(box.note || `The chance is that one ${box.pick ? "reward" : "container"} has at least one; × is how many come together.`)}</div>
     </div>
     ${facts}`;
 }
@@ -142,7 +159,7 @@ function biomeRows(s) {
 const stMobs = s => [...(s.mobs || []).filter(r => !r.near), ...biomeRows(s), ...(s.mobs || []).filter(r => r.near)].filter(r => mobKey(r.mob) && (!r.ed || r.ed === stEdition()));
 const stMobName = r => (r.baby ? `Baby ${mobName(mobOf(r.mob))}` : mobName(mobOf(r.mob)));
 const mobRow = r => `<li><button type="button" class="item-row st-mob" data-mob="${r.mob}"${r.baby ? ' data-baby="on"' : ""}${r.variant ? ` data-variant="${r.variant}"` : ""} title="Open the ${esc(stMobName(r))} in the Mobs tab">
-    ${plainSlot(mobIcon(mobOf(r.mob)), "sm")}<span class="item-name">${esc(stMobName(r))}<span class="sub">${esc(byEdition(r.how, stEdition()))}</span></span>${r.chance ? `<span class="item-chance">${esc(byEdition(r.chance, stEdition()))}</span>` : ""}</button></li>`;
+    ${plainSlot(mobIcon(mobOf(r.mob)), "sm")}<span class="item-name">${esc(stMobName(r))}<span class="sub">${proseIn(stText(r.how))}</span></span>${r.chance ? `<span class="item-chance">${esc(stText(r.chance))}</span>` : ""}</button></li>`;
 // Its own mobs (placed with it, from its spawners, or what it makes spawn) first, then those that spawn there only as in the biome round
 // it (near): two groups, each under its label, where it has both.
 const ST_MOB_GROUPS = [[false, "Its own"], [true, "From the biome round it"]];
@@ -150,8 +167,8 @@ function mobsSection(s) {
   const mobs = stMobs(s), list = rows => `<ul class="item-list wide st-mobs st-one">${rows.map(mobRow).join("")}</ul>`;
   const groups = ST_MOB_GROUPS.map(([near, label]) => [label, mobs.filter(r => !!r.near === near)]).filter(([, rows]) => rows.length);
   return `${stHead("mobs", mobs.length ? plural(new Set(mobs.map(r => r.mob + (r.baby ? "b" : ""))).size, "mob") : "")}
-    ${!mobs.length ? '<p class="mob-lead">No mobs of its own.</p>' : groups.length < 2 ? list(mobs)
-      : groups.map(([label, rows]) => `<div class="cat-label potion-label st-group">${label}</div>${list(rows)}`).join("")}
+    ${!mobs.length ? emptyState("ui:mob", "No mobs of its own.") : groups.length < 2 ? list(mobs)
+      : groups.map(([label, rows]) => `<div class="cat-label sec-label st-group">${label}</div>${list(rows)}`).join("")}
     ${s.mobFacts ? `<dl class="fact-list">${s.mobFacts.map(([l, t]) => stFact(l, t)).join("")}</dl>` : ""}`;
 }
 
@@ -168,24 +185,23 @@ function whereSection(s) {
     </dl>`;
 }
 
-// The dimension's structures, one a line; one made in kinds is a dropdown (open while it's the one picked, or once opened), its kinds
-// the lines under it that pick it.
-const stOpen = new Set();
-let stClosed = "";
-const stLine = (attrs, ico, name, say, pressed) => `<button type="button" class="item-row st-mob" ${attrs} aria-pressed="${pressed}">${plainSlot(ico, "sm")}<span class="item-name">${esc(name)}<span class="sub">${esc(say)}</span></span></button>`;
+// The dimension's structures, one a line that picks it (its line says its lead; the rest is under the title once it's picked). One made
+// in kinds has, while it's the one picked, a dropdown of its kinds in this dimension under its line (each kind's own words are then
+// under the title); one with a single kind here (the ruined portal in the Nether) is a plain line that picks that kind.
+const stLine = (attrs, ico, name, say, pressed) => `<button type="button" class="item-row st-mob" ${attrs} aria-pressed="${pressed}">${plainSlot(ico, "sm")}<span class="item-name">${esc(name)}<span class="sub">${richText(leadOf(say))}</span></span></button>`;
 function structuresSection() {
   const list = STRUCTURES.filter(s => stDims(s).includes(st.dim)), shown = shownStructure();
   const line = s => {
-    // Only one of its kinds in this dimension (the ruined portal in the Nether): a plain line that picks it.
     const here = kindsIn(s, st.dim);
     if (s.kinds && here.length === 1 && s.kinds.length > 1) return `<li>${stLine(`data-pick="${s.k}" data-kind="${here[0].k}"`, here[0].icon || s.icon, s.n, here[0].say, s.k === st.k)}</li>`;
-    if (!s.kinds) return `<li>${stLine(`data-pick="${s.k}"`, s.icon, s.n, s.say, s.k === st.k)}</li>`;
-    const open = stOpen.has(s.k) || (s.k === st.k && stClosed !== s.k);
-    return `<li><button type="button" class="item-row st-mob st-drop" id="st-drop-${s.k}" data-open="${s.k}" aria-expanded="${open}" aria-controls="st-kinds-${s.k}">${plainSlot(s.icon, "sm")}<span class="item-name">${esc(s.n)}<span class="sub">${esc(s.say)}</span></span></button>
-      ${open ? `<ul class="item-list wide st-mobs st-kinds-list" id="st-kinds-${s.k}" aria-label="Kinds of ${esc(s.n)}">${here.map(x => `<li>${stLine(`data-pick="${s.k}" data-kind="${x.k}"`, x.icon || s.icon, x.n, x.say, s.k === st.k && shown.kindKey === x.k)}</li>`).join("")}</ul>` : ""}</li>`;
+    if (!s.kinds || s.k !== st.k) return `<li>${stLine(`data-pick="${s.k}"`, s.icon, s.n, s.say, s.k === st.k)}</li>`;
+    const id = `st-kind-${s.k}`;
+    return `<li>${stLine(`data-pick="${s.k}"`, s.icon, s.n, s.say, true)}
+      <div class="opt-row st-kind-row"><span class="opt-label cat-label" id="${id}-label">Kind</span><select class="mc-select" id="${id}" data-kinds="${s.k}" aria-labelledby="${id}-label">${
+        here.map(x => `<option value="${x.k}" data-icon="${x.icon || s.icon}"${x.k === shown.kindKey ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select></div></li>`;
   };
   return `${stHead("structures", plural(list.length, "structure"))}
-    ${list.length ? `<ul class="item-list wide st-mobs st-one st-structs">${list.map(line).join("")}</ul>` : '<p class="mob-lead">Coming soon.</p>'}`;
+    ${list.length ? `<ul class="item-list wide st-mobs st-one st-structs">${list.map(line).join("")}</ul>` : emptyState("st:map", "No structures here yet.")}`;
 }
 
 /* ---------- A dimension's own mobs ---------- */
@@ -247,9 +263,18 @@ function whereIn(dim, biomes, here) {
   const not = biomes.filter(b => !here.includes(b));
   return not.length < here.length ? `Not in ${placeNames(dim, not, "or")}` : `Only in ${placeNames(dim, here)}`;
 }
-const dimHow = (dim, mob) => byEdition((DIM_HOW[dim] || {})[mob], stEdition()) || "";
+const dimHow = (dim, mob) => stText((DIM_HOW[dim] || {})[mob]) || "";
 const sayY = h => (h ? `At Y ${h[0]} to ${h[1]}.` : "");
-const sentence = parts => parts.filter(Boolean).map(x => (/[.!?]$/.test(x) ? x : `${x}.`)).join(" ");
+// A row's how from its parts: the first a string or a block (DIM_HOW's, an extra's), then short facts. One sentence under 25 words;
+// else the first is the lead (or keeps its own lead and points) and the rest are points.
+const dotted = x => (/[.!?]$/.test(x) ? x : `${x}.`);
+function sentence(parts) {
+  const [head, ...rest] = parts.filter(Boolean);
+  if (!head) return "";
+  if (typeof head !== "string") return { ...head, points: [...(head.points || []), ...rest.map(dotted)] };
+  const all = [head, ...rest].map(dotted).join(" ");
+  return !rest.length || plainOf(all).split(/\s+/).length < 25 ? all : { lead: dotted(head), points: rest.map(dotted) };
+}
 
 // The section's groups, each { label, biomes, rows: [{ mob, how, chance }], note }, for the edition picked.
 const layoutCache = {};
@@ -277,14 +302,14 @@ function dimLayout(dim) {
         whereIn(dim, biomes, s.in)]) }));
     for (const x of extras.filter(x => x.biomes && x.biomes.some(b => biomes.includes(b)))) {
       const inHere = x.biomes.filter(b => biomes.includes(b));
-      rows.push({ mob: x.mob, chance: x.chance, how: sentence([byEdition(x.how, ed), whereIn(dim, biomes, inHere)]) });
+      rows.push({ mob: x.mob, chance: x.chance, how: sentence([stText(x.how), whereIn(dim, biomes, inHere)]) });
     }
     const monsters = biomes.some(b => [...biomeSpawns(ed, b).values()].some(r => r.kind === "monster"));
     const none = biomes.every(b => !biomeSpawns(ed, b).size);
     groups.push({ label, biomes, rows, note: none ? "Nothing spawns here on its own." : !monsters && dim === "overworld" ? "No monsters spawn here." : "" });
   }
   const own = [...new Set(extras.filter(x => x.group).map(x => x.group))];
-  for (const label of own) groups.push({ label, rows: extras.filter(x => x.group === label).map(x => ({ mob: x.mob, chance: x.chance, how: byEdition(x.how, ed) })) });
+  for (const label of own) groups.push({ label, rows: extras.filter(x => x.group === label).map(x => ({ mob: x.mob, chance: x.chance, how: stText(x.how) })) });
   for (const g of groups) g.rows = g.rows.filter(r => mobKey(r.mob));
   return (layoutCache[key] = groups);
 }
@@ -294,12 +319,12 @@ function dimMobsSection() {
   const biomeLine = g => {
     if (!g.biomes || (g.biomes.length === 1 && biomeName(g.biomes[0]) === g.label.toLowerCase())) return "";
     const t = andList(g.biomes.map(biomeName));
-    return `<p class="st-biomes">${esc(t[0].toUpperCase() + t.slice(1))}</p>`;
+    return `<p class="sec-note st-biomes">${esc(t[0].toUpperCase() + t.slice(1))}</p>`;
   };
   return `${stHead("mobs", plural(n, "mob"))}
-    ${groups.map(g => `<div class="cat-label potion-label st-group">${esc(g.label)}</div>${biomeLine(g)}
+    ${groups.map(g => `<div class="cat-label sec-label st-group">${esc(g.label)}</div>${biomeLine(g)}
       ${g.rows.length ? `<ul class="item-list wide st-mobs st-one">${g.rows.map(mobRow).join("")}</ul>` : ""}
-      ${g.note ? `<p class="st-note st-group-note">${esc(g.note)}</p>` : !g.rows.length ? '<p class="st-note st-group-note">Nothing else of its own.</p>' : ""}`).join("")}
+      ${g.note ? `<p class="sec-note st-group-note">${esc(g.note)}</p>` : !g.rows.length ? '<p class="sec-note st-group-note">Nothing else of its own.</p>' : ""}`).join("")}
     <dl class="fact-list">${(DIM_FACTS[st.dim] || []).map(([l, t]) => stFact(l, t)).join("")}</dl>`;
 }
 
@@ -309,7 +334,7 @@ function renderStResult() {
   const body = s ? { structures: structuresSection, loot: lootSection, mobs: mobsSection, where: whereSection }[on](s) : { structures: structuresSection, mobs: dimMobsSection }[on]();
   $("st-result").innerHTML = `
     ${resultHead(plainSlot(s ? s.icon : d.icon), esc(s ? s.n : d.n), esc(s ? [s.kindName, d.n].filter(Boolean).join(" · ") : "A dimension"))}
-    ${s && s.say ? `<p class="mob-lead st-say">${esc(s.say)}</p>` : ""}
+    ${s && s.say ? `<div class="mob-lead st-say st-text">${prose(s.say)}</div>` : ""}
     ${subTabs("st", secs.map(([k, title]) => [k, title, stSectionIcon(k)]), on, s ? s.n : d.n)}
     <section class="mob-section" id="st-section" role="tabpanel" aria-labelledby="st-tab-${on}">${body}</section>`;
 }
@@ -419,7 +444,7 @@ function stSearchHits(q) {
     }
   }
   // A structure by its name, or what it's made of (its line in the Structures section: "purpur").
-  for (const s of STRUCTURES) if (s.n.toLowerCase().includes(q) || s.say.toLowerCase().includes(q)) hits.push({ structure: s, p: s.n.toLowerCase().includes(q) ? 0.95 : 0.2 });
+  for (const s of STRUCTURES) if (s.n.toLowerCase().includes(q) || plainOf(s.say).toLowerCase().includes(q)) hits.push({ structure: s, p: s.n.toLowerCase().includes(q) ? 0.95 : 0.2 });
   // Each dimension's own mobs: where they spawn in the open.
   for (const d of STRUCTURE_DIMS) {
     const where = new Map();
@@ -439,7 +464,7 @@ function renderStSearch() {
     ? hits.map(h => h.structure
       ? `<button type="button" class="search-hit" data-pick="${h.structure.k}" data-kind="" data-section="loot">
           ${plainSlot(h.structure.icon, "sm")}
-          <span><span class="who">${esc(h.structure.n)}</span><span class="deal">${esc(dimOf(h.structure.dim).n)}: ${esc(h.structure.say)}</span></span>
+          <span><span class="who">${esc(h.structure.n)}</span><span class="deal">${esc(dimOf(h.structure.dim).n)}: ${esc(plainOf(leadOf(h.structure.say)))}</span></span>
         </button>`
       : h.dimMob
       ? `<button type="button" class="search-hit" data-dim="${h.dim.k}" data-section="mobs">
@@ -453,7 +478,7 @@ function renderStSearch() {
         </button>`
       : `<button type="button" class="search-hit" data-pick="${h.s.k}" data-kind="${h.kind ? h.kind.k : ""}" data-section="mobs">
           ${plainSlot(mobIcon(mobOf(h.mob.mob)), "sm")}
-          <span><span class="who">${esc(stMobName(h.mob))}</span><span class="deal">${esc([h.s.n, h.kind && h.kind.n].filter(Boolean).join(" · "))}${h.mob.chance ? `: ${esc(byEdition(h.mob.chance, stEdition()))}` : ""}</span></span>
+          <span><span class="who">${esc(stMobName(h.mob))}</span><span class="deal">${esc([h.s.n, h.kind && h.kind.n].filter(Boolean).join(" · "))}${h.mob.chance ? `: ${esc(stText(h.mob.chance))}` : ""}</span></span>
         </button>`).join("")
     : `<p class="choice-hint">Nothing has anything like “${esc(st.query.trim())}”.</p>`;
 }
@@ -473,7 +498,6 @@ function pickStructure(k, { kind = "", box = "", section = "" } = {}) {
   if (k !== st.k) { st.box = ""; st.kind = ""; }
   if (kind && kind !== st.kind) st.box = "";
   st.k = k;
-  stClosed = "";
   if (kind) st.kind = kind;
   const picked = kind && (s.kinds || []).find(x => x.k === kind);
   st.dim = picked ? kindDim(s, picked) : stDims(s).includes(st.dim) ? st.dim : s.dim;
@@ -512,14 +536,6 @@ const pickStSection = k => {
 $("st-result").addEventListener("click", e => {
   const tab = e.target.closest("button[data-section]");
   if (tab) return pickStSection(tab.dataset.section);
-  const drop = e.target.closest("button[data-open]");
-  if (drop) {
-    const k = drop.dataset.open;
-    // Open while it's the one picked: closing it then only hides its kinds.
-    if (drop.getAttribute("aria-expanded") === "true") { stOpen.delete(k); if (k === st.k) stClosed = k; } else { stOpen.add(k); stClosed = ""; }
-    renderStResult();
-    return refocus(`#st-drop-${k}`);
-  }
   const box = e.target.closest("button[data-box]");
   if (box) {
     st.box = box.dataset.box;
@@ -543,6 +559,12 @@ $("st-result").addEventListener("click", e => {
     if (m.dataset.variant) document.querySelector(`#variant-try button[data-variant="${m.dataset.variant}"]`)?.click();
     window.scrollTo(0, 0);
   }
+});
+$("st-result").addEventListener("change", e => {
+  const sel = e.target.closest("select[data-kinds]");
+  if (!sel) return;
+  pickStructure(sel.dataset.kinds, { kind: sel.value });
+  refocus(`#st-kind-${sel.dataset.kinds}`);
 });
 $("st-result").addEventListener("keydown", e => {
   if (!e.target.closest("[role=tab]")) return;

@@ -184,7 +184,7 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
 30. **Picker sort** · `div.picker-sort > select.mc-select` over the picker · orders or groups it (the Mobs tab's Alphabetical, Dimension,
     Behavior). (Was `.mob-order`.)
 31. **Dropdown** · a plain `select.mc-select` (`src/dropdown.js` does the rest) · one choice from a list (the anvil's goal and uses, the
-    Enchanting table's wanted enchantment and level, the Mobs sort). From 600px up the select is hidden and `button.dd-btn` (the same
+    Enchanting table's wanted enchantment and level, the Mobs sort, a structure's kinds in an option row under its line). From 600px up the select is hidden and `button.dd-btn` (the same
     look) opens `ul.dd-list[role=listbox]`: the reading card's dark gray in the body font, the picked row a green edge and a check
     (2026-12-04, the user's pick of three, over the game's tooltip and the inventory panel). Under 600px the select shows, for the
     system's picker. Its name: a `<label>`'s `.opt-label`, else the select's `aria-labelledby` (an option row's label), else its `aria-label`. An `<option>` may carry `data-icon` (an ICONS name) and `data-tone="bad"` (red: curses). Keep listening to the
@@ -195,8 +195,8 @@ Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with 
 (the level's `.badge`, or a `.pool-name`) and a `.group-note`; an item's kinds, `button.kinds-btn` opening `.kinds` (a `.kinds-note`, a
 `prose()` block, over each `.kind`); a row's village variants, `.variant-row` with a `.seg` of name chips and a `.variant-note`; all in
 `src/components.css`, step 4, Trades), `.job-site`, drawn by `jobSite` in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`). Inside a section: `.cat-label.sec-label` over a part of it (the Potions tab's Effect,
-Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Banners, Beacon, Fireworks, Decorated
-Pots and Structures tabs: change them in those tabs' step 4); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
+Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Banners, Beacon, Fireworks and Decorated
+Pots tabs: change them in those tabs' step 4); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
 a `.choice-hint` (a line beside or under a control).
 
 ## Writing

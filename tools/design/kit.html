@@ -1453,35 +1453,34 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 /* Where a dimension's square is drawn: off the page, at the stage's size. */
 .stage.st-offstage { position: fixed; left: -10000px; top: 0; width: 500px; height: 300px; visibility: hidden; pointer-events: none; }
 .st-say { padding: 0 var(--s-5); }
-/* A container: its chips, its block and where it is, then its finds by group. */
+/* A container: its chips (a .seg of name chips), its block and name, where it is (a text block), then its finds by group. */
 .st-boxes { margin: 0 0 var(--s-3); }
 .st-box-head { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-2); }
 .st-box-head h4 { margin: 0; font: 600 var(--t-h2)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
-.st-box-head p { margin: var(--n-2) 0 0; font-size: var(--t-small); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
+.st-box .st-text { margin-bottom: var(--s-3); }
 .st-loot .item-row { padding-right: var(--s-2); }
 .st-count { flex: none; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-ink); white-space: nowrap; }
 .st-loot .item-chance { min-width: 3.8em; }
 /* The best finds stand out: a gold edge. */
 .st-best-label { color: var(--c-best-ink); }
 .item-row.st-best { outline: 2px solid var(--c-best-edge); outline-offset: -2px; }
-.st-note { margin: var(--s-3) 0 0; font-size: var(--t-small); font-weight: 600; color: var(--c-inv-mute); }
-/* Mobs and structures listed as buttons that open them; a structure made in kinds opens a list of them under it. */
-.st-mobs li { display: flex; min-width: 0; }
+/* Mobs and structures listed as buttons that open them. A row's words can be a lead and points (proseIn: spans, as a button holds). */
+.st-mobs li { display: flex; flex-direction: column; min-width: 0; }
 button.st-mob { flex: 1; width: 100%; text-align: left; cursor: pointer; border: 2px solid transparent; font: inherit; color: inherit; }
 button.st-mob:hover { border-color: var(--c-light-ink); }
 .item-list.st-one { grid-template-columns: minmax(0, 1fr); }
+.item-name .sub .prose-lead, .item-name .sub .prose-note { display: block; }
+.item-name .sub .points { display: block; }
+.item-name .sub .points > span { display: list-item; }
+.item-name .sub .points > span + span { margin-top: var(--n-2); }
 /* A dimension's mobs: a label for each group of biomes, the biomes under it. */
 .st-group { margin-top: var(--s-4) !important; }
 .st-section-title + .st-group, #st-section > .st-group:first-of-type { margin-top: 0 !important; }
-.st-biomes { margin: calc(var(--n-2) * -1) 0 var(--s-2); font-size: var(--t-small); font-weight: 600; line-height: 1.4; color: var(--c-inv-mute); }
-.st-group-note { margin: 0 0 var(--s-1); }
-/* The structures, one a line: a structure with kinds is a dropdown, its kinds set in under it. */
-.st-structs .st-mob[aria-pressed="true"], .st-kinds-list .st-mob[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
-.st-structs > li { flex-direction: column; }
-.st-drop .item-name { flex: 1; }
-.st-drop::after { content: ""; flex: none; align-self: center; border: 5px solid transparent; border-top-color: currentColor; margin: var(--s-1) var(--s-1) 0 var(--s-2); }
-.st-drop[aria-expanded="true"]::after { border-top-color: transparent; border-bottom-color: currentColor; margin: calc(var(--s-1) * -1) var(--s-1) 0 var(--s-2); }
-.item-list.st-kinds-list { margin: var(--s-1) 0 var(--n-2) var(--s-6); grid-template-columns: minmax(0, 1fr); }
+.sec-note.st-biomes { margin: calc(var(--n-2) * -1) 0 var(--s-2) !important; }
+.sec-note.st-group-note { margin: 0 0 var(--s-1) !important; }
+/* The structures, one a line; the one picked pressed, and with kinds its dropdown under it. */
+.st-structs .st-mob[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
+.opt-row.st-kind-row { margin: var(--s-2) 0 var(--s-1) var(--s-6); }
 
 /* ---------- Armor stand props ---------- */
 /* The picked prop on a little stage, beside every item in groups, each shown as its prop. The §§ is a .name-chip
