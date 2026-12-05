@@ -611,6 +611,9 @@ button.picker-more[hidden] { display: none; }
 .item-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .item-count { flex: none; font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); }
 .item-chance { flex: none; min-width: 3.4em; text-align: right; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+/* .wide: one to a line (Equipment's Where to find, the Decorated Pots tab's sherds and trial pots), room for "1 in 13". */
+.item-list.wide { grid-template-columns: minmax(0, 1fr); }
+.item-list.wide .item-chance { min-width: 4.6em; }
 /* Experience: the game's green orb and number. */
 .xp-row {
   display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-2) var(--s-3);
@@ -931,9 +934,6 @@ body {
 /* ---------- Equipment ---------- */
 /* What only the Equipment tab draws: the slots on its stage, the worn things' blocks, the Materials table and the smithing row. The
    rest is components (src/components.css): option rows, fact cells (Your set, Overview), item rows, sub-tabs, the empty state. */
-/* Item rows one to a line: their sub-lines are sentences. */
-#view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
-#view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
 /* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
    them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
 #gear-stage { height: 384px; }
@@ -1192,27 +1192,19 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 .fw-table tr.on td { background: var(--c-picked); }
 @media (max-width: 599px) /* --bp-phone */ { .fw-table th, .fw-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
 /* ---------- Decorated Pots ---------- */
-/* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
-   whole steps so its texels stay even. */
+/* What only the Decorated Pots tab draws: a side flat (14×16 texels, at whole steps so its texels stay even), in the picker's slots, the
+   buttons, the plan and its table. The rest is components (src/components.css): option rows, the picker's slot grid, fact cells, step
+   cards, item rows, fact rows, the game's tooltip. */
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
 #pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -4px; }
 
-/* The sherds to put on the side picked, each as it looks on the pot. */
-.pt-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.pt-tile {
-  position: relative; padding: var(--s-1); cursor: pointer; border: 0; background: var(--c-slot);
-  box-shadow: var(--bevel-sunk);
-}
-.pt-tile:hover::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
-.pt-tile[aria-pressed="true"] { background: var(--c-picked); box-shadow: var(--bevel-picked); }
-
 /* The sections */
 .mc-tooltip li.pt-tip-side { color: var(--c-tip-text); font-weight: 600; }
-.mc-tooltip .tname.pt-uncommon { color: var(--c-tip-uncommon); }
-.pt-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
-.pt-grid .slot.pt-on { background: var(--c-picked); }
+/* The picked side's slot in the plan's grid: the slot as it is, a green frame drawn inside its edge (so nothing shifts), as a picked
+   dropdown's edge. */
+.pt-grid .slot.pt-on { outline: var(--n-2) solid var(--c-on-hi); outline-offset: calc(var(--n-2) * -1); }
 #pot-section .steps { padding: 0; margin-top: var(--s-4); }
 #pot-section .final { padding: var(--s-4) 0 0; }
 .pt-steps .what { margin-top: var(--s-2); }
@@ -1222,8 +1214,6 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 .pt-table td .pt-pic { display: inline-block; vertical-align: middle; margin-right: var(--s-2); }
 .pt-table tr.on td { background: var(--c-picked); }
 @media (max-width: 599px) /* --bp-phone */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
-#view-pots .item-list.wide { grid-template-columns: minmax(0, 1fr); }
-#view-pots .item-list.wide .item-chance { min-width: 4.6em; }
 .pt-used { background: var(--c-picked); }
 /* ---------- Beacon ---------- */
 /* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */

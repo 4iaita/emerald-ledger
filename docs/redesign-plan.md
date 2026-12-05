@@ -396,6 +396,13 @@ Stands.
   star"; Good to know and How the crafting works as lead, key numbers and points with item and mob chips (`FW_FACTS`). Every view
   checked with `tools/design/firework-sections.mjs` (180 keys: the same numbers but the two new empty states), text with
   `firework-text.mjs` (`tools/design/out/4-fireworks/`).
+- *Decorated Pots done 2026-12-05:* its aliases gone (villager-panel/-scene/-pick, try-bar, try-tags, the panel-head play-name wrapper,
+  mob-result in `pot.html`; `mob-stats`, `.potion-label`/`.potion-note` in `pot-ui.js`); the picker's sides the shared slot grid
+  (`.pt-tile` gone); the Overview's cells `factCells`; the tooltip's foot a note under it; the plan's grid an `.arrow-craft`;
+  `.item-list.wide` shared (`components.css`, from `gear.css` and `pot.css`). Its 20 blocks of 25+ words as lead, key numbers and points
+  with item chips (`POT_FACTS`, the sites' `where` and `POT_SITE_OTHERS`, the Sherds and trial pots' leads). Every view checked with
+  `tools/design/pot-sections.mjs` (1,998 keys: the same numbers but "Twenty" and "three" as key numbers), text with `pot-text.mjs`
+  (`tools/design/out/4-pots/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

@@ -1,9 +1,6 @@
 /* ---------- Equipment ---------- */
 /* What only the Equipment tab draws: the slots on its stage, the worn things' blocks, the Materials table and the smithing row. The
    rest is components (src/components.css): option rows, fact cells (Your set, Overview), item rows, sub-tabs, the empty state. */
-/* Item rows one to a line: their sub-lines are sentences. */
-#view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
-#view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
 /* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
    them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
 #gear-stage { height: 384px; }

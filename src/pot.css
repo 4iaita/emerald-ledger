@@ -1,25 +1,17 @@
 /* ---------- Decorated Pots ---------- */
-/* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
-   whole steps so its texels stay even. */
+/* What only the Decorated Pots tab draws: a side flat (14×16 texels, at whole steps so its texels stay even), in the picker's slots, the
+   buttons, the plan and its table. The rest is components (src/components.css): option rows, the picker's slot grid, fact cells, step
+   cards, item rows, fact rows, the game's tooltip. */
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
 #pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -4px; }
 
-/* The sherds to put on the side picked, each as it looks on the pot. */
-.pt-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.pt-tile {
-  position: relative; padding: var(--s-1); cursor: pointer; border: 0; background: var(--c-slot);
-  box-shadow: var(--bevel-sunk);
-}
-.pt-tile:hover::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
-.pt-tile[aria-pressed="true"] { background: var(--c-picked); box-shadow: var(--bevel-picked); }
-
 /* The sections */
 .mc-tooltip li.pt-tip-side { color: var(--c-tip-text); font-weight: 600; }
-.mc-tooltip .tname.pt-uncommon { color: var(--c-tip-uncommon); }
-.pt-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
-.pt-grid .slot.pt-on { background: var(--c-picked); }
+/* The picked side's slot in the plan's grid: the slot as it is, a green frame drawn inside its edge (so nothing shifts), as a picked
+   dropdown's edge. */
+.pt-grid .slot.pt-on { outline: var(--n-2) solid var(--c-on-hi); outline-offset: calc(var(--n-2) * -1); }
 #pot-section .steps { padding: 0; margin-top: var(--s-4); }
 #pot-section .final { padding: var(--s-4) 0 0; }
 .pt-steps .what { margin-top: var(--s-2); }
@@ -29,6 +21,4 @@
 .pt-table td .pt-pic { display: inline-block; vertical-align: middle; margin-right: var(--s-2); }
 .pt-table tr.on td { background: var(--c-picked); }
 @media (max-width: 599px) /* --bp-phone */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
-#view-pots .item-list.wide { grid-template-columns: minmax(0, 1fr); }
-#view-pots .item-list.wide .item-chance { min-width: 4.6em; }
 .pt-used { background: var(--c-picked); }

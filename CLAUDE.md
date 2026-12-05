@@ -740,6 +740,19 @@ It loads last and uses the Banners tab's `.bn-steps`, and the Potions tab's `cou
   the trial pots' finds art/ lacked (`trial_key`, `music_disc_creator_music_box`, `emerald_block`, `diamond_block`). A prefix match on
   `suspicious_` also caught `suspicious_stew` when copying: check `git status` on `art/` after copying by a pattern.
 - The tab bar wraps: with twelve tabs (2026-12-02) it's two rows from 1024 pixels wide up, three at 768, six at phone width.
+- Its parts and text (redesign step 4, 2026-12-05): the sides and pot rows under the stage `.seg`s (no aliases left in `pot.html`); the
+  picker's sides `button.slot.slot-btn` in `.slot-grid`s (the old `.pt-tile`/`.pt-tiles` gone, from `ui.js`' roving lists too), its name
+  on hover (`data-name`); the Overview's cells `factCells`; the tooltip keeps only the game's lines, its old foot ("Back, left, right,
+  then front", "All bricks: it lists nothing") a `.sec-note` under it; the plan's grid an `.arrow-craft`, the picked side's slot in it framed in `--c-on-hi` inside its edge (it was filled purple, which read as a bug); `.sec-label`/`.sec-note` (no
+  `.potion-label`/`.potion-note`); `.item-list.wide` (one to a line) is shared now, in `components.css`. No empty state: every view
+  has content. Its text is blocks for `prose()`, drawn by `ptFact` after `ptForEdition` picks the edition: `POT_FACTS`, each site's
+  `where` (its lead starts "In" or "On": the Sherds section puts the sherds' names before it, then `POT_SITE_OTHERS`' points; the search
+  reads it through `plainOf`), the Sherds section's lead (key numbers 20 and 3) and the trial pots' lead. Hoppers, droppers, crafters,
+  comparators, pistons and the decorated pot itself are plain words (no chip picture). The user approved lead, key numbers and points
+  with item chips. `node tools/design/pot-sections.mjs <page> <out.json>` hashes every view (seven pots in `pot-views.mjs`, each side
+  picked, each section, every sherd alone on every side, both editions, the rows under the stage, the picker and searches: 1,998 keys;
+  numbers sorted, apart from the words), `--diff a b [--words]` compares; `pot-text.mjs` lists its text, `pot-shots.mjs` takes views at
+  1400 and 390.
 
 ## The Beacon tab
 

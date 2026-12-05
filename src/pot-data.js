@@ -13,20 +13,23 @@ const POT_SIDES = ["back", "left", "right", "front"];
 const POT_SLOT = { back: 1, left: 3, right: 5, front: 7 };
 const POT_SLOT_SAY = { back: "Top middle", left: "Middle left", right: "Middle right", front: "Bottom middle" };
 
-// The archaeology sites: where, the block, the loot table in each edition, and how many suspicious blocks it has.
+// The archaeology sites: where, the block, the loot table in each edition, and how many suspicious blocks it has. where: a block for
+// prose() (src/ui.js; {item} is an item with its icon), its lead starting "In" or "On", as the Sherds section's row puts the sherds'
+// names before it; the search reads it as plain words.
 const POT_SITES = {
   desert_pyramid: { n: "Desert pyramid", block: "sand", java: "archaeology/desert_pyramid", bedrock: "desert_pyramid_brushable_block",
-    where: "In a desert pyramid’s suspicious sand." },
+    where: "In a desert pyramid’s {suspicious_sand|suspicious sand}." },
   desert_well: { n: "Desert well", block: "sand", java: "archaeology/desert_well", bedrock: "desert_well_brushable_block",
-    where: "In a desert well’s suspicious sand." },
+    where: "In a desert well’s {suspicious_sand|suspicious sand}." },
   ocean_ruin_warm: { n: "Warm ocean ruins", block: "sand", java: "archaeology/ocean_ruin_warm", bedrock: "warm_ocean_ruins_brushable_block",
-    where: "In the suspicious sand round warm (sandstone) ocean ruins." },
+    where: "In the {suspicious_sand|suspicious sand} round warm (sandstone) ocean ruins." },
   ocean_ruin_cold: { n: "Cold ocean ruins", block: "gravel", java: "archaeology/ocean_ruin_cold", bedrock: "cold_ocean_ruins_brushable_block",
-    where: "In the suspicious gravel round cold (stone brick) ocean ruins." },
+    where: "In the {suspicious_gravel|suspicious gravel} round cold (stone brick) ocean ruins." },
   trail_ruins_rare: { n: "Trail ruins", block: "gravel", java: "archaeology/trail_ruins_rare", bedrock: "trail_ruins_brushable_block_rare",
-    where: "In the rare suspicious gravel of trail ruins’ buildings: up to 3 in each, beside up to 6 of the common kind, which has no sherds." },
+    where: { lead: "In the rare {suspicious_gravel|suspicious gravel} of trail ruins’ buildings.",
+      keys: [["Up to 3", "rare ones in each building"], ["Up to 6", "of the common kind beside them, with no sherds"]] } },
   trial_chambers: { n: "Trial chambers", block: "pot",
-    where: "On the back of a decorated pot standing in a trial chamber: 1 pot in 13 has one of these three, the rest are plain. Break it to get it." },
+    where: { lead: "On the back of a decorated pot standing in a trial chamber.", points: ["1 pot in 13 has one of these three; the rest are plain.", "Break it to get it."] } },
 };
 
 // Every sherd, in the game's order (alphabetical, as the creative inventory and Bedrock's list have them). k: its id (the item is
@@ -59,14 +62,15 @@ const SHERDS = [
   { k: "snort", n: "Snort", say: "A sniffer", site: "ocean_ruin_warm", chance: "6.7%" },
 ];
 const sherd = k => SHERDS.find(s => s.k === k);
-// What else each site's table has, so a reader knows what the rest of the brushing turns up (both editions' tables are the same).
+// What else each site's table has, so a reader knows what the rest of the brushing turns up (both editions' tables are the same): points.
 const POT_SITE_OTHERS = {
-  desert_pyramid: "Otherwise a diamond, an emerald, gunpowder or TNT (12.5% each).",
-  desert_well: "Otherwise a brick, an emerald, a stick or a suspicious stew (12.5% each).",
-  ocean_ruin_warm: "Otherwise coal, an emerald, wheat, a wooden hoe or a gold nugget (13.3% each), an iron axe or a sniffer egg (6.7% each).",
-  ocean_ruin_cold: "Otherwise coal, an emerald, wheat, a wooden hoe or a gold nugget (13.3% each), or an iron axe (6.7%).",
-  trail_ruins_rare: "Otherwise one of four armor trim templates (Host, Raiser, Shaper, Wayfinder) or the Relic music disc (8.3% each).",
-  trial_chambers: "The pot holds a find of its own: an emerald, arrows, iron, a trial key or better.",
+  desert_pyramid: ["Otherwise a {diamond|diamond}, an {emerald|emerald}, {gunpowder|gunpowder} or {tnt|TNT} (12.5% each)."],
+  desert_well: ["Otherwise a {brick|brick}, an {emerald|emerald}, a {stick|stick} or a {suspicious_stew|suspicious stew} (12.5% each)."],
+  ocean_ruin_warm: ["Otherwise {coal|coal}, an {emerald|emerald}, {wheat|wheat}, a {wooden_hoe|wooden hoe} or a {gold_nugget|gold nugget} (13.3% each).",
+    "Or an {iron_axe|iron axe} or a {sniffer_egg|sniffer egg} (6.7% each)."],
+  ocean_ruin_cold: ["Otherwise {coal|coal}, an {emerald|emerald}, {wheat|wheat}, a {wooden_hoe|wooden hoe} or a {gold_nugget|gold nugget} (13.3% each), or an {iron_axe|iron axe} (6.7%)."],
+  trail_ruins_rare: ["Otherwise one of four armor trim templates (Host, Raiser, Shaper, Wayfinder) or the {music_disc_relic|Relic music disc} (8.3% each)."],
+  trial_chambers: ["The pot holds a find of its own: an {emerald|emerald}, {arrow|arrows}, {iron_ingot|iron}, a {trial_key|trial key} or better."],
 };
 
 // What a trial chamber's decorated pots hold (pots/trial_chambers/corridor, the same in both editions): [item, count, chance].
@@ -75,27 +79,43 @@ const POT_TRIAL_LOOT = [["Emerald", "1–3", "35.6%", "emerald"], ["Arrow", "2�
   ["Trial Key", "1", "2.8%", "trial_key"], ["Music Disc (Creator, Music Box)", "1", "1.4%", "music_disc_creator_music_box"], ["Diamond", "1–2", "1.4%", "diamond"],
   ["Block of Emerald", "1", "1.4%", "emerald_block", true], ["Block of Diamond", "1", "0.3%", "diamond_block", true]];
 
-// How it's all done, by edition where it differs (both() is gear-data.js's).
+// How it's all done, by edition where it differs (both() is gear-data.js's). Each is a block for prose() (src/ui.js): a string, or a lead,
+// key numbers and points; {item} is an item with its icon.
+const POT_SHATTER = ["{arrow|Arrows}, tipped and spectral too", "{trident|Tridents}", "{firework_rocket|Firework rockets}", "{snowball|Snowballs}", "{egg|Eggs}",
+  "{fire_charge|Fireballs}", "The wither’s skulls", "{wind_charge|Wind charges}", "An {elytra|elytra} flight boosted by a rocket"];
+const POT_WOBBLE_LEAD = "It wobbles each time it’s used.", POT_WOBBLE_VIBRATION = "Each sets off a vibration of frequency 11.";
 const POT_FACTS = {
-  craft: "Craft it from 4 pottery sherds or bricks, in any mix, laid out as a diamond round the middle of a crafting grid. The middle and the corners stay empty.",
-  sides: "The top slot is the pot’s back, the bottom slot its front, and the middle left and right slots its left and right as you face its front: the grid is the pot seen from above with its front nearest you.",
-  simple: "With 4 bricks it’s a plain pot. The recipe book has it as a recipe of its own, as 4 bricks in a diamond match both.",
+  craft: { lead: "Craft it from 4 pottery sherds or {brick|bricks}, in any mix.",
+    points: ["Lay them out as a diamond round the middle of a {crafting_table|crafting grid}.", "The middle and the corners stay empty."] },
+  sides: { lead: "The grid is the pot seen from above, its front nearest you.",
+    points: ["The top slot is the pot’s back.", "The bottom slot is its front.", "The middle left and right slots are its left and right, as you face its front."] },
+  simple: { lead: "With 4 {brick|bricks} it’s a plain pot.", points: ["The recipe book has it as a recipe of its own, as 4 bricks in a diamond match both."] },
   place: "A placed pot faces you: its front is the side turned to whoever placed it.",
-  store: "It holds one stack of one kind of item: use an item on it to put it in (an unstackable item fills it on its own). It has no menu: hoppers, droppers and crafters can put items in, and only breaking it, or a hopper or hopper minecart under it, takes them out.",
+  store: { lead: "It holds one stack of one kind of item.", points: ["Use an item on it to put it in; an unstackable item fills it on its own.",
+    "It has no menu: hoppers, droppers and crafters can put items in.", "Only breaking it, or a hopper or hopper minecart under it, takes them out."] },
   comparator: "A comparator reads how full it is.",
-  wobble: both("It wobbles each time it’s used: a little lean when an item goes in, and a shake (\"Decorated Pot wobbles\") when it can’t take it, being full or holding another item, or when it’s used with an empty hand. Each sets off a vibration of frequency 11.",
-    "It wobbles each time it’s used: when an item goes in, and when it can’t take it, being full or holding another item, or when it’s used with an empty hand. Each sets off a vibration of frequency 11."),
-  break: "Broken with a sword, axe, pickaxe, shovel, hoe, mace or trident, it shatters: it drops its 4 sherds and bricks, not the pot. Broken by hand, or with a tool with Silk Touch, it drops itself, sherds and all. It breaks at once, and the tool loses no durability.",
-  shatter: both("Arrows (tipped and spectral too), tridents, firework rockets, snowballs, eggs, fireballs, the wither’s skulls, wind charges, and an elytra flight boosted by a rocket shatter it as well. A shattered pot is marked cracked, so it drops its sherds whatever broke it.",
-    "Arrows (tipped and spectral too), tridents, firework rockets, snowballs, eggs, fireballs, the wither’s skulls, wind charges, and an elytra flight boosted by a rocket shatter it as well."),
+  wobble: both({ lead: POT_WOBBLE_LEAD, points: ["A little lean when an item goes in.",
+      "A shake (“Decorated Pot wobbles”) when it can’t take it: it’s full, holds another item, or is used with an empty hand.", POT_WOBBLE_VIBRATION] },
+    { lead: POT_WOBBLE_LEAD, points: ["When an item goes in.", "When it can’t take it: it’s full, holds another item, or is used with an empty hand.", POT_WOBBLE_VIBRATION] }),
+  break: { lead: "Broken with a sword, axe, pickaxe, shovel, hoe, {mace|mace} or {trident|trident}, it shatters: it drops its 4 sherds and bricks, not the pot.",
+    points: ["Broken by hand, or with a tool with Silk Touch, it drops itself, sherds and all.", "It breaks at once, and the tool loses no durability."] },
+  shatter: both({ points: [{ head: "These shatter it as well:", list: POT_SHATTER }, "A shattered pot is marked cracked, so it drops its sherds whatever broke it."] },
+    { points: [{ head: "These shatter it as well:", list: POT_SHATTER }] }),
   inside: "Whatever it holds drops when it breaks, whichever way.",
   push: "A piston or an explosion breaks it, and it drops itself: it never shatters that way.",
-  water: "It can be waterlogged, and doesn’t burn. Its top has no collision box, so things can be placed on it, but nothing grows in it: that’s a flower pot.",
+  water: { lead: "It can be waterlogged, and doesn’t burn.", points: ["Its top has no collision box, so things can be placed on it.",
+    "Nothing grows in it: that’s a {flower_pot|flower pot}."] },
   mobs: both("Mobs’ arrows and other projectiles don’t break it now; from 26.4 they will in adventure mode, unless the mob_griefing gamerule is off.", null),
   advance: both("“Respecting the Remnants”: brush a suspicious block to get a sherd. “Careful Restoration”: make a decorated pot from 4 sherds.",
     "Achievements: “Careful Restoration”, make a decorated pot from 4 sherds."),
   tooltip: "Under its name the game lists the 4 sides in gray, back, left, right then front, bricks as Brick. A plain pot lists nothing.",
-  brick: "A brick is clay baked in a furnace. Bricks are also brushed out of desert wells (12.5%) and the common suspicious gravel of trail ruins (4.4%).",
-  brush: "Craft a brush from a feather, a copper ingot and a stick. Brushing a suspicious block slowly uncovers what’s in it; if the block falls or is broken first, the find is lost. Each block uses 1 of the brush’s 64 durability.",
-  rarity: "Sherds are uncommon (their names are yellow), stack to 64 and can’t be made: every one in the world was brushed out or broken off a pot.",
+  brick: { lead: "A {brick|brick} is {clay_ball|clay} baked in a {furnace|furnace}.", points: ["Bricks are also brushed out of desert wells (12.5%).",
+    "And out of the common {suspicious_gravel|suspicious gravel} of trail ruins (4.4%)."] },
+  brush: { lead: "Craft a {brush|brush} from a {feather|feather}, a {copper_ingot|copper ingot} and a {stick|stick}.",
+    points: ["Brushing a suspicious block slowly uncovers what’s in it.", "If the block falls or is broken first, the find is lost.", "Each block uses 1 of the brush’s 64 durability."] },
+  rarity: { lead: "Sherds are uncommon: their names are yellow.", points: ["They stack to 64.", "They can’t be made: every one in the world was brushed out or broken off a pot."] },
+  // The Sherds section's lead, and the trial chambers' pots in Good to know.
+  sherds: { lead: "23 sherds, each with its own picture.", keys: [["20", "brushed out of suspicious sand and gravel"], ["3", "only off the decorated pots in trial chambers"]] },
+  trial: { lead: "Decorated pots stand about trial chambers, each holding one find.",
+    points: ["From the loot table pots/trial_chambers/corridor, the same in both editions.", "1 in 13 has a Flow, Guster or Scrape sherd on its back."] },
 };

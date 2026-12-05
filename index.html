@@ -611,6 +611,9 @@ button.picker-more[hidden] { display: none; }
 .item-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .item-count { flex: none; font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); }
 .item-chance { flex: none; min-width: 3.4em; text-align: right; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+/* .wide: one to a line (Equipment's Where to find, the Decorated Pots tab's sherds and trial pots), room for "1 in 13". */
+.item-list.wide { grid-template-columns: minmax(0, 1fr); }
+.item-list.wide .item-chance { min-width: 4.6em; }
 /* Experience: the game's green orb and number. */
 .xp-row {
   display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-2) var(--s-3);
@@ -931,9 +934,6 @@ body {
 /* ---------- Equipment ---------- */
 /* What only the Equipment tab draws: the slots on its stage, the worn things' blocks, the Materials table and the smithing row. The
    rest is components (src/components.css): option rows, fact cells (Your set, Overview), item rows, sub-tabs, the empty state. */
-/* Item rows one to a line: their sub-lines are sentences. */
-#view-equipment .item-list.wide { grid-template-columns: minmax(0, 1fr); }
-#view-equipment .item-list.wide .item-chance { min-width: 4.6em; }
 /* The stage: the player, with what they wear in slots down the left and what they hold on the right, as the game's inventory has
    them. An empty slot shows what goes there. The slots' names come out to the side, as the stage cuts off what's over it. */
 #gear-stage { height: 384px; }
@@ -1192,27 +1192,19 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 .fw-table tr.on td { background: var(--c-picked); }
 @media (max-width: 599px) /* --bp-phone */ { .fw-table th, .fw-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
 /* ---------- Decorated Pots ---------- */
-/* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only pots have. A side is drawn flat, 14×16 texels, at
-   whole steps so its texels stay even. */
+/* What only the Decorated Pots tab draws: a side flat (14×16 texels, at whole steps so its texels stay even), in the picker's slots, the
+   buttons, the plan and its table. The rest is components (src/components.css): option rows, the picker's slot grid, fact cells, step
+   cards, item rows, fact rows, the game's tooltip. */
 .pt-pic { display: block; width: 28px; height: 32px; image-rendering: pixelated; }
 .pt-pic.sm { width: 21px; height: 24px; }
 .pt-pic.xs { width: 14px; height: 16px; }
 #pot-sides .pt-pic, #pot-acts .pt-pic { display: inline-block; margin-right: var(--s-2); vertical-align: -4px; }
 
-/* The sherds to put on the side picked, each as it looks on the pot. */
-.pt-tiles { display: flex; flex-wrap: wrap; gap: var(--s-1); }
-.pt-tile {
-  position: relative; padding: var(--s-1); cursor: pointer; border: 0; background: var(--c-slot);
-  box-shadow: var(--bevel-sunk);
-}
-.pt-tile:hover::before { content: ""; position: absolute; inset: 2px; background: var(--c-light-35); }
-.pt-tile[aria-pressed="true"] { background: var(--c-picked); box-shadow: var(--bevel-picked); }
-
 /* The sections */
 .mc-tooltip li.pt-tip-side { color: var(--c-tip-text); font-weight: 600; }
-.mc-tooltip .tname.pt-uncommon { color: var(--c-tip-uncommon); }
-.pt-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
-.pt-grid .slot.pt-on { background: var(--c-picked); }
+/* The picked side's slot in the plan's grid: the slot as it is, a green frame drawn inside its edge (so nothing shifts), as a picked
+   dropdown's edge. */
+.pt-grid .slot.pt-on { outline: var(--n-2) solid var(--c-on-hi); outline-offset: calc(var(--n-2) * -1); }
 #pot-section .steps { padding: 0; margin-top: var(--s-4); }
 #pot-section .final { padding: var(--s-4) 0 0; }
 .pt-steps .what { margin-top: var(--s-2); }
@@ -1222,8 +1214,6 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 .pt-table td .pt-pic { display: inline-block; vertical-align: middle; margin-right: var(--s-2); }
 .pt-table tr.on td { background: var(--c-picked); }
 @media (max-width: 599px) /* --bp-phone */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
-#view-pots .item-list.wide { grid-template-columns: minmax(0, 1fr); }
-#view-pots .item-list.wide .item-chance { min-width: 4.6em; }
 .pt-used { background: var(--c-picked); }
 /* ---------- Beacon ---------- */
 /* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
@@ -1800,8 +1790,8 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
     </div>
   </section>
   <section id="view-pots" aria-label="Decorated Pots" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Decorated pot">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Decorated pot">
+      <div class="play-stage">
         <div class="stage prop-stage" id="pot-stage" data-biome="plains">
           <canvas class="stage-scene" id="pot-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -1809,17 +1799,17 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
             Drag to turn, click a side to pick it
           </span>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="pot-sides-label">Side</span>
-          <div class="seg try-tags" id="pot-sides" role="group" aria-labelledby="pot-sides-label"></div>
+          <div class="seg" id="pot-sides" role="group" aria-labelledby="pot-sides-label"></div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="pot-acts-label">Pot</span>
-          <div class="seg try-tags" id="pot-acts" role="group" aria-labelledby="pot-acts-label"></div>
+          <div class="seg" id="pot-acts" role="group" aria-labelledby="pot-acts-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="pot-search">Find a sherd</label>
           <div class="search-box">
@@ -1828,15 +1818,13 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           </div>
           <div class="search-results" id="pot-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="pot-name"></h2>
-        </div>
+        <h2 class="sr-only" id="pot-name"></h2>
         <div class="cats picker" id="pot-picker" data-cut="choices" role="group" aria-label="Put on the side"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="pot-result"></article>
+      <article class="panel card result" id="pot-result"></article>
     </div>
   </section>
 
@@ -14750,8 +14738,8 @@ const optionRow = (id, label, items, { sub = false } = {}) => `
       <div class="seg try-tags" role="group" aria-labelledby="${id}-label">${Array.isArray(items) ? items.join("") : items}</div>
     </div>`;
 
-const PICK_CELLS = ".slot-btn, .prof, .bn-tile, .pt-tile, .st-dim";
-const PICK_GROUPS = ".slot-grid, .prof-grid, .bn-tiles, .pt-tiles";
+const PICK_CELLS = ".slot-btn, .prof, .bn-tile, .st-dim";
+const PICK_GROUPS = ".slot-grid, .prof-grid, .bn-tiles";
 const shown = el => el.offsetParent !== null && !el.disabled;
 // The buttons an arrow key moves between, for the element focused: a segmented control's own buttons, or a picker's (or its
 // group's) cells. grid: up and down go by rows, as they're laid out.
@@ -19957,20 +19945,23 @@ const POT_SIDES = ["back", "left", "right", "front"];
 const POT_SLOT = { back: 1, left: 3, right: 5, front: 7 };
 const POT_SLOT_SAY = { back: "Top middle", left: "Middle left", right: "Middle right", front: "Bottom middle" };
 
-// The archaeology sites: where, the block, the loot table in each edition, and how many suspicious blocks it has.
+// The archaeology sites: where, the block, the loot table in each edition, and how many suspicious blocks it has. where: a block for
+// prose() (src/ui.js; {item} is an item with its icon), its lead starting "In" or "On", as the Sherds section's row puts the sherds'
+// names before it; the search reads it as plain words.
 const POT_SITES = {
   desert_pyramid: { n: "Desert pyramid", block: "sand", java: "archaeology/desert_pyramid", bedrock: "desert_pyramid_brushable_block",
-    where: "In a desert pyramid’s suspicious sand." },
+    where: "In a desert pyramid’s {suspicious_sand|suspicious sand}." },
   desert_well: { n: "Desert well", block: "sand", java: "archaeology/desert_well", bedrock: "desert_well_brushable_block",
-    where: "In a desert well’s suspicious sand." },
+    where: "In a desert well’s {suspicious_sand|suspicious sand}." },
   ocean_ruin_warm: { n: "Warm ocean ruins", block: "sand", java: "archaeology/ocean_ruin_warm", bedrock: "warm_ocean_ruins_brushable_block",
-    where: "In the suspicious sand round warm (sandstone) ocean ruins." },
+    where: "In the {suspicious_sand|suspicious sand} round warm (sandstone) ocean ruins." },
   ocean_ruin_cold: { n: "Cold ocean ruins", block: "gravel", java: "archaeology/ocean_ruin_cold", bedrock: "cold_ocean_ruins_brushable_block",
-    where: "In the suspicious gravel round cold (stone brick) ocean ruins." },
+    where: "In the {suspicious_gravel|suspicious gravel} round cold (stone brick) ocean ruins." },
   trail_ruins_rare: { n: "Trail ruins", block: "gravel", java: "archaeology/trail_ruins_rare", bedrock: "trail_ruins_brushable_block_rare",
-    where: "In the rare suspicious gravel of trail ruins’ buildings: up to 3 in each, beside up to 6 of the common kind, which has no sherds." },
+    where: { lead: "In the rare {suspicious_gravel|suspicious gravel} of trail ruins’ buildings.",
+      keys: [["Up to 3", "rare ones in each building"], ["Up to 6", "of the common kind beside them, with no sherds"]] } },
   trial_chambers: { n: "Trial chambers", block: "pot",
-    where: "On the back of a decorated pot standing in a trial chamber: 1 pot in 13 has one of these three, the rest are plain. Break it to get it." },
+    where: { lead: "On the back of a decorated pot standing in a trial chamber.", points: ["1 pot in 13 has one of these three; the rest are plain.", "Break it to get it."] } },
 };
 
 // Every sherd, in the game's order (alphabetical, as the creative inventory and Bedrock's list have them). k: its id (the item is
@@ -20003,14 +19994,15 @@ const SHERDS = [
   { k: "snort", n: "Snort", say: "A sniffer", site: "ocean_ruin_warm", chance: "6.7%" },
 ];
 const sherd = k => SHERDS.find(s => s.k === k);
-// What else each site's table has, so a reader knows what the rest of the brushing turns up (both editions' tables are the same).
+// What else each site's table has, so a reader knows what the rest of the brushing turns up (both editions' tables are the same): points.
 const POT_SITE_OTHERS = {
-  desert_pyramid: "Otherwise a diamond, an emerald, gunpowder or TNT (12.5% each).",
-  desert_well: "Otherwise a brick, an emerald, a stick or a suspicious stew (12.5% each).",
-  ocean_ruin_warm: "Otherwise coal, an emerald, wheat, a wooden hoe or a gold nugget (13.3% each), an iron axe or a sniffer egg (6.7% each).",
-  ocean_ruin_cold: "Otherwise coal, an emerald, wheat, a wooden hoe or a gold nugget (13.3% each), or an iron axe (6.7%).",
-  trail_ruins_rare: "Otherwise one of four armor trim templates (Host, Raiser, Shaper, Wayfinder) or the Relic music disc (8.3% each).",
-  trial_chambers: "The pot holds a find of its own: an emerald, arrows, iron, a trial key or better.",
+  desert_pyramid: ["Otherwise a {diamond|diamond}, an {emerald|emerald}, {gunpowder|gunpowder} or {tnt|TNT} (12.5% each)."],
+  desert_well: ["Otherwise a {brick|brick}, an {emerald|emerald}, a {stick|stick} or a {suspicious_stew|suspicious stew} (12.5% each)."],
+  ocean_ruin_warm: ["Otherwise {coal|coal}, an {emerald|emerald}, {wheat|wheat}, a {wooden_hoe|wooden hoe} or a {gold_nugget|gold nugget} (13.3% each).",
+    "Or an {iron_axe|iron axe} or a {sniffer_egg|sniffer egg} (6.7% each)."],
+  ocean_ruin_cold: ["Otherwise {coal|coal}, an {emerald|emerald}, {wheat|wheat}, a {wooden_hoe|wooden hoe} or a {gold_nugget|gold nugget} (13.3% each), or an {iron_axe|iron axe} (6.7%)."],
+  trail_ruins_rare: ["Otherwise one of four armor trim templates (Host, Raiser, Shaper, Wayfinder) or the {music_disc_relic|Relic music disc} (8.3% each)."],
+  trial_chambers: ["The pot holds a find of its own: an {emerald|emerald}, {arrow|arrows}, {iron_ingot|iron}, a {trial_key|trial key} or better."],
 };
 
 // What a trial chamber's decorated pots hold (pots/trial_chambers/corridor, the same in both editions): [item, count, chance].
@@ -20019,29 +20011,45 @@ const POT_TRIAL_LOOT = [["Emerald", "1–3", "35.6%", "emerald"], ["Arrow", "2�
   ["Trial Key", "1", "2.8%", "trial_key"], ["Music Disc (Creator, Music Box)", "1", "1.4%", "music_disc_creator_music_box"], ["Diamond", "1–2", "1.4%", "diamond"],
   ["Block of Emerald", "1", "1.4%", "emerald_block", true], ["Block of Diamond", "1", "0.3%", "diamond_block", true]];
 
-// How it's all done, by edition where it differs (both() is gear-data.js's).
+// How it's all done, by edition where it differs (both() is gear-data.js's). Each is a block for prose() (src/ui.js): a string, or a lead,
+// key numbers and points; {item} is an item with its icon.
+const POT_SHATTER = ["{arrow|Arrows}, tipped and spectral too", "{trident|Tridents}", "{firework_rocket|Firework rockets}", "{snowball|Snowballs}", "{egg|Eggs}",
+  "{fire_charge|Fireballs}", "The wither’s skulls", "{wind_charge|Wind charges}", "An {elytra|elytra} flight boosted by a rocket"];
+const POT_WOBBLE_LEAD = "It wobbles each time it’s used.", POT_WOBBLE_VIBRATION = "Each sets off a vibration of frequency 11.";
 const POT_FACTS = {
-  craft: "Craft it from 4 pottery sherds or bricks, in any mix, laid out as a diamond round the middle of a crafting grid. The middle and the corners stay empty.",
-  sides: "The top slot is the pot’s back, the bottom slot its front, and the middle left and right slots its left and right as you face its front: the grid is the pot seen from above with its front nearest you.",
-  simple: "With 4 bricks it’s a plain pot. The recipe book has it as a recipe of its own, as 4 bricks in a diamond match both.",
+  craft: { lead: "Craft it from 4 pottery sherds or {brick|bricks}, in any mix.",
+    points: ["Lay them out as a diamond round the middle of a {crafting_table|crafting grid}.", "The middle and the corners stay empty."] },
+  sides: { lead: "The grid is the pot seen from above, its front nearest you.",
+    points: ["The top slot is the pot’s back.", "The bottom slot is its front.", "The middle left and right slots are its left and right, as you face its front."] },
+  simple: { lead: "With 4 {brick|bricks} it’s a plain pot.", points: ["The recipe book has it as a recipe of its own, as 4 bricks in a diamond match both."] },
   place: "A placed pot faces you: its front is the side turned to whoever placed it.",
-  store: "It holds one stack of one kind of item: use an item on it to put it in (an unstackable item fills it on its own). It has no menu: hoppers, droppers and crafters can put items in, and only breaking it, or a hopper or hopper minecart under it, takes them out.",
+  store: { lead: "It holds one stack of one kind of item.", points: ["Use an item on it to put it in; an unstackable item fills it on its own.",
+    "It has no menu: hoppers, droppers and crafters can put items in.", "Only breaking it, or a hopper or hopper minecart under it, takes them out."] },
   comparator: "A comparator reads how full it is.",
-  wobble: both("It wobbles each time it’s used: a little lean when an item goes in, and a shake (\"Decorated Pot wobbles\") when it can’t take it, being full or holding another item, or when it’s used with an empty hand. Each sets off a vibration of frequency 11.",
-    "It wobbles each time it’s used: when an item goes in, and when it can’t take it, being full or holding another item, or when it’s used with an empty hand. Each sets off a vibration of frequency 11."),
-  break: "Broken with a sword, axe, pickaxe, shovel, hoe, mace or trident, it shatters: it drops its 4 sherds and bricks, not the pot. Broken by hand, or with a tool with Silk Touch, it drops itself, sherds and all. It breaks at once, and the tool loses no durability.",
-  shatter: both("Arrows (tipped and spectral too), tridents, firework rockets, snowballs, eggs, fireballs, the wither’s skulls, wind charges, and an elytra flight boosted by a rocket shatter it as well. A shattered pot is marked cracked, so it drops its sherds whatever broke it.",
-    "Arrows (tipped and spectral too), tridents, firework rockets, snowballs, eggs, fireballs, the wither’s skulls, wind charges, and an elytra flight boosted by a rocket shatter it as well."),
+  wobble: both({ lead: POT_WOBBLE_LEAD, points: ["A little lean when an item goes in.",
+      "A shake (“Decorated Pot wobbles”) when it can’t take it: it’s full, holds another item, or is used with an empty hand.", POT_WOBBLE_VIBRATION] },
+    { lead: POT_WOBBLE_LEAD, points: ["When an item goes in.", "When it can’t take it: it’s full, holds another item, or is used with an empty hand.", POT_WOBBLE_VIBRATION] }),
+  break: { lead: "Broken with a sword, axe, pickaxe, shovel, hoe, {mace|mace} or {trident|trident}, it shatters: it drops its 4 sherds and bricks, not the pot.",
+    points: ["Broken by hand, or with a tool with Silk Touch, it drops itself, sherds and all.", "It breaks at once, and the tool loses no durability."] },
+  shatter: both({ points: [{ head: "These shatter it as well:", list: POT_SHATTER }, "A shattered pot is marked cracked, so it drops its sherds whatever broke it."] },
+    { points: [{ head: "These shatter it as well:", list: POT_SHATTER }] }),
   inside: "Whatever it holds drops when it breaks, whichever way.",
   push: "A piston or an explosion breaks it, and it drops itself: it never shatters that way.",
-  water: "It can be waterlogged, and doesn’t burn. Its top has no collision box, so things can be placed on it, but nothing grows in it: that’s a flower pot.",
+  water: { lead: "It can be waterlogged, and doesn’t burn.", points: ["Its top has no collision box, so things can be placed on it.",
+    "Nothing grows in it: that’s a {flower_pot|flower pot}."] },
   mobs: both("Mobs’ arrows and other projectiles don’t break it now; from 26.4 they will in adventure mode, unless the mob_griefing gamerule is off.", null),
   advance: both("“Respecting the Remnants”: brush a suspicious block to get a sherd. “Careful Restoration”: make a decorated pot from 4 sherds.",
     "Achievements: “Careful Restoration”, make a decorated pot from 4 sherds."),
   tooltip: "Under its name the game lists the 4 sides in gray, back, left, right then front, bricks as Brick. A plain pot lists nothing.",
-  brick: "A brick is clay baked in a furnace. Bricks are also brushed out of desert wells (12.5%) and the common suspicious gravel of trail ruins (4.4%).",
-  brush: "Craft a brush from a feather, a copper ingot and a stick. Brushing a suspicious block slowly uncovers what’s in it; if the block falls or is broken first, the find is lost. Each block uses 1 of the brush’s 64 durability.",
-  rarity: "Sherds are uncommon (their names are yellow), stack to 64 and can’t be made: every one in the world was brushed out or broken off a pot.",
+  brick: { lead: "A {brick|brick} is {clay_ball|clay} baked in a {furnace|furnace}.", points: ["Bricks are also brushed out of desert wells (12.5%).",
+    "And out of the common {suspicious_gravel|suspicious gravel} of trail ruins (4.4%)."] },
+  brush: { lead: "Craft a {brush|brush} from a {feather|feather}, a {copper_ingot|copper ingot} and a {stick|stick}.",
+    points: ["Brushing a suspicious block slowly uncovers what’s in it.", "If the block falls or is broken first, the find is lost.", "Each block uses 1 of the brush’s 64 durability."] },
+  rarity: { lead: "Sherds are uncommon: their names are yellow.", points: ["They stack to 64.", "They can’t be made: every one in the world was brushed out or broken off a pot."] },
+  // The Sherds section's lead, and the trial chambers' pots in Good to know.
+  sherds: { lead: "23 sherds, each with its own picture.", keys: [["20", "brushed out of suspicious sand and gravel"], ["3", "only off the decorated pots in trial chambers"]] },
+  trial: { lead: "Decorated pots stand about trial chambers, each holding one find.",
+    points: ["From the loot table pots/trial_chambers/corridor, the same in both editions.", "1 in 13 has a Flow, Guster or Scrape sherd on its back."] },
 };
 
 /* ---------- Decorated Pots ----------
@@ -20254,16 +20262,16 @@ function renderPotSides() {
 function renderPotPicker() {
   $("pot-name").textContent = "Decorated Pot";
   const on = pot.sides[pot.side];
-  const tile = k => `<button type="button" class="pt-tile" id="pt-${k}" data-put="${k}" aria-pressed="${k === on}" aria-label="Put ${esc(itemName(k))} on the ${pot.side}" title="${esc(itemName(k))}${k === "brick" ? "" : `: ${esc(sherd(k).say.toLowerCase())}`}">${potImg(k)}</button>`;
+  const tile = k => `<button type="button" class="slot slot-btn" id="pt-${k}" data-put="${k}" aria-pressed="${k === on}" aria-label="Put ${esc(itemName(k))} on the ${pot.side}" data-name="${esc(itemName(k))}" title="${esc(itemName(k))}${k === "brick" ? "" : `: ${esc(sherd(k).say.toLowerCase())}`}">${potImg(k)}</button>`;
   $("pot-picker").innerHTML = `
     <p class="choice-hint">On the ${pot.side}: <b>${esc(itemName(on))}</b>. Pick what goes there, or another side under the pot.</p>
     <div>
       <div class="cat-label">Plain</div>
-      <div class="pt-tiles">${tile("brick")}</div>
+      <div class="slot-grid">${tile("brick")}</div>
     </div>
     <div>
       <div class="cat-label">Pottery sherds</div>
-      <div class="pt-tiles">${SHERDS.map(s => tile(s.k)).join("")}</div>
+      <div class="slot-grid">${SHERDS.map(s => tile(s.k)).join("")}</div>
     </div>`;
 }
 
@@ -20271,17 +20279,20 @@ function renderPotPicker() {
 const POT_SECTIONS = [["about", "Overview"], ["craft", "Crafting plan"], ["sherds", "Sherds"], ["uses", "Good to know"]];
 const potSectionIcon = s => ({ about: potIcon(pot.sides), craft: "ui:crafting", sherds: "pot:brush", uses: potIcon(PLAIN_POT) }[s]);
 const potHead = (s, note = "") => sectionHead("pot-section-title", potSectionIcon(s), POT_SECTIONS.find(([k]) => k === s)[1], note);
-const ptFact = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
-const ptForEdition = v => byEdition(v, state.edition);
+// A fact row: its text a block for prose() (src/ui.js), left out when there is none.
+const ptFact = (label, t) => (t ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(t)}</dd></div>` : "");
+// The edition's block of a both() (byEdition can't tell a { lead, points } from it).
+const ptForEdition = v => (v && typeof v === "object" && ("java" in v || "bedrock" in v) ? v[state.edition] : v);
 const potSlot = (sides = pot.sides) => plainSlot(potIcon(sides));
-// The game's tooltip: its name, then (unless it's all bricks) the four sides in gray, back, left, right, front.
+// The game's tooltip: its name, then (unless it's all bricks) the four sides in gray, back, left, right, front. The note under it is the
+// page's: the game doesn't show it.
 function potTooltip() {
   const plain = !potSherds().length;
   return `<div class="mc-tooltip">${potSlot()}<div>
       <div class="tname plain">Decorated Pot</div>
       ${plain ? "" : `<ul><li class="pt-tip-side">&nbsp;</li>${POT_SIDES.map(s => `<li class="pt-tip-side">${esc(itemName(pot.sides[s]))}</li>`).join("")}</ul>`}
-      <div class="foot">${plain ? "All bricks: it lists nothing" : "Back, left, right, then front"}</div>
-    </div></div>`;
+    </div></div>
+    <p class="tag-note sec-note">${plain ? "All bricks: it lists nothing." : "Back, left, right, then front."}</p>`;
 }
 // What it takes: each sherd and how many, and the bricks.
 function potNeeds() {
@@ -20295,13 +20306,13 @@ function potAbout() {
   const stat = (label, value, sub) => factCell(label, value, sub, " text");
   const kinds = new Set(potSherds().map(s => pot.sides[s])).size;
   return `${potHead("about", potEdition() === "java" ? "Java Edition" : "Bedrock Edition")}
-    <div class="facts mob-stats">
-      ${stat("Sherds", `${n} of 4`, n ? `${plural(kinds, "kind")}` : "A plain pot")}
-      ${stat("Bricks", `${4 - n}`, 4 - n ? "Plain sides" : "None")}
-      ${stat("Made in", "A crafting table", "1 step")}
-      ${stat("Holds", "1 stack", "Of one kind of item")}
-    </div>
-    <div class="cat-label potion-label">How the game shows it</div>
+    ${factCells([
+      stat("Sherds", `${n} of 4`, n ? `${plural(kinds, "kind")}` : "A plain pot"),
+      stat("Bricks", `${4 - n}`, 4 - n ? "Plain sides" : "None"),
+      stat("Made in", "A crafting table", "1 step"),
+      stat("Holds", "1 stack", "Of one kind of item"),
+    ])}
+    <div class="cat-label sec-label">How the game shows it</div>
     ${potTooltip()}
     <dl class="fact-list">
       ${ptFact("The list", POT_FACTS.tooltip)}
@@ -20315,21 +20326,21 @@ function potCraft() {
   const need = (k, n) => `<div class="need-item">${countSlot(potItemIcon(k), n)}<span>${esc(itemName(k))}<span class="sub">× ${n}, ${k === "brick" ? (n === 4 ? "every side" : `for the plain side${n > 1 ? "s" : ""}`) : `for the ${POT_SIDES.filter(s => pot.sides[s] === k).join(" and ")}`}</span></span></div>`;
   const cells = Array(9).fill(null);
   for (const s of POT_SIDES) cells[POT_SLOT[s]] = s;
-  const grid = `<div class="craft-grid pt-grid">${cells.map(s => (s ? `<span class="slot sm${s === pot.side ? " pt-on" : ""}" title="${sideName(s)}: ${esc(itemName(pot.sides[s]))}">${iconImg(potItemIcon(pot.sides[s]))}</span>` : '<span class="slot sm"></span>')).join("")}</div>`;
+  const grid = `<div class="craft-grid pt-grid">${cells.map(s => (s ? `<span class="slot sm${s === pot.side ? " pt-on" : ""}" title="${sideName(s)}${s === pot.side ? " (the side picked)" : ""}: ${esc(itemName(pot.sides[s]))}">${iconImg(potItemIcon(pot.sides[s]))}</span>` : '<span class="slot sm"></span>')).join("")}</div>`;
   const rows = POT_SIDES.map(s => `<tr${s === pot.side ? ' class="on"' : ""}><td>${POT_SLOT_SAY[s]}</td><td>${potImg(pot.sides[s], "pt-pic sm")}${sideName(s)}</td><td>${esc(itemName(pot.sides[s]))}</td></tr>`).join("");
   return `${potHead("craft", "1 step")}
     <div class="need">${potNeeds().map(([k, n]) => need(k, n)).join("")}</div>
     <ol class="steps bn-steps pt-steps">
       <li class="step">
         <div class="step-top"><span class="step-no">Step 1</span><span class="chip cost">Crafting table</span></div>
-        <div class="pt-craft">${grid}${iconImg("ui:arrow")}${potSlot()}</div>
+        <div class="arrow-craft">${grid}${iconImg("ui:arrow")}${potSlot()}</div>
         <div class="what">
           <div><span class="lbl">Craft:</span> ${potSherds().length ? "the 4 in a diamond, each in its side’s slot" : "4 bricks in a diamond"}</div>
           <div><span class="lbl">Makes:</span> a Decorated Pot</div>
         </div>
       </li>
     </ol>
-    <div class="cat-label potion-label">Which slot is which side</div>
+    <div class="cat-label sec-label">Which slot is which side</div>
     <table class="pt-table">
       <thead><tr><th>Grid slot</th><th>Side</th><th>On it</th></tr></thead>
       <tbody>${rows}</tbody>
@@ -20353,15 +20364,17 @@ function potSherdList() {
       <span class="item-name">${esc(itemName(s.k))}${on.length ? ` <span class="sub">On the ${esc(on.join(" and "))}</span>` : ""}<span class="sub">${esc(s.say)}. ${esc(site.n)}: ${esc(block.toLowerCase())}.</span></span>
       <span class="item-chance">${esc(s.chance)}</span></li>`;
   };
+  // Each site: its sherds' names and where they are, then what else its table has.
   const sites = Object.entries(POT_SITES).map(([k, site]) => {
-    const list = SHERDS.filter(s => s.site === k).map(s => s.n).join(", ");
-    return ptFact(site.n, `${list}. ${site.where} ${POT_SITE_OTHERS[k]}`);
+    const names = SHERDS.filter(s => s.site === k).map(s => s.n), list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    const w = typeof site.where === "string" ? { lead: site.where } : site.where;
+    return ptFact(site.n, { ...w, lead: `${list}: ${w.lead[0].toLowerCase()}${w.lead.slice(1)}`, points: [...(w.points || []), ...POT_SITE_OTHERS[k]] });
   }).join("");
   return `${potHead("sherds", used.length ? `${used.length} on this pot` : "None on this pot")}
-    <p class="mob-lead">23 sherds, each with its own picture. Twenty are brushed out of suspicious sand and gravel; three only come off the decorated pots in trial chambers.</p>
+    <div class="mob-lead">${prose(POT_FACTS.sherds)}</div>
     <ul class="item-list wide">${keys.map(row).join("")}</ul>
-    <p class="tag-note potion-note">Chances are for each suspicious block brushed (or each trial chamber pot), from both editions’ loot tables: they’re the same.</p>
-    <div class="cat-label potion-label">Where they’re found</div>
+    <p class="tag-note sec-note">Chances are for each suspicious block brushed (or each trial chamber pot), from both editions’ loot tables: they’re the same.</p>
+    <div class="cat-label sec-label">Where they’re found</div>
     <dl class="fact-list">${sites}
       ${ptFact("Brushing", POT_FACTS.brush)}
       ${ptFact("Sherds", POT_FACTS.rarity)}
@@ -20384,8 +20397,8 @@ function potUses() {
       ${ptFact("Placing", POT_FACTS.water)}
       ${ptFact("Mobs", ptForEdition(POT_FACTS.mobs))}
     </dl>
-    <div class="cat-label potion-label">In trial chambers</div>
-    <p class="mob-lead">Decorated pots stand about trial chambers, each holding one find (pots/trial_chambers/corridor, the same in both editions). 1 in 13 has a Flow, Guster or Scrape sherd on its back.</p>
+    <div class="cat-label sec-label">In trial chambers</div>
+    <div class="mob-lead">${prose(POT_FACTS.trial)}</div>
     <ul class="item-list wide">${POT_TRIAL_LOOT.map(([n, count, chance, pic]) => `<li class="item-row">${ICONS[`pot:find:${pic}`] ? plainSlot(`pot:find:${pic}`, "sm") : '<span class="slot sm"></span>'}<span class="item-name">${esc(n)}<span class="sub">× ${count}</span></span><span class="item-chance">${chance}</span></li>`).join("")}</ul>`;
 }
 
@@ -20403,10 +20416,10 @@ function renderPotResult() {
 function renderPotSearch() {
   const q = pot.query.trim().toLowerCase(), box = $("pot-results");
   if (!q) {
-    box.innerHTML = `<p class="choice-hint">Type a sherd’s name, what it shows (“creeper”, “bow”) or where it’s found (“desert”, “trail ruins”, “gravel”), then pick it to put it on the ${pot.side}.</p>`;
+    box.innerHTML = `<p class="choice-hint">Type a sherd’s name, what it shows (“creeper”) or where it’s found (“desert”), and pick one for the ${pot.side}.</p>`;
     return;
   }
-  const where = s => { const site = POT_SITES[s.site]; return [site.n, site.where, site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
+  const where = s => { const site = POT_SITES[s.site]; return [site.n, plainOf(site.where), site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
   const hits = [...SHERDS.filter(s => [itemName(s.k), s.say, ...where(s)].some(t => t.toLowerCase().includes(q))).map(s => s.k),
     ...(["brick", "plain", "clay"].some(t => t.includes(q) || q.includes(t)) ? ["brick"] : [])];
   box.innerHTML = hits.length

@@ -344,6 +344,9 @@ button.picker-more[hidden] { display: none; }
 .item-name .sub { display: block; font-weight: 500; font-size: var(--t-small); color: var(--c-inv-mute); }
 .item-count { flex: none; font: 800 var(--t-body)/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--c-inv-ink); }
 .item-chance { flex: none; min-width: 3.4em; text-align: right; font-size: var(--t-small); font-weight: 700; color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+/* .wide: one to a line (Equipment's Where to find, the Decorated Pots tab's sherds and trial pots), room for "1 in 13". */
+.item-list.wide { grid-template-columns: minmax(0, 1fr); }
+.item-list.wide .item-chance { min-width: 4.6em; }
 /* Experience: the game's green orb and number. */
 .xp-row {
   display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); padding: var(--s-2) var(--s-3);

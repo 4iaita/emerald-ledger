@@ -208,16 +208,16 @@ function renderPotSides() {
 function renderPotPicker() {
   $("pot-name").textContent = "Decorated Pot";
   const on = pot.sides[pot.side];
-  const tile = k => `<button type="button" class="pt-tile" id="pt-${k}" data-put="${k}" aria-pressed="${k === on}" aria-label="Put ${esc(itemName(k))} on the ${pot.side}" title="${esc(itemName(k))}${k === "brick" ? "" : `: ${esc(sherd(k).say.toLowerCase())}`}">${potImg(k)}</button>`;
+  const tile = k => `<button type="button" class="slot slot-btn" id="pt-${k}" data-put="${k}" aria-pressed="${k === on}" aria-label="Put ${esc(itemName(k))} on the ${pot.side}" data-name="${esc(itemName(k))}" title="${esc(itemName(k))}${k === "brick" ? "" : `: ${esc(sherd(k).say.toLowerCase())}`}">${potImg(k)}</button>`;
   $("pot-picker").innerHTML = `
     <p class="choice-hint">On the ${pot.side}: <b>${esc(itemName(on))}</b>. Pick what goes there, or another side under the pot.</p>
     <div>
       <div class="cat-label">Plain</div>
-      <div class="pt-tiles">${tile("brick")}</div>
+      <div class="slot-grid">${tile("brick")}</div>
     </div>
     <div>
       <div class="cat-label">Pottery sherds</div>
-      <div class="pt-tiles">${SHERDS.map(s => tile(s.k)).join("")}</div>
+      <div class="slot-grid">${SHERDS.map(s => tile(s.k)).join("")}</div>
     </div>`;
 }
 
@@ -225,17 +225,20 @@ function renderPotPicker() {
 const POT_SECTIONS = [["about", "Overview"], ["craft", "Crafting plan"], ["sherds", "Sherds"], ["uses", "Good to know"]];
 const potSectionIcon = s => ({ about: potIcon(pot.sides), craft: "ui:crafting", sherds: "pot:brush", uses: potIcon(PLAIN_POT) }[s]);
 const potHead = (s, note = "") => sectionHead("pot-section-title", potSectionIcon(s), POT_SECTIONS.find(([k]) => k === s)[1], note);
-const ptFact = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
-const ptForEdition = v => byEdition(v, state.edition);
+// A fact row: its text a block for prose() (src/ui.js), left out when there is none.
+const ptFact = (label, t) => (t ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(t)}</dd></div>` : "");
+// The edition's block of a both() (byEdition can't tell a { lead, points } from it).
+const ptForEdition = v => (v && typeof v === "object" && ("java" in v || "bedrock" in v) ? v[state.edition] : v);
 const potSlot = (sides = pot.sides) => plainSlot(potIcon(sides));
-// The game's tooltip: its name, then (unless it's all bricks) the four sides in gray, back, left, right, front.
+// The game's tooltip: its name, then (unless it's all bricks) the four sides in gray, back, left, right, front. The note under it is the
+// page's: the game doesn't show it.
 function potTooltip() {
   const plain = !potSherds().length;
   return `<div class="mc-tooltip">${potSlot()}<div>
       <div class="tname plain">Decorated Pot</div>
       ${plain ? "" : `<ul><li class="pt-tip-side">&nbsp;</li>${POT_SIDES.map(s => `<li class="pt-tip-side">${esc(itemName(pot.sides[s]))}</li>`).join("")}</ul>`}
-      <div class="foot">${plain ? "All bricks: it lists nothing" : "Back, left, right, then front"}</div>
-    </div></div>`;
+    </div></div>
+    <p class="tag-note sec-note">${plain ? "All bricks: it lists nothing." : "Back, left, right, then front."}</p>`;
 }
 // What it takes: each sherd and how many, and the bricks.
 function potNeeds() {
@@ -249,13 +252,13 @@ function potAbout() {
   const stat = (label, value, sub) => factCell(label, value, sub, " text");
   const kinds = new Set(potSherds().map(s => pot.sides[s])).size;
   return `${potHead("about", potEdition() === "java" ? "Java Edition" : "Bedrock Edition")}
-    <div class="facts mob-stats">
-      ${stat("Sherds", `${n} of 4`, n ? `${plural(kinds, "kind")}` : "A plain pot")}
-      ${stat("Bricks", `${4 - n}`, 4 - n ? "Plain sides" : "None")}
-      ${stat("Made in", "A crafting table", "1 step")}
-      ${stat("Holds", "1 stack", "Of one kind of item")}
-    </div>
-    <div class="cat-label potion-label">How the game shows it</div>
+    ${factCells([
+      stat("Sherds", `${n} of 4`, n ? `${plural(kinds, "kind")}` : "A plain pot"),
+      stat("Bricks", `${4 - n}`, 4 - n ? "Plain sides" : "None"),
+      stat("Made in", "A crafting table", "1 step"),
+      stat("Holds", "1 stack", "Of one kind of item"),
+    ])}
+    <div class="cat-label sec-label">How the game shows it</div>
     ${potTooltip()}
     <dl class="fact-list">
       ${ptFact("The list", POT_FACTS.tooltip)}
@@ -269,21 +272,21 @@ function potCraft() {
   const need = (k, n) => `<div class="need-item">${countSlot(potItemIcon(k), n)}<span>${esc(itemName(k))}<span class="sub">× ${n}, ${k === "brick" ? (n === 4 ? "every side" : `for the plain side${n > 1 ? "s" : ""}`) : `for the ${POT_SIDES.filter(s => pot.sides[s] === k).join(" and ")}`}</span></span></div>`;
   const cells = Array(9).fill(null);
   for (const s of POT_SIDES) cells[POT_SLOT[s]] = s;
-  const grid = `<div class="craft-grid pt-grid">${cells.map(s => (s ? `<span class="slot sm${s === pot.side ? " pt-on" : ""}" title="${sideName(s)}: ${esc(itemName(pot.sides[s]))}">${iconImg(potItemIcon(pot.sides[s]))}</span>` : '<span class="slot sm"></span>')).join("")}</div>`;
+  const grid = `<div class="craft-grid pt-grid">${cells.map(s => (s ? `<span class="slot sm${s === pot.side ? " pt-on" : ""}" title="${sideName(s)}${s === pot.side ? " (the side picked)" : ""}: ${esc(itemName(pot.sides[s]))}">${iconImg(potItemIcon(pot.sides[s]))}</span>` : '<span class="slot sm"></span>')).join("")}</div>`;
   const rows = POT_SIDES.map(s => `<tr${s === pot.side ? ' class="on"' : ""}><td>${POT_SLOT_SAY[s]}</td><td>${potImg(pot.sides[s], "pt-pic sm")}${sideName(s)}</td><td>${esc(itemName(pot.sides[s]))}</td></tr>`).join("");
   return `${potHead("craft", "1 step")}
     <div class="need">${potNeeds().map(([k, n]) => need(k, n)).join("")}</div>
     <ol class="steps bn-steps pt-steps">
       <li class="step">
         <div class="step-top"><span class="step-no">Step 1</span><span class="chip cost">Crafting table</span></div>
-        <div class="pt-craft">${grid}${iconImg("ui:arrow")}${potSlot()}</div>
+        <div class="arrow-craft">${grid}${iconImg("ui:arrow")}${potSlot()}</div>
         <div class="what">
           <div><span class="lbl">Craft:</span> ${potSherds().length ? "the 4 in a diamond, each in its side’s slot" : "4 bricks in a diamond"}</div>
           <div><span class="lbl">Makes:</span> a Decorated Pot</div>
         </div>
       </li>
     </ol>
-    <div class="cat-label potion-label">Which slot is which side</div>
+    <div class="cat-label sec-label">Which slot is which side</div>
     <table class="pt-table">
       <thead><tr><th>Grid slot</th><th>Side</th><th>On it</th></tr></thead>
       <tbody>${rows}</tbody>
@@ -307,15 +310,17 @@ function potSherdList() {
       <span class="item-name">${esc(itemName(s.k))}${on.length ? ` <span class="sub">On the ${esc(on.join(" and "))}</span>` : ""}<span class="sub">${esc(s.say)}. ${esc(site.n)}: ${esc(block.toLowerCase())}.</span></span>
       <span class="item-chance">${esc(s.chance)}</span></li>`;
   };
+  // Each site: its sherds' names and where they are, then what else its table has.
   const sites = Object.entries(POT_SITES).map(([k, site]) => {
-    const list = SHERDS.filter(s => s.site === k).map(s => s.n).join(", ");
-    return ptFact(site.n, `${list}. ${site.where} ${POT_SITE_OTHERS[k]}`);
+    const names = SHERDS.filter(s => s.site === k).map(s => s.n), list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    const w = typeof site.where === "string" ? { lead: site.where } : site.where;
+    return ptFact(site.n, { ...w, lead: `${list}: ${w.lead[0].toLowerCase()}${w.lead.slice(1)}`, points: [...(w.points || []), ...POT_SITE_OTHERS[k]] });
   }).join("");
   return `${potHead("sherds", used.length ? `${used.length} on this pot` : "None on this pot")}
-    <p class="mob-lead">23 sherds, each with its own picture. Twenty are brushed out of suspicious sand and gravel; three only come off the decorated pots in trial chambers.</p>
+    <div class="mob-lead">${prose(POT_FACTS.sherds)}</div>
     <ul class="item-list wide">${keys.map(row).join("")}</ul>
-    <p class="tag-note potion-note">Chances are for each suspicious block brushed (or each trial chamber pot), from both editions’ loot tables: they’re the same.</p>
-    <div class="cat-label potion-label">Where they’re found</div>
+    <p class="tag-note sec-note">Chances are for each suspicious block brushed (or each trial chamber pot), from both editions’ loot tables: they’re the same.</p>
+    <div class="cat-label sec-label">Where they’re found</div>
     <dl class="fact-list">${sites}
       ${ptFact("Brushing", POT_FACTS.brush)}
       ${ptFact("Sherds", POT_FACTS.rarity)}
@@ -338,8 +343,8 @@ function potUses() {
       ${ptFact("Placing", POT_FACTS.water)}
       ${ptFact("Mobs", ptForEdition(POT_FACTS.mobs))}
     </dl>
-    <div class="cat-label potion-label">In trial chambers</div>
-    <p class="mob-lead">Decorated pots stand about trial chambers, each holding one find (pots/trial_chambers/corridor, the same in both editions). 1 in 13 has a Flow, Guster or Scrape sherd on its back.</p>
+    <div class="cat-label sec-label">In trial chambers</div>
+    <div class="mob-lead">${prose(POT_FACTS.trial)}</div>
     <ul class="item-list wide">${POT_TRIAL_LOOT.map(([n, count, chance, pic]) => `<li class="item-row">${ICONS[`pot:find:${pic}`] ? plainSlot(`pot:find:${pic}`, "sm") : '<span class="slot sm"></span>'}<span class="item-name">${esc(n)}<span class="sub">× ${count}</span></span><span class="item-chance">${chance}</span></li>`).join("")}</ul>`;
 }
 
@@ -357,10 +362,10 @@ function renderPotResult() {
 function renderPotSearch() {
   const q = pot.query.trim().toLowerCase(), box = $("pot-results");
   if (!q) {
-    box.innerHTML = `<p class="choice-hint">Type a sherd’s name, what it shows (“creeper”, “bow”) or where it’s found (“desert”, “trail ruins”, “gravel”), then pick it to put it on the ${pot.side}.</p>`;
+    box.innerHTML = `<p class="choice-hint">Type a sherd’s name, what it shows (“creeper”) or where it’s found (“desert”), and pick one for the ${pot.side}.</p>`;
     return;
   }
-  const where = s => { const site = POT_SITES[s.site]; return [site.n, site.where, site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
+  const where = s => { const site = POT_SITES[s.site]; return [site.n, plainOf(site.where), site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
   const hits = [...SHERDS.filter(s => [itemName(s.k), s.say, ...where(s)].some(t => t.toLowerCase().includes(q))).map(s => s.k),
     ...(["brick", "plain", "clay"].some(t => t.includes(q) || q.includes(t)) ? ["brick"] : [])];
   box.innerHTML = hits.length

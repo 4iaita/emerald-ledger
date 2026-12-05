@@ -215,8 +215,8 @@ const optionRow = (id, label, items, { sub = false } = {}) => `
       <div class="seg try-tags" role="group" aria-labelledby="${id}-label">${Array.isArray(items) ? items.join("") : items}</div>
     </div>`;
 
-const PICK_CELLS = ".slot-btn, .prof, .bn-tile, .pt-tile, .st-dim";
-const PICK_GROUPS = ".slot-grid, .prof-grid, .bn-tiles, .pt-tiles";
+const PICK_CELLS = ".slot-btn, .prof, .bn-tile, .st-dim";
+const PICK_GROUPS = ".slot-grid, .prof-grid, .bn-tiles";
 const shown = el => el.offsetParent !== null && !el.disabled;
 // The buttons an arrow key moves between, for the element focused: a segmented control's own buttons, or a picker's (or its
 // group's) cells. grid: up and down go by rows, as they're laid out.

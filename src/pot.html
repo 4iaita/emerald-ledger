@@ -1,6 +1,6 @@
   <section id="view-pots" aria-label="Decorated Pots" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Decorated pot">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Decorated pot">
+      <div class="play-stage">
         <div class="stage prop-stage" id="pot-stage" data-biome="plains">
           <canvas class="stage-scene" id="pot-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -8,17 +8,17 @@
             Drag to turn, click a side to pick it
           </span>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="pot-sides-label">Side</span>
-          <div class="seg try-tags" id="pot-sides" role="group" aria-labelledby="pot-sides-label"></div>
+          <div class="seg" id="pot-sides" role="group" aria-labelledby="pot-sides-label"></div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="pot-acts-label">Pot</span>
-          <div class="seg try-tags" id="pot-acts" role="group" aria-labelledby="pot-acts-label"></div>
+          <div class="seg" id="pot-acts" role="group" aria-labelledby="pot-acts-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="pot-search">Find a sherd</label>
           <div class="search-box">
@@ -27,15 +27,13 @@
           </div>
           <div class="search-results" id="pot-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="pot-name"></h2>
-        </div>
+        <h2 class="sr-only" id="pot-name"></h2>
         <div class="cats picker" id="pot-picker" data-cut="choices" role="group" aria-label="Put on the side"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="pot-result"></article>
+      <article class="panel card result" id="pot-result"></article>
     </div>
   </section>
 
