@@ -325,7 +325,7 @@ function lookFacts(item, mat) {
     const layers = ownOminous() ? "" : bnr.layers.length ? `: ${bnr.layers.map(layerName).join(", ")}` : ", with no patterns";
     out.push(gearFact("Banner", { lead: `The ${bannerName()}${layers}, from the <<banners|Banners tab>>: it changes as the banner does there.`, points: [SHIELD_FACTS.name, ...SHIELD_LOOK] }));
     if (bnr.ominous) out.push(potionFact("Ominous banner", forEdition(SHIELD_FACTS.ominous)));
-    out.push(gearFact("Putting it on", SHIELD_ON), potionFact("Repairs", SHIELD_FACTS.repair));
+    out.push(gearFact("Putting it on", SHIELD_ON), gearFact("Repairs", SHIELD_FACTS.repair));
   } else if (canBanner(item)) out.push(gearFact("Banners", { ...SHIELD_ON, points: [...SHIELD_ON.points, "Try the banner from the <<banners|Banners tab>> on it under the stage."] }));
   if (w.glint) out.push(potionFact("Enchanted", "Everything enchanted shimmers. What can go on it is under Enchantments, and the cheapest order to put it on under Anvil plan."));
   return out.join("");

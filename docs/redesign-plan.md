@@ -381,6 +381,14 @@ Stands.
   buttons), the list's lines and the search showing only each say's lead. Every view checked with `tools/design/structure-sections.mjs`
   (477 keys: the same rows and numbers but the lists and the buried treasure's one "X"), text with `structure-text.mjs` and
   `structure-chips.mjs` (`tools/design/out/4-structures/`).
+- *Banners done 2026-12-05:* its aliases gone (villager-panel/-scene/-pick, try-bar, try-tags, the panel-head play-name wrapper,
+  mob-result in `banner.html`; try-tags, `mob-stats`, `.potion-label`/`.potion-note` in `banner-ui.js`); the Overview's cells
+  `factCells`; the tooltip's foot a note under it (the game doesn't show it); a Bedrock loom step's crafting grid beside the loom's
+  way (under it on phones, `.bn-ways.two`); the ominous banner's Loom plan the empty state; its Good to know and loom rules as lead
+  and points with item and mob chips (`BANNER_FACTS`, `SHIELD_FACTS` made from Equipment's `SHIELD_ON` and `SHIELD_LOOK`; the
+  banner, loom, crafting table, bricks and grindstone chips' pictures added to `LOOT_ART`, `LOOT_CUBES` and `LOOT_MODELS`). Every
+  view checked with `tools/design/banner-sections.mjs` (212 keys: the same numbers), text with `banner-text.mjs`
+  (`tools/design/out/4-banners/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

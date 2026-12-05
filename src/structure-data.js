@@ -2137,6 +2137,7 @@ function lootGroup(id, kind) {
 const LOOT_BLOCKS = new Set(["rail", "powered_rail", "detector_rail", "activator_rail", "torch", "cobweb"]);
 // Blocks drawn as their own model: the fence as the inventory shows it (two posts and two bars).
 const LOOT_MODELS = {
+  grindstone: ART_SITES.Grindstone,   // the job site's own picture
   sniffer_egg: { boxes: [{ b: [1, 0, 2, 15, 16, 14], faces: [["sniffer_egg_north", -1], ["sniffer_egg_top", -1, -2], ["sniffer_egg_east", -2]] }] },
   // The light weighted pressure plate: a plate of gold 14 by 14 and 1 high, as its block model is.
   light_weighted_pressure_plate: { boxes: [{ b: [1, 0, 1, 15, 1, 15], faces: [["gold_block"], ["gold_block"], ["gold_block"]] }] },
@@ -2156,9 +2157,10 @@ const LOOT_CUBES = {
   barrel: ["barrel_side", "barrel_top"], cactus: ["cactus_side", "cactus_top"], furnace: ["furnace_front", "furnace_top", "furnace_side"],
   sand: [], smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"], pumpkin: ["pumpkin_side", "pumpkin_top"],
   carved_pumpkin: ["pumpkin_face_off", "pumpkin_top", "pumpkin_side"], copper_chest: ["copper_chest_front", "copper_chest_top", "copper_chest_side"],
+  loom: ["loom_front", "loom_top", "loom_side"], crafting_table: ["crafting_table_front", "crafting_table_top", "crafting_table_side"], bricks: ["brick_block"],
 };
 // Items whose picture is called otherwise in art/.
-const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map", woodland_mansion_map: "woodland_explorer_map",
+const LOOT_ART = { crossbow: "crossbow_standby", white_banner: "banner_white", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map", woodland_mansion_map: "woodland_explorer_map",
   netherite_upgrade_smithing_template: "netherite_upgrade", diamond_spear: "spear", iron_chain: "chain", soul_torch: "soul_torch_carried",
   rail: "rail_carried", powered_rail: "powered_rail_carried", detector_rail: "detector_rail_carried", activator_rail: "activator_rail_carried",
   buried_mineshaft_map: "mineshaft_explorer_map", allium: "flower_allium", dark_oak_sapling: "sapling_dark_oak",

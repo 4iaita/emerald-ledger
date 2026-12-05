@@ -731,7 +731,7 @@ button.picker-more[hidden] { display: none; }
 
 /* ---------- Inside a section ---------- */
 /* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. Their old names,
-   .potion-label and .potion-note, are still on the Banners, Beacon, Fireworks, Decorated Pots and Structures tabs. A .stepper is a
+   .potion-label and .potion-note, are still on the Beacon, Fireworks and Decorated Pots tabs. A .stepper is a
    number with − and + (how many bottles, bookshelves); a .choice-hint a line under a control. */
 .sec-label, .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
 .sec-note, .potion-note { margin-top: var(--s-3) !important; }
@@ -1143,7 +1143,13 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 .mc-tooltip li.bn-tip-layer { color: var(--c-tip-text); font-weight: 600; }
 .mc-tooltip .tname.bn-uncommon { color: var(--c-tip-uncommon); }
 .bn-steps .brew-row { flex-wrap: wrap; }
-.bn-craft { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 2px solid var(--c-inv-lo); }
+/* A Bedrock step: the loom's way and the crafting table's side by side, a line between them; one under the other on phones. */
+.bn-ways.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); }
+.bn-ways.two .bn-craft { padding-left: var(--s-4); border-left: 2px solid var(--c-inv-lo); }
+@media (max-width: 599px) { /* --bp-phone */
+  .bn-ways.two { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .bn-ways.two .bn-craft { padding: var(--s-3) 0 0; border-left: 0; border-top: 2px solid var(--c-inv-lo); }
+}
 .bn-craft .arrow-craft { flex-wrap: wrap; }
 .bn-cell.slot { display: flex; align-items: center; justify-content: center; }
 .bn-pic.gr { width: 14px; height: 28px; }
@@ -1716,8 +1722,8 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
     </div>
   </section>
   <section id="view-banners" aria-label="Banners" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Banner">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Banner">
+      <div class="play-stage">
         <div class="stage prop-stage" id="banner-stage" data-biome="plains">
           <canvas class="stage-scene" id="banner-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -1725,21 +1731,21 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="banner-view-label">Show</span>
-          <div class="seg try-tags" id="banner-view" role="group" aria-labelledby="banner-view-label"></div>
+          <div class="seg" id="banner-view" role="group" aria-labelledby="banner-view-label"></div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="banner-base-label">Banner</span>
-          <div class="seg try-tags" id="banner-base" role="group" aria-labelledby="banner-base-label"></div>
+          <div class="seg" id="banner-base" role="group" aria-labelledby="banner-base-label"></div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="banner-layers-label">Layers</span>
           <div id="banner-layers" role="group" aria-labelledby="banner-layers-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="banner-search">Find a pattern</label>
           <div class="search-box">
@@ -1748,15 +1754,13 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           </div>
           <div class="search-results" id="banner-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="banner-name"></h2>
-        </div>
+        <h2 class="sr-only" id="banner-name"></h2>
         <div class="cats picker" id="banner-picker" data-rove="group" role="group" aria-label="Add a pattern"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="banner-result"></article>
+      <article class="panel card result" id="banner-result"></article>
     </div>
   </section>
   <section id="view-fireworks" aria-label="Fireworks" hidden>
@@ -4638,8 +4642,8 @@ const TRIM_MATERIALS = {
   resin: { n: "Resin", item: "resin_brick", with: "a resin brick" },
 };
 
-// The shield and a banner, as the Equipment tab says it (the Banners tab says the same in sentences: SHIELD_FACTS' apply, only and
-// look, src/banner-data.js; change both together).
+// The shield and a banner, as the Equipment tab says it. The Banners tab's SHIELD_FACTS (src/banner-data.js) make their apply, only
+// and look from these, so a change here shows on both tabs.
 const SHIELD_ON = { lead: "Craft it with a banner of any color, both anywhere in the grid.", points: [
   "The shield takes the banner’s color and patterns; the banner is used up.", "It keeps its durability and enchantments.",
   "Only a shield without patterns takes a banner.", "Unlike a banner’s, its patterns can’t be changed or washed off in a cauldron."] };
@@ -17802,34 +17806,40 @@ const OMINOUS_LAYERS = [["rhombus", "cyan"], ["stripe_bottom", "light gray"], ["
 // The most layers a loom adds.
 const BANNER_MAX = 6;
 
-// How it's all done, by edition where it differs (both() is gear-data.js's).
+// How it's all done, by edition where it differs (both() is gear-data.js's). Each is a block for prose() (src/ui.js): a string, or a
+// lead and points; {item} is an item with its icon.
+const LOOM_USE = ["Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t.", "Each pattern is a layer over the ones before."];
 const BANNER_FACTS = {
-  banner: "Craft one from 6 wool of one color and a stick, as a sign is laid out. Its color is the wool’s, and can’t be changed after. They stack to 16.",
-  loom: "Craft a loom from 2 string over 2 planks. It’s a shepherd’s job site block.",
-  how: both("Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before.",
-    "Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before. Most patterns can also be added in a crafting table, with the dye laid out in the pattern’s shape (up to 8 of it; a loom takes only one), or with the dye and what the banner pattern is made from, which is used up. Globe, Snout, Flow and Guster need a loom."),
+  banner: { lead: "Craft one from 6 {white_wool|wool} of one color and a {stick|stick}, as a sign is laid out.", points: ["Its color is the wool’s, and can’t be changed after.", "They stack to 16."] },
+  loom: "Craft a {loom|loom} from 2 {string|string} over 2 {oak_planks|planks}. It’s a shepherd’s job site block.",
+  how: both({ lead: "Put the banner in the loom, a dye beside it and, for some patterns, a {banner_pattern|banner pattern}.", points: LOOM_USE },
+    { lead: "Put the banner in the loom, a dye beside it and, for some patterns, a {banner_pattern|banner pattern}.", points: [...LOOM_USE,
+      "Most patterns can also be added in a {crafting_table|crafting table}, the dye laid out in the pattern’s shape.", "That takes up to 8 of the dye, where a loom takes only one.",
+      "Or with the dye and what the banner pattern is made from, which is used up.", "Globe, Snout, Flow and Guster need a loom."] }),
   limit: both("A loom adds up to 6 layers. With commands a banner can have more (16 show), but the tooltip lists only the first 6.",
     "A loom adds up to 6 layers, and that’s the most a banner can have: commands can’t add more."),
-  wash: "Use the banner on a cauldron with water in it to wash off its last layer.",
+  wash: "Use the banner on a {cauldron|cauldron} with water in it to wash off its last layer.",
   copy: both("Craft a banner with patterns and a blank banner of the same color to copy it. The one with patterns stays.",
-    "Craft a banner with patterns and a blank banner of the same color to copy it; the one with patterns must be left of or above the blank one. It stays."),
-  map: both("Use a map on a placed banner to mark it on the map in the banner’s color, with its name if it has one. Use it again to take the mark off.", null),
-  ominous: both("Raid captains carry it, and it’s found at pillager outposts. It’s a white banner with 8 layers, more than a loom adds: it can’t be copied until 2 are washed off in a cauldron, and the loom adds no more until 3 are.",
-    "Raid captains carry it, and it’s found at pillager outposts. It’s an item of its own: it can’t go in a loom or be copied."),
+    { lead: "Craft a banner with patterns and a blank banner of the same color to copy it.", points: ["The one with patterns must be left of or above the blank one.", "It stays."] }),
+  map: both({ lead: "Use a {map|map} on a placed banner to mark it on the map.", points: ["The mark is in the banner’s color, with its name if it has one.", "Use the map again to take the mark off."] }, null),
+  ominous: both({ lead: "[[pillager|Raid captains]] carry it, and it’s found at pillager outposts.", points: ["It’s a white banner with 8 layers, more than a loom adds.",
+    "It can’t be copied until 2 are washed off in a cauldron.", "The loom adds no more until 3 are."] },
+    { lead: "[[pillager|Raid captains]] carry it, and it’s found at pillager outposts.", points: ["It’s an item of its own.", "It can’t go in a loom or be copied."] }),
   place: both("Place it standing (in 16 directions) or on a wall. It doesn’t burn.", "Place it standing (in 16 directions) or on a wall. It doesn’t burn, and it can be under water."),
-  buy: "An expert shepherd may sell banners for 3 emeralds; cartographers sell some too.",
+  buy: "An expert [[villager|shepherd]] may sell banners for 3 {emerald|emeralds}; cartographers sell some too.",
 };
 
 // A banner on a shield. From the games' files: Java's recipe (shield_decoration: any banner, onto a shield), both editions' shield
 // recipes and names ("<Color> Shield", from the banner's color), and their shield pattern textures (Java's entity/shield/, Bedrock's
 // entity/shield_patterns/, with an ominous one of its own). From the Minecraft Wiki (Shield): which shields take one, what's kept, washing
 // and repairs. How Java's ominous banner goes on is from its recipe and the banner's components (it's a white banner with 8 layers).
+// The same facts as the Equipment tab's SHIELD_ON and SHIELD_LOOK (src/gear-data.js), which these are made from: change them there.
 const SHIELD_FACTS = {
-  shield: "Craft a shield from 6 planks of any wood and an iron ingot: planks, ingot, planks over a row of 3 planks, and one plank under the middle.",
-  apply: "Craft the shield with a banner of any color, both anywhere in the grid: the shield takes the banner’s color and patterns, and the banner is used up. The shield keeps its durability and enchantments.",
-  only: "Only a shield without patterns takes a banner. Unlike a banner’s, a shield’s patterns can’t be changed or washed off in a cauldron.",
-  repair: "An anvil keeps the patterns and the enchantments. Two shields crafted together come out plain; a grindstone keeps the top shield’s patterns.",
-  look: "The shield draws the patterns at half a banner’s size, 10 by 20, inside its rim, from pictures of its own: the same shapes, a little coarser.",
+  shield: { lead: "Craft a {shield|shield} from 6 {oak_planks|planks} of any wood and an {iron_ingot|iron ingot}.", points: ["Planks, ingot, planks over a row of 3 planks, and one plank under the middle."] },
+  apply: { lead: "Craft the shield with a {white_banner|banner} of any color, both anywhere in the grid.", points: SHIELD_ON.points.slice(0, 2) },
+  only: SHIELD_ON.points.slice(2).join(" "),
+  repair: "An {anvil|anvil} keeps the patterns and the enchantments. Two shields crafted together come out plain; a {grindstone|grindstone} keeps the top shield’s patterns.",
+  look: { lead: SHIELD_LOOK[0], points: SHIELD_LOOK.slice(1) },
   name: "It’s named for the banner’s color: a red banner makes a Red Shield, whatever its patterns.",
   ominous: both("The ominous banner goes on as any white banner does, as its 8 layers: it makes a White Shield.",
     "The ominous banner goes on as a picture of its own, the game’s ominous shield (this is the pack’s, which draws the whole shield)."),
@@ -18296,7 +18306,7 @@ function lookFacts(item, mat) {
     const layers = ownOminous() ? "" : bnr.layers.length ? `: ${bnr.layers.map(layerName).join(", ")}` : ", with no patterns";
     out.push(gearFact("Banner", { lead: `The ${bannerName()}${layers}, from the <<banners|Banners tab>>: it changes as the banner does there.`, points: [SHIELD_FACTS.name, ...SHIELD_LOOK] }));
     if (bnr.ominous) out.push(potionFact("Ominous banner", forEdition(SHIELD_FACTS.ominous)));
-    out.push(gearFact("Putting it on", SHIELD_ON), potionFact("Repairs", SHIELD_FACTS.repair));
+    out.push(gearFact("Putting it on", SHIELD_ON), gearFact("Repairs", SHIELD_FACTS.repair));
   } else if (canBanner(item)) out.push(gearFact("Banners", { ...SHIELD_ON, points: [...SHIELD_ON.points, "Try the banner from the <<banners|Banners tab>> on it under the stage."] }));
   if (w.glint) out.push(potionFact("Enchanted", "Everything enchanted shimmers. What can go on it is under Enchantments, and the cheapest order to put it on under Anvil plan."));
   return out.join("");
@@ -18659,7 +18669,7 @@ const bnIcon = k => (ICONS[k] ? k : "bn:pattern");
 /* Names, as the game's tooltips have them */
 const patternItemName = k => `${BANNER_ITEMS[k].n} Banner Pattern`;
 const bannerFull = () => bnr.ominous || bnr.layers.length >= BANNER_MAX;
-const lowerFirst = s => s[0].toLowerCase() + s.slice(1);
+const lowerFirst = s => (s.startsWith("Mojang") ? s : s[0].toLowerCase() + s.slice(1));
 
 // What's shown: the banner, or the shield with it on.
 const shownTexture = (b, edition) => (onShield() ? shieldTexture(b, edition) : bannerTexture(b, edition));
@@ -18786,7 +18796,7 @@ function renderBannerLayers() {
       <span class="bn-layer-name">${esc(layerName(l))}<span class="sub">${i + 1}. ${esc(bannerPattern(l[0]).say)}</span></span>
       ${bnr.ominous ? "" : `<span class="bn-layer-acts">${bnBtn("up", i, `Move ${esc(layerName(l))} down a layer`, "▲", i === 0)}${bnBtn("down", i, `Move ${esc(layerName(l))} up a layer`, "▼", i === n - 1)}${bnBtn("drop", i, `Take ${esc(layerName(l))} off`, "✕")}</span>`}
     </li>`).join("")}</ol>` : `<p class="choice-hint">No patterns yet: pick a dye and a pattern beside the banner to add one.</p>`) +
-    `<div class="seg try-tags bn-acts">
+    `<div class="seg bn-acts">
       ${n && !bnr.ominous ? `<button type="button" class="name-chip" data-act="wash">${iconImg("site:Cauldron")}Wash off the last</button>` : ""}
       ${n ? `<button type="button" class="name-chip" data-act="clear">${bnr.ominous ? "Start a new banner" : "Take every layer off"}</button>` : ""}
       ${bnr.ominous ? "" : `<button type="button" class="name-chip" data-act="ominous">${bannerImg({ base: "white", layers: OMINOUS_LAYERS, ominous: true }, "bn-pic xs")}The ominous banner</button>`}
@@ -18806,7 +18816,7 @@ function renderBannerPicker() {
   $("banner-picker").innerHTML = `
     <div>
       <div class="cat-label" id="banner-ink-label">Dye: ${titled(bnr.ink)}</div>
-      <div class="seg try-tags" role="group" aria-labelledby="banner-ink-label">${BANNER_COLORS.map(c => dyeSwatch("ink", c, c === bnr.ink)).join("")}</div>
+      <div class="seg" role="group" aria-labelledby="banner-ink-label">${BANNER_COLORS.map(c => dyeSwatch("ink", c, c === bnr.ink)).join("")}</div>
     </div>
     ${full ? `<p class="tag-note bn-full">${why}. ${bnr.ominous ? "Start a new banner to make one of your own." : "Take a layer off to add another."}</p>` : ""}
     ${groups}`;
@@ -18816,8 +18826,10 @@ function renderBannerPicker() {
 const BANNER_SECTIONS = [["about", "Overview"], ["loom", "Loom plan"], ["items", "Banner patterns"], ["uses", "Good to know"]];
 const bannerSectionIcon = s => ({ about: bnIcon(`bn:banner:${bnr.base}`), loom: "site:Loom", items: "bn:pattern", uses: "shield" }[s]);
 const bannerHead = (s, note = "") => sectionHead("banner-section-title", bannerSectionIcon(s), BANNER_SECTIONS.find(([k]) => k === s)[1], note);
-const bnFact = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
-const bnForEdition = v => byEdition(v, state.edition);
+// A fact row: its text a block for prose() (src/ui.js), left out when there is none.
+const bnFact = (label, t) => (t ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(t)}</dd></div>` : "");
+// The edition's block of a both() (byEdition can't tell a { lead, points } from it).
+const bnForEdition = v => (v && typeof v === "object" && ("java" in v || "bedrock" in v) ? v[state.edition] : v);
 const bnSlot = b => `<span class="slot bn-slot">${bannerImg(b, "bn-pic sm")}</span>`;
 const shSlot = b => `<span class="slot bn-slot">${shieldImg(b, "sh-pic sm")}</span>`;
 const shownSlot = b => (onShield() ? shSlot(b) : bnSlot(b));
@@ -18830,23 +18842,23 @@ function bannerTooltip(shield = onShield()) {
   const own = ownOminous(), shown = own ? [] : bnEdition() === "java" ? bnr.layers.slice(0, 6) : bnr.layers;
   return `<div class="mc-tooltip">${shield ? shSlot(bnr) : bnSlot(bnr)}<div>
       <div class="tname ${bnr.ominous && !shield ? "bn-uncommon" : "plain"}">${esc(shield ? shieldName() : bannerName())}</div>
-      <ul>${shown.map(l => `<li class="bn-tip-layer">${esc(layerName(l))}</li>`).join("")}${shown.length < bnr.layers.length ? `<li class="bn-tip-layer">…</li>` : ""}</ul>
-      <div class="foot">${own ? (shield ? "The ominous banner’s own picture, with no layers" : "An item of its own, with no layers") : bnr.layers.length ? `${plural(bnr.layers.length, "layer")}, the first at the bottom` : shield ? "Only the banner’s color" : "No patterns"}</div>
-    </div></div>`;
+      ${shown.length ? `<ul>${shown.map(l => `<li class="bn-tip-layer">${esc(layerName(l))}</li>`).join("")}${shown.length < bnr.layers.length ? `<li class="bn-tip-layer">…</li>` : ""}</ul>` : ""}
+    </div></div>
+    <p class="tag-note sec-note">${own ? (shield ? "The ominous banner’s own picture, with no layers." : "An item of its own, with no layers.") : bnr.layers.length ? `${plural(bnr.layers.length, "layer")}, the first at the bottom.` : shield ? "Only the banner’s color." : "No patterns."}</p>`;
 }
 
 function bannerAbout() {
   const dyes = bannerDyes(), items = bannerItemsUsed(), n = bnr.layers.length;
   const stat = (label, value, sub) => factCell(label, value, sub, " text");
   return `${bannerHead("about", bnEdition() === "java" ? "Java Edition" : "Bedrock Edition")}
-    <div class="facts mob-stats">
-      ${stat("Layers", ownOminous() ? "–" : bnr.ominous ? `${n}` : `${n} of ${BANNER_MAX}`, ownOminous() ? "An item of its own" : bnr.ominous ? "More than a loom adds" : n >= BANNER_MAX ? "Full" : `Room for ${BANNER_MAX - n} more`)}
-      ${stat("Dyes", bnr.ominous ? "–" : `${n}`, bnr.ominous ? "Not made with dyes" : dyes.length ? esc(dyes.map(([c, k]) => `${k} ${titled(c)}`).join(", ")) : "None yet")}
-      ${stat("Banner patterns", bnr.ominous ? "–" : `${items.length}`, items.length ? esc(items.map(k => BANNER_ITEMS[k].n).join(", ")) : "None needed")}
-      ${onShield() ? stat("Made in", bnr.ominous ? "A crafting grid" : "A loom, then a grid", bnr.ominous ? "With a raid captain’s banner" : `${plural(n + 2, "step")}, with the banner and the shield`)
-        : stat("Made in", bnr.ominous ? "No block" : "A loom", bnr.ominous ? "Carried by raid captains" : `${plural(n + 1, "step")}, with crafting the banner`)}
-    </div>
-    <div class="cat-label potion-label">How the game shows it</div>
+    ${factCells([
+      stat("Layers", ownOminous() ? "–" : bnr.ominous ? `${n}` : `${n} of ${BANNER_MAX}`, ownOminous() ? "An item of its own" : bnr.ominous ? "More than a loom adds" : n >= BANNER_MAX ? "Full" : `Room for ${BANNER_MAX - n} more`),
+      stat("Dyes", bnr.ominous ? "–" : `${n}`, bnr.ominous ? "Not made with dyes" : dyes.length ? esc(dyes.map(([c, k]) => `${k} ${titled(c)}`).join(", ")) : "None yet"),
+      stat("Banner patterns", bnr.ominous ? "–" : `${items.length}`, items.length ? esc(items.map(k => BANNER_ITEMS[k].n).join(", ")) : "None needed"),
+      onShield() ? stat("Made in", bnr.ominous ? "A crafting grid" : "A loom, then a grid", bnr.ominous ? "With a raid captain’s banner" : `${plural(n + 2, "step")}, with the banner and the shield`)
+        : stat("Made in", bnr.ominous ? "No block" : "A loom", bnr.ominous ? "Carried by raid captains" : `${plural(n + 1, "step")}, with crafting the banner`),
+    ])}
+    <div class="cat-label sec-label">How the game shows it</div>
     ${bannerTooltip()}
     ${onShield() ? `<dl class="fact-list">
       ${bnr.ominous ? bnFact("Ominous banner", bnForEdition(SHIELD_FACTS.ominous)) : ""}
@@ -18873,7 +18885,7 @@ function shieldStep(no) {
       </div>
     </li>`;
 }
-// Bedrock: the same layer in a crafting table, its grid beside the loom's row (BANNER_GRIDS).
+// Bedrock: the same layer in a crafting table, its grid beside the loom's (BANNER_GRIDS); under it on phones.
 function bannerCraftStep([k, c], i) {
   if (bnEdition() !== "bedrock") return "";
   const item = bannerPattern(k).item, made = item && BANNER_ITEMS[item].made, rows = BANNER_GRIDS[k] || (made && "...|IDB|...");
@@ -18895,11 +18907,12 @@ const shieldRules = () => [["Shield", SHIELD_FACTS.shield], ["Putting it on", SH
 function bannerLoom() {
   const need = (icon, name, n, sub) => `<div class="need-item">${countSlot(icon, n)}<span>${esc(name)}<span class="sub">${sub}</span></span></div>`;
   if (bnr.ominous) return onShield()
-    ? `${bannerHead("loom", "1 step")}<p class="mob-lead">The ominous banner can’t be made, only taken from a raid captain. ${esc(bnForEdition(SHIELD_FACTS.ominous))}</p>
+    ? `${bannerHead("loom", "1 step")}<div class="mob-lead">${prose({ lead: "The ominous banner can’t be made, only taken from a raid captain.", points: [bnForEdition(SHIELD_FACTS.ominous)] })}</div>
       <div class="need">${shieldNeed(need)}${need(bnIcon("bn:banner:white"), "Ominous Banner", 1, "× 1, from a raid captain")}</div>
       <ol class="steps bn-steps">${shieldStep(1)}</ol>
       <div class="final">${bannerTooltip()}</div>`
-    : `${bannerHead("loom")}<p class="mob-lead">The ominous banner can’t be made: ${esc(bnForEdition(BANNER_FACTS.ominous))}</p>`;
+    : `${bannerHead("loom")}<div class="empty">${bannerImg({ base: "white", layers: OMINOUS_LAYERS, ominous: true })}<p>The ominous banner can’t be made.</p></div>
+      <dl class="fact-list">${bnFact("Ominous banner", bnForEdition(BANNER_FACTS.ominous))}</dl>`;
   const items = bannerItemsUsed();
   const steps = [`
     <li class="step">
@@ -18907,16 +18920,17 @@ function bannerLoom() {
       <div class="brew-row">${countSlot(bnIcon(`bn:wool:${bnr.base}`), 6)}<span class="op">+</span>${plainSlot("bn:stick")}${iconImg("ui:arrow")}${bnSlot(bannerUpTo(0))}</div>
       <div class="what"><div><span class="lbl">Craft:</span> 6 ${esc(titled(bnr.base))} Wool in two rows with a stick under the middle</div></div>
     </li>`, ...bnr.layers.map((l, i) => {
-    const item = bannerPattern(l[0]).item;
+    const item = bannerPattern(l[0]).item, craft = bannerCraftStep(l, i);
     return `
     <li class="step">
       <div class="step-top"><span class="step-no">Step ${i + 2}</span><span class="chip cost">Loom</span></div>
+      <div class="bn-ways${craft ? " two" : ""}"><div class="bn-loom">
       <div class="brew-row">${bnSlot(bannerUpTo(i))}<span class="op">+</span>${plainSlot(bnIcon(`bn:dye:${l[1]}`))}${item ? `<span class="op">+</span>${plainSlot(bnIcon(`bn:item:${item}`))}` : ""}${iconImg("ui:arrow")}${bnSlot(bannerUpTo(i + 1))}</div>
       <div class="what">
         <div><span class="lbl">Pattern:</span> ${esc(patternName(l[0]))} <span class="sub">(${esc(lowerFirst(bannerPattern(l[0]).say))})</span></div>
         <div><span class="lbl">Dye:</span> ${esc(titled(l[1]))} Dye</div>
         ${item ? `<div><span class="lbl">Banner pattern:</span> ${esc(patternItemName(item))} <span class="sub">(kept)</span></div>` : ""}
-      </div>${bannerCraftStep(l, i)}
+      </div></div>${craft}</div>
     </li>`;
   }), ...(onShield() ? [shieldStep(bnr.layers.length + 2)] : [])].join("");
   return `${bannerHead("loom", plural(bnr.layers.length + (onShield() ? 2 : 1), "step"))}
@@ -18930,7 +18944,7 @@ function bannerLoom() {
     <ol class="steps bn-steps">${steps}</ol>
     <div class="final">${bannerTooltip()}</div>
     ${howItWorks(`How the loom works${onShield() ? ", and the shield" : ""}`, [["Banner", BANNER_FACTS.banner], ["Loom", BANNER_FACTS.loom], ["Using it", bnForEdition(BANNER_FACTS.how)],
-      ["Layers", bnForEdition(BANNER_FACTS.limit)], ["Washing", BANNER_FACTS.wash], ...(onShield() ? shieldRules() : [])])}`;
+      ["Layers", bnForEdition(BANNER_FACTS.limit)], ["Washing", BANNER_FACTS.wash], ...(onShield() ? shieldRules() : [])].map(([l, t]) => [l, prose(t)]), true)}`;
 }
 
 // Banner patterns: the ten items, how each is made or found; the banner's own first.
@@ -18938,16 +18952,16 @@ function bannerItems() {
   const used = bannerItemsUsed(), keys = [...used, ...Object.keys(BANNER_ITEMS).filter(k => !used.includes(k))];
   const pattern = k => BANNER_PATTERNS.find(p => p.item === k);
   const row = k => {
-    const it = BANNER_ITEMS[k], p = pattern(k), how = it.made ? `Craft from Paper and ${it.made[0]}.${it.note ? ` ${it.note}` : ""}` : it.from.map(([, , what]) => what).join(" ");
+    const it = BANNER_ITEMS[k], p = pattern(k), how = it.made ? [`Craft from Paper and ${esc(it.made[0])}.`, it.note && esc(it.note)] : it.from.map(([, , what]) => esc(what));
     const chance = it.from ? it.from.map(f => f[3]).filter(Boolean).join(", ") : "";
     return `<li class="item-row${used.includes(k) ? " bn-used" : ""}">${plainSlot(bnIcon(`bn:item:${k}`), "sm")}
-      <span class="item-name">${esc(patternItemName(k))}<span class="sub">Adds the ${esc(patternName(p.k))} (${esc(lowerFirst(p.say))}). ${esc(how)}</span></span>
+      <span class="item-name">${esc(patternItemName(k))}${[`Adds the ${esc(patternName(p.k))} (${esc(lowerFirst(p.say))}).`, ...how].filter(Boolean).map(x => `<span class="sub">${x}</span>`).join("")}</span>
       ${it.made ? `<span class="bn-recipe">${plainSlot("bn:paper", "sm")}<span class="op">+</span>${(it.made[1] === "bn:gapple" ? glintSlot : plainSlot)(bnIcon(it.made[1]), "sm")}</span>` : chance ? `<span class="item-chance">${chance}</span>` : `<span class="bn-recipe">${plainSlot("ui:emerald", "sm")}</span>`}</li>`;
   };
   return `${bannerHead("items", used.length ? `${used.length} in this banner` : "None in this banner")}
     <p class="mob-lead">Ten patterns need a banner pattern in the loom as well as a dye. It isn’t used up, and doesn’t stack.</p>
     <ul class="item-list wide">${keys.map(row).join("")}</ul>
-    <p class="tag-note potion-note">Chances are for each chest or vault, the same in both editions. ${state.edition === "java" ? "Field Masoned and Bordure Indented have needed one since 1.21.2." : ""}</p>`;
+    <p class="tag-note sec-note">Chances are for each chest or vault, the same in both editions. ${state.edition === "java" ? "Field Masoned and Bordure Indented have needed one since 1.21.2." : ""}</p>`;
 }
 
 // Good to know: what else a banner does.
@@ -18955,7 +18969,7 @@ function bannerUses() {
   return `${bannerHead("uses")}
     <dl class="fact-list">
       ${bnFact("Copies", bnForEdition(BANNER_FACTS.copy))}
-      ${bnFact("Shields", `${SHIELD_FACTS.apply} ${SHIELD_FACTS.only}`)}
+      ${bnFact("Shields", { lead: SHIELD_FACTS.apply.lead, points: SHIELD_ON.points })}
       ${bnFact("Shield repairs", SHIELD_FACTS.repair)}
       ${bnFact("Washing", BANNER_FACTS.wash)}
       ${bnFact("Maps", bnForEdition(BANNER_FACTS.map))}
@@ -18963,7 +18977,7 @@ function bannerUses() {
       ${bnFact("Buying", BANNER_FACTS.buy)}
       ${bnFact("Ominous banner", bnForEdition(BANNER_FACTS.ominous))}
     </dl>
-    ${bnr.ominous ? "" : `<div class="try-tags bn-acts"><button type="button" class="name-chip" data-act="ominous">${bannerImg({ base: "white", layers: OMINOUS_LAYERS, ominous: true }, "bn-pic xs")}Show the ominous banner</button></div>`}`;
+    ${bnr.ominous ? "" : `<div class="seg bn-acts"><button type="button" class="name-chip" data-act="ominous">${bannerImg({ base: "white", layers: OMINOUS_LAYERS, ominous: true }, "bn-pic xs")}Show the ominous banner</button></div>`}`;
 }
 
 function renderBannerResult() {
@@ -18979,7 +18993,7 @@ function renderBannerResult() {
 function renderBannerSearch() {
   const q = bnr.query.trim().toLowerCase(), box = $("banner-results");
   if (!q) {
-    box.innerHTML = `<p class="choice-hint">Type a pattern’s name in either edition, or what it looks like (“stripe”, “corner”, “border”), then pick it to add it in the dye picked.</p>`;
+    box.innerHTML = `<p class="choice-hint">Type a pattern’s name in either edition, or its shape (“stripe”, “corner”, “border”), then pick it to add it in the dye picked.</p>`;
     return;
   }
   const hits = BANNER_PATTERNS.filter(p => [p.n, p.be, p.say, p.item && patternItemName(p.item)].some(s => s && s.toLowerCase().includes(q)));
@@ -23515,6 +23529,7 @@ function lootGroup(id, kind) {
 const LOOT_BLOCKS = new Set(["rail", "powered_rail", "detector_rail", "activator_rail", "torch", "cobweb"]);
 // Blocks drawn as their own model: the fence as the inventory shows it (two posts and two bars).
 const LOOT_MODELS = {
+  grindstone: ART_SITES.Grindstone,   // the job site's own picture
   sniffer_egg: { boxes: [{ b: [1, 0, 2, 15, 16, 14], faces: [["sniffer_egg_north", -1], ["sniffer_egg_top", -1, -2], ["sniffer_egg_east", -2]] }] },
   // The light weighted pressure plate: a plate of gold 14 by 14 and 1 high, as its block model is.
   light_weighted_pressure_plate: { boxes: [{ b: [1, 0, 1, 15, 1, 15], faces: [["gold_block"], ["gold_block"], ["gold_block"]] }] },
@@ -23534,9 +23549,10 @@ const LOOT_CUBES = {
   barrel: ["barrel_side", "barrel_top"], cactus: ["cactus_side", "cactus_top"], furnace: ["furnace_front", "furnace_top", "furnace_side"],
   sand: [], smooth_stone: [], snow_block: ["snow"], spruce_log: ["log_spruce", "log_spruce_top"], pumpkin: ["pumpkin_side", "pumpkin_top"],
   carved_pumpkin: ["pumpkin_face_off", "pumpkin_top", "pumpkin_side"], copper_chest: ["copper_chest_front", "copper_chest_top", "copper_chest_side"],
+  loom: ["loom_front", "loom_top", "loom_side"], crafting_table: ["crafting_table_front", "crafting_table_top", "crafting_table_side"], bricks: ["brick_block"],
 };
 // Items whose picture is called otherwise in art/.
-const LOOT_ART = { crossbow: "crossbow_standby", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map", woodland_mansion_map: "woodland_explorer_map",
+const LOOT_ART = { crossbow: "crossbow_standby", white_banner: "banner_white", enchanted_golden_apple: "golden_apple", buried_trial_chambers_map: "trial_explorer_map", woodland_mansion_map: "woodland_explorer_map",
   netherite_upgrade_smithing_template: "netherite_upgrade", diamond_spear: "spear", iron_chain: "chain", soul_torch: "soul_torch_carried",
   rail: "rail_carried", powered_rail: "powered_rail_carried", detector_rail: "detector_rail_carried", activator_rail: "activator_rail_carried",
   buried_mineshaft_map: "mineshaft_explorer_map", allium: "flower_allium", dark_oak_sapling: "sapling_dark_oak",

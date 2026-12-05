@@ -614,6 +614,17 @@ tab draws then), not even with `typeof`.
   fixed and the banner may go in any empty slot, but for the Bordure, round it). They're in the game's code: bedrock-samples has only the banner
   pattern items' recipes (`banner_pattern_*.json`). The six patterns with a made banner pattern take a dye and what it's made from, shapeless, and
   that's used up; Globe, Snout, Flow and Guster have no grid.
+- Its parts and text (redesign step 4, 2026-12-05): the option rows under the stage are `.seg`s (Show: Banner / Shield, the banner's
+  color, the layers' actions; the picker's dye); the Overview's cells `factCells`; "How the game shows it" the game's tooltip, its foot
+  (how many layers, "No patterns") a `.sec-note` under it, as the game doesn't show it; a Bedrock loom step has its crafting grid beside the
+  loom's way (`.bn-ways.two`, under it on phones); the ominous banner's Loom plan (Banner view) the empty state with its own picture, then
+  its fact row. Its text is blocks for `prose()`, drawn by `bnFact` after `bnForEdition` picks the edition (`byEdition` can't tell a
+  block from a `both()`): `BANNER_FACTS` and `SHIELD_FACTS`, with item and mob chips; `SHIELD_FACTS`' apply, only and look are made from
+  the Equipment tab's `SHIELD_ON` and `SHIELD_LOOK` (`src/gear-data.js`), so change them there. The Banner patterns rows' lines stay plain
+  (one fact a line): their recipe slots show the items already, and chips crowded the small text at phone width. The user approved lead
+  and points with chips. `node tools/design/banner-sections.mjs <page> <out.json>` hashes every view (seven designs in
+  `banner-views.mjs`, each section, Banner and Shield, both editions, the layers, picker and searches: 212 keys; numbers sorted, apart
+  from the words), `--diff a b [--words]` compares; `banner-text.mjs` lists its text, `banner-shots.mjs` takes views at 1400 and 390.
 
 ### On a shield (2026-11-26)
 

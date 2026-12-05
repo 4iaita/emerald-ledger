@@ -731,7 +731,7 @@ button.picker-more[hidden] { display: none; }
 
 /* ---------- Inside a section ---------- */
 /* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. Their old names,
-   .potion-label and .potion-note, are still on the Banners, Beacon, Fireworks, Decorated Pots and Structures tabs. A .stepper is a
+   .potion-label and .potion-note, are still on the Beacon, Fireworks and Decorated Pots tabs. A .stepper is a
    number with − and + (how many bottles, bookshelves); a .choice-hint a line under a control. */
 .sec-label, .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
 .sec-note, .potion-note { margin-top: var(--s-3) !important; }
@@ -1143,7 +1143,13 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 .mc-tooltip li.bn-tip-layer { color: var(--c-tip-text); font-weight: 600; }
 .mc-tooltip .tname.bn-uncommon { color: var(--c-tip-uncommon); }
 .bn-steps .brew-row { flex-wrap: wrap; }
-.bn-craft { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 2px solid var(--c-inv-lo); }
+/* A Bedrock step: the loom's way and the crafting table's side by side, a line between them; one under the other on phones. */
+.bn-ways.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); }
+.bn-ways.two .bn-craft { padding-left: var(--s-4); border-left: 2px solid var(--c-inv-lo); }
+@media (max-width: 599px) { /* --bp-phone */
+  .bn-ways.two { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .bn-ways.two .bn-craft { padding: var(--s-3) 0 0; border-left: 0; border-top: 2px solid var(--c-inv-lo); }
+}
 .bn-craft .arrow-craft { flex-wrap: wrap; }
 .bn-cell.slot { display: flex; align-items: center; justify-content: center; }
 .bn-pic.gr { width: 14px; height: 28px; }

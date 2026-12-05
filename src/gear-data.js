@@ -101,8 +101,8 @@ const TRIM_MATERIALS = {
   resin: { n: "Resin", item: "resin_brick", with: "a resin brick" },
 };
 
-// The shield and a banner, as the Equipment tab says it (the Banners tab says the same in sentences: SHIELD_FACTS' apply, only and
-// look, src/banner-data.js; change both together).
+// The shield and a banner, as the Equipment tab says it. The Banners tab's SHIELD_FACTS (src/banner-data.js) make their apply, only
+// and look from these, so a change here shows on both tabs.
 const SHIELD_ON = { lead: "Craft it with a banner of any color, both anywhere in the grid.", points: [
   "The shield takes the banner’s color and patterns; the banner is used up.", "It keeps its durability and enchantments.",
   "Only a shield without patterns takes a banner.", "Unlike a banner’s, its patterns can’t be changed or washed off in a cauldron."] };

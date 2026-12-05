@@ -100,34 +100,40 @@ const OMINOUS_LAYERS = [["rhombus", "cyan"], ["stripe_bottom", "light gray"], ["
 // The most layers a loom adds.
 const BANNER_MAX = 6;
 
-// How it's all done, by edition where it differs (both() is gear-data.js's).
+// How it's all done, by edition where it differs (both() is gear-data.js's). Each is a block for prose() (src/ui.js): a string, or a
+// lead and points; {item} is an item with its icon.
+const LOOM_USE = ["Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t.", "Each pattern is a layer over the ones before."];
 const BANNER_FACTS = {
-  banner: "Craft one from 6 wool of one color and a stick, as a sign is laid out. Its color is the wool’s, and can’t be changed after. They stack to 16.",
-  loom: "Craft a loom from 2 string over 2 planks. It’s a shepherd’s job site block.",
-  how: both("Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before.",
-    "Put the banner in the loom, a dye beside it and, for some patterns, a banner pattern. Pick a pattern, then take the banner: the dye is used up, the banner pattern isn’t. Each pattern is a layer over the ones before. Most patterns can also be added in a crafting table, with the dye laid out in the pattern’s shape (up to 8 of it; a loom takes only one), or with the dye and what the banner pattern is made from, which is used up. Globe, Snout, Flow and Guster need a loom."),
+  banner: { lead: "Craft one from 6 {white_wool|wool} of one color and a {stick|stick}, as a sign is laid out.", points: ["Its color is the wool’s, and can’t be changed after.", "They stack to 16."] },
+  loom: "Craft a {loom|loom} from 2 {string|string} over 2 {oak_planks|planks}. It’s a shepherd’s job site block.",
+  how: both({ lead: "Put the banner in the loom, a dye beside it and, for some patterns, a {banner_pattern|banner pattern}.", points: LOOM_USE },
+    { lead: "Put the banner in the loom, a dye beside it and, for some patterns, a {banner_pattern|banner pattern}.", points: [...LOOM_USE,
+      "Most patterns can also be added in a {crafting_table|crafting table}, the dye laid out in the pattern’s shape.", "That takes up to 8 of the dye, where a loom takes only one.",
+      "Or with the dye and what the banner pattern is made from, which is used up.", "Globe, Snout, Flow and Guster need a loom."] }),
   limit: both("A loom adds up to 6 layers. With commands a banner can have more (16 show), but the tooltip lists only the first 6.",
     "A loom adds up to 6 layers, and that’s the most a banner can have: commands can’t add more."),
-  wash: "Use the banner on a cauldron with water in it to wash off its last layer.",
+  wash: "Use the banner on a {cauldron|cauldron} with water in it to wash off its last layer.",
   copy: both("Craft a banner with patterns and a blank banner of the same color to copy it. The one with patterns stays.",
-    "Craft a banner with patterns and a blank banner of the same color to copy it; the one with patterns must be left of or above the blank one. It stays."),
-  map: both("Use a map on a placed banner to mark it on the map in the banner’s color, with its name if it has one. Use it again to take the mark off.", null),
-  ominous: both("Raid captains carry it, and it’s found at pillager outposts. It’s a white banner with 8 layers, more than a loom adds: it can’t be copied until 2 are washed off in a cauldron, and the loom adds no more until 3 are.",
-    "Raid captains carry it, and it’s found at pillager outposts. It’s an item of its own: it can’t go in a loom or be copied."),
+    { lead: "Craft a banner with patterns and a blank banner of the same color to copy it.", points: ["The one with patterns must be left of or above the blank one.", "It stays."] }),
+  map: both({ lead: "Use a {map|map} on a placed banner to mark it on the map.", points: ["The mark is in the banner’s color, with its name if it has one.", "Use the map again to take the mark off."] }, null),
+  ominous: both({ lead: "[[pillager|Raid captains]] carry it, and it’s found at pillager outposts.", points: ["It’s a white banner with 8 layers, more than a loom adds.",
+    "It can’t be copied until 2 are washed off in a cauldron.", "The loom adds no more until 3 are."] },
+    { lead: "[[pillager|Raid captains]] carry it, and it’s found at pillager outposts.", points: ["It’s an item of its own.", "It can’t go in a loom or be copied."] }),
   place: both("Place it standing (in 16 directions) or on a wall. It doesn’t burn.", "Place it standing (in 16 directions) or on a wall. It doesn’t burn, and it can be under water."),
-  buy: "An expert shepherd may sell banners for 3 emeralds; cartographers sell some too.",
+  buy: "An expert [[villager|shepherd]] may sell banners for 3 {emerald|emeralds}; cartographers sell some too.",
 };
 
 // A banner on a shield. From the games' files: Java's recipe (shield_decoration: any banner, onto a shield), both editions' shield
 // recipes and names ("<Color> Shield", from the banner's color), and their shield pattern textures (Java's entity/shield/, Bedrock's
 // entity/shield_patterns/, with an ominous one of its own). From the Minecraft Wiki (Shield): which shields take one, what's kept, washing
 // and repairs. How Java's ominous banner goes on is from its recipe and the banner's components (it's a white banner with 8 layers).
+// The same facts as the Equipment tab's SHIELD_ON and SHIELD_LOOK (src/gear-data.js), which these are made from: change them there.
 const SHIELD_FACTS = {
-  shield: "Craft a shield from 6 planks of any wood and an iron ingot: planks, ingot, planks over a row of 3 planks, and one plank under the middle.",
-  apply: "Craft the shield with a banner of any color, both anywhere in the grid: the shield takes the banner’s color and patterns, and the banner is used up. The shield keeps its durability and enchantments.",
-  only: "Only a shield without patterns takes a banner. Unlike a banner’s, a shield’s patterns can’t be changed or washed off in a cauldron.",
-  repair: "An anvil keeps the patterns and the enchantments. Two shields crafted together come out plain; a grindstone keeps the top shield’s patterns.",
-  look: "The shield draws the patterns at half a banner’s size, 10 by 20, inside its rim, from pictures of its own: the same shapes, a little coarser.",
+  shield: { lead: "Craft a {shield|shield} from 6 {oak_planks|planks} of any wood and an {iron_ingot|iron ingot}.", points: ["Planks, ingot, planks over a row of 3 planks, and one plank under the middle."] },
+  apply: { lead: "Craft the shield with a {white_banner|banner} of any color, both anywhere in the grid.", points: SHIELD_ON.points.slice(0, 2) },
+  only: SHIELD_ON.points.slice(2).join(" "),
+  repair: "An {anvil|anvil} keeps the patterns and the enchantments. Two shields crafted together come out plain; a {grindstone|grindstone} keeps the top shield’s patterns.",
+  look: { lead: SHIELD_LOOK[0], points: SHIELD_LOOK.slice(1) },
   name: "It’s named for the banner’s color: a red banner makes a Red Shield, whatever its patterns.",
   ominous: both("The ominous banner goes on as any white banner does, as its 8 layers: it makes a White Shield.",
     "The ominous banner goes on as a picture of its own, the game’s ominous shield (this is the pack’s, which draws the whole shield)."),
