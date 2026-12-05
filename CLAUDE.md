@@ -688,6 +688,17 @@ Potions tab's `countSlot`.
 - Tooltips: Java's are as its code writes them (the shape, then each line; in a rocket, a star's lines set in under its shape). Not checked: the order
   of `multiple_stars`' "%s x %s" (shown as "Creeper-shaped x 2", as "%s x%s" is name then count elsewhere) and whether Java groups only stars next
   to each other (all the same ones are grouped). Bedrock's layout isn't documented: the same layout in its words, one line per star.
+- Its parts and text (redesign step 4, 2026-12-05): the stage's rows and the star designer are `.seg`s (no aliases left in
+  `firework.html`); the Overview's cells `factCells`; the rocket's tooltip keeps only the game's lines, "N stars" a `.sec-note` under
+  it; a star with no dye has the empty state in place of its tooltip (the game can't make one), and the picker with no stars is the
+  empty state with an "Add a star" button. `FW_FACTS` are blocks for `prose()` (key numbers in the star's and rocket's recipes, the
+  explosion and the crossbow), drawn by `fwFact` after `fwForEdition` picks the edition (byEdition can't tell a block from a `both()`);
+  How the crafting works gets them as HTML. End crystals, decorated pots and pressure plates are plain words (no chip pictures).
+  The user approved lead, key numbers and points with item chips. `node tools/design/firework-sections.mjs <page> <out.json>`
+  hashes every view (ten rockets in `firework-views.mjs`: none, one, an undyed star, several with fades, trails and twinkles at each
+  flight, the most dyes and stars; each section, both editions, the rows under the stage, the designer and searches: 180 keys;
+  numbers sorted, apart from the words), `--diff a b [--words]` compares; `firework-text.mjs` lists its text, `firework-shots.mjs`
+  takes views at 1400 and 390.
 
 ## The Decorated Pots tab
 

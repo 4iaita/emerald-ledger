@@ -1,6 +1,6 @@
   <section id="view-fireworks" aria-label="Fireworks" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Firework">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Firework">
+      <div class="play-stage">
         <div class="stage prop-stage" id="firework-stage" data-biome="plains">
           <canvas class="stage-scene" id="firework-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -8,17 +8,17 @@
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="firework-flight-label">Flight duration</span>
-          <div class="seg try-tags" id="firework-flight" role="group" aria-labelledby="firework-flight-label"></div>
+          <div class="seg" id="firework-flight" role="group" aria-labelledby="firework-flight-label"></div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="firework-stars-label">Stars</span>
           <div id="firework-stars" role="group" aria-labelledby="firework-stars-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="firework-search">Find a color or shape</label>
           <div class="search-box">
@@ -27,14 +27,12 @@
           </div>
           <div class="search-results" id="firework-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="firework-name"></h2>
-        </div>
+        <h2 class="sr-only" id="firework-name"></h2>
         <div class="cats" id="firework-picker" role="group" aria-label="The star"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="firework-result"></article>
+      <article class="panel card result" id="firework-result"></article>
     </div>
   </section>

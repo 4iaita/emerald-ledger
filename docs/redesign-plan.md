@@ -389,6 +389,13 @@ Stands.
   banner, loom, crafting table, bricks and grindstone chips' pictures added to `LOOT_ART`, `LOOT_CUBES` and `LOOT_MODELS`). Every
   view checked with `tools/design/banner-sections.mjs` (212 keys: the same numbers), text with `banner-text.mjs`
   (`tools/design/out/4-banners/`).
+- *Fireworks done 2026-12-05:* its aliases gone (villager-panel/-scene/-pick, try-bar, try-tags, the panel-head play-name wrapper,
+  mob-result in `firework.html`; try-tags, `mob-stats`, `.potion-label`/`.potion-note` in `firework-ui.js`; dead `.choices` and
+  `.item-list` rules in `firework.css`); the Overview's cells `factCells`; the rocket tooltip's foot ("4 stars") a note under it; a star
+  with no dye an empty state where its tooltip was (the game can't make one), the picker with no stars the empty state with "Add a
+  star"; Good to know and How the crafting works as lead, key numbers and points with item and mob chips (`FW_FACTS`). Every view
+  checked with `tools/design/firework-sections.mjs` (180 keys: the same numbers but the two new empty states), text with
+  `firework-text.mjs` (`tools/design/out/4-fireworks/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

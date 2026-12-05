@@ -1159,8 +1159,6 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 #view-banners .item-list.wide .item-chance { min-width: 4.6em; }
 /* ---------- Fireworks ---------- */
 /* The tab is laid out as the Banners tab is (mob.css, banner.css); this is what only fireworks have. */
-#view-fireworks .choices .cat-label { margin: 0 0 var(--s-2); }
-#view-fireworks .item-list.wide { grid-template-columns: minmax(0, 1fr); }
 
 /* The stars in the rocket, under the stage: each its icon, its name and colors, and buttons to pick, copy or take it off. */
 .fw-stars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-1); }
@@ -1764,8 +1762,8 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
     </div>
   </section>
   <section id="view-fireworks" aria-label="Fireworks" hidden>
-    <section class="panel play villager-panel mob-panel" aria-label="Firework">
-      <div class="play-stage villager-scene">
+    <section class="panel play mob-panel" aria-label="Firework">
+      <div class="play-stage">
         <div class="stage prop-stage" id="firework-stage" data-biome="plains">
           <canvas class="stage-scene" id="firework-art" tabindex="0" role="img"></canvas>
           <span class="stage-hint" aria-hidden="true">
@@ -1773,17 +1771,17 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
             Drag to turn
           </span>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="firework-flight-label">Flight duration</span>
-          <div class="seg try-tags" id="firework-flight" role="group" aria-labelledby="firework-flight-label"></div>
+          <div class="seg" id="firework-flight" role="group" aria-labelledby="firework-flight-label"></div>
         </div>
-        <div class="opt-row try-bar">
+        <div class="opt-row">
           <span class="opt-label cat-label" id="firework-stars-label">Stars</span>
           <div id="firework-stars" role="group" aria-labelledby="firework-stars-label"></div>
         </div>
       </div>
 
-      <div class="play-pick villager-pick">
+      <div class="play-pick">
         <div class="play-search search" role="search">
           <label class="sr-only" for="firework-search">Find a color or shape</label>
           <div class="search-box">
@@ -1792,15 +1790,13 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           </div>
           <div class="search-results" id="firework-results" aria-live="polite"></div>
         </div>
-        <div class="panel-head play-name">
-          <h2 class="sr-only" id="firework-name"></h2>
-        </div>
+        <h2 class="sr-only" id="firework-name"></h2>
         <div class="cats" id="firework-picker" role="group" aria-label="The star"></div>
       </div>
     </section>
 
     <div class="trade-grid">
-      <article class="panel card result mob-result" id="firework-result"></article>
+      <article class="panel card result" id="firework-result"></article>
     </div>
   </section>
   <section id="view-pots" aria-label="Decorated Pots" hidden>
@@ -19175,26 +19171,45 @@ const FW_FLIGHT = {
 const fwBlast = n => (n ? 5 + 2 * n : 0);
 const fwCrossbow = n => (n ? [4 + n, 4 + 2 * n] : [0, 0]);
 
-// What else the tab says, by edition where they differ (both() is gear-data.js's).
+// What else the tab says, by edition where they differ (both() is gear-data.js's). Each is a block for prose() (src/ui.js): a string, or
+// a lead, key numbers and points; {item} is an item with its icon, [[mob]] a mob.
+const FW_STAR_HOW = ["One of a {fire_charge|fire charge}, a {gold_nugget|gold nugget}, a {creeper_head|head} or a {feather|feather} gives it its shape.",
+  "A {diamond|diamond} adds a trail, {glowstone_dust|glowstone dust} a twinkle.", "The order doesn’t matter.",
+  "Two of the same dye count twice: the colors are picked from at random as it bursts."];
+const FW_STAR_LEAD = "Craft {gunpowder|gunpowder} with dyes, and more for its look: everything has to fit in the crafting grid.";
+const FW_STAR_KEYS = [["1", "gunpowder"], ["1–8", "dyes"], ["9", "slots in all"]];
+const FW_ELYTRA = ["It boosts longer the more gunpowder it has.", "It doesn’t use the elytra’s durability.",
+  "One with stars explodes on you when it ends, and hurts you as its stars would."];
+const FW_CROSSBOW = { lead: "Load a {crossbow|crossbow} with a rocket held in the other hand.",
+  keys: [["32", "blocks a second, straight"], ["3", "durability a shot"], ["9", "with Multishot, which shoots three"]] };
 const FW_FACTS = {
-  star: both("Craft 1 gunpowder with 1 to 8 dyes. Add one of a fire charge, a gold nugget, a head or a feather for its shape, a diamond for a trail and glowstone dust to make it twinkle: everything has to fit in the 9 slots. The order doesn’t matter. Two of the same dye count twice: the colors are picked from at random as it bursts.",
-    "Craft 1 gunpowder with 1 to 8 dyes. Add one of a fire charge, a gold nugget, a head or a feather for its shape, a diamond for a trail and glowstone dust to make it twinkle: everything has to fit in the 9 slots. The order doesn’t matter. Two of the same dye count twice: the colors are picked from at random as it bursts. Bone meal, lapis lazuli, cocoa beans or an ink sac make a white, blue, brown or black star too, but only on their own with the gunpowder: nothing else can go with them, and they can’t add a fade."),
-  fade: "Craft the star again with 1 to 8 dyes to make its sparks fade to those colors. Doing it again replaces the fade, it doesn’t add to it.",
-  rocket: "Craft 1 paper with 1 to 3 gunpowder for its flight duration, and firework stars in the slots left: up to 7 with 1 gunpowder. One craft makes 3 rockets, each with every star. A rocket with no stars flies and doesn’t explode.",
+  star: both({ lead: FW_STAR_LEAD, keys: FW_STAR_KEYS, points: FW_STAR_HOW },
+    { lead: FW_STAR_LEAD, keys: FW_STAR_KEYS, points: [...FW_STAR_HOW,
+      "{bone_meal|Bone meal}, {lapis_lazuli|lapis lazuli}, {cocoa_beans|cocoa beans} or an {ink_sac|ink sac} make a white, blue, brown or black star too.",
+      "But only on their own with the gunpowder: nothing else can go with them, and they can’t add a fade."] }),
+  fade: { lead: "Craft the star again with 1 to 8 dyes to make its sparks fade to those colors.", points: ["Doing it again replaces the fade; it doesn’t add to it."] },
+  rocket: { lead: "Craft {paper|paper} with {gunpowder|gunpowder} for its flight duration, and {firework_star|firework stars} in the slots left.",
+    keys: [["1", "paper"], ["1–3", "gunpowder: its flight duration"], ["7", "stars at most, with 1 gunpowder"], ["3", "rockets a craft"]],
+    points: ["Each rocket has every star.", "A rocket with no stars flies and doesn’t explode."] },
   stack: "Rockets and stars stack to 64, but only with ones that are just the same.",
-  heads: "Any head or skull makes a creeper-shaped star, not only a creeper’s.",
+  heads: "Any head or skull makes a creeper-shaped star, not only a {creeper_head|creeper’s}.",
   obtain: both("Only by crafting. In Creative there’s a rocket of each flight duration with no stars, and a star with no color.",
-    "Only by crafting. In Creative there are 16 rockets, small balls in each color with flight duration 1, one with no stars, and a star in each of the 16 colors."),
+    { lead: "Only by crafting.", points: ["In Creative: 16 rockets, small balls in each color with flight duration 1.", "One rocket with no stars.", "A star in each of the 16 colors."] }),
   height: "Launched from the ground, a rocket flies 10 × (its gunpowder + 1) ticks and up to 11 more at random, then explodes.",
-  damage: "Its stars hurt everything within 5 blocks that isn’t behind a solid block: up to 7 health for one star at its middle, 2 more for each other star, less further off. Other ingredients don’t change it. It doesn’t break item frames, paintings or end crystals, but does break armor stands and decorated pots.",
-  elytra: both("Use one while gliding with an elytra to fly forward at about 33.5 blocks a second, longer the more gunpowder it has. It doesn’t use the elytra’s durability. One with stars explodes on you when it ends and hurts you as its stars would. Under water it boosts for a moment only.",
-    "Use one while gliding with an elytra to fly forward at about 33.5 blocks a second, longer the more gunpowder it has. It doesn’t use the elytra’s durability. One with stars explodes on you when it ends and hurts you as its stars would."),
-  leash: "Using a rocket to boost lets go of every mob on a lead.",
-  crossbow: both("Load a crossbow with a rocket held in the other hand. It flies straight at 32 blocks a second and explodes when it hits a mob or a block, or at the end of its flight; only one with stars does damage. Each shot costs the crossbow 3 durability, 9 with Multishot, which shoots three. Piercing does nothing for rockets.",
-    "Load a crossbow with a rocket held in the other hand. It flies straight at 32 blocks a second; only one with stars does damage. It goes through a mob it hits and explodes at the end of its flight, so aim it to end where the mob is. Each shot costs the crossbow 3 durability, 9 with Multishot, which shoots three. Piercing does nothing for rockets."),
-  dispenser: "A dispenser shoots a rocket the way it faces, in any of the six directions, and it flies straight as from a crossbow.",
+  damage: { lead: "Its stars hurt everything within 5 blocks that isn’t behind a solid block.",
+    keys: [["7", "health at most, for one star at its middle"], ["2", "more for each other star"]],
+    points: ["It hurts less further off.", "Other ingredients don’t change it.", "It doesn’t break {item_frame|item frames}, {painting|paintings} or end crystals.",
+      "It does break {armor_stand|armor stands} and decorated pots."] },
+  elytra: both({ lead: "Use one while gliding with an {elytra|elytra} to fly forward at about 33.5 blocks a second.", points: [...FW_ELYTRA, "Under water it boosts for a moment only."] },
+    { lead: "Use one while gliding with an {elytra|elytra} to fly forward at about 33.5 blocks a second.", points: FW_ELYTRA }),
+  leash: "Using a rocket to boost lets go of every mob on a {lead|lead}.",
+  crossbow: both({ ...FW_CROSSBOW, points: ["It explodes when it hits a mob or a block, or at the end of its flight.", "Only one with stars does damage.", "Piercing does nothing for rockets."] },
+    { ...FW_CROSSBOW, points: ["Only one with stars does damage.", "It goes through a mob it hits and explodes at the end of its flight: aim it to end where the mob is.",
+      "Piercing does nothing for rockets."] }),
+  dispenser: "A {dispenser|dispenser} shoots a rocket the way it faces, in any of the six directions, and it flies straight as from a crossbow.",
   water: "Water pushes rockets: launched or shot in flowing water, they go off diagonally.",
-  raid: "After a raid is won, villagers celebrate for 30 seconds, now and then launching a rocket in a random color if nothing’s over them. A mob it hits goes after the villager.",
+  raid: { lead: "After a raid is won, [[villager|villagers]] celebrate for 30 seconds.",
+    points: ["Now and then they launch a rocket in a random color, if nothing’s over them.", "A mob it hits goes after the villager."] },
   portal: "A rocket that flies into a nether portal goes through and explodes on the other side.",
   plate: "A rocket launched by hand onto a wooden pressure plate presses it; a stone one it doesn’t.",
   sounds: "The large ball has a bigger bang. Twinkling stars crackle after they burst.",
@@ -19585,7 +19600,7 @@ function renderFireworkRocket() {
         <span class="fw-star-name">${i + 1}. ${esc(fwShapeName(s.shape))}<span class="sub">${fwMade(s) ? esc(fwStarLines(s).join(" · ")) : "No color yet: pick a dye to make it"}</span></span></button>
       <span class="fw-star-acts">${bnBtn("copy", i, `Add another star like star ${i + 1}`, "⧉", n >= most)}${bnBtn("drop", i, `Take star ${i + 1} off`, "✕")}</span>
     </li>`).join("")}</ol>` : `<p class="choice-hint">No stars: the rocket only flies. Add a star to make it explode.</p>`) +
-    `<div class="seg try-tags fw-acts">
+    `<div class="seg fw-acts">
       <button type="button" class="name-chip" data-act="launch" aria-pressed="${fireworkView.going}">${iconImg("fw:rocket")}${fireworkView.going ? "Stop" : "Launch it"}</button>
       <button type="button" class="name-chip" data-act="add"${n >= most ? " disabled" : ""}>${iconImg(fwStarIcon(fwNewStar()))}Add a star</button>
       ${n ? `<button type="button" class="name-chip" data-act="clear">Take every star off</button>` : ""}
@@ -19598,15 +19613,15 @@ function renderFireworkPicker() {
   const s = fwStar();
   $("firework-name").textContent = s ? `Star ${fw.pick + 1} of ${fw.stars.length}` : fwWords().rocket;
   if (!s) {
-    $("firework-picker").innerHTML = `<p class="mob-lead">The rocket has no stars. Add one to design it: its colors, shape, fade, trail and twinkle.</p>
-      <div class="seg try-tags"><button type="button" class="name-chip" data-act="add">${iconImg(fwStarIcon(fwNewStar()))}Add a star</button></div>`;
+    $("firework-picker").innerHTML = emptyState(fwStarIcon(fwNewStar()), "The rocket has no stars. Add one to design it: its colors, shape, fade, trail and twinkle.",
+      `<button type="button" class="mc-btn" data-act="add">Add a star</button>`);
     return;
   }
   const most = fwMaxDyes(s), full = s.colors.length >= most;
   const dyes = (list, attr, label, max, hint) => `
     <div>
       <div class="cat-label" id="fw-${attr}-label">${label}: ${list.length ? `${list.length} of ${max}` : "none"}</div>
-      <div class="seg try-tags" role="group" aria-labelledby="fw-${attr}-label">${FW_DYES.map(c => dyeSwatch(attr, c, list.includes(c))).join("")}</div>
+      <div class="seg" role="group" aria-labelledby="fw-${attr}-label">${FW_DYES.map(c => dyeSwatch(attr, c, list.includes(c))).join("")}</div>
       <div class="fw-picked">${list.length ? list.map((c, i) => `<button type="button" class="name-chip fw-dye" data-un${attr}="${i}" aria-label="Take ${titled(c)} off the ${attr === "color" ? "colors" : "fade"}"><i style="background:${FW_COLORS[c]}"></i>${titled(c)} ✕</button>`).join("") : `<span class="choice-hint">${hint}</span>`}</div>
     </div>`;
   const shape = x => `<button type="button" class="name-chip" data-shape="${x.k}" aria-pressed="${x.k === s.shape}"${x.k !== s.shape && x.k !== "small_ball" && s.shape === "small_ball" && full ? " disabled" : ""}>${iconImg(x.item ? FW_ITEMS[x.item].icon : fwStarIcon(s))}${esc(fwShapeName(x.k))}</button>`;
@@ -19617,11 +19632,11 @@ function renderFireworkPicker() {
     ${dyes(s.fades, "fade", "Fade to", FW_SLOTS - 1, "None: pick dyes to make its sparks fade to them.")}
     <div>
       <div class="cat-label" id="fw-shape-label">Shape: ${esc(fwShapeName(s.shape))}</div>
-      <div class="seg try-tags" role="group" aria-labelledby="fw-shape-label">${FW_SHAPES.map(shape).join("")}</div>
+      <div class="seg" role="group" aria-labelledby="fw-shape-label">${FW_SHAPES.map(shape).join("")}</div>
     </div>
     <div>
       <div class="cat-label" id="fw-extra-label">Effects</div>
-      <div class="seg try-tags" role="group" aria-labelledby="fw-extra-label">${extra("trail", "diamond", esc(fwWords().trail))}${extra("twinkle", "glowstone_dust", esc(fwWords().twinkle))}</div>
+      <div class="seg" role="group" aria-labelledby="fw-extra-label">${extra("trail", "diamond", esc(fwWords().trail))}${extra("twinkle", "glowstone_dust", esc(fwWords().twinkle))}</div>
     </div>`;
 }
 
@@ -19629,14 +19644,18 @@ function renderFireworkPicker() {
 const FIREWORK_SECTIONS = [["about", "Overview"], ["craft", "Crafting plan"], ["uses", "Good to know"]];
 const fireworkSectionIcon = s => ({ about: "fw:rocket", craft: "fw:crafting", uses: "fw:elytra" }[s]);
 const fireworkHead = (s, note = "") => sectionHead("firework-section-title", fireworkSectionIcon(s), FIREWORK_SECTIONS.find(([k]) => k === s)[1], note);
-const fwFact = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
-const fwForEdition = v => byEdition(v, state.edition);
+// A fact row: its text a block for prose() (src/ui.js), left out when there is none.
+const fwFact = (label, t) => (t ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(t)}</dd></div>` : "");
+// The edition's block of a both() (byEdition can't tell a { lead, points } from it).
+const fwForEdition = v => (v && typeof v === "object" && ("java" in v || "bedrock" in v) ? v[state.edition] : v);
 const fwSeconds = ticks => `${+(ticks / 20).toFixed(2)}`;
 
-// The games' tooltips. A star: its shape, then what it adds. A rocket: its flight duration, then each star, what it adds set in under it
+// The games' tooltips (the card's note under the rocket's is the page's: the game doesn't show it). A star: its shape, then what it adds;
+// a star with no dye yet isn't one the game can make, so it's an empty state instead. A rocket: its flight duration, then each star, what it adds set in under it
 // (Java lists stars that are the same once, "Small Ball x 2", since 1.21.5).
 const fwTip = (cls, text) => `<li class="fw-line ${cls}">${esc(text)}</li>`;
-function fwStarTooltip(s) {
+function fwStarTooltip(s, i) {
+  if (!fwMade(s)) return emptyState(fwStarIcon(s), `Star ${i + 1} has no dye yet: pick one to make it.`);
   return `<div class="mc-tooltip"><span class="slot">${iconImg(fwStarIcon(s))}</span><div>
       <div class="tname plain">${esc(fwWords().star)}</div>
       <ul>${fwTip("", fwShapeName(s.shape))}${fwStarLines(s).map(l => fwTip("", l)).join("")}</ul>
@@ -19648,23 +19667,23 @@ function fwRocketTooltip() {
       <div class="tname plain">${esc(fwWords().rocket)}</div>
       <ul>${fwTip("", `${fwWords().flight} ${fw.flight}`)}${groups.map(({ star, n }) => fwTip("", n > 1 ? `${fwShapeName(star.shape)} x ${n}` : fwShapeName(star.shape)) +
         fwStarLines(star).map(l => fwTip("fw-sub", l)).join("")).join("")}</ul>
-      <div class="foot">${fw.stars.length ? plural(fw.stars.length, "star") : "No stars: it doesn’t explode"}</div>
-    </div></div>`;
+    </div></div>
+    <p class="tag-note sec-note">${fw.stars.length ? `${plural(fw.stars.length, "star")}.` : "No stars: it doesn’t explode."}</p>`;
 }
 
 function fireworkAbout() {
   const n = fw.stars.length, f = FW_FLIGHT[fw.flight], [lo, hi] = fwCrossbow(n);
   const stat = (label, value, sub) => factCell(label, value, sub, " text");
   return `${fireworkHead("about", fwEd() === "java" ? "Java Edition" : "Bedrock Edition")}
-    <div class="facts mob-stats">
-      ${stat("Flies", `${f.high[0]}–${f.high[1]} blocks`, `Up, launched by hand: ${fwSeconds(f.ticks[0])} to ${fwSeconds(f.ticks[1])} seconds`)}
-      ${stat("Stars", `${n} of ${fwMaxStars(fw.flight)}`, n ? esc(fwGroups().map(g => `${g.n > 1 ? `${g.n} × ` : ""}${fwShapeName(g.star.shape)}`).join(", ")) : "It doesn’t explode")}
-      ${stat("Damage", n ? `Up to ${fwBlast(n)}` : "None", n ? `Health, within 5 blocks; ${lo} to ${hi} from a crossbow` : "With no stars it can’t hurt")}
-      ${stat("Makes", `${FW_PER_CRAFT} rockets`, `In ${plural(fwSteps(), "step")}, with the stars`)}
-    </div>
-    <div class="cat-label potion-label">How the game shows it</div>
+    ${factCells([
+      stat("Flies", `${f.high[0]}–${f.high[1]} blocks`, `Up, launched by hand: ${fwSeconds(f.ticks[0])} to ${fwSeconds(f.ticks[1])} seconds`),
+      stat("Stars", `${n} of ${fwMaxStars(fw.flight)}`, n ? esc(fwGroups().map(g => `${g.n > 1 ? `${g.n} × ` : ""}${fwShapeName(g.star.shape)}`).join(", ")) : "It doesn’t explode"),
+      stat("Damage", n ? `Up to ${fwBlast(n)}` : "None", n ? `Health, within 5 blocks; ${lo} to ${hi} from a crossbow` : "With no stars it can’t hurt"),
+      stat("Makes", `${FW_PER_CRAFT} rockets`, `In ${plural(fwSteps(), "step")}, with the stars`),
+    ])}
+    <div class="cat-label sec-label">How the game shows it</div>
     ${fwRocketTooltip()}
-    ${fw.stars.map((x, i) => `<div class="cat-label potion-label">Star ${i + 1}</div>${fwStarTooltip(x)}`).join("")}
+    ${fw.stars.map((x, i) => `<div class="cat-label sec-label">Star ${i + 1}</div>${fwStarTooltip(x, i)}`).join("")}
     <dl class="fact-list">
       ${fwFact("Flight duration", FW_FACTS.height)}
       ${fwFact("Stacking", FW_FACTS.stack)}
@@ -19721,10 +19740,11 @@ function fireworkCraft() {
   const need = (icon, name, n, sub) => `<div class="need-item">${countSlot(icon, n)}<span>${esc(name)}<span class="sub">× ${n}, ${esc(sub.toLowerCase())}</span></span></div>`;
   return `${fireworkHead("craft", plural(steps.length, "step"))}
     <div class="need">${fwNeeds().map(n => need(...n)).join("")}</div>
-    ${fw.stars.some(s => !s.colors.length) ? `<p class="tag-note potion-note">A star with no dye can’t be crafted: give every star a color.</p>` : ""}
+    ${fw.stars.some(s => !s.colors.length) ? `<p class="tag-note sec-note">A star with no dye can’t be crafted: give every star a color.</p>` : ""}
     <ol class="steps bn-steps fw-steps">${steps.join("")}</ol>
     <div class="final">${fwRocketTooltip()}</div>
-    ${howItWorks("How the crafting works", [["Stars", fwForEdition(FW_FACTS.star)], ["Heads", FW_FACTS.heads], ["Fades", FW_FACTS.fade], ["Rockets", FW_FACTS.rocket], ["Stacking", FW_FACTS.stack]])}`;
+    ${howItWorks("How the crafting works", [["Stars", fwForEdition(FW_FACTS.star)], ["Heads", FW_FACTS.heads], ["Fades", FW_FACTS.fade], ["Rockets", FW_FACTS.rocket], ["Stacking", FW_FACTS.stack]]
+      .map(([l, t]) => [l, prose(t)]), true)}`;
 }
 
 // Good to know: how far each flight duration goes, what the stars do, and the rest.
@@ -19736,12 +19756,12 @@ function fireworkUses() {
   }).join("");
   const blasts = [1, 2, 3, 4, 5, 6, 7].map(k => `<tr${k === n ? ' class="on"' : ""}><td>${k}</td><td>${fwBlast(k)}</td><td>${fwCrossbow(k).join("–")}</td></tr>`).join("");
   return `${fireworkHead("uses")}
-    <div class="cat-label potion-label">By flight duration (distances in blocks)</div>
+    <div class="cat-label sec-label">By flight duration (distances in blocks)</div>
     <table class="fw-table">
       <thead><tr><th scope="col">Gunpowder</th><th scope="col">Up</th><th scope="col">Dispenser</th><th scope="col">Crossbow</th><th scope="col">Elytra boost</th></tr></thead>
       <tbody>${flights}</tbody>
     </table>
-    <div class="cat-label potion-label">Damage by stars, in health</div>
+    <div class="cat-label sec-label">Damage by stars, in health</div>
     <table class="fw-table">
       <thead><tr><th scope="col">Stars</th><th scope="col">Explosion, at most</th><th scope="col">Crossbow hit</th></tr></thead>
       <tbody>${blasts}</tbody>
@@ -19759,7 +19779,7 @@ function fireworkUses() {
       ${fwFact("Sounds", FW_FACTS.sounds)}
       ${fwFact("Getting them", fwForEdition(FW_FACTS.obtain))}
     </dl>
-    <p class="tag-note potion-note">Heights, distances and damage vary a little each time; these are the wiki’s ranges.</p>`;
+    <p class="tag-note sec-note">Heights, distances and damage vary a little each time; these are the wiki’s ranges.</p>`;
 }
 
 function renderFireworkResult() {
@@ -19792,7 +19812,7 @@ function fwHits(q) {
 function renderFireworkSearch() {
   const q = fw.query.trim().toLowerCase(), box = $("firework-results");
   if (!q) {
-    box.innerHTML = `<p class="choice-hint">Type a shape in either edition’s words, what makes it (“feather”, “head”), “trail”, “twinkle” or a color, then pick it to add it to the picked star.</p>`;
+    box.innerHTML = `<p class="choice-hint">Type a shape in either edition’s words, what makes it (“feather”), “trail”, “twinkle” or a color, and pick one for the star.</p>`;
     return;
   }
   const hits = fwHits(q);

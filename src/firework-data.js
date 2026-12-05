@@ -65,26 +65,45 @@ const FW_FLIGHT = {
 const fwBlast = n => (n ? 5 + 2 * n : 0);
 const fwCrossbow = n => (n ? [4 + n, 4 + 2 * n] : [0, 0]);
 
-// What else the tab says, by edition where they differ (both() is gear-data.js's).
+// What else the tab says, by edition where they differ (both() is gear-data.js's). Each is a block for prose() (src/ui.js): a string, or
+// a lead, key numbers and points; {item} is an item with its icon, [[mob]] a mob.
+const FW_STAR_HOW = ["One of a {fire_charge|fire charge}, a {gold_nugget|gold nugget}, a {creeper_head|head} or a {feather|feather} gives it its shape.",
+  "A {diamond|diamond} adds a trail, {glowstone_dust|glowstone dust} a twinkle.", "The order doesn’t matter.",
+  "Two of the same dye count twice: the colors are picked from at random as it bursts."];
+const FW_STAR_LEAD = "Craft {gunpowder|gunpowder} with dyes, and more for its look: everything has to fit in the crafting grid.";
+const FW_STAR_KEYS = [["1", "gunpowder"], ["1–8", "dyes"], ["9", "slots in all"]];
+const FW_ELYTRA = ["It boosts longer the more gunpowder it has.", "It doesn’t use the elytra’s durability.",
+  "One with stars explodes on you when it ends, and hurts you as its stars would."];
+const FW_CROSSBOW = { lead: "Load a {crossbow|crossbow} with a rocket held in the other hand.",
+  keys: [["32", "blocks a second, straight"], ["3", "durability a shot"], ["9", "with Multishot, which shoots three"]] };
 const FW_FACTS = {
-  star: both("Craft 1 gunpowder with 1 to 8 dyes. Add one of a fire charge, a gold nugget, a head or a feather for its shape, a diamond for a trail and glowstone dust to make it twinkle: everything has to fit in the 9 slots. The order doesn’t matter. Two of the same dye count twice: the colors are picked from at random as it bursts.",
-    "Craft 1 gunpowder with 1 to 8 dyes. Add one of a fire charge, a gold nugget, a head or a feather for its shape, a diamond for a trail and glowstone dust to make it twinkle: everything has to fit in the 9 slots. The order doesn’t matter. Two of the same dye count twice: the colors are picked from at random as it bursts. Bone meal, lapis lazuli, cocoa beans or an ink sac make a white, blue, brown or black star too, but only on their own with the gunpowder: nothing else can go with them, and they can’t add a fade."),
-  fade: "Craft the star again with 1 to 8 dyes to make its sparks fade to those colors. Doing it again replaces the fade, it doesn’t add to it.",
-  rocket: "Craft 1 paper with 1 to 3 gunpowder for its flight duration, and firework stars in the slots left: up to 7 with 1 gunpowder. One craft makes 3 rockets, each with every star. A rocket with no stars flies and doesn’t explode.",
+  star: both({ lead: FW_STAR_LEAD, keys: FW_STAR_KEYS, points: FW_STAR_HOW },
+    { lead: FW_STAR_LEAD, keys: FW_STAR_KEYS, points: [...FW_STAR_HOW,
+      "{bone_meal|Bone meal}, {lapis_lazuli|lapis lazuli}, {cocoa_beans|cocoa beans} or an {ink_sac|ink sac} make a white, blue, brown or black star too.",
+      "But only on their own with the gunpowder: nothing else can go with them, and they can’t add a fade."] }),
+  fade: { lead: "Craft the star again with 1 to 8 dyes to make its sparks fade to those colors.", points: ["Doing it again replaces the fade; it doesn’t add to it."] },
+  rocket: { lead: "Craft {paper|paper} with {gunpowder|gunpowder} for its flight duration, and {firework_star|firework stars} in the slots left.",
+    keys: [["1", "paper"], ["1–3", "gunpowder: its flight duration"], ["7", "stars at most, with 1 gunpowder"], ["3", "rockets a craft"]],
+    points: ["Each rocket has every star.", "A rocket with no stars flies and doesn’t explode."] },
   stack: "Rockets and stars stack to 64, but only with ones that are just the same.",
-  heads: "Any head or skull makes a creeper-shaped star, not only a creeper’s.",
+  heads: "Any head or skull makes a creeper-shaped star, not only a {creeper_head|creeper’s}.",
   obtain: both("Only by crafting. In Creative there’s a rocket of each flight duration with no stars, and a star with no color.",
-    "Only by crafting. In Creative there are 16 rockets, small balls in each color with flight duration 1, one with no stars, and a star in each of the 16 colors."),
+    { lead: "Only by crafting.", points: ["In Creative: 16 rockets, small balls in each color with flight duration 1.", "One rocket with no stars.", "A star in each of the 16 colors."] }),
   height: "Launched from the ground, a rocket flies 10 × (its gunpowder + 1) ticks and up to 11 more at random, then explodes.",
-  damage: "Its stars hurt everything within 5 blocks that isn’t behind a solid block: up to 7 health for one star at its middle, 2 more for each other star, less further off. Other ingredients don’t change it. It doesn’t break item frames, paintings or end crystals, but does break armor stands and decorated pots.",
-  elytra: both("Use one while gliding with an elytra to fly forward at about 33.5 blocks a second, longer the more gunpowder it has. It doesn’t use the elytra’s durability. One with stars explodes on you when it ends and hurts you as its stars would. Under water it boosts for a moment only.",
-    "Use one while gliding with an elytra to fly forward at about 33.5 blocks a second, longer the more gunpowder it has. It doesn’t use the elytra’s durability. One with stars explodes on you when it ends and hurts you as its stars would."),
-  leash: "Using a rocket to boost lets go of every mob on a lead.",
-  crossbow: both("Load a crossbow with a rocket held in the other hand. It flies straight at 32 blocks a second and explodes when it hits a mob or a block, or at the end of its flight; only one with stars does damage. Each shot costs the crossbow 3 durability, 9 with Multishot, which shoots three. Piercing does nothing for rockets.",
-    "Load a crossbow with a rocket held in the other hand. It flies straight at 32 blocks a second; only one with stars does damage. It goes through a mob it hits and explodes at the end of its flight, so aim it to end where the mob is. Each shot costs the crossbow 3 durability, 9 with Multishot, which shoots three. Piercing does nothing for rockets."),
-  dispenser: "A dispenser shoots a rocket the way it faces, in any of the six directions, and it flies straight as from a crossbow.",
+  damage: { lead: "Its stars hurt everything within 5 blocks that isn’t behind a solid block.",
+    keys: [["7", "health at most, for one star at its middle"], ["2", "more for each other star"]],
+    points: ["It hurts less further off.", "Other ingredients don’t change it.", "It doesn’t break {item_frame|item frames}, {painting|paintings} or end crystals.",
+      "It does break {armor_stand|armor stands} and decorated pots."] },
+  elytra: both({ lead: "Use one while gliding with an {elytra|elytra} to fly forward at about 33.5 blocks a second.", points: [...FW_ELYTRA, "Under water it boosts for a moment only."] },
+    { lead: "Use one while gliding with an {elytra|elytra} to fly forward at about 33.5 blocks a second.", points: FW_ELYTRA }),
+  leash: "Using a rocket to boost lets go of every mob on a {lead|lead}.",
+  crossbow: both({ ...FW_CROSSBOW, points: ["It explodes when it hits a mob or a block, or at the end of its flight.", "Only one with stars does damage.", "Piercing does nothing for rockets."] },
+    { ...FW_CROSSBOW, points: ["Only one with stars does damage.", "It goes through a mob it hits and explodes at the end of its flight: aim it to end where the mob is.",
+      "Piercing does nothing for rockets."] }),
+  dispenser: "A {dispenser|dispenser} shoots a rocket the way it faces, in any of the six directions, and it flies straight as from a crossbow.",
   water: "Water pushes rockets: launched or shot in flowing water, they go off diagonally.",
-  raid: "After a raid is won, villagers celebrate for 30 seconds, now and then launching a rocket in a random color if nothing’s over them. A mob it hits goes after the villager.",
+  raid: { lead: "After a raid is won, [[villager|villagers]] celebrate for 30 seconds.",
+    points: ["Now and then they launch a rocket in a random color, if nothing’s over them.", "A mob it hits goes after the villager."] },
   portal: "A rocket that flies into a nether portal goes through and explodes on the other side.",
   plate: "A rocket launched by hand onto a wooden pressure plate presses it; a stone one it doesn’t.",
   sounds: "The large ball has a bigger bang. Twinkling stars crackle after they burst.",

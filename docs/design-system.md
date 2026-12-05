@@ -195,7 +195,7 @@ Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with 
 (the level's `.badge`, or a `.pool-name`) and a `.group-note`; an item's kinds, `button.kinds-btn` opening `.kinds` (a `.kinds-note`, a
 `prose()` block, over each `.kind`); a row's village variants, `.variant-row` with a `.seg` of name chips and a `.variant-note`; all in
 `src/components.css`, step 4, Trades), `.job-site`, drawn by `jobSite` in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`). Inside a section: `.cat-label.sec-label` over a part of it (the Potions tab's Effect,
-Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Beacon, Fireworks and Decorated
+Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Beacon and Decorated
 Pots tabs: change them in those tabs' step 4); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
 a `.choice-hint` (a line beside or under a control).
 
