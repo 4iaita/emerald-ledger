@@ -82,23 +82,36 @@ function beamColors(stack) {
 }
 const beamHex = c => `#${c.toString(16).padStart(6, "0")}`;
 
+// Blocks of text for prose() (src/ui.js): a string under about 25 words, or { lead, keys, points }; {item} is an item with its icon,
+// [[mob]] a mob. { java, bedrock } where the editions differ (bcnText picks one; "" leaves the row out).
 const BEACON_FACTS = {
-  recipe: "5 glass, a nether star and 3 obsidian on a crafting table: glass across the top and down the sides, the star in the middle, obsidian along the bottom.",
-  star: { java: "The nether star is the wither’s drop, one each. It’s safe from explosions, but cactus, fire, lava and the void destroy it; dropped by the wither it lasts 10 minutes on the ground.",
-    bedrock: "The nether star is the wither’s drop, one each. It’s safe from explosions, but cactus, fire, lava and the void destroy it; dropped, it never despawns." },
-  base: "Any mix of iron, gold, emerald, diamond and netherite blocks works, in any layout, as long as every layer is full. Which blocks they are changes nothing but the look.",
-  share: "Several beacons can share one pyramid, side by side on a wider top layer, each counting it as theirs. A shared pyramid needn’t be symmetrical.",
-  sky: "The beam needs a clear way up to the sky: any fully opaque block over it switches the beacon off, but bedrock doesn’t (so it works under the Nether’s roof). Glass, panes, water and lava let it through.",
-  tinted: "Tinted glass stops the beam, though it looks see-through: the beacon goes off.",
+  recipe: { lead: "Made on a {crafting_table}.", keys: [["5", "glass"], ["1", "nether star"], ["3", "obsidian"]],
+    points: ["{glass|Glass} across the top and down the sides.", "The {nether_star} in the middle.", "{obsidian|Obsidian} along the bottom."] },
+  star: {
+    java: { lead: "The {nether_star} is the [[wither]]’s drop, one each.", points: ["It’s safe from explosions.", "{cactus|Cactus}, fire, lava and the void destroy it.", "Dropped by the wither, it lasts 10 minutes on the ground."] },
+    bedrock: { lead: "The {nether_star} is the [[wither]]’s drop, one each.", points: ["It’s safe from explosions.", "{cactus|Cactus}, fire, lava and the void destroy it.", "Dropped, it never despawns."] },
+  },
+  base: { lead: "Any mix of {iron_block|iron}, {gold_block|gold}, {emerald_block|emerald}, {diamond_block|diamond} and {netherite_block|netherite} blocks works, in any layout.",
+    points: ["Every layer must be full.", "Which blocks they are changes nothing but the look."] },
+  share: { lead: "Several beacons can share one pyramid.", points: ["They stand side by side on a wider top layer, each counting it as theirs.", "A shared pyramid needn’t be symmetrical."] },
+  sky: { lead: "The beam needs a clear way up to the sky.", points: ["Any fully opaque block over it switches the beacon off.", "{bedrock|Bedrock} doesn’t, so it works under the Nether’s roof.",
+    "{glass|Glass}, panes, water and lava let it through."] },
+  tinted: "{tinted_glass|Tinted glass} stops the beam, though it looks see-through: the beacon goes off.",
   panes: "Stained glass panes color the beam as their glass does.",
-  mixing: "The first stained glass over the beacon gives the beam its color. Every one after averages its color with the beam’s so far, so the higher a glass is, the more it counts: the top one is half the color.",
+  mixing: { lead: "The first stained glass over the beacon gives the beam its color.", points: ["Every one after averages its color with the beam’s so far.",
+    "So the higher a glass is, the more it counts: the top one is half the color."] },
   beaconsTint: { java: "A beacon in another beacon’s beam colors it as white stained glass does.", bedrock: "" },
   height: { java: "The beam goes 2,048 blocks up and can be seen from up to 512 blocks away.", bedrock: "The beam goes 2,048 blocks up and can be seen from as far as any loaded chunk, up to 2,048 blocks away." },
-  pay: "One payment item is used up each time the powers are set (pressing Done). Which one makes no difference. A pyramid that’s broken and mended gets its powers back without paying again.",
-  reapply: "Every 4 seconds the effects are given again to every player in range, so they last a little after leaving it.",
+  pay: { lead: "One payment item is used up each time the powers are set (pressing Done).", points: ["Which one makes no difference.",
+    "A pyramid that’s broken and mended gets its powers back without paying again."] },
+  reapply: ["Every 4 seconds the effects are given again to every player in range.", "So they last a little after leaving it."],
   players: "Only players get the effects: not tamed animals or other mobs.",
-  light: "A beacon gives light level 15 and melts snow and ice near it, beam or not.",
+  light: "A beacon gives light level 15 and melts {snow} and {ice} near it, beam or not.",
   pistons: "Pistons can’t move a beacon. It drops itself when mined with anything, by hand too, and when blown up.",
   update: { java: "The beam changes color a little after the glass does: a tick for every 10 blocks up to the top glass.", bedrock: "The beam and the effects are checked every 4 seconds." },
   advance: "Bring Home the Beacon (build one and stand by it) and Beaconator (the same on a full 4-layer pyramid).",
+  // The Pyramid section's lead, and the range's fact row (the Overview's).
+  layers: { lead: "The beacon stands on the middle of the top layer.", points: ["Each layer under it is a block wider every way.",
+    "A block takes 9 ingots, emeralds or diamonds to make."] },
+  range: "A box round the beacon, reaching that far out each way and down, and up to the top of the world.",
 };

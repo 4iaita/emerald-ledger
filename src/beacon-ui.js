@@ -27,7 +27,8 @@ bcn.stack = (Array.isArray(bcn.stack) ? bcn.stack : []).filter(beaconGlass).slic
 if (typeof bcn.query !== "string") bcn.query = "";
 const saveBeacon = () => { try { localStorage.setItem(BEACON_KEY, JSON.stringify(bcn)); } catch (_) {} };
 const bcnEdition = () => (state.edition === "bedrock" ? "bedrock" : "java");
-const bcnFor = v => byEdition(v, bcnEdition());
+// A text block in the edition picked: { java, bedrock } of blocks (byEdition can't tell one from a { lead, points } block).
+const bcnText = v => (v && typeof v === "object" && !Array.isArray(v) && ("java" in v || "bedrock" in v) ? v[bcnEdition()] : v);
 
 /* What the plan comes to */
 // The powers that work on this pyramid: a primary needs its tier; the secondary needs 4 layers and a primary.
@@ -218,8 +219,17 @@ function showBeacon() {
     ` ${fx.length ? `It gives ${fx.map(effectName).join(" and ")}.` : ""} Drag or use the arrow keys to turn it.`);
 }
 
-/* Under the stage: the layers, and the glass in the beam */
+/* Under the stage: the layers, the powers and the glass in the beam */
 function renderBeaconBars() {
+  const p = livePrimary(), s = liveSecondary(), lockedS = bcn.tier < 4 || !p;
+  $("beacon-primary-label").textContent = `Primary${p ? `: ${p.n}` : ""}`;
+  $("beacon-primary").innerHTML = BEACON_POWERS.map(q => {
+    const off = q.tier > bcn.tier;
+    return `<button type="button" class="name-chip" data-primary="${q.k}" aria-pressed="${bcn.primary === q.k && !off}"${off ? ` disabled title="Needs ${plural(q.tier, "layer")}" aria-label="${q.n}: needs ${plural(q.tier, "layer")}"` : ""}>${iconImg(powerIcon(q))}${q.n}</button>`;
+  }).join("");
+  $("beacon-secondary-label").textContent = `Secondary${bcn.tier < 4 ? ": needs 4 layers" : p ? "" : ": pick a primary first"}`;
+  const two = [["regeneration", powerIcon(BEACON_REGEN), "Regeneration"], ["two", p ? powerIcon(p) : "fx:Speed", `${p ? p.n : "The primary"} II`]];
+  $("beacon-secondary").innerHTML = two.map(([k, ico, n]) => `<button type="button" class="name-chip" data-secondary="${k}" aria-pressed="${s === k}"${lockedS ? ` disabled aria-label="${n}${bcn.tier < 4 ? ": needs 4 layers" : ""}"` : ""}>${iconImg(ico)}${esc(n)}</button>`).join("");
   $("beacon-tiers-label").textContent = `Pyramid: ${plural(bcn.tier, "layer")}`;
   $("beacon-tiers").innerHTML = [1, 2, 3, 4].map(t => `<button type="button" class="name-chip" data-tier="${t}" aria-pressed="${t === bcn.tier}">${iconImg(`bcn:block:${bcn.layers[t - 1]}`)}${plural(t, "layer")} · ${beaconBlocks(t)} blocks</button>`).join("");
   const top = beamTop();
@@ -230,9 +240,8 @@ function renderBeaconBars() {
     : `<span class="choice-hint">None: the beam is white. Add glass to color it.</span>`;
 }
 
-/* Beside the stage: each layer's block, the powers and the glass */
+/* Beside the stage: each layer's block, and the glass to add */
 function renderBeaconPicker() {
-  const p = livePrimary();
   const tile = (attrs, icon, label, pressed, disabled = false) =>
     `<button type="button" class="slot slot-btn" ${attrs} data-name="${esc(label)}" aria-label="${esc(label)}" aria-pressed="${pressed}"${disabled ? ' aria-disabled="true"' : ""}>${iconImg(icon)}</button>`;
   const layerRow = i => `
@@ -240,23 +249,11 @@ function renderBeaconPicker() {
       <div class="slot-grid">${BEACON_BASES.map(b => tile(`data-layer="${i}" data-base="${b.k}"`, `bcn:block:${b.k}`, `${b.n} for ${i ? `layer ${i + 1}` : "the top layer"}`, bcn.layers[i] === b.k)).join("")}</div>
     </div>`;
   const same = layersUsed().every(k => k === bcn.layers[0]);
-  const needs = t => (t > bcn.tier ? `: needs ${plural(t, "layer")}` : "");
   $("beacon-picker").innerHTML = `
     <div>
       <div class="cat-label">Pyramid, top down</div>
       ${BEACON_LAYERS.slice(0, bcn.tier).map((_, i) => layerRow(i)).join("")}
       ${same || bcn.tier === 1 ? "" : `<button type="button" class="name-chip" data-act="same">${iconImg(`bcn:block:${bcn.layers[0]}`)}Every layer as the top</button>`}
-    </div>
-    <div>
-      <div class="cat-label">Primary power</div>
-      <div class="slot-grid">${BEACON_POWERS.map(q => tile(`data-primary="${q.k}"`, powerIcon(q), `${q.n}${needs(q.tier)}`, bcn.primary === q.k && q.tier <= bcn.tier, q.tier > bcn.tier)).join("")}</div>
-    </div>
-    <div>
-      <div class="cat-label">Secondary power${bcn.tier < 4 ? " <span class=\"sub\">needs 4 layers</span>" : p ? "" : " <span class=\"sub\">pick a primary first</span>"}</div>
-      <div class="slot-grid">
-        ${tile('data-secondary="regeneration"', powerIcon(BEACON_REGEN), `Regeneration${needs(4)}`, liveSecondary() === "regeneration", bcn.tier < 4 || !p)}
-        ${tile('data-secondary="two"', p ? powerIcon(p) : "fx:Speed", `${p ? p.n : "The primary"} II${needs(4)}`, liveSecondary() === "two", bcn.tier < 4 || !p)}
-      </div>
     </div>
     <div>
       <div class="cat-label">Add glass over it${bcn.stack.length >= BEACON_MAX_GLASS ? ` <span class="sub">${BEACON_MAX_GLASS} at most here</span>` : ""}</div>
@@ -268,7 +265,8 @@ function renderBeaconPicker() {
 const BEACON_SECTIONS = [["about", "Overview"], ["pyramid", "Pyramid"], ["powers", "Powers"], ["beam", "Beam"], ["uses", "Good to know"]];
 const bcnSectionIcon = s => ({ about: "bcn:beacon", pyramid: `bcn:block:${bcn.layers[0]}`, powers: livePrimary() ? powerIcon(livePrimary()) : "fx:Speed", beam: `bcn:glass:${bcn.stack.length ? bcn.stack[bcn.stack.length - 1] : "white"}`, uses: "ui:crafting" }[s]);
 const bcnHead = (s, note = "") => sectionHead("beacon-section-title", bcnSectionIcon(s), BEACON_SECTIONS.find(([k]) => k === s)[1], note);
-const bcFact = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${esc(text)}</dd></div>` : "");
+// A fact row: its text a block for prose() (src/ui.js), left out when there is none.
+const bcFact = (label, t) => (t ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(t)}</dd></div>` : "");
 const bcStat = (label, value, sub) => factCell(label, value, sub, " text");
 const rangeSay = t => { const r = beaconRange(t, bcnEdition()); return r.near === r.far ? `${r.near} blocks` : `${r.near}–${r.far} blocks`; };
 const rangeMore = t => { const r = beaconRange(t, bcnEdition()); return r.near === r.far ? "Each way, out from the beacon" : `${r.near} south and east, ${r.far} north and west`; };
@@ -278,18 +276,20 @@ const effectRow = ([p, level]) => `<li class="item-row">${plainSlot(powerIcon(p)
 function beaconAbout() {
   const fx = beaconEffects(), t = bcn.tier, top = beamTop();
   return `${bcnHead("about", edNote())}
-    <div class="facts mob-stats">
-      ${bcStat("Pyramid", `${beaconBlocks(t)} blocks`, plural(t, "layer"))}
-      ${bcStat("Range", rangeSay(t), rangeMore(t))}
-      ${bcStat("Effects last", `${beaconSeconds(t, bcnEdition())} s`, "Given again every 4 s")}
-      ${bcStat("Beam", top === null ? "Off" : colorName(top), top === null ? "Tinted glass stops it" : bcn.stack.length ? plural(bcn.stack.length, "glass block") : "No glass over it")}
-    </div>
-    <div class="cat-label potion-label">What players in range get</div>
+    ${factCells([
+      bcStat("Pyramid", `${beaconBlocks(t)} blocks`, plural(t, "layer")),
+      bcStat("Range", rangeSay(t), rangeMore(t)),
+      bcStat("Effects last", `${beaconSeconds(t, bcnEdition())} s`, "Given again every 4 s"),
+      bcStat("Beam", top === null ? "Off" : colorName(top), top === null ? "Tinted glass stops it" : bcn.stack.length ? plural(bcn.stack.length, "glass block") : "No glass over it"),
+    ])}
+    <div class="cat-label sec-label">What players in range get</div>
     ${fx.length ? `<ul class="item-list wide">${fx.map(effectRow).join("")}</ul>`
-      : `<p class="mob-lead">${beamOff() ? "Nothing: tinted glass stops the beam, and a beacon without a beam gives no powers." : bcn.primary ? `Nothing yet: ${beaconPower(bcn.primary).n} needs ${plural(beaconPower(bcn.primary).tier, "layer")}. Pick another primary power.` : "Nothing yet: pick a primary power."}</p>`}
-    ${t === 4 && livePrimary() && !liveSecondary() && !beamOff() ? `<p class="tag-note potion-note">With 4 layers it can also give Regeneration I, or ${esc(livePrimary().n)} II: pick a secondary power.</p>` : ""}
+      : beamOff() ? emptyState("bcn:glass:tinted", "Nothing: tinted glass stops the beam, and a beacon without a beam gives no powers.")
+      : bcn.primary ? emptyState(powerIcon(beaconPower(bcn.primary)), `Nothing yet: ${beaconPower(bcn.primary).n} needs ${plural(beaconPower(bcn.primary).tier, "layer")}. Pick another primary power.`)
+      : emptyState("fx:Speed", "Nothing yet: pick a primary power.")}
+    ${t === 4 && livePrimary() && !liveSecondary() && !beamOff() ? `<p class="tag-note sec-note">With 4 layers it can also give Regeneration I, or ${esc(livePrimary().n)} II: pick a secondary power.</p>` : ""}
     <dl class="fact-list">
-      ${bcFact("Range", "A box round the beacon, reaching that far out each way and down, and up to the top of the world.")}
+      ${bcFact("Range", BEACON_FACTS.range)}
       ${bcFact("Players", BEACON_FACTS.players)}
       ${bcFact("Paying", BEACON_FACTS.pay)}
     </dl>`;
@@ -303,13 +303,13 @@ function beaconPyramid() {
   const tiers = [1, 2, 3, 4].map(n => `<tr${n === t ? ' class="on"' : ""}><td>${plural(n, "layer")}</td><td>${beaconBlocks(n)}</td><td>${rangeSay(n)}</td><td>${beaconSeconds(n, bcnEdition())} s</td><td>${esc([...BEACON_POWERS.filter(p => p.tier === n).map(p => p.n), ...(n === 4 ? ["Regeneration or a primary at II"] : [])].join(", "))}</td></tr>`).join("");
   return `${bcnHead("pyramid", `${beaconBlocks(t)} blocks`)}
     <div class="need">${counts.map(need).join("")}</div>
-    <table class="pt-table bc-table">
+    <table class="bc-table">
       <thead><tr><th>Layer</th><th>Size</th><th>Blocks</th><th>Made of</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <p class="mob-lead">The beacon stands on the middle of the top layer; each layer under it is a block wider every way. A block takes 9 ingots, emeralds or diamonds to make.</p>
-    <div class="cat-label potion-label">Every size</div>
-    <table class="pt-table bc-table">
+    <div class="mob-lead">${prose(BEACON_FACTS.layers)}</div>
+    <div class="cat-label sec-label">Every size</div>
+    <table class="bc-table">
       <thead><tr><th>Pyramid</th><th>Blocks</th><th>Range</th><th>Effects last</th><th>Adds</th></tr></thead>
       <tbody>${tiers}</tbody>
     </table>
@@ -325,16 +325,17 @@ function beaconPowers() {
   const row = q => {
     const on = (p && p.k === q.k) || (q.k === "regeneration" && s === "regeneration"), locked = q.tier > bcn.tier;
     const level = p && p.k === q.k && s === "two" ? " II" : on ? " I" : "";
-    return `<li class="item-row${on ? " pt-used" : ""}">${plainSlot(powerIcon(q), "sm")}<span class="item-name">${esc(q.n)}${level}${on ? ' <span class="sub">Picked</span>' : ""}<span class="sub">${esc(q.say)}</span></span><span class="item-chance">${locked ? `${q.tier} layers` : q.k === "regeneration" ? "Secondary" : "Primary"}</span></li>`;
+    return `<li class="item-row${on ? " bc-used" : ""}">${plainSlot(powerIcon(q), "sm")}<span class="item-name">${esc(q.n)}${level}${on ? ' <span class="sub">Picked</span>' : ""}<span class="sub">${esc(q.say)}</span></span><span class="item-chance">${locked ? `${q.tier} layers` : q.k === "regeneration" ? "Secondary" : "Primary"}</span></li>`;
   };
   return `${bcnHead("powers", beaconEffects().map(effectName).join(" + ") || "None")}
     <p class="mob-lead">The primary power is level I. With 4 layers a secondary is added: Regeneration I, or the primary again, which makes it level II.</p>
     <ul class="item-list wide">${[...BEACON_POWERS, BEACON_REGEN].map(row).join("")}</ul>
-    <div class="cat-label potion-label">To set them, pay one of these</div>
+    <div class="cat-label sec-label">To set them, pay one of these</div>
     <div class="need">${BEACON_PAYMENTS.map(k => `<div class="need-item">${plainSlot(`bcn:item:${BEACON_BASES.find(b => b.item === k).k}`)}<span>${esc(BEACON_PAYMENT_N[k])}</span></div>`).join("")}</div>
     <dl class="fact-list">
       ${bcFact("Paying", BEACON_FACTS.pay)}
-      ${bcFact("How long", `${beaconSeconds(bcn.tier, bcnEdition())} seconds with ${plural(bcn.tier, "layer")} (${[1, 2, 3, 4].map(n => `${beaconSeconds(n, bcnEdition())}`).join(", ")} for 1 to 4). ${BEACON_FACTS.reapply}`)}
+      ${bcFact("How long", { lead: `${beaconSeconds(bcn.tier, bcnEdition())} seconds with ${plural(bcn.tier, "layer")}.`,
+        keys: [1, 2, 3, 4].map(n => [`${beaconSeconds(n, bcnEdition())} s`, plural(n, "layer")]), points: BEACON_FACTS.reapply })}
       ${bcFact("Players", BEACON_FACTS.players)}
     </dl>`;
 }
@@ -345,15 +346,15 @@ function beaconBeam() {
   const step = ([c, g], j) => `<li class="item-row">${plainSlot(`bcn:glass:${g.k}`, "sm")}<span class="item-name">${j + 1}. ${esc(g.n)}<span class="sub">${g.stops ? "Stops the beam: the beacon goes off" : g.rgb === undefined ? "Changes nothing" : j === colors.findIndex(([, h]) => h.rgb !== undefined) ? `The first stained glass: its color, ${beamHex(g.rgb).toUpperCase()}` : `Averaged with the color under it`}</span></span><span class="item-chance">${c === null ? "Off" : `${swatch(c)}${colorName(c)}`}</span></li>`;
   return `${bcnHead("beam", top === null ? "Stopped" : colorName(top))}
     <div class="bc-beam-top">${swatch(top)}<div><b>${top === null ? "No beam" : colorName(top) === "White" ? "A white beam" : `The beam: ${colorName(top)}`}</b><span class="sub">${bcn.stack.length ? `Through ${plural(bcn.stack.length, "glass block")}, bottom first` : "No glass over the beacon"}</span></div></div>
-    ${bcn.stack.length ? `<ul class="item-list wide">${colors.map(step).join("")}</ul>` : '<p class="mob-lead">Add glass to color it: stained glass right over the beacon, or anywhere higher up its beam.</p>'}
+    ${bcn.stack.length ? `<ul class="item-list wide">${colors.map(step).join("")}</ul>` : emptyState("bcn:glass:white", "Add glass to color it: stained glass right over the beacon, or anywhere higher up its beam.")}
     <dl class="fact-list">
       ${bcFact("Mixing", BEACON_FACTS.mixing)}
       ${bcFact("Panes", BEACON_FACTS.panes)}
       ${bcFact("Tinted glass", BEACON_FACTS.tinted)}
       ${bcFact("In the way", BEACON_FACTS.sky)}
-      ${bcFact("Beacons", bcnFor(BEACON_FACTS.beaconsTint))}
-      ${bcFact("Changing", bcnFor(BEACON_FACTS.update))}
-      ${bcFact("How high", bcnFor(BEACON_FACTS.height))}
+      ${bcFact("Beacons", bcnText(BEACON_FACTS.beaconsTint))}
+      ${bcFact("Changing", bcnText(BEACON_FACTS.update))}
+      ${bcFact("How high", bcnText(BEACON_FACTS.height))}
     </dl>`;
 }
 
@@ -361,11 +362,11 @@ function beaconBeam() {
 function beaconUses() {
   const cells = ["bcn:glass", "bcn:glass", "bcn:glass", "bcn:glass", "bcn:star", "bcn:glass", "bcn:obsidian", "bcn:obsidian", "bcn:obsidian"];
   return `${bcnHead("uses")}
-    <div class="cat-label potion-label">Making one</div>
-    <div class="pt-craft"><div class="craft-grid">${cells.map(k => `<span class="slot sm">${iconImg(k)}</span>`).join("")}</div>${iconImg("ui:arrow")}${plainSlot("bcn:beacon")}</div>
+    <div class="cat-label sec-label">Making one</div>
+    <div class="arrow-craft"><div class="craft-grid">${cells.map(k => `<span class="slot sm">${iconImg(k)}</span>`).join("")}</div>${iconImg("ui:arrow")}${plainSlot("bcn:beacon")}</div>
     <dl class="fact-list">
       ${bcFact("Recipe", BEACON_FACTS.recipe)}
-      ${bcFact("Nether star", bcnFor(BEACON_FACTS.star))}
+      ${bcFact("Nether star", bcnText(BEACON_FACTS.star))}
       ${bcFact("Light", BEACON_FACTS.light)}
       ${bcFact("Moving it", BEACON_FACTS.pistons)}
       ${bcFact("Advancements", BEACON_FACTS.advance)}
@@ -432,6 +433,15 @@ $("beacon-tiers").addEventListener("click", e => {
   renderBeacon();
   refocus(`#beacon-tiers button[data-tier="${bcn.tier}"]`);
 });
+for (const id of ["beacon-primary", "beacon-secondary"]) $(id).addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.primary) bcn.primary = d.primary;
+  else bcn.secondary = bcn.secondary === d.secondary ? null : d.secondary;
+  renderBeacon();
+  refocus(`#${id} button[data-${d.primary ? "primary" : "secondary"}="${d.primary || d.secondary}"]`);
+});
 $("beacon-stack").addEventListener("click", e => {
   const b = e.target.closest("button[data-drop]");
   if (!b) return;
@@ -447,8 +457,6 @@ $("beacon-picker").addEventListener("click", e => {
   let again = null;
   if (d.layer !== undefined) { bcn.layers[+d.layer] = d.base; again = `#beacon-picker button[data-layer="${d.layer}"][data-base="${d.base}"]`; }
   else if (d.act === "same") { bcn.layers = bcn.layers.map(() => bcn.layers[0]); again = "#beacon-picker button[data-layer=\"0\"][aria-pressed=\"true\"]"; }
-  else if (d.primary) { bcn.primary = d.primary; again = `#beacon-picker button[data-primary="${d.primary}"]`; }
-  else if (d.secondary) { bcn.secondary = bcn.secondary === d.secondary ? null : d.secondary; again = `#beacon-picker button[data-secondary="${d.secondary}"]`; }
   else if (d.glass) { addGlass(d.glass); again = `#beacon-picker button[data-glass="${d.glass}"]`; }
   else return;
   renderBeacon();

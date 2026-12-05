@@ -466,11 +466,10 @@ button.picker-more[hidden] { display: none; }
 .mc-tooltip .tname.plain { color: var(--c-light-ink); }
 
 /* ---------- Inside a section ---------- */
-/* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. Their old names,
-   .potion-label and .potion-note, are still on the Beacon, Fireworks and Decorated Pots tabs. A .stepper is a
+/* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. A .stepper is a
    number with − and + (how many bottles, bookshelves); a .choice-hint a line under a control. */
-.sec-label, .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
-.sec-note, .potion-note { margin-top: var(--s-3) !important; }
+.sec-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.sec-note { margin-top: var(--s-3) !important; }
 .stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
 .stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
 .stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }

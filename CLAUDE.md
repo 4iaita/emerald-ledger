@@ -789,6 +789,18 @@ with its beam; each layer its own block. `src/beacon-data.js`: the numbers and f
   `glass_cyan`); `haste` added to `EFFECTS` (`art/effects/haste.png`).
 - Checked in a headless Chrome: 5,040 renders (every tier, primary, secondary, seven glass stacks, section, edition) and the search: no
   errors, no "undefined"/"NaN"/"null", no icon falling back to the book; no sideways scroll at 390; the tab bar at 1400, 1024, 768, 390.
+- Its parts and text (redesign step 4, 2026-12-05): under the stage four option rows, `.seg`s of name chips: Pyramid, Primary,
+  Secondary (the powers moved there from the picker's icon tiles, the user's choice; a locked power is a disabled chip, a secondary
+  pressed again goes off) and Glass; the picker keeps each layer's blocks and the glass to add. The Overview's cells `factCells`, its
+  "nothing yet" and the Beam's "no glass" `emptyState`; `.sec-label`/`.sec-note`; the recipe an `.arrow-craft`; its own tables
+  `.bc-table` and the picked power's row `.bc-used` in `src/beacon.css` (they leaned on pot.css' `.pt-table`, `.pt-used`, `.pt-craft`).
+  Its text is blocks for `prose()`: `BEACON_FACTS` (with item and mob chips; `layers` the Pyramid's lead, `range` the Overview's row),
+  drawn by `bcFact` after `bcnText` picks the edition (byEdition can't tell a block from `{ java, bedrock }`); How long's key numbers are
+  the effect's seconds by layers. The user approved lead, key numbers and points with chips. `node tools/design/beacon-sections.mjs
+  <page> <out.json>` hashes every view (every tier, primary, secondary, six glass stacks and two layer mixes in `beacon-views.mjs`,
+  each section, both editions, the rows under the stage, the picker and searches: 8,738 keys, about 2 minutes; numbers and #hex
+  colors sorted, the swatches, apart from the words), `--diff a b [--words]` compares; `beacon-text.mjs` lists its text,
+  `beacon-shots.mjs` takes views at 1400 and 390.
 
 ## Design system
 

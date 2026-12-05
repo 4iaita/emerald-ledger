@@ -733,11 +733,10 @@ button.picker-more[hidden] { display: none; }
 .mc-tooltip .tname.plain { color: var(--c-light-ink); }
 
 /* ---------- Inside a section ---------- */
-/* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. Their old names,
-   .potion-label and .potion-note, are still on the Beacon, Fireworks and Decorated Pots tabs. A .stepper is a
+/* .sec-label: a small label over a part of a section (Effects, Found ready-made); .sec-note: a short note under one. A .stepper is a
    number with − and + (how many bottles, bookshelves); a .choice-hint a line under a control. */
-.sec-label, .potion-label { margin: var(--s-4) 0 var(--s-2) !important; }
-.sec-note, .potion-note { margin-top: var(--s-3) !important; }
+.sec-label { margin: var(--s-4) 0 var(--s-2) !important; }
+.sec-note { margin-top: var(--s-3) !important; }
 .stepper { display: inline-flex; align-items: center; gap: var(--s-2); }
 .stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
 .stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }
@@ -1216,22 +1215,34 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 @media (max-width: 599px) /* --bp-phone */ { .pt-table th, .pt-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
 .pt-used { background: var(--c-picked); }
 /* ---------- Beacon ---------- */
-/* The tab is laid out as the Decorated Pots tab is (mob.css, pot.css); this is what only the beacon has. */
+/* What only the Beacon tab draws: the picker's layer rows, the beam's swatches, its two tables and the picked power's row. The rest is
+   components (src/components.css): option rows, the picker's slot grid, fact cells, item rows, fact rows, the crafting grid. */
 #view-beacon .cats > div { display: grid; gap: var(--s-2); }
 .bc-layer { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .bc-layer-name { min-width: 5.5em; font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
 .bc-layer-name .sub { display: block; font: 500 var(--t-small)/1.2 var(--font-body, inherit); color: var(--c-inv-mute, inherit); }
 #beacon-picker .slot-btn[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+#beacon-picker .name-chip { justify-self: start; }
+#beacon-stack .choice-hint { margin: 0; }
+
+/* The beam's color: a swatch (striped when there's no beam), and the big one over the Beam section. */
 .bc-swatch { display: inline-block; width: 14px; height: 14px; margin-right: var(--s-2); vertical-align: -2px; box-shadow: var(--shadow-swatch); }
 .bc-swatch.off { background: repeating-linear-gradient(45deg, var(--c-off-a) 0 3px, var(--c-off-b) 3px 6px); }
-.pt-table .bc-ico { display: inline-block; width: 18px; height: 18px; vertical-align: middle; margin-right: var(--s-2); }
 .bc-beam-top { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; }
 .bc-beam-top .bc-swatch { width: 36px; height: 36px; margin: 0; }
 .bc-beam-top .sub { display: block; }
-#view-beacon .item-list.wide { grid-template-columns: minmax(0, 1fr); }
+
+/* The Pyramid section's tables: its layers, and every size (the pyramid's own row picked). */
+.bc-table { width: 100%; border-collapse: collapse; font-size: var(--t-body); margin-top: var(--s-2); }
+.bc-table th, .bc-table td { text-align: left; padding: var(--s-1) var(--s-2); border-bottom: 2px solid var(--c-inv-lo); vertical-align: middle; }
+.bc-table th { font: 600 var(--t-btn)/1.2 var(--font-pixel); color: var(--c-inv-ink); }
+.bc-table tr.on td { background: var(--c-picked); }
+.bc-table .bc-ico { display: inline-block; width: 18px; height: 18px; vertical-align: middle; margin-right: var(--s-2); }
+@media (max-width: 599px) /* --bp-phone */ { .bc-table th, .bc-table td { padding: var(--s-1) var(--s-1); font-size: var(--t-small); } }
+
+/* Powers: the ones it gives, picked. */
+.item-row.bc-used { background: var(--c-picked); }
 #view-beacon .item-list.wide .item-chance { min-width: 5.5em; white-space: nowrap; }
-#beacon-stack .choice-hint { margin: 0; }
-#beacon-picker .name-chip { justify-self: start; }
 
 /* ---------- The stage, and the Trades tab ----------
    The stage (every tab's: component 6) and each scene's sky and haze by its biome; then the Trades tab's own parts: its picker of

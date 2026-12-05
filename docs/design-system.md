@@ -190,12 +190,12 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     system's picker. Its name: a `<label>`'s `.opt-label`, else the select's `aria-labelledby` (an option row's label), else its `aria-label`. An `<option>` may carry `data-icon` (an ICONS name) and `data-tone="bad"` (red: curses). Keep listening to the
     select's `change` and setting its `value` from code: both reach the button. Keyboard: the ARIA select-only combobox.
 
-Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` is one to a line: Equipment's Where to find, the Decorated Pots tab's sherds), the XP row
+Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` is one to a line: Equipment's Where to find, the Decorated Pots tab's sherds, the Beacon tab's effects and glass), the XP row
 (`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`, on the Trades and Mobs tabs: a level's `.lvl` with its `.lvl-head`
 (the level's `.badge`, or a `.pool-name`) and a `.group-note`; an item's kinds, `button.kinds-btn` opening `.kinds` (a `.kinds-note`, a
 `prose()` block, over each `.kind`); a row's village variants, `.variant-row` with a `.seg` of name chips and a `.variant-note`; all in
 `src/components.css`, step 4, Trades), `.job-site`, drawn by `jobSite` in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`). Inside a section: `.cat-label.sec-label` over a part of it (the Potions tab's Effect,
-Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`, still on the Beacon tab: change them in its step 4); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
+Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`: gone, the Beacon tab's step 4 took the last); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
 a `.choice-hint` (a line beside or under a control).
 
 ## Writing

@@ -403,6 +403,14 @@ Stands.
   with item chips (`POT_FACTS`, the sites' `where` and `POT_SITE_OTHERS`, the Sherds and trial pots' leads). Every view checked with
   `tools/design/pot-sections.mjs` (1,998 keys: the same numbers but "Twenty" and "three" as key numbers), text with `pot-text.mjs`
   (`tools/design/out/4-pots/`).
+- *Beacon done 2026-12-05:* its aliases gone (villager-panel/-scene/-pick, try-bar, try-tags, the panel-head play-name wrapper,
+  mob-result in `beacon.html`; `mob-stats`, `.potion-label`/`.potion-note` in `beacon-ui.js`, and the last `.potion-*` aliases from
+  `components.css`); the powers as option rows under the stage (Primary, Secondary, beside Pyramid and Glass), out of the picker; the
+  Overview's cells `factCells`, its "nothing yet" and the Beam's "no glass" the empty state; the recipe an `.arrow-craft` (its
+  `.pt-craft` had gone with the Pots step); its tables and picked row its own (`.bc-table`, `.bc-used`, no longer pot.css'). Its 11
+  blocks of 25+ words as lead, key numbers and points with item and mob chips (`BEACON_FACTS`, How long). Every view checked with
+  `tools/design/beacon-sections.mjs` (8,738 keys: the same numbers and colors but the powers out of the picker and the new key
+  numbers), text with `beacon-text.mjs` (`tools/design/out/4-beacon/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);
