@@ -11,7 +11,7 @@
 .mc-tooltip li.pt-tip-side { color: var(--c-tip-text); font-weight: 600; }
 /* The picked side's slot in the plan's grid: the slot as it is, a green frame drawn inside its edge (so nothing shifts), as a picked
    dropdown's edge. */
-.pt-grid .slot.pt-on { outline: var(--n-2) solid var(--c-picked-edge); outline-offset: calc(var(--n-2) * -1); }
+.pt-grid .slot.pt-on { background: var(--c-picked); }
 #pot-section .steps { padding: 0; margin-top: var(--s-4); }
 #pot-section .final { padding: var(--s-4) 0 0; }
 .pt-steps .what { margin-top: var(--s-2); }
