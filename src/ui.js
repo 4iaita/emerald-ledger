@@ -102,13 +102,13 @@ function prose(t) {
 const emptyState = (icon, text, action = "") => `<div class="empty">${iconImg(icon)}<p>${text}</p>${action}</div>`;
 
 // A link to another tab: the tab's icon (its sidebar link's), a short label and ›. attrs: what that tab should open (data-how-tab
-// with data-item, data-mat or data-who opens its Good to know there; without, the tab as it is).
+// with data-item, data-mat or data-who opens its How it works there; without, the tab as it is).
 const tabLink = (tab, text, attrs = "") => `<button type="button" class="tl link-btn" data-tab-link="${tab}" ${attrs}>${
   iconImg($(`tab-${tab}`)?.querySelector("img")?.dataset.icon || "ui:book", "ico tl-ico")}<span>${esc(text)}</span><span class="tl-go" aria-hidden="true">›</span></button>`;
 // A tab's sub-tabs, as the Mobs tab's sections: list [[key, title, icon]], the one on; the buttons are <pre>-tab-<key>, the panel
-// <pre>-section. The Anvil, Enchanting and Trades tabs end with GOOD_TO_KNOW, which holds their rules (howItWorks). Underline tabs
+// <pre>-section. The Anvil, Enchanting and Trades tabs end with HOW_IT_WORKS ("How it works"), which holds their rules (howItWorks). Underline tabs
 // on the card (.sub-tabs), wrapping on phones.
-const GOOD_TO_KNOW = ["uses", "Good to know", "ui:book"];
+const HOW_IT_WORKS = ["uses", "How it works", "ui:book"];
 const subTabs = (pre, list, on, label) => `<div class="sub-tabs mob-tabs" role="tablist" aria-label="${esc(label)}">
       ${list.map(([k, title, ico]) => `<button type="button" class="sub-tab mob-tab" role="tab" id="${pre}-tab-${k}" data-section="${k}"
         aria-selected="${k === on}" aria-controls="${pre}-section" tabindex="${k === on ? 0 : -1}">${ico ? iconImg(ico) : ""}${title}</button>`).join("")}
@@ -128,10 +128,10 @@ function hearSubTabs(root, keys, on, pick) {
     pick(list[to % n]);
   });
 }
-// Where a section's rules moved to another tab's Good to know (the Equipment tab's Anvil plan and Enchanting table, the Mobs tab's
+// Where a section's rules moved to another tab's How it works (the Equipment tab's Anvil plan and Enchanting table, the Mobs tab's
 // Trades): one line at its end, a tabLink that opens it there. attrs: data-item and data-mat, or data-who.
 const howLink = (tab, title, attrs) => `<p class="tag-note how-link">${tabLink(tab, title, `data-how-tab="${tab}" ${attrs}`)} <span class="how-where">on the ${
-  { anvil: "Anvil", enchanting: "Enchanting", trading: "Trades" }[tab]} tab’s Good to know.</span></p>`;
+  { anvil: "Anvil", enchanting: "Enchanting Table", trading: "Trades" }[tab]} tab’s How it works.</span></p>`;
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-tab-link]");
   if (!b) return;

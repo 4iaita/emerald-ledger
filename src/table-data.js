@@ -195,7 +195,7 @@ function tableSlotAll(keys, ench, book, shelves, slot) {
 
 if (typeof module !== "undefined") module.exports = { TABLE_ENCH, tableBookKeys, tableSlot, tableJitter, tablePower, tableResult, tableOffer, tableSlotAll, tableLevel };
 
-// How the table works: the Enchanting tab's Good to know ([label, a block for prose(), or both(java, bedrock) of them; "" leaves the row
+// How the table works: the Enchanting Table tab's How it works ([label, a block for prose(), or both(java, bedrock) of them; "" leaves the row
 // out]). The bookshelves' rules: Java's tags enchantment_power_provider (bookshelf) and enchantment_power_transmitter (#replaceable);
 // Bedrock's from the wiki. The rest is from Java's code and data; where Bedrock's isn't known, it's shown as Java's.
 const TABLE_FACTS = [

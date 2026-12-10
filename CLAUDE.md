@@ -1,9 +1,9 @@
-# Survival Toolkit: working on the Mobs, Structures, Trades, Equipment, Anvil, Enchanting, Potions, Banners, Fireworks, Decorated Pots, Beacon and Armor Stands tabs
+# Emerald Ledger (was Survival Toolkit): working on the Mobs, Structures, Trades, Equipment, Anvil, Enchanting Table, Potions, Banners, Fireworks, Decorated Pots, Beacons and Armor Stands tabs
 
 Most of this is about the Mobs tab's stage backgrounds; the rest of that tab is at the end ("The Mobs tab's controls and facts",
 "Finding what's unused"). For the Structures tab, read "The Structures tab" (its backgrounds are the Mobs tab's, in "Gallery numbers");
-for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Anvil and Enchanting tabs, "The Anvil and Enchanting tabs"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
-tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Beacon tab, "The Beacon tab"; for the Armor Stands tab, "Armor Stands, section by section". To bring the page up to a new Minecraft or Actions & Stuff version, read "Updating to a new version" (the `/update-sources` skill). For
+for the Trades tab, read "The Trades tab"; for the Equipment tab, read "The Equipment tab"; for the Anvil and Enchanting Table tabs, "The Anvil and Enchanting Table tabs"; for the Potions tab, "The Potions tab"; for the Banners tab, "The Banners
+tab"; for the Fireworks tab, "The Fireworks tab"; for the Decorated Pots tab, "The Decorated Pots tab"; for the Beacons tab, "The Beacons tab"; for the Armor Stands tab, "Armor Stands, section by section". To bring the page up to a new Minecraft or Actions & Stuff version, read "Updating to a new version" (the `/update-sources` skill). For
 anything about the page's look (CSS, layout, a new tab, how text is written), read "Design system" first.
 
 The user reviews the mob stage backgrounds by number (`#24 · village_plains`) from a numbered gallery, then asks for changes
@@ -445,7 +445,7 @@ Left still: the End's sky, the nether's magma and light.
 Built one structure at a time with the user (2026-11-27 to 12-01): every structure in Java 26.3 and Bedrock, and the Dungeon (a feature, the
 user's pick of one with loot). The Nether Fossil was added and removed at the user's wish ("not needed"); the desert well and the bonus chest
 could be offered next. Each structure is shown in the dimension it's in, with four sections: Structures (the dimension's list, kinds in a
-dropdown), Loot, Mobs and Where it is; with no structure picked, a dimension's Structures and Mobs (every biome's spawns).
+dropdown), Loot, Mobs and Where to find; with no structure picked, a dimension's Structures and Mobs (every biome's spawns).
 
 - `src/structure-data.js`: the dimensions, `STRUCTURE_SCENES`, the icons (`ST_ART`, `ST_BLOCKS`), `STRUCTURES` (its header comment says
   each field: `loot` boxes, `lootFacts`, `mobs` rows, `kinds`, `where`), the dimensions' facts (`DIM_GROUPS`, `DIM_HOW`, `DIM_FACTS`) and how
@@ -545,7 +545,7 @@ tab's Trades sections stay, on the same data.
   selector taken out (2026-12-01): a villager stands in the plains village, and the trades that hang on the kind (the cartographer's maps
   and banners, the fisherman's boat) are one row each with a button for each item and which villages have it (`villagerLevels`,
   `variantPick` in `src/trade-rows.js`). The Mobs tab's villager still has its biome row, so its Trades section is filtered by kind
-  (`jobLevels`). Sections: a job's Trades and Gifts, the trader's Trades, the piglin's Barters, the cat's Gifts, then Good to know for each
+  (`jobLevels`). Sections: a job's Trades and Gifts, the trader's Trades, the piglin's Barters, the cat's Gifts, then How it works for each
   (`tradeUses`; see "How it works, on every tab"). The Mobs tab's Trades sections end with a link to it (`howLink`), not rules of their own.
 - `src/trade-rows.js` (before `mob-ui.js`): drawing a trade, shared by the Trades tab, the Mobs tab and the Equipment tab's Sold by
   (`gearSales`). `src/trade-data.js`: job names, sites and tips, leather's dye kinds, tipped and stew kinds by edition, `VILLAGE_KINDS`.
@@ -754,7 +754,7 @@ It loads last and uses the Banners tab's `.bn-steps`, and the Potions tab's `cou
   numbers sorted, apart from the words), `--diff a b [--words]` compares; `pot-text.mjs` lists its text, `pot-shots.mjs` takes views at
   1400 and 390.
 
-## The Beacon tab
+## The Beacons tab
 
 A beacon planner (2026-12-02), laid out as the Decorated Pots tab is, with its stage (`.prop-stage`). The user's choices, one question at a
 time: all three parts (the pyramid's layers and their blocks, the powers, a glass stack and the beam's color); the stage the pyramid in 3D
@@ -832,6 +832,13 @@ otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesi
   nothing for what's already picked, since a hashchange can arrive after the pick. Old addresses keep working: `#brewing` (the
   Potions tab's Brewing), `#trading`, `#anvil`, and `#armorstands` in Java (it switches to Bedrock). The sidebar's order was kept as
   it is (two others were offered).
+- Names (step 6, 2026-12-10, the user's picks): the page is **Emerald Ledger** (was Survival Toolkit; offered names with
+  "Survival" were turned down), its logo and site icons the pack's book and quill (`ui:brand`, `logo_pixels` in `build.py`; `ui:logo`
+  is still the chest, for chests). The sidebar's groups are Gear / Craft / World (Make became Craft); "Enchanting" became
+  "Enchanting Table" and "Beacon" "Beacons" (their addresses `#enchanting`, `#beacon` stay, as do all `localStorage` keys). Sections:
+  the Anvil, Enchanting Table and Trades tabs' last sub-tab is "How it works" (`HOW_IT_WORKS`, it holds their rules; the other tabs'
+  facts stay "Good to know"), the Structures tab's "Where it is" is "Where to find" (as Equipment's and Potions'), and the Fireworks and
+  Decorated Pots tabs' "Crafting plan" is "Crafting" (as Equipment's). Kept: every other tab and section name, "Overview".
 - After a change to a component: `python3 build.py` (it also writes `tools/design/kit.html`, every component and token on the real
   CSS), `node tools/design/shoot.mjs <dir> --kit`, and every tab at 1400 and 390, both editions, before and after
   (`node tools/design/shoot.mjs <dir> [--page <old index.html>]`), compared; then `python3 tools/update/update.py check`.
@@ -849,11 +856,11 @@ The "Good to know" sections (Banners, Fireworks, Decorated Pots, Beacon) and the
 facts, not a plan's rules, and already rows. The anvil's old last line, "Icons are original pixel art drawn for this page", was dropped then.
 
 Later the same day (the user: the sections looked overwhelmed): the Anvil, Enchanting and Trades tabs got sub-tabs (`subTabs` and
-`hearSubTabs` in `src/ui.js`, `GOOD_TO_KNOW` the last), their own section first and Good to know holding the rules: `ANVIL_RULES`
+`hearSubTabs` in `src/ui.js`, `HOW_IT_WORKS` the last, "How it works" since step 6, was Good to know), their own section first and How it works holding the rules: `ANVIL_RULES`
 (`src/anvil-ui.js`), `tableRules()` (`src/table-ui.js`), `tradeUses` (a villager's "How trading works" and "How gifts work", the
-wandering trader's trading, the piglin's "How bartering works", the cat's gifts). `itemTab` keeps the Anvil and Enchanting tabs' sub-tab
+wandering trader's trading, the piglin's "How bartering works", the cat's gifts). `itemTab` keeps the Anvil and Enchanting Table tabs' sub-tab
 with their item (`section()`, `open(k, mat, section)`). Where those sections show elsewhere (the Equipment tab's Anvil plan and Enchanting
-table, the Mobs tab's Trades) they end with one line, `howLink`, that opens the tab's Good to know on that item or trader; the Mobs tab's
+table, the Mobs tab's Trades) they end with one line, `howLink`, that opens the tab's How it works on that item or trader; the Mobs tab's
 own shorter trade rules (`MOB_TRADES`' `how`) were dropped for it. The Armor Stands tab got a Good to know panel and a search (`trade-grid`,
 Bedrock only, as its props): "How props work" (`PROP_RULES`, from the pack's how-to-play lines and the props here) and "The armor stand"
 (`STAND_RULES`, Bedrock's, from the wiki's Armor Stand page, read 2026-12-02); the search finds a prop by its item, what it is, a
@@ -870,11 +877,11 @@ Say what's unchecked here, in CLAUDE.md, and to the user, not on the page.
 
 ## The Equipment tab
 
-Was the Anvil Planner (`#anvil` now opens the Anvil tab: see "The Anvil and Enchanting tabs"). It's laid out as the Potions tab is. The user chose it
+Was the Anvil Planner (`#anvil` now opens the Anvil tab: see "The Anvil and Enchanting Table tabs"). It's laid out as the Potions tab is. The user chose it
 to be about items (a sword, in any material), over a tab about enchantments, as the plan is made for one item. On the stage the player wears the
 set (2026-11-25: not the item's icon anymore); see "The player on the stage".
 
-- `src/solver.js`: the items (`ITEMS`: all that can be enchanted), the enchantments and the plan's search. The Enchanting table section is its own: see "The Enchanting table section". `src/gear-data.js`: everything else, from the
+- `src/solver.js`: the items (`ITEMS`: all that can be enchanted), the enchantments and the plan's search. The Enchanting Table table section is its own: see "The Enchanting Table table section". `src/gear-data.js`: everything else, from the
   Minecraft Wiki, by edition where they differ. `src/gear-ui.js`: the tab; `src/anvil-ui.js`: its Anvil plan section. They load after the Potions tab, as they use
   `mob-ui.js`'s and `potion-ui.js`'s helpers.
 - The picked item is the plan's (`state.item` in `src/ui.js`, saved with the edition under the planner's old key, so saved choices live on). Picking an item
@@ -917,12 +924,12 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   `SHIELD_ON` and `SHIELD_LOOK` (`src/gear-data.js`: the same facts as the Banners tab's `SHIELD_FACTS`, which stay sentences there; change
   both together). An item row's sub (`gearRow`) can be a list, one line a fact (an enchantment's effect, "Not with", its treasure source).
   `node tools/design/gear-text.mjs <index.html> <out.json>` lists every block the tab shows (every item, material, section, look and
-  edition; not the Anvil plan and Enchanting table, which are those tabs'), `gear-text-diff.mjs` compares two lists word by word, and
+  edition; not the Anvil plan and Enchanting Table table, which are those tabs'), `gear-text-diff.mjs` compares two lists word by word, and
   `gear-shots.mjs <index.html> <dir>` takes five views with things worn at 1400 and 390. The empty state's button puts on full diamond armor.
 
-### The Enchanting table section (2026-11-26)
+### The Enchanting Table table section (2026-11-26)
 
-- A section of each worn thing beside Anvil plan (the user chose it over a tab of its own then; since 2026-12-01 it's also the Enchanting tab). `src/table-data.js`: the maths and the facts
+- A section of each worn thing beside Anvil plan (the user chose it over a tab of its own then; since 2026-12-01 it's also the Enchanting Table tab). `src/table-data.js`: the maths and the facts
   (`TABLE_FACTS`); `src/table-ui.js`: the section (`tbl`, saved as `table-v1`: bookshelves, item or book, the slot looked at, its level, and the
   enchantment wanted for each item). `table-data.js` and `table-book.js` load after `gear-data.js`, `table-ui.js` after `anvil-ui.js`.
 - "How the table works" shows only the edition picked, never one compared with the other (the user had a "Java and Bedrock" fact taken out,
@@ -948,7 +955,7 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   Java's Unbreaking).
 - Bedrock: bedrock-samples has only the enchantments' names, so Bedrock is drawn with Java's numbers and steps, its own items (`enchantFrom`)
   and its bookshelf rule (air at the table's height and above, from the wiki). Unchecked for Bedrock, and shown as Java's with no note: its
-  slot and enchanting levels, weights, cost ranges, enchantability, books losing one, the seed and rerolling. The wiki's Enchanting table
+  slot and enchanting levels, weights, cost ranges, enchantability, books losing one, the seed and rerolling. The wiki's Enchanting Table table
   mechanics page has no Bedrock numbers, and the Enchanting Table page (read whole 2026-11-26, its Bedrock history too) none of these. From that
   page and Chiseled Bookshelf: chiseled bookshelves don't power a table (not edition-labelled, so both); in Bedrock a slot charges as many levels
   as its lapis (1 to 3) and needs its level shown, as Java; its example (a level 10 slot can give a pickaxe Efficiency II) fits Java's maths.
@@ -1039,22 +1046,22 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   times as fast as a ray for each pixel (an iron golem at 2×: 186 ms to 28), and the same to the pixel (670 looks, two views each, compared 2026-11-25). A change to
   `modelBoxes`' `color` must go in `paint` too, and the other way round.
 
-## The Anvil and Enchanting tabs
+## The Anvil and Enchanting Table tabs
 
-The Equipment tab's Anvil plan and Enchanting table sections, each also as a tab of its own (2026-12-01; the user's choices, one question
+The Equipment tab's Anvil plan and Enchanting Table table sections, each also as a tab of its own (2026-12-01; the user's choices, one question
 at a time): both sections stay on Equipment too; each tab's stage is its item hovering, as the Potions tab's (`itemScene`); `#anvil` opens
-the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchanting tab, its nav button "Enchanting".
+the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchanting Table tab, its nav button "Enchanting".
 
 - `src/anvil-tab.js` (after `anvil-ui.js`) and `src/table-tab.js` (after `table-ui.js`), `src/anvil.html` and `src/enchanting.html`. Both load
   before `gear-ui.js`, so they use its helpers only at call time; `renderGear` draws both again (for the edition).
 - `itemTab(pre, key, redraw)` is what they share: the item picker, the material row and the search, and the tab's own pick, saved under
-  `anvil-tab-v1` and `enchanting-tab-v1` ({ item, the material picked last, the sub-tab: `plan` or `uses`, Good to know }). Each tab picks its item on its own, not the Equipment tab's
+  `anvil-tab-v1` and `enchanting-tab-v1` ({ item, the material picked last, the sub-tab: `plan` or `uses`, How it works }). Each tab picks its item on its own, not the Equipment tab's
   (`state.item`): the user had them synced at first and asked for that sync gone.
 - An item has one anvil plan wherever it shows: `planOf(k)` is `state.picked` for the Equipment tab's item, else `gear.plans` (by edition,
   as `openGear` keeps them; a first one is a full set); `setPlan` replaces one. `planFor(root)` says what a copy of the section is about.
   `anvilSection(pre)` prefixes its ids (`gear-`, `anvil-`); `renderEnchants` and `renderPlan` fill every copy with its own (cached by its
   choices); the options (goal, anvil uses, Creative) are the same for all, and a change sets the other copy's controls too.
-- The Enchanting tab shares `tbl` (`table-v1`: bookshelves, item or book, slot, level, wanted enchantments) with Equipment's section;
+- The Enchanting Table tab shares `tbl` (`table-v1`: bookshelves, item or book, slot, level, wanted enchantments) with Equipment's section;
   `hearTable(root)` hears both panels, `redrawTable` draws both. It's worked out only while it shows (`tableStale`, drawn on hashchange).
   Its "Plan it on the anvil" puts the enchantment in that item's plan and opens the Anvil tab on it (`anvilTab.pick`, then `showView`
   before focusing: hashchange comes later). `drawingSlot` is `"enchanting"` there, for its ids.
@@ -1073,10 +1080,10 @@ the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchantin
   `ANVIL_OVER` are blocks for `prose()` (the user approved the rewrite). `node tools/design/anvil-plans.mjs <page> <out.json>` hashes
   every item's plan and list (choices and words apart, 7,968 keys, 10 s), `--diff a b` compares; `anvil-text.mjs` lists its text,
   `anvil-shots.mjs` takes seven views at 1400 and 390.
-- The Enchanting table's parts (redesign step 4, 2026-12-04), in `src/table.css`, the same on both tabs: the bookshelves' stepper and the
+- The Enchanting Table table's parts (redesign step 4, 2026-12-04), in `src/table.css`, the same on both tabs: the bookshelves' stepper and the
   item or book (a `.seg` of name chips) as option rows on the card, the slots as fact cells you press (`button.fact.table-slot`), the
   level a slot shows a `.seg` of `.mc-btn.sm`, how many come as `keyNumbers`, the wanted enchantment and level as option rows with
-  dropdowns (their selects `aria-labelledby` the row's label), an always-empty slot `emptyState`. On the Enchanting tab its head
+  dropdowns (their selects `aria-labelledby` the row's label), an always-empty slot `emptyState`. On the Enchanting Table tab its head
   leaves out the edition note (the tab's head says it). Its text is blocks for `prose()`: `TABLE_FACTS` (`both()` where the editions
   differ; `tableRules` draws them with `gearText`) and "How do I get"'s rows (`gearFact`: Each try, By the hints, A book), the user's
   approval of lead and points (2026-12-04). `node tools/design/table-sections.mjs <page> <out.json>` hashes every section (every item,

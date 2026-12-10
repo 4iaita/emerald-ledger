@@ -1,4 +1,4 @@
-# Survival Toolkit: UI/UX redesign and design system — plan
+# Emerald Ledger: UI/UX redesign and design system — plan
 
 Status: agreed with the user (2026-12-03), nothing built yet. Each step below is its own session, lands on its own and
 is checked before the next starts. The mockups the user picked from are in `docs/redesign-mockups/` (`directions.png`, `nav.png`,
@@ -455,6 +455,17 @@ called, decided with the user one question at a time, each with a few options sh
 - **Risk:** low for text; links. A tab's address (`#trading`, `#armorstands`) stays as it is, or the old one keeps
   working, so saved links and bookmarks don't break; saved choices in `localStorage` keep their keys.
 - **Check:** `check.mjs`; every old address still opens its tab; search still finds every tab's things.
+
+*Done 2026-12-10:* asked one question at a time. **The tool's name:** Emerald Ledger (offered first: keep, Survival Almanac,
+Survival Handbook, Survival Guide; the user wanted names without "Survival" and picked it from a list of 50), in the sidebar, `<title>`,
+README, the docs and the design kit; the logo and site icons (favicon, `icon.svg`, `apple-touch-icon.png`) are the pack's book and
+quill instead of the chest (the user's ask; picked from book, book and quill, written book, enchanted book). The GitHub repo and the
+folder become `emerald-ledger` (the user's ask), after this step's commit. **Tabs:** "Enchanting" became "Enchanting Table", "Beacon"
+became "Beacons" (offered: keep; Trading and Pots; Stand Props). **Groups:** Gear / Craft / World (offered: keep; Gear / Build /
+Explore; Equip / Craft / Explore). **Sections:** Structures' "Where it is" became "Where to find"; the Anvil, Enchanting Table and
+Trades tabs' "Good to know" (their rules) became "How it works", and the other tabs keep "Good to know" for facts; Fireworks' and
+Decorated Pots' "Crafting plan" became "Crafting". Addresses and `localStorage` keys are unchanged; every old address still opens its
+tab.
 
 ### Step 7 — Cleanup
 

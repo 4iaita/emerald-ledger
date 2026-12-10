@@ -14,7 +14,7 @@ const ANVIL_OVER = {
   lead: "Every possible order has a job of 40+ levels, so this can't be done in Survival.",
   points: ["Drop an enchantment.", "Or use an item with fewer previous anvil uses.", "Or switch to Creative."],
 };
-// How the cost is worked out: the Anvil tab's Good to know ([label, a block for prose()]).
+// How the cost is worked out: the Anvil tab's How it works ([label, a block for prose()]).
 const ANVIL_RULES = [
   ["Each job", {
     lead: "Each anvil job costs the left penalty, plus the right penalty, plus the enchantment cost.",

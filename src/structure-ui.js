@@ -95,7 +95,7 @@ function boxList(box) {
 }
 
 /* ---------- Sections ---------- */
-const ST_SECTIONS = [["structures", "Structures"], ["loot", "Loot"], ["mobs", "Mobs"], ["where", "Where it is"]];
+const ST_SECTIONS = [["structures", "Structures"], ["loot", "Loot"], ["mobs", "Mobs"], ["where", "Where to find"]];
 const DIM_SECTIONS = [["structures", "Structures"], ["mobs", "Mobs"]];
 const stSections = () => (st.k ? ST_SECTIONS : DIM_SECTIONS);
 const stSectionIcon = k => ({ loot: "ui:logo", mobs: "ui:mob", where: "st:compass", structures: "st:map" }[k]);

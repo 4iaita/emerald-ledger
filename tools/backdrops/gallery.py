@@ -29,7 +29,7 @@ figure{{margin:0;background:#2a2a2a;padding:8px;border-radius:6px}}img{{width:10
 .missing{{aspect-ratio:5/3;display:grid;place-items:center;color:#888;background:#111}}
 .moving{{position:relative}}.moving canvas{{position:absolute;image-rendering:pixelated}}
 figcaption{{margin-top:6px;line-height:1.4}}span{{color:#aaa;font-size:12px}}</style></head><body>
-<h1>Survival Toolkit · all {len(index)} mob stage backgrounds (mob hidden)</h1><main>{"".join(cards)}</main><script>
+<h1>Emerald Ledger · all {len(index)} mob stage backgrounds (mob hidden)</h1><main>{"".join(cards)}</main><script>
 {motion_js}
 const moving = [...document.querySelectorAll("canvas[data-motion]")].map(cv => [cv.getContext("2d"), JSON.parse(cv.dataset.motion)]);
 const step = now => {{ for (const [ctx, motion] of moving) drawMotion(ctx, motion, now / 1000, 2); requestAnimationFrame(step); }};

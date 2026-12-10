@@ -513,7 +513,7 @@ function jobTradeSection(m) {
     ${how}`;
 }
 
-// How trading with it works: a link to the Trades tab's Good to know, on that trader (who: a villager's job, or the mob).
+// How trading with it works: a link to the Trades tab's How it works, on that trader (who: a villager's job, or the mob).
 const tradeHow = who => howLink("trading", who === "piglin" ? "How bartering works" : "How trading works", `data-who="${who}"`);
 
 // The wandering trader's trades: each pool it picks from, its trades drawn as on the Villager Trades tab.

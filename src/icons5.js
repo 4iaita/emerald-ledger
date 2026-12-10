@@ -19,7 +19,7 @@ const ART_ICONS = {
   carrot_on_a_stick: L("carrot_on_a_stick"), warped_fungus_on_a_stick: L("warped_fungus_on_a_stick"),
 
   "ui:grass": GRASS_CUBE, "ui:bedrock": C("bedrock"), "ui:book": L("book"), "ui:emerald": L("emerald"),
-  "ui:logo": C("chest_front", "chest_top", "chest_side"), "ui:enchant": L("enchanted_book"), "ui:anvil": ANVIL,
+  "ui:brand": L("writable_book"), "ui:logo": C("chest_front", "chest_top", "chest_side"), "ui:enchant": L("enchanted_book"), "ui:anvil": ANVIL,
   // The enchanting table: 12 texels tall, its sides' top 4 rows clear.
   "ui:table": { boxes: [{ b: [0, 0, 0, 16, 12, 16], faces: [["enchanting_table_side"], ["enchanting_table_top"], ["enchanting_table_side"]] }] },
   "ui:lapis": L("lapis_lazuli"), "ui:shelf": C("bookshelf", "oak_planks"),

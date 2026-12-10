@@ -220,7 +220,7 @@ function renderFireworkPicker() {
 }
 
 /* The sections */
-const FIREWORK_SECTIONS = [["about", "Overview"], ["craft", "Crafting plan"], ["uses", "Good to know"]];
+const FIREWORK_SECTIONS = [["about", "Overview"], ["craft", "Crafting"], ["uses", "Good to know"]];
 const fireworkSectionIcon = s => ({ about: "fw:rocket", craft: "fw:crafting", uses: "fw:elytra" }[s]);
 const fireworkHead = (s, note = "") => sectionHead("firework-section-title", fireworkSectionIcon(s), FIREWORK_SECTIONS.find(([k]) => k === s)[1], note);
 // A fact row: its text a block for prose() (src/ui.js), left out when there is none.
@@ -269,7 +269,7 @@ function fireworkAbout() {
     </dl>`;
 }
 
-// Crafting plan: what it takes, then each star (and its fade), then the rocket, each in its grid.
+// Crafting: what it takes, then each star (and its fade), then the rocket, each in its grid.
 const fwGrid = cells => `<div class="craft-grid">${[...cells, ...Array(FW_SLOTS).fill(null)].slice(0, FW_SLOTS).map(c => (c ? plainSlot(c, "sm") : '<span class="slot sm"></span>')).join("")}</div>`;
 const fwStarCells = s => ["fw:gunpowder", ...s.colors.map(c => `fw:dye:${c}`), ...(fwShape(s.shape).item ? [FW_ITEMS[fwShape(s.shape).item].icon] : []),
   ...(s.trail ? ["fw:diamond"] : []), ...(s.twinkle ? ["fw:glowstone_dust"] : [])];

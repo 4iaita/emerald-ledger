@@ -177,7 +177,7 @@ function tableSection(item, mat) {
     ${drawingSlot === "enchanting" ? "" : howLink("enchanting", "How the table works", `data-item="${item.k}" data-mat="${mat || ""}"`)}`;
 }
 
-// How the table works: the Enchanting tab's Good to know.
+// How the table works: the Enchanting Table tab's How it works.
 const tableRules = () => howItWorks("How the table works", TABLE_FACTS.map(([label, t]) => [label, prose(gearText(t))]), true);
 
 // Its controls, heard on each panel it's drawn on (the section is drawn anew with it): the Equipment tab's, where it's about the

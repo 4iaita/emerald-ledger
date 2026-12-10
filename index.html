@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Survival Toolkit</title>
+<title>Emerald Ledger</title>
 <meta name="description" content="Equipment guide, anvil enchanting planner, enchanting table odds, potion guide with brewing plans, banner designer with loom plans, firework designer with crafting plans, decorated pot designer with where to find every sherd, beacon planner with its pyramid, powers and beam color, trade guide for every mob that trades, mobs and name tag secrets, and armor stand props for Minecraft, Java and Bedrock.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1509,9 +1509,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
   <aside class="app-side" id="app-side">
     <div class="app-side-in">
     <div class="app-brand">
-      <img class="ico logo" data-icon="ui:logo" alt="" width="64" height="64">
+      <img class="ico logo" data-icon="ui:brand" alt="" width="64" height="64">
       <div class="brand-text">
-        <h1>Survival Toolkit</h1>
+        <h1>Emerald Ledger</h1>
       </div>
     </div>
     <button type="button" class="app-menu" id="app-menu" aria-expanded="false" aria-controls="app-nav"><span class="sr-only">Tool: </span><img class="ico" id="app-menu-ico" alt=""><span id="app-menu-label">Equipment</span><span class="app-menu-caret" aria-hidden="true"></span></button>
@@ -1524,15 +1524,15 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
         <div class="nav-label" id="nav-gear">Gear</div>
         <a class="nav-link" href="#equipment" id="tab-equipment"><img class="ico" data-icon="sword" alt="">Equipment</a>
         <a class="nav-link" href="#anvil" id="tab-anvil"><img class="ico" data-icon="ui:anvil" alt="">Anvil</a>
-        <a class="nav-link" href="#enchanting" id="tab-enchanting"><img class="ico" data-icon="ui:table" alt="">Enchanting</a>
+        <a class="nav-link" href="#enchanting" id="tab-enchanting"><img class="ico" data-icon="ui:table" alt="">Enchanting Table</a>
       </div>
       <div class="nav-group" role="group" aria-labelledby="nav-make">
-        <div class="nav-label" id="nav-make">Make</div>
+        <div class="nav-label" id="nav-make">Craft</div>
         <a class="nav-link" href="#potions" id="tab-potions"><img class="ico" data-icon="ui:potion" alt="">Potions</a>
         <a class="nav-link" href="#banners" id="tab-banners"><img class="ico" data-icon="ui:banner" alt="">Banners</a>
         <a class="nav-link" href="#fireworks" id="tab-fireworks"><img class="ico" data-icon="ui:firework" alt="">Fireworks</a>
         <a class="nav-link" href="#pots" id="tab-pots"><img class="ico" data-icon="ui:pot" alt="">Decorated Pots</a>
-        <a class="nav-link" href="#beacon" id="tab-beacon"><img class="ico" data-icon="ui:beacon" alt="">Beacon</a>
+        <a class="nav-link" href="#beacon" id="tab-beacon"><img class="ico" data-icon="ui:beacon" alt="">Beacons</a>
         <a class="nav-link" href="#armorstands" id="tab-armorstands"><img class="ico" data-icon="ui:armor_stand" alt="">Armor Stands</a>
       </div>
       <div class="nav-group" role="group" aria-labelledby="nav-world">
@@ -1651,7 +1651,7 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
       <article class="panel card result" id="anvil-result"></article>
     </div>
   </section>
-  <section id="view-enchanting" aria-label="Enchanting" hidden>
+  <section id="view-enchanting" aria-label="Enchanting Table" hidden>
     <section class="panel play mob-panel" aria-label="Item">
       <div class="play-stage">
         <div class="stage prop-stage" id="enchanting-stage" data-biome="plains">
@@ -1842,7 +1842,7 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
     </div>
   </section>
 
-  <section id="view-beacon" aria-label="Beacon" hidden>
+  <section id="view-beacon" aria-label="Beacons" hidden>
     <section class="panel play mob-panel" aria-label="Beacon">
       <div class="play-stage">
         <div class="stage prop-stage" id="beacon-stage" data-biome="plains">
@@ -4385,7 +4385,7 @@ const ART_ICONS = {
   carrot_on_a_stick: L("carrot_on_a_stick"), warped_fungus_on_a_stick: L("warped_fungus_on_a_stick"),
 
   "ui:grass": GRASS_CUBE, "ui:bedrock": C("bedrock"), "ui:book": L("book"), "ui:emerald": L("emerald"),
-  "ui:logo": C("chest_front", "chest_top", "chest_side"), "ui:enchant": L("enchanted_book"), "ui:anvil": ANVIL,
+  "ui:brand": L("writable_book"), "ui:logo": C("chest_front", "chest_top", "chest_side"), "ui:enchant": L("enchanted_book"), "ui:anvil": ANVIL,
   // The enchanting table: 12 texels tall, its sides' top 4 rows clear.
   "ui:table": { boxes: [{ b: [0, 0, 0, 16, 12, 16], faces: [["enchanting_table_side"], ["enchanting_table_top"], ["enchanting_table_side"]] }] },
   "ui:lapis": L("lapis_lazuli"), "ui:shelf": C("bookshelf", "oak_planks"),
@@ -5271,7 +5271,7 @@ function tableSlotAll(keys, ench, book, shelves, slot) {
 
 if (typeof module !== "undefined") module.exports = { TABLE_ENCH, tableBookKeys, tableSlot, tableJitter, tablePower, tableResult, tableOffer, tableSlotAll, tableLevel };
 
-// How the table works: the Enchanting tab's Good to know ([label, a block for prose(), or both(java, bedrock) of them; "" leaves the row
+// How the table works: the Enchanting Table tab's How it works ([label, a block for prose(), or both(java, bedrock) of them; "" leaves the row
 // out]). The bookshelves' rules: Java's tags enchantment_power_provider (bookshelf) and enchantment_power_transmitter (#replaceable);
 // Bedrock's from the wiki. The rest is from Java's code and data; where Bedrock's isn't known, it's shown as Java's.
 const TABLE_FACTS = [
@@ -14646,13 +14646,13 @@ function prose(t) {
 const emptyState = (icon, text, action = "") => `<div class="empty">${iconImg(icon)}<p>${text}</p>${action}</div>`;
 
 // A link to another tab: the tab's icon (its sidebar link's), a short label and ›. attrs: what that tab should open (data-how-tab
-// with data-item, data-mat or data-who opens its Good to know there; without, the tab as it is).
+// with data-item, data-mat or data-who opens its How it works there; without, the tab as it is).
 const tabLink = (tab, text, attrs = "") => `<button type="button" class="tl link-btn" data-tab-link="${tab}" ${attrs}>${
   iconImg($(`tab-${tab}`)?.querySelector("img")?.dataset.icon || "ui:book", "ico tl-ico")}<span>${esc(text)}</span><span class="tl-go" aria-hidden="true">›</span></button>`;
 // A tab's sub-tabs, as the Mobs tab's sections: list [[key, title, icon]], the one on; the buttons are <pre>-tab-<key>, the panel
-// <pre>-section. The Anvil, Enchanting and Trades tabs end with GOOD_TO_KNOW, which holds their rules (howItWorks). Underline tabs
+// <pre>-section. The Anvil, Enchanting and Trades tabs end with HOW_IT_WORKS ("How it works"), which holds their rules (howItWorks). Underline tabs
 // on the card (.sub-tabs), wrapping on phones.
-const GOOD_TO_KNOW = ["uses", "Good to know", "ui:book"];
+const HOW_IT_WORKS = ["uses", "How it works", "ui:book"];
 const subTabs = (pre, list, on, label) => `<div class="sub-tabs mob-tabs" role="tablist" aria-label="${esc(label)}">
       ${list.map(([k, title, ico]) => `<button type="button" class="sub-tab mob-tab" role="tab" id="${pre}-tab-${k}" data-section="${k}"
         aria-selected="${k === on}" aria-controls="${pre}-section" tabindex="${k === on ? 0 : -1}">${ico ? iconImg(ico) : ""}${title}</button>`).join("")}
@@ -14672,10 +14672,10 @@ function hearSubTabs(root, keys, on, pick) {
     pick(list[to % n]);
   });
 }
-// Where a section's rules moved to another tab's Good to know (the Equipment tab's Anvil plan and Enchanting table, the Mobs tab's
+// Where a section's rules moved to another tab's How it works (the Equipment tab's Anvil plan and Enchanting table, the Mobs tab's
 // Trades): one line at its end, a tabLink that opens it there. attrs: data-item and data-mat, or data-who.
 const howLink = (tab, title, attrs) => `<p class="tag-note how-link">${tabLink(tab, title, `data-how-tab="${tab}" ${attrs}`)} <span class="how-where">on the ${
-  { anvil: "Anvil", enchanting: "Enchanting", trading: "Trades" }[tab]} tab’s Good to know.</span></p>`;
+  { anvil: "Anvil", enchanting: "Enchanting Table", trading: "Trades" }[tab]} tab’s How it works.</span></p>`;
 document.addEventListener("click", e => {
   const b = e.target.closest("button[data-tab-link]");
   if (!b) return;
@@ -15764,7 +15764,7 @@ function jobTradeSection(m) {
     ${how}`;
 }
 
-// How trading with it works: a link to the Trades tab's Good to know, on that trader (who: a villager's job, or the mob).
+// How trading with it works: a link to the Trades tab's How it works, on that trader (who: a villager's job, or the mob).
 const tradeHow = who => howLink("trading", who === "piglin" ? "How bartering works" : "How trading works", `data-who="${who}"`);
 
 // The wandering trader's trades: each pool it picks from, its trades drawn as on the Villager Trades tab.
@@ -16165,10 +16165,10 @@ const tradeBackdrop = backdropView($("trade-backdrop"));
 const jobOf = k => VILLAGERS.find(v => v.k === k);
 const villageKind = k => MOB_ROWS.villager[0].kinds.find(x => x.k === k);
 const traderName = k => (isJob(k) ? villagerName(jobOf(k)) : mobName(mobOf(k)));
-// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each; then Good to know, how it
+// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each; then How it works, how it
 // all works (howItWorks).
 const traderSections = k => [...(isJob(k) ? [["trades", "Trades", "ui:emerald"], ["gifts", "Gifts", "drop:Poppy"]]
-  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]), GOOD_TO_KNOW];
+  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]), HOW_IT_WORKS];
 const shownTradeSection = () => {
   const list = traderSections(trade.who);
   return list.some(([k]) => k === trade.section) ? trade.section : list[0][0];
@@ -16278,13 +16278,13 @@ const TRADE_HOW = {
     ["Discount", "It lasts 40 minutes and lowers every price by 30%, and the wandering trader’s too."],
   ]),
 };
-// Good to know: how trading (and gifts) work with the trader picked.
+// How it works: how trading (and gifts) work with the trader picked.
 const tradeHowList = (title, rows) => howItWorks(title, rows.map(([l, t]) => [l, prose(t)]), true);
 function tradeUses(k) {
   const how = isJob(k) ? tradeHowList("How trading works", TRADE_HOW.villager()) + tradeHowList("How gifts work", TRADE_HOW.gifts())
     : k === "wandering_trader" ? tradeHowList("How trading works", TRADE_HOW.wandering_trader())
     : k === "piglin" ? tradeHowList("How bartering works", TRADE_HOW.piglin()) : tradeHowList("How gifts work", TRADE_HOW.cat());
-  return `${sectionHead("trade-section-title", "ui:book", "Good to know")}${how}`;
+  return `${sectionHead("trade-section-title", "ui:book", "How it works")}${how}`;
 }
 
 function tradeBody(on, q) {
@@ -17098,7 +17098,7 @@ const ANVIL_OVER = {
   lead: "Every possible order has a job of 40+ levels, so this can't be done in Survival.",
   points: ["Drop an enchantment.", "Or use an item with fewer previous anvil uses.", "Or switch to Creative."],
 };
-// How the cost is worked out: the Anvil tab's Good to know ([label, a block for prose()]).
+// How the cost is worked out: the Anvil tab's How it works ([label, a block for prose()]).
 const ANVIL_RULES = [
   ["Each job", {
     lead: "Each anvil job costs the left penalty, plus the right penalty, plus the enchantment cost.",
@@ -17352,7 +17352,7 @@ hearAnvil($("gear-result"));
  * its item on its own, not the Equipment tab's (the user's wish), but an item's plan is the same on both (planOf). renderGear
  * (src/gear-ui.js) draws it again with its own, for the edition. It loads before gear-ui.js, whose helpers it uses only once that's run.
  * itemTab is what it shares with the Enchanting tab (src/table-tab.js): the item picker, the material row, the search and the two sub-tabs,
- * the tab's own section and Good to know (its rules, which the Equipment tab's copy only links to).
+ * the tab's own section and How it works (its rules, which the Equipment tab's copy only links to).
  */
 
 // A tab about an item it picks itself (saved under key: the item, and the material picked last): its stage (an itemScene on
@@ -17433,7 +17433,7 @@ function itemTab(pre, key, redraw) {
     refocus(`#${pre}-results button[data-item="${sel.item}"][data-mat="${b.dataset.mat}"]`);
   });
   $(`${pre}-search`).addEventListener("input", e => { query = e.target.value; renderSearch(); });
-  // Its sub-tabs: the tab's own section ("plan") and Good to know ("uses").
+  // Its sub-tabs: the tab's own section ("plan") and How it works ("uses").
   const section = () => (sel.section === "uses" ? "uses" : "plan");
   const showSection = s => {
     sel.section = s;
@@ -17474,9 +17474,9 @@ function renderAnvilTab() {
   anvilTab.render();
   const on = anvilTab.section();
   $("anvil-result").innerHTML = `${itemTabTitle(item, mat, anvilTitleSlot(item, mat))}
-    ${subTabs("anvil", [["plan", "Anvil plan", "ui:anvil"], GOOD_TO_KNOW], on, "Anvil")}
+    ${subTabs("anvil", [["plan", "Anvil plan", "ui:anvil"], HOW_IT_WORKS], on, "Anvil")}
     <section class="mob-section" id="anvil-section" role="tabpanel" aria-labelledby="anvil-tab-${on}">${on === "plan" ? anvilSection("anvil")
-      : `${sectionHead("anvil-uses-title", "ui:book", "Good to know")}${howItWorks("How the cost is calculated", ANVIL_RULES.map(([l, t]) => [l, prose(t)]), true)}`}</section>`;
+      : `${sectionHead("anvil-uses-title", "ui:book", "How it works")}${howItWorks("How the cost is calculated", ANVIL_RULES.map(([l, t]) => [l, prose(t)]), true)}`}</section>`;
   renderEnchants();
   renderPlan();
   showAnvilTab();
@@ -17662,7 +17662,7 @@ function tableSection(item, mat) {
     ${drawingSlot === "enchanting" ? "" : howLink("enchanting", "How the table works", `data-item="${item.k}" data-mat="${mat || ""}"`)}`;
 }
 
-// How the table works: the Enchanting tab's Good to know.
+// How the table works: the Enchanting Table tab's How it works.
 const tableRules = () => howItWorks("How the table works", TABLE_FACTS.map(([label, t]) => [label, prose(gearText(t))]), true);
 
 // Its controls, heard on each panel it's drawn on (the section is drawn anew with it): the Equipment tab's, where it's about the
@@ -17746,9 +17746,9 @@ function renderTableTab() {
   drawingSlot = "enchanting";
   const on = tableTab.section();
   $("enchanting-result").innerHTML = `${itemTabTitle(item, mat, plainSlot(gearIcon(item, mat)))}
-    ${subTabs("enchanting", [["plan", "Enchanting table", "ui:table"], GOOD_TO_KNOW], on, "Enchanting")}
+    ${subTabs("enchanting", [["plan", "Enchanting table", "ui:table"], HOW_IT_WORKS], on, "Enchanting Table")}
     <section class="mob-section" id="enchanting-section" role="tabpanel" aria-labelledby="enchanting-tab-${on}">${on === "plan" ? tableSection(item, mat)
-      : `${sectionHead("enchanting-uses-title", "ui:book", "Good to know")}${tableRules()}`}</section>`;
+      : `${sectionHead("enchanting-uses-title", "ui:book", "How it works")}${tableRules()}`}</section>`;
   tableTab.view.show(book ? "ui:book" : hoverOf(item, mat));
   $("enchanting-art").setAttribute("aria-label", `${book ? "A book" : gearName(item, mat)}, as it goes in the table. Drag or use the arrow keys to turn it.`);
 }
@@ -19696,7 +19696,7 @@ function renderFireworkPicker() {
 }
 
 /* The sections */
-const FIREWORK_SECTIONS = [["about", "Overview"], ["craft", "Crafting plan"], ["uses", "Good to know"]];
+const FIREWORK_SECTIONS = [["about", "Overview"], ["craft", "Crafting"], ["uses", "Good to know"]];
 const fireworkSectionIcon = s => ({ about: "fw:rocket", craft: "fw:crafting", uses: "fw:elytra" }[s]);
 const fireworkHead = (s, note = "") => sectionHead("firework-section-title", fireworkSectionIcon(s), FIREWORK_SECTIONS.find(([k]) => k === s)[1], note);
 // A fact row: its text a block for prose() (src/ui.js), left out when there is none.
@@ -19745,7 +19745,7 @@ function fireworkAbout() {
     </dl>`;
 }
 
-// Crafting plan: what it takes, then each star (and its fade), then the rocket, each in its grid.
+// Crafting: what it takes, then each star (and its fade), then the rocket, each in its grid.
 const fwGrid = cells => `<div class="craft-grid">${[...cells, ...Array(FW_SLOTS).fill(null)].slice(0, FW_SLOTS).map(c => (c ? plainSlot(c, "sm") : '<span class="slot sm"></span>')).join("")}</div>`;
 const fwStarCells = s => ["fw:gunpowder", ...s.colors.map(c => `fw:dye:${c}`), ...(fwShape(s.shape).item ? [FW_ITEMS[fwShape(s.shape).item].icon] : []),
   ...(s.trail ? ["fw:diamond"] : []), ...(s.twinkle ? ["fw:glowstone_dust"] : [])];
@@ -20343,7 +20343,7 @@ function renderPotPicker() {
 }
 
 /* The sections */
-const POT_SECTIONS = [["about", "Overview"], ["craft", "Crafting plan"], ["sherds", "Sherds"], ["uses", "Good to know"]];
+const POT_SECTIONS = [["about", "Overview"], ["craft", "Crafting"], ["sherds", "Sherds"], ["uses", "Good to know"]];
 const potSectionIcon = s => ({ about: potIcon(pot.sides), craft: "ui:crafting", sherds: "pot:brush", uses: potIcon(PLAIN_POT) }[s]);
 const potHead = (s, note = "") => sectionHead("pot-section-title", potSectionIcon(s), POT_SECTIONS.find(([k]) => k === s)[1], note);
 // A fact row: its text a block for prose() (src/ui.js), left out when there is none.
@@ -20388,7 +20388,7 @@ function potAbout() {
     </dl>`;
 }
 
-// Crafting plan: what it takes, the grid, and which slot is which side.
+// Crafting: what it takes, the grid, and which slot is which side.
 function potCraft() {
   const need = (k, n) => `<div class="need-item">${countSlot(potItemIcon(k), n)}<span>${esc(itemName(k))}<span class="sub">× ${n}, ${k === "brick" ? (n === 4 ? "every side" : `for the plain side${n > 1 ? "s" : ""}`) : `for the ${POT_SIDES.filter(s => pot.sides[s] === k).join(" and ")}`}</span></span></div>`;
   const cells = Array(9).fill(null);
@@ -21073,7 +21073,7 @@ function renderBeaconResult() {
   const fx = beaconEffects();
   $("beacon-result").innerHTML = `
     ${resultHead(plainSlot("bcn:beacon"), `Beacon`, `${esc([plural(bcn.tier, "layer"), `${beaconBlocks(bcn.tier)} blocks`, fx.length ? fx.map(effectName).join(" + ") : "No powers", beamOff() ? "Beam stopped" : `${colorName(beamTop())} beam`].join(" · "))}`)}
-    ${subTabs("beacon", BEACON_SECTIONS.map(([k, title]) => [k, title, bcnSectionIcon(k)]), on, "Beacon")}
+    ${subTabs("beacon", BEACON_SECTIONS.map(([k, title]) => [k, title, bcnSectionIcon(k)]), on, "Beacons")}
     <section class="mob-section" id="beacon-section" role="tabpanel" aria-labelledby="beacon-tab-${on}">${body}</section>`;
 }
 
@@ -21597,7 +21597,7 @@ const ST_BLOCKS = {
  *   kinds: a structure made as one of several kinds (the bastion's four), each { k, n, icon, say } with its own loot, lootFacts, mobs
  *     and mobFacts where they differ: picked in the Structures section's dropdown, and laid over the structure's own. A kind with dim
  *     is in that dimension (the ruined portal's nether kind): the structure is listed there too, with only that dimension's kinds.
- *   where: facts for the Where it is section; both(java, bedrock) where the editions differ.
+ *   where: facts for the Where to find section; both(java, bedrock) where the editions differ.
  */
 // A block of text from a lead and more facts (sentences): one string while it's under 25 words, else the lead and the facts as points
 // (a lead that's a block already keeps its points, the facts after them). stWords counts a block's words as the page shows them.
@@ -23803,7 +23803,7 @@ function boxList(box) {
 }
 
 /* ---------- Sections ---------- */
-const ST_SECTIONS = [["structures", "Structures"], ["loot", "Loot"], ["mobs", "Mobs"], ["where", "Where it is"]];
+const ST_SECTIONS = [["structures", "Structures"], ["loot", "Loot"], ["mobs", "Mobs"], ["where", "Where to find"]];
 const DIM_SECTIONS = [["structures", "Structures"], ["mobs", "Mobs"]];
 const stSections = () => (st.k ? ST_SECTIONS : DIM_SECTIONS);
 const stSectionIcon = k => ({ loot: "ui:logo", mobs: "ui:mob", where: "st:compass", structures: "st:map" }[k]);

@@ -84,7 +84,7 @@ const ST_BLOCKS = {
  *   kinds: a structure made as one of several kinds (the bastion's four), each { k, n, icon, say } with its own loot, lootFacts, mobs
  *     and mobFacts where they differ: picked in the Structures section's dropdown, and laid over the structure's own. A kind with dim
  *     is in that dimension (the ruined portal's nether kind): the structure is listed there too, with only that dimension's kinds.
- *   where: facts for the Where it is section; both(java, bedrock) where the editions differ.
+ *   where: facts for the Where to find section; both(java, bedrock) where the editions differ.
  */
 // A block of text from a lead and more facts (sentences): one string while it's under 25 words, else the lead and the facts as points
 // (a lead that's a block already keeps its points, the facts after them). stWords counts a block's words as the page shows them.

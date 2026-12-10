@@ -4,7 +4,7 @@
  * its item on its own, not the Equipment tab's (the user's wish), but an item's plan is the same on both (planOf). renderGear
  * (src/gear-ui.js) draws it again with its own, for the edition. It loads before gear-ui.js, whose helpers it uses only once that's run.
  * itemTab is what it shares with the Enchanting tab (src/table-tab.js): the item picker, the material row, the search and the two sub-tabs,
- * the tab's own section and Good to know (its rules, which the Equipment tab's copy only links to).
+ * the tab's own section and How it works (its rules, which the Equipment tab's copy only links to).
  */
 
 // A tab about an item it picks itself (saved under key: the item, and the material picked last): its stage (an itemScene on
@@ -85,7 +85,7 @@ function itemTab(pre, key, redraw) {
     refocus(`#${pre}-results button[data-item="${sel.item}"][data-mat="${b.dataset.mat}"]`);
   });
   $(`${pre}-search`).addEventListener("input", e => { query = e.target.value; renderSearch(); });
-  // Its sub-tabs: the tab's own section ("plan") and Good to know ("uses").
+  // Its sub-tabs: the tab's own section ("plan") and How it works ("uses").
   const section = () => (sel.section === "uses" ? "uses" : "plan");
   const showSection = s => {
     sel.section = s;
@@ -126,9 +126,9 @@ function renderAnvilTab() {
   anvilTab.render();
   const on = anvilTab.section();
   $("anvil-result").innerHTML = `${itemTabTitle(item, mat, anvilTitleSlot(item, mat))}
-    ${subTabs("anvil", [["plan", "Anvil plan", "ui:anvil"], GOOD_TO_KNOW], on, "Anvil")}
+    ${subTabs("anvil", [["plan", "Anvil plan", "ui:anvil"], HOW_IT_WORKS], on, "Anvil")}
     <section class="mob-section" id="anvil-section" role="tabpanel" aria-labelledby="anvil-tab-${on}">${on === "plan" ? anvilSection("anvil")
-      : `${sectionHead("anvil-uses-title", "ui:book", "Good to know")}${howItWorks("How the cost is calculated", ANVIL_RULES.map(([l, t]) => [l, prose(t)]), true)}`}</section>`;
+      : `${sectionHead("anvil-uses-title", "ui:book", "How it works")}${howItWorks("How the cost is calculated", ANVIL_RULES.map(([l, t]) => [l, prose(t)]), true)}`}</section>`;
   renderEnchants();
   renderPlan();
   showAnvilTab();

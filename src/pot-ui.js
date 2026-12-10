@@ -222,7 +222,7 @@ function renderPotPicker() {
 }
 
 /* The sections */
-const POT_SECTIONS = [["about", "Overview"], ["craft", "Crafting plan"], ["sherds", "Sherds"], ["uses", "Good to know"]];
+const POT_SECTIONS = [["about", "Overview"], ["craft", "Crafting"], ["sherds", "Sherds"], ["uses", "Good to know"]];
 const potSectionIcon = s => ({ about: potIcon(pot.sides), craft: "ui:crafting", sherds: "pot:brush", uses: potIcon(PLAIN_POT) }[s]);
 const potHead = (s, note = "") => sectionHead("pot-section-title", potSectionIcon(s), POT_SECTIONS.find(([k]) => k === s)[1], note);
 // A fact row: its text a block for prose() (src/ui.js), left out when there is none.
@@ -267,7 +267,7 @@ function potAbout() {
     </dl>`;
 }
 
-// Crafting plan: what it takes, the grid, and which slot is which side.
+// Crafting: what it takes, the grid, and which slot is which side.
 function potCraft() {
   const need = (k, n) => `<div class="need-item">${countSlot(potItemIcon(k), n)}<span>${esc(itemName(k))}<span class="sub">× ${n}, ${k === "brick" ? (n === 4 ? "every side" : `for the plain side${n > 1 ? "s" : ""}`) : `for the ${POT_SIDES.filter(s => pot.sides[s] === k).join(" and ")}`}</span></span></div>`;
   const cells = Array(9).fill(null);

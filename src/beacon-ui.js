@@ -379,7 +379,7 @@ function renderBeaconResult() {
   const fx = beaconEffects();
   $("beacon-result").innerHTML = `
     ${resultHead(plainSlot("bcn:beacon"), `Beacon`, `${esc([plural(bcn.tier, "layer"), `${beaconBlocks(bcn.tier)} blocks`, fx.length ? fx.map(effectName).join(" + ") : "No powers", beamOff() ? "Beam stopped" : `${colorName(beamTop())} beam`].join(" · "))}`)}
-    ${subTabs("beacon", BEACON_SECTIONS.map(([k, title]) => [k, title, bcnSectionIcon(k)]), on, "Beacon")}
+    ${subTabs("beacon", BEACON_SECTIONS.map(([k, title]) => [k, title, bcnSectionIcon(k)]), on, "Beacons")}
     <section class="mob-section" id="beacon-section" role="tabpanel" aria-labelledby="beacon-tab-${on}">${body}</section>`;
 }
 

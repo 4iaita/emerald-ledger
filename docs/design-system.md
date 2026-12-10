@@ -1,4 +1,4 @@
-# Survival Toolkit: design system
+# Emerald Ledger: design system
 
 The reference for how the page looks and reads. Built in the redesign (`docs/redesign-plan.md`, steps 1 to 3c, 2026-12-03); every tab
 moves onto it in step 4. CLAUDE.md's "Design system" section is the short version.
@@ -166,7 +166,7 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     smooth stone slab (`smooth_stone_slab`: the pack's `stone_slab_top`/`stone_slab_side` as a slab) and minecart (`minecart_normal`), both
     in the Armor Stands tab's Good to know.
 24. **Link to another tab** · `tabLink(tab, text, attrs)` · `button.tl` (the tab's icon, the label, ›, in the accent); with `data-how-tab`
-    and `data-item`/`data-mat`/`data-who` it opens that tab's Good to know there (`howLink(tab, title, attrs)` is the one-line form at a
+    and `data-item`/`data-mat`/`data-who` it opens that tab's How it works there (`howLink(tab, title, attrs)` is the one-line form at a
     section's end).
 25. **Key numbers** · `keyNumbers([[number, words]])` · `.facts.keys`: fact cells without a label, inside a block of text, for the two to
     four numbers a fact turns on. The anvil plan's cost is four of them; the Enchanting table's how many come is up to four. A fact cell
@@ -191,12 +191,12 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     system's picker. Its name: a `<label>`'s `.opt-label`, else the select's `aria-labelledby` (an option row's label), else its `aria-label`. An `<option>` may carry `data-icon` (an ICONS name) and `data-tone="bad"` (red: curses). Keep listening to the
     select's `change` and setting its `value` from code: both reach the button. Keyboard: the ARIA select-only combobox.
 
-Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` is one to a line: Equipment's Where to find, the Decorated Pots tab's sherds, the Beacon tab's effects and glass), the XP row
+Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` is one to a line: Equipment's Where to find, the Decorated Pots tab's sherds, the Beacons tab's effects and glass), the XP row
 (`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`, on the Trades and Mobs tabs: a level's `.lvl` with its `.lvl-head`
 (the level's `.badge`, or a `.pool-name`) and a `.group-note`; an item's kinds, `button.kinds-btn` opening `.kinds` (a `.kinds-note`, a
 `prose()` block, over each `.kind`); a row's village variants, `.variant-row` with a `.seg` of name chips and a `.variant-note`; all in
 `src/components.css`, step 4, Trades), `.job-site`, drawn by `jobSite` in `src/mob-ui.js` for the Mobs and Trades tabs), the game's buttons (`.mc-btn`, `.mc-btn.sm`), notes (`.tag-note`). Inside a section: `.cat-label.sec-label` over a part of it (the Potions tab's Effect,
-Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`: gone, the Beacon tab's step 4 took the last); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
+Found ready-made; the trades' Get one of these, was `.trade-label`) and `.sec-note` under one (old names `.potion-label`, `.potion-note`: gone, the Beacons tab's step 4 took the last); a `.stepper` (− number +, in an option row: how many bottles, bookshelves) and
 a `.choice-hint` (a line beside or under a control).
 
 ## Writing
@@ -217,7 +217,7 @@ How the page's text is written, for new text and for step 4's review (`docs/rede
   `tabLink` instead of the explanation.
 - **Plain words.** Short sentences, everyday words; game terms as the game spells them. The page's own voice stays: no "isn't
   documented" or "as in Java" notes, no command rows (CLAUDE.md, "No commands, no notes").
-- **No tab intros.** What a tool does is shown by its picker and sections, not described above them; instructions go in its Good to know.
+- **No tab intros.** What a tool does is shown by its picker and sections, not described above them; instructions go in its Good to know (How it works on the Anvil, Enchanting Table and Trades tabs).
 
 ## A new tab
 
@@ -254,9 +254,9 @@ How the page's text is written, for new text and for step 4's review (`docs/rede
    </section>
    ```
 
-2. Its link in the sidebar group it belongs to (`src/body.html`: Gear, Make or World), and its key in `VIEWS` (`src/tabs.js`).
+2. Its link in the sidebar group it belongs to (`src/body.html`: Gear, Craft or World), and its key in `VIEWS` (`src/tabs.js`).
 3. Draw option rows with `optionRow`, the head with `resultHead`, sections with `subTabs` / `hearSubTabs` and `sectionHead`, numbers with
-   `factCells` and `keyNumbers`, rules with `howItWorks` (in Good to know), items in text with `itemRef`, other tabs with `tabLink`.
+   `factCells` and `keyNumbers`, rules with `howItWorks` (in How it works, or Good to know), items in text with `itemRef`, other tabs with `tabLink`.
 4. A CSS file of its own only for what nothing else draws, every value a token; `node tools/design/lint.mjs` at zero for it.
 
 ## Checking a change

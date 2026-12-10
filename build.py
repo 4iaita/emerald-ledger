@@ -12,7 +12,7 @@ head = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Survival Toolkit</title>
+<title>Emerald Ledger</title>
 <meta name="description" content="Equipment guide, anvil enchanting planner, enchanting table odds, potion guide with brewing plans, banner designer with loom plans, firework designer with crafting plans, decorated pot designer with where to find every sherd, beacon planner with its pyramid, powers and beam color, trade guide for every mob that trades, mobs and name tag secrets, and armor stand props for Minecraft, Java and Bedrock.">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -159,30 +159,13 @@ def mob_skins_script():
 
 
 # ---------- Icons ----------
-# The favicon is the page's "ui:logo": the texture pack's chest as an isometric block,
-# drawn with the same projection as cube() in src/icons2.js so both match.
+# The favicon is the page's "ui:brand": the texture pack's book and quill, flat as the inventory draws it
+# (step 6, 2026-12-10: it was the chest block, "ui:logo", which now only means a chest).
 
 def logo_pixels(size):
-    face = lambda n: [tuple(b[i:i + 4]) for b in [read_png(root / "art" / f"chest_{n}.png")] for i in range(0, 1024, 4)]
-    left, top, right = face("front"), face("top"), face("side")
-    k = size / 16
-    out = [[None] * size for _ in range(size)]
-    for y in range(size):
-        for x in range(size):
-            px, py = (x + 0.5) / k, (y + 0.5) / k
-            dx, dy = (px - 8) / 8, (py - 4) / 4
-            if abs(dx) + abs(dy) <= 1:
-                u, v, f, src = (dx + dy + 1) / 2, (dy - dx + 1) / 2, 1, top
-            elif px < 8 and 4 + px / 2 <= py < 12 + px / 2:
-                u, v, f, src = px / 8, (py - 4 - px / 2) / 8, 0.8, left
-            elif px >= 8 and 12 - px / 2 <= py < 20 - px / 2:
-                u, v, f, src = (px - 8) / 8, (py - 12 + px / 2) / 8, 0.62, right
-            else:
-                continue
-            p = src[min(15, int(v * 16)) * 16 + min(15, int(u * 16))]
-            if p[3] >= 64:
-                out[y][x] = tuple(round(c * f) for c in p[:3])
-    return out
+    b = read_png(root / "art" / "writable_book.png")
+    k = size // 16
+    return [[tuple(b[i:i + 3]) if b[(i := ((y // k) * 16 + x // k) * 4) + 3] >= 64 else None for x in range(size)] for y in range(size)]
 
 
 def png(px, scale):
@@ -304,7 +287,7 @@ def kit_tokens():
              "label": "700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase"}
     px = dict(toks)
     for k, f in fonts.items():
-        out.append(f'<div><code>--t-{k} {px["--t-" + k]}</code><span style="font: {f}">Survival Toolkit 0123456789</span></div>')
+        out.append(f'<div><code>--t-{k} {px["--t-" + k]}</code><span style="font: {f}">Emerald Ledger 0123456789</span></div>')
     out.append('</div><div class="kit-sub">Spacing: the 4px scale, and nudges</div><div class="kit-space">')
     for n, v in toks:
         if re.fullmatch(r"--[sn]-\d+", n):
@@ -322,7 +305,7 @@ def build_kit():
     body = (root / "tools" / "design" / "kit.src.html").read_text()
     art = lambda m: "data:image/png;base64," + base64.b64encode((root / "art" / f"{m.group(1)}.png").read_bytes()).decode()
     body = re.sub(r"\{\{art:([a-z0-9_]+)\}\}", art, body).replace("{{tokens}}", kit_tokens())
-    page = (head.replace("<title>Survival Toolkit</title>", "<title>Design kit</title>")
+    page = (head.replace("<title>Emerald Ledger</title>", "<title>Design kit</title>")
             + "".join(read(f) for f in CSS) + KIT_CSS + "</style>\n</head>\n<body>\n" + body
             + '<script>/* the deepslate behind everything, as the page draws it */ document.body.style.backgroundImage = "url({})";</script>\n</body>\n</html>\n'.format(
                 "data:image/png;base64," + base64.b64encode((root / "art" / "deepslate.png").read_bytes()).decode()))

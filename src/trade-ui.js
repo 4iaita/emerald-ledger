@@ -27,10 +27,10 @@ const tradeBackdrop = backdropView($("trade-backdrop"));
 const jobOf = k => VILLAGERS.find(v => v.k === k);
 const villageKind = k => MOB_ROWS.villager[0].kinds.find(x => x.k === k);
 const traderName = k => (isJob(k) ? villagerName(jobOf(k)) : mobName(mobOf(k)));
-// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each; then Good to know, how it
+// The sections a trader has: a villager's trades and, by Hero of the Village, gifts; the others one each; then How it works, how it
 // all works (howItWorks).
 const traderSections = k => [...(isJob(k) ? [["trades", "Trades", "ui:emerald"], ["gifts", "Gifts", "drop:Poppy"]]
-  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]), GOOD_TO_KNOW];
+  : { wandering_trader: [["trades", "Trades", "ui:emerald"]], piglin: [["barter", "Barters", "drop:Gold Ingot"]], cat: [["gifts", "Gifts", "drop:String"]] }[k]), HOW_IT_WORKS];
 const shownTradeSection = () => {
   const list = traderSections(trade.who);
   return list.some(([k]) => k === trade.section) ? trade.section : list[0][0];
@@ -140,13 +140,13 @@ const TRADE_HOW = {
     ["Discount", "It lasts 40 minutes and lowers every price by 30%, and the wandering trader’s too."],
   ]),
 };
-// Good to know: how trading (and gifts) work with the trader picked.
+// How it works: how trading (and gifts) work with the trader picked.
 const tradeHowList = (title, rows) => howItWorks(title, rows.map(([l, t]) => [l, prose(t)]), true);
 function tradeUses(k) {
   const how = isJob(k) ? tradeHowList("How trading works", TRADE_HOW.villager()) + tradeHowList("How gifts work", TRADE_HOW.gifts())
     : k === "wandering_trader" ? tradeHowList("How trading works", TRADE_HOW.wandering_trader())
     : k === "piglin" ? tradeHowList("How bartering works", TRADE_HOW.piglin()) : tradeHowList("How gifts work", TRADE_HOW.cat());
-  return `${sectionHead("trade-section-title", "ui:book", "Good to know")}${how}`;
+  return `${sectionHead("trade-section-title", "ui:book", "How it works")}${how}`;
 }
 
 function tradeBody(on, q) {
