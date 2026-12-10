@@ -526,8 +526,8 @@ dropdown), Loot, Mobs and Where to find; with no structure picked, a dimension's
 
 Replaced the Villager Trades tab (2026-12-01; it was the wiki's tables of 2026-11-03, never checked). `#trading` opens it, its nav button is
 "Trades". The user's choices, one question at a time: every mob that trades plus the gifts (villagers by job, the wandering trader, piglin
-barters, cats' morning gifts, Hero of the Village gifts); laid out as the Mobs tab (a stage, a picker, sections, the search beside); the Mobs
-tab's Trades sections stay, on the same data.
+barters, cats' morning gifts, Hero of the Village gifts); laid out as every tab (the play area: the stage, its options and the picker under its search; the result card under it with its
+sections); the Mobs tab's Trades sections stay, on the same data.
 
 - `tools/trades.py` writes `src/trade-tables.js` (`TRADE_TABLES`, don't edit it): from Java 26.3 (misode/mcmeta `26.3-data`: `trade_set/<job>/level_N`,
   its `villager_trade` tag and files, `trade_set/wandering_trader`, `loot_table/gameplay/piglin_bartering`, `cat_morning_gift`,
@@ -804,10 +804,11 @@ with its beam; each layer its own block. `src/beacon-data.js`: the numbers and f
 
 ## Design system
 
-Every value is a token from `src/tokens.css`; every shared part is in `src/components.css` (the oldest still in `src/style.css`) and
-described in `docs/design-system.md`. A tab's own CSS file only holds what that tab alone draws, and uses tokens for every value.
-`node tools/design/lint.mjs` lists raw values and checks every text color pair's contrast: the shared CSS is at zero (it fails
-otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesign-plan.md`).
+`docs/design-system.md` is the one place for the system: its tokens, every component with its markup and helper, how text is
+written, a new tab's skeleton, the addresses and how to check a change. Read it first; what follows is the short version. Every value is
+a token from `src/tokens.css`; every shared part is in `src/components.css` (the oldest still in `src/style.css`). A tab's own CSS file
+only holds what that tab alone draws, and uses tokens for every value. `node tools/design/lint.mjs` lists raw values and checks every
+text color pair's contrast: every CSS file is at zero (the shared CSS fails otherwise): keep it there.
 
 - Two surfaces: the inventory panel (`.play`) for the stage, its options and the picker; the dark card (`.card`) for everything you
   read. Never a panel inside a panel. Inside `.card` the inventory's color tokens take the card's values.
@@ -825,13 +826,9 @@ otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesi
 - An item or mob chip with no picture is drawn as plain text; such items are listed under "Missing icons" in `docs/design-system.md`
   (component 23), with the texture to look for: add them when the pack has it.
 - A new tab: copy the skeleton in `docs/design-system.md`, add it to its sidebar group in `src/body.html` and to `VIEWS`.
-- Addresses (step 5, 2026-12-10): one per tab (`#<view>`, `VIEWS`). Only Mobs, Structures and Trades have deep links (the user's
-  pick): `#mobs/<mob>`, `#structures/<structure>[/<kind>]`, `#trading/<job or trader>`. A tab registers `deepLink(view, { open(parts),
-  path() })` at the end of its file, after its first draw (`tabs.js` loads before the tabs, so its first `showView` can't pick). Its
-  save calls `deepWrite(view)`, which rewrites the address by `replaceState` only while that tab is the one shown. `open` must do
-  nothing for what's already picked, since a hashchange can arrive after the pick. Old addresses keep working: `#brewing` (the
-  Potions tab's Brewing), `#trading`, `#anvil`, and `#armorstands` in Java (it switches to Bedrock). The sidebar's order was kept as
-  it is (two others were offered).
+- Addresses (step 5, 2026-12-10): one per tab; deep links only for Mobs, Structures and Trades (the user's pick), registered with
+  `deepLink` at the end of the tab's file ("Addresses" in `docs/design-system.md`). The sidebar's order was kept as it is (two others
+  were offered).
 - Names (step 6, 2026-12-10, the user's picks): the page is **Emerald Ledger** (was Survival Toolkit; offered names with
   "Survival" were turned down), its logo and site icons the pack's book and quill (`ui:brand`, `logo_pixels` in `build.py`; `ui:logo`
   is still the chest, for chests). The sidebar's groups are Gear / Craft / World (Make became Craft); "Enchanting" became
@@ -842,7 +839,9 @@ otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesi
 - After a change to a component: `python3 build.py` (it also writes `tools/design/kit.html`, every component and token on the real
   CSS), `node tools/design/shoot.mjs <dir> --kit`, and every tab at 1400 and 390, both editions, before and after
   (`node tools/design/shoot.mjs <dir> [--page <old index.html>]`), compared; then `python3 tools/update/update.py check`.
-- Old class names (`villager-*`, `mob-*`, `try-*`, `trade-*`) stay beside the new ones until each tab's step 4: scripts find elements by them.
+- The old class names that stood beside the new ones are gone (step 7, 2026-12-10). A few parts kept the only name they had
+  (`.mob-panel`, `.mob-section`, `.mob-lead`, `.trade-grid`, `.trade-slots`, `.trade-text`, `.cat-label`): they're the system's names
+  now (`docs/design-system.md`, Components), and scripts and the checks find elements by them.
 
 ## How it works, on every tab
 
@@ -861,8 +860,8 @@ Later the same day (the user: the sections looked overwhelmed): the Anvil, Encha
 wandering trader's trading, the piglin's "How bartering works", the cat's gifts). `itemTab` keeps the Anvil and Enchanting Table tabs' sub-tab
 with their item (`section()`, `open(k, mat, section)`). Where those sections show elsewhere (the Equipment tab's Anvil plan and Enchanting
 table, the Mobs tab's Trades) they end with one line, `howLink`, that opens the tab's How it works on that item or trader; the Mobs tab's
-own shorter trade rules (`MOB_TRADES`' `how`) were dropped for it. The Armor Stands tab got a Good to know panel and a search (`trade-grid`,
-Bedrock only, as its props): "How props work" (`PROP_RULES`, from the pack's how-to-play lines and the props here) and "The armor stand"
+own shorter trade rules (`MOB_TRADES`' `how`) were dropped for it. The Armor Stands tab got a Good to know section on its result card and a search over its picker
+(Bedrock only, as its props): "How props work" (`PROP_RULES`, from the pack's how-to-play lines and the props here) and "The armor stand"
 (`STAND_RULES`, Bedrock's, from the wiki's Armor Stand page, read 2026-12-02); the search finds a prop by its item, what it is, a
 variant's name (picking that variant) or its section (`propHits`).
 
@@ -886,14 +885,14 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   `mob-ui.js`'s and `potion-ui.js`'s helpers.
 - The picked item is the plan's (`state.item` in `src/ui.js`, saved with the edition under the planner's old key, so saved choices live on). Picking an item
   puts it on (`gear.set`: a slot -> an item and its own material); a slot on the stage opens what's in it, or puts on what usually goes there. It starts with nothing on, and with
-  nothing on (`nothingOn`) no item is picked: what's under the stage is hidden and the panel below only says so (the user's wish). `gear.mat` is the
+  nothing on (`nothingOn`) no item is picked: the option rows under the stage are hidden and the result card is only its empty state (the user's wish). `gear.mat` is the
   material picked last, for what's put on next. Each item keeps its own plan, by edition (`gear.plans`).
-- The panel under the stage is a block for each thing on, in two groups (Armor, and Weapons and tools for both hands), each the last put on first (`on` in `gear.set`, kept while only its material or costume
+- The result card under the play area is a block for each thing on, in two groups (Armor, and Weapons and tools for both hands), each the last put on first (`on` in `gear.set`, kept while only its material or costume
   changes), each with its own sections (`gear.sections`, by slot), as the user asked; Your set (`gearSet`) is over them all. Picking a block's section picks its
   item. Only the picked item's block shows its anvil plan (`state.picked`); the Anvil tab shows any item's (`planOf`).
 - Your set (`gearSet`) adds up what's worn from `gearStats`, so a new stat there goes into it by its label.
-- Every section of Equipment, Potions and Mobs keeps the same column, with the search beside it: the user didn't want the anvil plan wider than the
-  others. So it's stacked: the books as cards (two columns where there's room), the options, then the plan. Make a new tool fit the column too.
+- Every section of Equipment, Potions and Mobs is drawn in the result card's one column, full width under the play area (the search is over
+  the picker): the user didn't want the anvil plan wider than the others. So it's stacked: the books as cards (two columns where there's room), the options, then the plan. Make a new tool fit the column too.
 - Villagers' and the wandering trader's sales in Where to find come from their trades (`gearSales`), so they aren't in `GEAR_FOUND`.
 - Checked 2026-11-25 against the games' own files (Java 26.3, Bedrock 1.26.60), not only the wiki: every chest, barrel, brushing, fishing and bartering
   chance in both editions, and Java's durability, damage, speed, armor, enchantability, recipes, what each enchantment goes on, conflicts and effects.
@@ -1155,6 +1154,16 @@ wrapped in a Proxy that records reads (serve it from `tools/backdrops/out`, and 
 and icon, every villager and every mob section; for mob textures and models, walk the evaluated data tables instead. Unused
 JS names: TypeScript's `noUnusedLocals` over the scripts in `build.py`'s order. Compare every background and icon with the
 committed page afterwards. When removing a texture, take it out of `FILES` in `import_textures.py` too.
+
+Step 7 of the redesign (2026-12-10) did it again, a little differently: the Proxy copy (`ART`, `EFFECT_ART`, `ART_FRAMES`, `SKINS`,
+`MOB_SKINS`, `BANNER_ART`, `POT_ART` and `ICONS`, each read posted to a small local server) was driven by the existing tools, not by
+hand: every backdrop (`capture.mjs`), every tab's screenshots (`shoot.mjs`), every `tools/design/*-sections.mjs` and `*-text.mjs`,
+`tools/update/check.mjs`'s sweep, and a walk of every mob, its options under the stage and its name tags in both editions. `ICONS`
+specs read their textures at load (`artReady` in `src/icons5.js`), so an unused icon keeps its texture "read": take the icon out first,
+then look for its textures by name. What it left on purpose: textures that move (`fire`, `soul_fire`, `kelp*`, `leaf_orange`: the
+captures run with reduced motion), a reef's coral colors no reef uses yet (its legend offers all four), and icons built from a list
+(`bn:banner:<dye>`, `tmat:<material>`, `biome:<kind>`, the plain item templates). CSS: a selector that never matched in that sweep isn't
+dead (dropdowns open, search hits, a biome's stage); check its class in the scripts first.
 
 ## Armor Stands, section by section
 
