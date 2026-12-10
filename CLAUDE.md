@@ -825,6 +825,13 @@ otherwise), and each tab's file goes to zero in its step 4 session (`docs/redesi
 - An item or mob chip with no picture is drawn as plain text; such items are listed under "Missing icons" in `docs/design-system.md`
   (component 23), with the texture to look for: add them when the pack has it.
 - A new tab: copy the skeleton in `docs/design-system.md`, add it to its sidebar group in `src/body.html` and to `VIEWS`.
+- Addresses (step 5, 2026-12-10): one per tab (`#<view>`, `VIEWS`). Only Mobs, Structures and Trades have deep links (the user's
+  pick): `#mobs/<mob>`, `#structures/<structure>[/<kind>]`, `#trading/<job or trader>`. A tab registers `deepLink(view, { open(parts),
+  path() })` at the end of its file, after its first draw (`tabs.js` loads before the tabs, so its first `showView` can't pick). Its
+  save calls `deepWrite(view)`, which rewrites the address by `replaceState` only while that tab is the one shown. `open` must do
+  nothing for what's already picked, since a hashchange can arrive after the pick. Old addresses keep working: `#brewing` (the
+  Potions tab's Brewing), `#trading`, `#anvil`, and `#armorstands` in Java (it switches to Bedrock). The sidebar's order was kept as
+  it is (two others were offered).
 - After a change to a component: `python3 build.py` (it also writes `tools/design/kit.html`, every component and token on the real
   CSS), `node tools/design/shoot.mjs <dir> --kit`, and every tab at 1400 and 390, both editions, before and after
   (`node tools/design/shoot.mjs <dir> [--page <old index.html>]`), compared; then `python3 tools/update/update.py check`.
