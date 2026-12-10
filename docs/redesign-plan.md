@@ -431,6 +431,15 @@ With every tab on the system: the
 order and names inside the groups, deep links (`#mobs/rabbit`) if the user wants them, and anything the user noticed
 while using the sidebar. Decided with the user one question at a time, like the steps above.
 
+*Done 2026-12-10:* asked one question at a time. **Order:** kept as it is (offered: as now; a use order, with Enchanting before
+Anvil, Beacon by Potions and World as Mobs, Structures, Trades; that order with World first). **Deep links:** for Mobs, Structures
+and Trades only (offered: those three; also Potions, Anvil, Enchanting and Armor Stands; none): `#mobs/<mob>`,
+`#structures/<structure>[/<kind>]` (the kind once one is picked), `#trading/<job or trader>`. The address follows every pick
+by `history.replaceState`, so it can be copied and Back still goes between tabs; an unknown name keeps the saved pick; any
+other tab's address drops what's after its name. `deepLink`, `deepOpen`, `deepWrite` in `src/tabs.js`; each of the three
+tabs registers at its end and its save calls `deepWrite`. **Noticed:** nothing. Every old address (`#brewing`, `#trading`,
+`#anvil`, `#armorstands` in Java...) still opens its tab; `localStorage` keys unchanged.
+
 ### Step 6 — Naming (if the user wants it)
 
 The page grew from an anvil planner into twelve tools, and its names grew with it. A look at what everything is

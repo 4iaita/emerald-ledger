@@ -15,7 +15,7 @@ const mobSections = k => MOB_SECTIONS.filter(([s]) => !SOME_MOBS[s] || SOME_MOBS
 // The section showing: the one picked, or the overview for a mob without it (picking a mob that has it shows it again).
 const shownSection = k => (mobSections(k).some(([s]) => s === mobTab.section) ? mobTab.section : "about");
 if (!MOB_SECTIONS.some(([k]) => k === mobTab.section)) mobTab.section = "about";
-const saveMobTab = () => { try { localStorage.setItem(MOB_KEY, JSON.stringify(mobTab)); } catch (_) {} };
+const saveMobTab = () => { try { localStorage.setItem(MOB_KEY, JSON.stringify(mobTab)); } catch (_) {} deepWrite("mobs"); };
 
 for (const m of MOBS) {
   const spec = L(`egg_${m.k}`);
@@ -879,3 +879,8 @@ $("mob-search").value = mobTab.query;
 fitClimate();
 renderMobs();
 
+// #mobs/<mob> (deepLink in src/tabs.js).
+deepLink("mobs", {
+  open: ([k]) => { if (k !== mobTab.mob && MOBS.some(m => m.k === k)) pickMob(k, ""); },
+  path: () => [mobTab.mob],
+});

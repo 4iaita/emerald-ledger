@@ -19,7 +19,7 @@ try {
 } catch (_) {}
 const isJob = k => VILLAGERS.some(v => v.k === k);
 if (!isJob(trade.who) && !TRADERS.some(t => t.k === trade.who)) trade.who = "librarian";
-const saveTrade = () => { try { localStorage.setItem(TRADE_KEY, JSON.stringify(trade)); } catch (_) {} };
+const saveTrade = () => { try { localStorage.setItem(TRADE_KEY, JSON.stringify(trade)); } catch (_) {} deepWrite("trading"); };
 
 const tradeStage = $("trade-stage");
 const tradeView = mobScene($("trade-art"), $("trade-tag"), { onTurn: () => tradeStage.classList.add("turned"), yaw: MOB_YAW });
@@ -316,3 +316,8 @@ $("edition").addEventListener("click", e => { if (e.target.closest("button[data-
 $("trade-search").value = trade.query;
 renderTrades();
 drawBusts();
+// #trading/<job or trader> (deepLink in src/tabs.js).
+deepLink("trading", {
+  open: ([k]) => { if (k !== trade.who && (isJob(k) || TRADERS.some(t => t.k === k))) pickTrader(k); },
+  path: () => [trade.who],
+});

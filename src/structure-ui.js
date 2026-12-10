@@ -9,7 +9,7 @@ const ST_KEY = "structures-v1";
 try { Object.assign(st, JSON.parse(localStorage.getItem(ST_KEY)) || {}); } catch (_) {}
 if (!STRUCTURE_DIMS.some(d => d.k === st.dim)) st.dim = "overworld";
 if (st.k && !structureOf(st.k)) st.k = "";
-const saveSt = () => { try { localStorage.setItem(ST_KEY, JSON.stringify(st)); } catch (_) {} };
+const saveSt = () => { try { localStorage.setItem(ST_KEY, JSON.stringify(st)); } catch (_) {} deepWrite("structures"); };
 const stEdition = () => (state.edition === "bedrock" ? "bedrock" : "java");
 const stBackdrop = backdropView($("st-backdrop"));
 const dimOf = k => STRUCTURE_DIMS.find(d => d.k === k);
@@ -585,4 +585,14 @@ mobTexture("new_ender_dragon").then(tex => {
   dragonHeadTex = tex;
   delete iconCache["st:dragon_head"];
   renderStructures();
+});
+// #structures/<structure>[/<kind>] (deepLink in src/tabs.js): the kind only once one is picked (else the dimension's first shows).
+deepLink("structures", {
+  open: ([k, kind = ""]) => {
+    const s = structureOf(k);
+    if (!s) return;
+    if (!(s.kinds || []).some(x => x.k === kind)) kind = "";
+    if (k !== st.k || (kind && kind !== st.kind)) pickStructure(k, { kind });
+  },
+  path: () => (st.k ? [st.k, st.kind] : []),
 });

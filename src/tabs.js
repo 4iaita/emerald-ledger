@@ -7,7 +7,7 @@ const viewShown = v => VIEWS.includes(v) && (state.edition === "bedrock" || !BED
 // The app shell (src/body.html): the sidebar's links, which under --bp-wide are a sheet the phone bar's "<tool> ▾" button opens.
 // showView marks the tool you're on and puts its name and icon on that button; picking a tool closes the sheet.
 function showView(e) {
-  const asked = location.hash.slice(1);
+  const [asked, ...parts] = location.hash.slice(1).split("/");
   if (e?.type !== "click" && BEDROCK_ONLY.includes(asked) && !viewShown(asked)) return $("ed-bedrock").click();  // comes back here
   const current = viewShown(asked) ? asked : "equipment";
   if (BEDROCK_ONLY.includes(asked) && asked !== current) history.replaceState(null, "", "#" + current);
@@ -19,6 +19,26 @@ function showView(e) {
   }
   menuLabel();
   toolSheet(false);
+  deepOpen(current, asked === current ? parts : []);
+}
+// Deep links (step 5, the user's pick: Mobs, Structures, Trades): #mobs/<mob>, #structures/<structure>[/<kind>], #trading/<trader>.
+// A tab registers { open(parts), path() } with deepLink once it has drawn; open picks what the address names (nothing if it's
+// already picked or unknown), path is what's picked now. The address follows every pick by replaceState (its save calls deepWrite),
+// so it can be copied, and Back still goes between tabs. Another tab's address loses anything after its name (#potions/x -> #potions).
+const DEEP = {};
+function deepLink(v, d) {
+  DEEP[v] = d;
+  const [now, ...parts] = location.hash.slice(1).split("/");
+  if (now === v && viewShown(v)) deepOpen(v, parts);
+}
+function deepOpen(v, parts) {
+  if (DEEP[v] && parts.length) DEEP[v].open(parts.map(decodeURIComponent));
+  deepWrite(v);
+}
+function deepWrite(v) {
+  if (location.hash.slice(1).split("/")[0] !== v) return;  // a pick made while on another tab (a mob chip) leaves its address
+  const want = "#" + [v, ...(DEEP[v] ? DEEP[v].path().filter(Boolean) : [])].map(encodeURIComponent).join("/");
+  if (location.hash !== want) history.replaceState(null, "", want);
 }
 // The button shows the current tool's own icon, which some tabs swap in later (the beacon, the pot): so it's copied each time.
 function menuLabel() {
