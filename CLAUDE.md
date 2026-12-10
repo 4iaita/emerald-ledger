@@ -26,7 +26,7 @@ one at a time. This is how to do that quickly.
    then SendUserFile `tools/backdrops/out/mob-backgrounds.html` (display `render`). The gallery needs a full capture in that
    folder first (step 3 without biomes) so every number has a picture; after that, recapture only what changes (and its
    `_night`, if it reuses the day scene).
-6. When the user wants to see it live: preview_start `survival-toolkit` (a chat started in `~/Personal` reads that folder's
+6. When the user wants to see it live: preview_start `emerald-ledger` (`survival-toolkit` in this folder's own launch.json, until renamed) (a chat started in `~/Personal` reads that folder's
    `.claude/launch.json`, port 8770; one started here reads this folder's, 8765; another chat may hold either), open `/index.html#mobs`, then run `pickMob("<mob key>", "")` in the page to pick a
    mob. Reload after each build.
 

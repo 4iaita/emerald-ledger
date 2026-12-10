@@ -49,7 +49,7 @@ UP = pathlib.Path(os.environ.get("UPSTREAM", ROOT.parent / "upstream"))
 TEXTURES = ROOT.parent / "textures"
 OUT = HERE / "out"
 SOURCES = HERE / "sources.json"
-AGENT = {"User-Agent": "survival-toolkit-updater"}
+AGENT = {"User-Agent": "emerald-ledger-updater"}
 # Generated files: a hand-written fact is never looked for in them.
 GENERATED = {"src/trade-tables.js", "src/structure-loot.js", "src/dimension-spawns.js", "src/mob-models.js", "src/player-models.js", "src/table-book.js"}
 BEDROCK_FOLDERS = ["behavior_pack/loot_tables", "behavior_pack/trading", "behavior_pack/spawn_rules", "behavior_pack/biomes",
