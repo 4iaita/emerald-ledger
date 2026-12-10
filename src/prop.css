@@ -1,13 +1,16 @@
 
 /* ---------- Armor stand props ---------- */
-/* The picked prop on a little stage, beside every item in groups, each shown as its prop. The §§ is a .name-chip
-   (mob.css). */
+/* The picked prop on a little stage, beside every item in groups, each shown as its prop. Under the stage: §§ (a .name-chip)
+   holding its item (an .it chip), then its description (a prose() block). */
 .props-title { display: flex; align-items: center; gap: var(--s-3); }
-.prop-line .name-chip, .how-list .name-chip.code { padding: var(--n-2) var(--s-1) var(--s-1); vertical-align: 1px; }
+.prop-held .name-chip, .how-list .name-chip.code { padding: var(--n-2) var(--s-1) var(--s-1); vertical-align: 1px; }
 .props-view { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
 @media (max-width: 1023px) /* --bp-wide */ { .props-view { position: static; } }
 .prop-stage { height: 280px; }
-.prop-line { margin-top: var(--s-3); }
+.prop-line { margin-top: var(--s-4); font-size: var(--t-body); line-height: 1.4; }
+.prop-held { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin: 0; }
+.prop-what { margin-top: var(--s-2); }
+.prop-what .prose-lead { margin: 0; }
 .props-pick .cat-label, #prop-variant-bar .cat-label, #prop-row-bar .cat-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--n-2) var(--s-2); }
 .props-pick .cat-hint, #prop-variant-bar .cat-hint, #prop-row-bar .cat-hint { font: 600 var(--t-small)/1.3 var(--font-body); color: var(--c-inv-mute); }
 .props-pick .slot-btn .ico { width: 36px; height: 36px; image-rendering: auto; }

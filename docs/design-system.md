@@ -163,7 +163,8 @@ the same elements beside the new ones until each tab's step 4 removes them; scri
     `LOOT_CUBES`. Checked 2026-12-04: all 66 chips in the text have an icon (the armadillo scute, wolf armor, mushroom stew, copper
     nugget, copper chest and carved pumpkin were added then), every mob too.
     **Missing icons** (chips drawn as plain text, to add when the pack has the texture: the item, and the texture to look for):
-    none.
+    smooth stone slab (`smooth_stone_slab`: the pack's `stone_slab_top`/`stone_slab_side` as a slab) and minecart (`minecart_normal`), both
+    in the Armor Stands tab's Good to know.
 24. **Link to another tab** · `tabLink(tab, text, attrs)` · `button.tl` (the tab's icon, the label, ›, in the accent); with `data-how-tab`
     and `data-item`/`data-mat`/`data-who` it opens that tab's Good to know there (`howLink(tab, title, attrs)` is the one-line form at a
     section's end).

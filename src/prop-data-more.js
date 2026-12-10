@@ -14,7 +14,7 @@ addProps("Outdoors", [
   { k: "spruce_trapdoor", n: "Spruce Trapdoor", what: "A turning water wheel. In water it splashes." }, { k: "spruce_boat", n: "Spruce Boat", what: "A wooden handcart." },
   { k: "spruce_fence", n: "Spruce Fence", what: "A wooden fence on stone feet, one to three sections long." }, { k: "stick", n: "Stick", what: "One to three logs: stacked, leaning or lying about." },
   { k: "target", n: "Target", what: "An archery target on a stand, with two arrows in it. Punch the stand to shake it." },
-  { k: "glow_frame", n: "Glow Item Frame", yaw: 0, what: "A doorway into the Backrooms, seen from the front. It opens, or shuts to a slit, as you come near, or stays open, or only a slit, with or without a blue frame round it." },
+  { k: "glow_frame", n: "Glow Item Frame", yaw: 0, what: { lead: "A doorway into the Backrooms, seen from the front.", points: ["As you come near, it opens, or shuts to a slit.", "Or it stays open, or stays only a slit.", "With or without a blue frame round it."] } },
 ]);
 PROP_GROUPS.push({
   n: "Tents", what: "Wool stairs turn into a camping tent in their color, big enough to walk into.",

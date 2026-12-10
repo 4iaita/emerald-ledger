@@ -411,6 +411,13 @@ Stands.
   blocks of 25+ words as lead, key numbers and points with item and mob chips (`BEACON_FACTS`, How long). Every view checked with
   `tools/design/beacon-sections.mjs` (8,738 keys: the same numbers and colors but the powers out of the picker and the new key
   numbers), text with `beacon-text.mjs` (`tools/design/out/4-beacon/`).
+- *Armor Stands done 2026-12-10 (the last tab: step 4 is complete):* its aliases gone (try-bar, try-tags, mob-result in `prop.html`);
+  the line under the stage `§§ holding` and the item as an item chip (its prop's own icon, `held:<k>`; the campfire's two items two
+  chips), its description under it as a text block; Good to know's rows (`PROP_RULES`, `STAND_RULES`) blocks for `prose()` with item
+  chips (§§ and Prop the name plates, `⟦name⟧` in the data); `src/prop.css` already at zero. Its 5 blocks of 25+ words (three prop
+  descriptions, Naming, Wearing) as lead and points. Every view checked with `tools/design/prop-sections.mjs` (328 prop, variant and
+  row views, the picker, Good to know and 15 searches: the same names, icons, choices, resets and hits but the glow frame's reworded
+  label), text with `prop-text.mjs` (`tools/design/out/4-armorstands/`).
 - **Risk:** low–medium, one tab at a time; tabs that share sections (Equipment's Anvil plan and Enchanting table with
   the Anvil and Enchanting tabs; Trades' rows on the Mobs and Equipment tabs) are checked together.
 - **Check:** that tab's before/after screenshots at both widths and editions; `check.mjs` for every tab (shared parts);

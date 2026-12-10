@@ -27,6 +27,18 @@ async function drawPropPictures() {
   }
 }
 
+// A prop's description (what) as plain text, for labels and the search; its first sentence, for a search hit.
+const propPlain = t => (typeof t === "string" ? t : [t.lead, ...t.points].join(" "));
+const propFirst = t => (typeof t === "string" ? t.split(". ")[0] : t.lead).replace(/\.$/, "");
+// A name drawn as the chip the stage's line shows (§§, Prop): ⟦name⟧ in Good to know's blocks.
+const propNameChip = n => `<span class="name-chip code"><span class="src" aria-hidden="true"></span>${n}</span>`;
+const propRule = t => prose(t).replace(/⟦([^⟧]+)⟧/g, (_, n) => propNameChip(n));
+// The item in the stand's hand, as an item chip (its prop's icon, held:<k>): the campfire's two items are two chips.
+const heldChip = p => {
+  const ks = p.icons || [p.k], names = ks.length > 1 ? p.n.split(" or ") : [p.n];
+  return ks.map((k, i) => (ICONS[`held:${k}`] ? `<span class="it">${iconImg(`held:${k}`, "ico it-ico")}${esc(names[i])}</span>` : esc(names[i]))).join(" or ");
+};
+
 function renderProps() {
   // The props come from the pack, which is Bedrock's: Java only gets a note saying so.
   for (const el of document.querySelectorAll("#view-armorstands [data-ed]")) el.hidden = el.dataset.ed !== state.edition;
@@ -35,7 +47,7 @@ function renderProps() {
     <div>
       <div class="cat-label">${g.n}${g.what ? `<span class="cat-hint">${g.what}</span>` : ""}</div>
       <div class="slot-grid">${g.items.filter(x => PROP_LOOKS[x.k]).map(x =>
-        `<button type="button" class="slot slot-btn" id="prop-${x.k}" data-prop="${x.k}" data-name="${esc(x.n)}" aria-label="${esc(x.n)}: ${esc(x.what)}" aria-pressed="${x.k === stand.prop}"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="36" height="36"></button>`).join("")}</div>
+        `<button type="button" class="slot slot-btn" id="prop-${x.k}" data-prop="${x.k}" data-name="${esc(x.n)}" aria-label="${esc(x.n)}: ${esc(propPlain(x.what))}" aria-pressed="${x.k === stand.prop}"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="36" height="36"></button>`).join("")}</div>
     </div>`).join("");
   showProp();
   drawPropPictures();
@@ -44,8 +56,8 @@ function renderProps() {
 function showProp(squish = false) {
   const p = propOf(stand.prop), kinds = PROP_VARIANTS[p.k], row = PROP_ROWS[p.k], verb = p.worn ? "wearing" : "holding", picked = row && row.kinds[propRow];
   const version = [...(kinds ? [kinds[propVariant]] : []), ...(row ? [`${picked.is ? `${picked.is}, ` : ""}${picked.n.toLowerCase()} ${row.what}`] : [])];
-  $("prop-line").innerHTML = `<span class="name-chip code"><span class="src" aria-hidden="true"></span>§§</span>${ICONS[`held:${p.k}`] ? `<span>${verb}</span>${(p.icons || [p.k]).map(k => iconImg(`held:${k}`)).join("")}<span>` : `<span>${verb} `}<b>${esc(p.n)}</b>: ${esc(p.what)}</span>`;
-  $("prop-art").setAttribute("aria-label", `${p.what.replace(/\.$/, "")}${version.length ? ` (${version.join(", ")})` : ""}, from an armor stand named §§ ${verb} ${p.n}. Drag or use the arrow keys to turn it.`);
+  $("prop-line").innerHTML = `<p class="prop-held">${propNameChip("§§")} ${verb} ${heldChip(p)}</p><div class="prop-what">${prose(p.what)}</div>`;
+  $("prop-art").setAttribute("aria-label", `${propPlain(p.what).replace(/\.$/, "")}${version.length ? ` (${version.join(", ")})` : ""}, from an armor stand named §§ ${verb} ${p.n}. Drag or use the arrow keys to turn it.`);
   $("prop-variant-bar").hidden = !kinds;
   if (kinds) {
     $("prop-variant-label").textContent = `Variant: ${kinds[propVariant]}`;
@@ -86,8 +98,8 @@ function propHits(q) {
   const has = s => s.toLowerCase().includes(q);
   return PROP_GROUPS.flatMap(g => g.items.filter(x => PROP_LOOKS[x.k]).map(x => {
     const kinds = PROP_VARIANTS[x.k] || [], v = kinds.findIndex(has);
-    const rank = has(x.n) ? 0 : v >= 0 ? 1 : has(x.what) ? 2 : has(g.n) ? 3 : -1;
-    return { x, g, rank, v: rank === 1 ? v : 0, deal: `${g.n} · ${rank === 1 ? kinds[v] : x.what.split(". ")[0].replace(/\.$/, "")}` };
+    const rank = has(x.n) ? 0 : v >= 0 ? 1 : has(propPlain(x.what)) ? 2 : has(g.n) ? 3 : -1;
+    return { x, g, rank, v: rank === 1 ? v : 0, deal: `${g.n} · ${rank === 1 ? kinds[v] : propFirst(x.what)}` };
   })).filter(h => h.rank >= 0).sort((a, b) => a.rank - b.rank);
 }
 function renderPropSearch() {
@@ -131,7 +143,11 @@ window.addEventListener("hashchange", drawPropPictures);
 $("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]")) renderProps(); });
 
 // Good to know: how props work, then the stand itself (howItWorks).
-$("stand-facts").innerHTML = howItWorks("How props work", PROP_RULES, true) + howItWorks("The armor stand", STAND_RULES);
+// Drawn again once the page has loaded: the item chips' pictures come from src/structure-data.js, which loads later (itemRef).
+const renderStandFacts = () => { $("stand-facts").innerHTML = howItWorks("How props work", PROP_RULES.map(([l, t]) => [l, propRule(t)]), true)
+  + howItWorks("The armor stand", STAND_RULES.map(([l, t]) => [l, prose(t)]), true); };
+renderStandFacts();
+addEventListener("load", renderStandFacts);
 renderPropSearch();
 
 propView.turnBack(propOf(stand.prop).yaw);

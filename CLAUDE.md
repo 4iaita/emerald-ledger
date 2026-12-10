@@ -1328,4 +1328,16 @@ Anything the pack triggers by the stand's pose is a variant with a button, never
 asked why the reversible squid and ghast weren't). Picking another prop puts its turn and variant back to the start, as the Mobs tab does.
 
 How to name the stand (§§ or Prop, as chips, then the item in its hand) is the first two rows of Good to know's "How props work"
-(`PROP_RULES`, drawn as HTML): the intro paragraph that held it went with every tab's (2026-12-03, the redesign's decision 6).
+(`PROP_RULES`): the intro paragraph that held it went with every tab's (2026-12-03, the redesign's decision 6).
+
+Its parts and text (redesign step 4, 2026-12-10, the last tab's): under the stage `p.prop-held` (the §§ name plate, "holding" or
+"wearing", the item as an item chip with its prop's own icon `held:<k>`, `heldChip`; the campfire's two items two chips) and
+`div.prop-what`, the description as a block for `prose()`; the variant and row choices `.seg`s (no `try-bar`/`try-tags`/`mob-result`
+left in `prop.html`). A prop's `what` is a string, or `{ lead, points }` at 25 words or more (the glow frame, the powder snow globe, the
+balloons): labels and the search read it through `propPlain`, a search hit its lead (`propFirst`). `PROP_RULES` and `STAND_RULES` are
+blocks with item chips; `⟦§§⟧` in them is a name plate (`propRule`). Good to know is drawn again at load (`renderStandFacts`), as the
+chips' pictures come from `src/structure-data.js`, which loads later. Smooth stone slab and minecart have no chip picture (plain words).
+The user approved the line and lead and points. `node tools/design/prop-sections.mjs <page> <out.json>` hashes every view (every prop,
+variant and row kind in `prop-views.mjs`, the picker with its pictures drawn, Good to know, 15 searches, that picking another prop
+resets its variant and row, and that Java hides the tab: 1,331 keys, 15 s), `--diff a b [--words] [--which]` compares; `prop-text.mjs`
+lists its text.
