@@ -88,7 +88,7 @@ FILES = {
     "glass_pink": "blocks/glass_pink", "glass_blue": "blocks/glass_blue", "glass_light_blue": "blocks/glass_light_blue",
     "glass_red": "blocks/glass_red", "glass_purple": "blocks/glass_purple",
     # the trail ruins' background: its tower's mud bricks (and the packed mud its processor makes of 1 in 10)
-    "mud_bricks": "blocks/mud_bricks", "packed_mud": "blocks/packed_mud",
+    "mud_bricks": "blocks/mud_bricks",
     "fire_charge": "items/fireball", "water_bucket": "items/bucket_water", "nautilus_shell": "items/nautilus",
     "echo_shard": "items/echo_shard", "bone": "items/bone", "blaze_rod": "items/blaze_rod", "iron_spear": "items/spear/iron_spear",
     "ominous_trial_key": "items/ominous_trial_key", "wind_charge": "items/wind_charge", "slime_ball": "items/slimeball",
@@ -102,7 +102,6 @@ FILES = {
     "andesite": "blocks/stone_andesite", "anvil": "blocks/anvil_base", "anvil_top": "blocks/anvil_top_damaged_0", "bedrock": "blocks/bedrock", "bookshelf": "blocks/bookshelf", "chiseled_bookshelf_empty": "blocks/chiseled_bookshelf_empty", "chiseled_bookshelf_top": "blocks/chiseled_bookshelf_top", "chiseled_bookshelf_side": "blocks/chiseled_bookshelf_side", "enchanting_table_top": "blocks/enchanting_table_top", "enchanting_table_side": "blocks/enchanting_table_side",
     "cactus_side": "blocks/cactus_side", "cactus_top": "blocks/cactus_top",
     "chest_front": "blocks/chest_front", "chest_side": "blocks/chest_side", "chest_top": "blocks/chest_top",
-    "command_block_front": "blocks/command_block_front_mipmap", "command_block_side": "blocks/command_block_side_mipmap",
     "deepslate_tiles": "blocks/deepslate/deepslate_tiles", "frosted_ice": "blocks/frosted_ice_0",
     "lightning_rod": "blocks/lightning_rod", "obsidian": "blocks/obsidian", "piston_side": "blocks/piston_side",
     "piston_top": "blocks/piston_top_normal", "soul_sand": "blocks/soul_sand", "tnt_side": "blocks/tnt_side", "tnt_top": "blocks/tnt_top",
@@ -122,7 +121,6 @@ FILES = {
     "barrel_side": "blocks/barrel_side", "barrel_top": "blocks/barrel_top",
     "blast_furnace_front": "blocks/blast_furnace_front_off", "blast_furnace_side": "blocks/blast_furnace_side",
     "blast_furnace_top": "blocks/blast_furnace_top", "brewing_stand": "items/brewing_stand",
-    "brewing_stand_block": "blocks/brewing_stand", "brewing_stand_base": "blocks/brewing_stand_base",
     "cartography_table_front": "blocks/cartography_table_side1", "cartography_table_side": "blocks/cartography_table_side2",
     "cartography_table_top": "blocks/cartography_table_top", "cauldron_side": "blocks/cauldron_side",
     "cauldron_top": "blocks/cauldron_top", "cauldron_inner": "blocks/cauldron_inner",
@@ -348,12 +346,12 @@ for metal, file in METALS.items():
 
 # Villager skins: art/villager/ name -> file in the pack. The pack keeps its own villagers under
 # scrambled names in oreville/ans; its entity/villager2 files are empty placeholders.
-# Layers: 12 base skins, the outfit of each village biome and of each profession.
+# Layers: base skins, the outfit of each village biome and of each profession. Only the plains village's are kept (base skins 5
+# to 10, its outfit): the Trades tab's busts are always the plains village (bustBiome). The pack's others, if wanted again: base skins
+# 1 to 12, and the outfits desert nrrwoaf, savanna jfvysxz, snowy ercwnlh, taiga uxzcqwd, jungle jungle, swamp lyuidaf.
 VILLAGER_DIR = "_base/oreville/ans/cxwybzn/nyktkbm_wytmhbn2_"
-VILLAGER = {f"skin_{n}": f"vhlfbbj_{n}.png" for n in range(1, 13)}
-VILLAGER.update({f"biome_{biome}": f"tsxw_{file}.png" for biome, file in {
-    "plains": "fvrtlky", "desert": "nrrwoaf", "savanna": "jfvysxz", "snowy": "ercwnlh",
-    "taiga": "uxzcqwd", "jungle": "jungle", "swamp": "lyuidaf"}.items()})
+VILLAGER = {f"skin_{n}": f"vhlfbbj_{n}.png" for n in range(5, 11)}
+VILLAGER.update({f"biome_{biome}": f"tsxw_{file}.png" for biome, file in {"plains": "fvrtlky"}.items()})
 VILLAGER.update({f"profession_{job}": f"{file}.tga" for job, file in {
     "armorer": "kmlueng", "butcher": "amaalfo", "cartographer": "dbpkyyk", "cleric": "jhbmbmf",
     "farmer": "cmyiayh", "fisherman": "gajncax", "fletcher": "oumexto", "leatherworker": "ehcxrhb",

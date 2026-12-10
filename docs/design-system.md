@@ -1,7 +1,8 @@
 # Emerald Ledger: design system
 
-The reference for how the page looks and reads. Built in the redesign (`docs/redesign-plan.md`, steps 1 to 3c, 2026-12-03); every tab
-moves onto it in step 4. CLAUDE.md's "Design system" section is the short version.
+The reference for how the page looks, reads and is found: the one place for the system. Built in the redesign (`docs/redesign-plan.md`,
+steps 1 to 3c, 2026-12-03); every tab moved onto it in step 4, its addresses came in step 5 and its leftovers went in step 7's cleanup
+(2026-12-10). CLAUDE.md's "Design system" section only points here, with the rules most often needed.
 
 - **Tokens:** `src/tokens.css`, every value the CSS uses, nothing else. First in `build.py`'s `CSS` list.
 - **Components:** `src/components.css` (second), the shared parts; `src/style.css` still holds the oldest shared ones (buttons, slots,
@@ -11,7 +12,7 @@ moves onto it in step 4. CLAUDE.md's "Design system" section is the short versio
   shipped): every component in its states and every token on one page. `node tools/design/shoot.mjs <outdir> --kit` screenshots it.
 - **The lint:** `node tools/design/lint.mjs` (`--list` for each value and line). It counts raw values (colors, font sizes, spacing,
   shadows, media widths) outside `tokens.css`, fails if the shared CSS (`components.css`, `style.css`) has any, and checks the contrast
-  of every text color pair. Each tab's file goes to zero in its step 4 session.
+  of every text color pair. Every CSS file is at zero: keep it there.
 
 ## Tokens
 
@@ -27,9 +28,9 @@ Names are by role, never by color. The values are in `src/tokens.css`, each with
 | Inventory | `--c-inv`, `-hi`, `-lo`, `-ink`, `-mute`, `-off`; `--c-edge`, `--c-well`, `--c-hover`; `--c-slot`, `-hi`, `-lo`, `-on` | the play area: the game's gray panel, its wells and slots |
 | Buttons | `--c-btn`, `-hi`, `-lo`; `--c-on`, `-hi`, `-lo`; `--c-light-ink`, `--c-text-shadow` | the game's buttons; green is "on" |
 | Picked | `--c-picked`, `--c-picked-edge` | the purple of a picked row or slot |
-| Game | `--c-xp*`, `--c-bad*`, `--c-yellow`, `--c-tip-*`, `--c-fx-good` | only where the page shows what the game shows (tooltips, XP, "Too Expensive!") |
+| Game | `--c-xp*`, `--c-bad*`, `--c-tip-*`, `--c-fx-good` | only where the page shows what the game shows (tooltips, XP, "Too Expensive!") |
 | Focus | `--c-focus` | the 3px yellow outline (`:focus-visible`), everywhere |
-| One part's own | `--c-warn-*`, `--c-stat-*`, `--c-plate*`, `--c-pack`, `--c-gold-mark`, `--c-field*`, `--c-badge-*`, `--c-world-*`, `--c-best-*`, `--c-off-*`, `--c-cloud*`, `--c-grass`, `--c-glint*` | the warning box, the brewing plan's stat boxes, name plates, the search field, level badges, the world list, the beacon's "no color", the stage's clouds and grass, the shimmer |
+| One part's own | `--c-warn-*`, `--c-plate*`, `--c-pack`, `--c-gold-mark`, `--c-field*`, `--c-badge-*`, `--c-world-*`, `--c-best-*`, `--c-off-*`, `--c-cloud*`, `--c-grass`, `--c-glint*` | the warning box, the brewing plan's stat boxes, name plates, the search field, level badges, the world list, the beacon's "no color", the stage's clouds and grass, the shimmer |
 | Overlays | `--c-dark-NN`, `--c-light-NN` | black or white at NN% for shades, rims and hovers |
 
 Inside a `.card`, the inventory's tokens take the card's values (`--c-inv-ink` is `--c-card-ink`, `--c-well` is `--c-card-raise`, and so
@@ -45,7 +46,7 @@ textures: not tokens, and listed apart by the lint.
 ### Type
 
 Two families: `--font-pixel` (Pixelify Sans) for headings, buttons and big words; `--font-body` (Karla) for everything you read.
-`--font-mono` for code (`§§`). Seven sizes, whole pixels:
+`--font-mono` only in the design kit. Seven sizes, whole pixels:
 
 | token | size | font | for |
 |---|---|---|---|
@@ -80,7 +81,7 @@ spacing.
 - **Sunk:** `--bevel-sunk` (slots, the search field), `--bevel-well` (a well in the panel).
 - **Picked:** `--bevel-picked` (a purple rim), `--bevel-slot-on` (a picked slot's white and black frame).
 - **Floating:** `--shadow-float`, only for the phone's tool sheet, the search results (`--shadow-float-panel`) and tooltips.
-- Text shadows: `--shadow-text-1/2/3` (the game's 1, 2 and 3 pixel drop), `--shadow-xp`, `--shadow-bad`.
+- Text shadows: `--shadow-text-1/2` (the game's 1 and 2 pixel drop), `--shadow-xp`, `--shadow-bad`.
 - Motion only inside `prefers-reduced-motion: no-preference`.
 
 ### Layout and breakpoints
@@ -99,8 +100,11 @@ on any other width:
 
 ## Components
 
-Each: what it's for · its markup or helper · variants and states. Old class names (`villager-*`, `mob-*`, `try-*`, `trade-*`) stay on
-the same elements beside the new ones until each tab's step 4 removes them; scripts that find elements by an old class keep working.
+Each: what it's for · its markup or helper · variants and states. The old names that stood beside the new ones (`villager-*`,
+`try-*`, `mob-stat`, `mob-tab`, `res-top`...) are gone (step 7). A few parts kept the only name they ever had, and it's theirs now:
+`.mob-panel` (a play area whose stage is 300 tall), `.mob-section` (a sub-tab's panel), `.mob-lead` (a section's block of text),
+`.trade-grid` (the column the result card sits in), `.trade-slots` and `.trade-text` (a trade row's parts), `.cat-label` (a small label:
+an option row's, a section's `.sec-label`, a picker group's). Scripts and the `tools/design` checks find elements by them.
 
 1. **App shell** · `body > .app` > `aside.app-side` (`.app-side-in`: `.app-brand`, `button.app-menu`, `#edition`, `nav.app-nav`) and
    `main.app-main` (`src/body.html`) · from 1024 up the sidebar is a column; under it a bar whose "<tool> ▾" button opens the nav as a
@@ -258,6 +262,15 @@ How the page's text is written, for new text and for step 4's review (`docs/rede
 3. Draw option rows with `optionRow`, the head with `resultHead`, sections with `subTabs` / `hearSubTabs` and `sectionHead`, numbers with
    `factCells` and `keyNumbers`, rules with `howItWorks` (in How it works, or Good to know), items in text with `itemRef`, other tabs with `tabLink`.
 4. A CSS file of its own only for what nothing else draws, every value a token; `node tools/design/lint.mjs` at zero for it.
+
+## Addresses
+
+One address a tab (`#<view>`, `VIEWS` in `src/tabs.js`). Only Mobs, Structures and Trades have deep links (the user's pick, step 5):
+`#mobs/<mob>`, `#structures/<structure>[/<kind>]`, `#trading/<job or trader>`. A tab registers `deepLink(view, { open(parts), path() })`
+at the end of its file, after its first draw (`tabs.js` loads before the tabs, so its first `showView` can't pick). Its save calls
+`deepWrite(view)`, which rewrites the address by `replaceState` only while that tab is the one shown. `open` must do nothing for what's
+already picked, since a hashchange can arrive after the pick. Old addresses keep working: `#brewing` (the Potions tab's Brewing),
+`#trading`, `#anvil`, and `#armorstands` in Java (it switches to Bedrock).
 
 ## Checking a change
 

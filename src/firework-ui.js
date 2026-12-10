@@ -29,8 +29,8 @@ const fwStar = () => fw.stars[fw.pick] || null;
 for (const [k, spec] of Object.entries({
   "fw:rocket": L("firework_rocket"), "fw:gunpowder": L("gunpowder"), "fw:paper": L("paper"), "fw:fire_charge": L("fire_charge"),
   "fw:gold_nugget": L("gold_nugget"), "fw:head": C("creeper_head_front", "creeper_head_top", "creeper_head_side"), "fw:feather": L("feather"),
-  "fw:diamond": L("diamond"), "fw:glowstone_dust": L("glowstone_dust"), "fw:crossbow": L("crossbow_firework"), "fw:elytra": L("elytra"),
-  "fw:dispenser": C("dispenser_front_horizontal", "furnace_top", "furnace_side"), "fw:crafting": C("crafting_table_front", "crafting_table_top", "crafting_table_side"),
+  "fw:diamond": L("diamond"), "fw:glowstone_dust": L("glowstone_dust"), "fw:elytra": L("elytra"),
+  "fw:crafting": C("crafting_table_front", "crafting_table_top", "crafting_table_side"),
   ...Object.fromEntries(FW_DYES.map(c => [`fw:dye:${c}`, L(`${dyeId(c)}_dye`)])),
 })) ICONS[k] = artReady(spec) ? spec : ICONS["ui:book"];
 // A star's icon: the pack's gray ball, its middle colored as Java's item model colors it (the average of its colors).

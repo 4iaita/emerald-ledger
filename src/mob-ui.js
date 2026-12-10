@@ -446,7 +446,7 @@ function aboutSection(m) {
   const typedAttack = typeof info.attack === "string";
   const row = (label, text) => (text ? `<div class="fact-row"><dt>${label}</dt><dd>${prose(text)}</dd></div>` : "");
   return `${sectionHead("mob-section-title", "ui:mob", "Overview")}
-    <div class="facts mob-stats">
+    <div class="facts">
       ${stat("Health", typeof info.hp === "number" ? `${info.hp}` : esc(info.hp), hearts, typeof info.hp === "number" ? "" : " text")}
       ${stat("Attack", attack, attackSub || (typeof info.attack === "object" ? "On Normal" : ""), typedAttack ? " text" : "")}
       ${stat("Behavior", behavior, { passive: "Never attacks", neutral: "Attacks when provoked", aggressive: "Attacks on sight" }[mobBehavior(m)])}

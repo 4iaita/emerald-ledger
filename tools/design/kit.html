@@ -91,7 +91,6 @@ body { margin: 0; }
   --c-bad: #ff6060;
   --c-bad-shadow: #3f1818;
   --c-bad-ink: #881616;
-  --c-yellow: #ffff55;
   --c-focus: #ffff55;
   --c-tip-bg: #100010;
   --c-tip-edge: #2c0b72;
@@ -106,11 +105,6 @@ body { margin: 0; }
   /* A warning box (the anvil's "too expensive" banner). */
   --c-warn-bg: #3a0d0d;
   --c-warn-ink: #ffb4ac;
-
-  /* The anvil's dark stat boxes. */
-  --c-stat-lo: #1e1e1e;
-  --c-stat-hi: #6b6b6b;
-  --c-stat-label: #d0d0d0;
 
   /* Name plates (the name chips, the name tag picker), dark glass. */
   --c-plate: #101010;
@@ -218,8 +212,6 @@ body { margin: 0; }
   /* Picked: a purple rim, and a picked slot's white and black frame. */
   --bevel-picked: inset 0 0 0 2px var(--c-picked-edge);
   --bevel-slot-on: inset 0 0 0 3px var(--c-light-ink), inset 0 0 0 5px var(--c-edge);
-  /* The anvil's dark stat box. */
-  --bevel-stat: inset 2px 2px 0 var(--c-stat-lo), inset -2px -2px 0 var(--c-stat-hi);
   /* A soft rim on light blocks (a villager's row, a level badge). */
   --bevel-soft: inset 2px 2px 0 var(--c-light-50), inset -2px -2px 0 var(--c-dark-16);
   --bevel-badge: inset 2px 2px 0 var(--c-light-45), inset -2px -2px 0 var(--c-dark-25);
@@ -229,12 +221,10 @@ body { margin: 0; }
   --bevel-well-head: inset 2px 2px 0 var(--c-inv-lo), inset 0 -2px 0 var(--c-inv-hi);
   --bevel-swatch: inset 2px 2px 0 var(--c-light-28), inset -2px -2px 0 var(--c-dark-28);
   --bevel-ground: inset 0 3px 0 var(--c-light-22), inset 0 -2px 0 var(--c-dark-35);
-  /* Text shadows: the game's 1, 2 and 3 pixel drop. */
+  /* Text shadows: the game's 1 and 2 pixel drop. */
   --shadow-text-1: 1px 1px 0 var(--c-text-shadow);
   --shadow-text-2: 2px 2px 0 var(--c-text-shadow);
-  --shadow-text-3: 3px 3px 0 var(--c-text-shadow);
   --shadow-xp: 2px 2px 0 var(--c-xp-shadow);
-  --shadow-xp-3: 3px 3px 0 var(--c-xp-shadow);
   --shadow-bad: 2px 2px 0 var(--c-bad-shadow);
   --shadow-hint: 1px 1px 0 var(--c-dark-50);
   /* One-offs: a rim round a swatch, a dye, a mark; the stage's slots; the hotbar's picked slot; a kind where it's found. */
@@ -351,13 +341,10 @@ body { margin: 0; }
 
 /* ---------- Play area ---------- */
 /* .play: one inventory panel (it's a .panel too) holding the stage and its option rows (.play-stage) and, beside it, the search
-   over the picker (.play-pick); stacked under --bp-wide. Old names kept on the same elements until step 4: .villager-panel,
-   .villager-scene, .villager-pick. The result goes full width under it (.trade-grid, one column now). */
+   over the picker (.play-pick); stacked under --bp-wide. The result goes full width under it (.trade-grid, one column now). */
 .play { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-5) var(--s-6); align-items: start; }
 @media (max-width: 1023px) /* --bp-wide */ { .play { grid-template-columns: minmax(0, 1fr); } }
 .play-pick { position: relative; min-width: 0; }
-/* The picked thing's name over the picker is the result head's: kept for screen readers and the scripts, not shown. */
-.play-pick > .panel-head.play-name { margin: 0; }
 /* A play area's stage is 300 tall (every tab whose play area is still .mob-panel: all but Trades and Armor Stands, whose stage is
    src/trade.css's 268). */
 .mob-panel .stage { height: 300px; }
@@ -365,7 +352,7 @@ body { margin: 0; }
 
 /* ---------- Option row ---------- */
 /* .opt-row: a label and a segmented control (optionRow in src/ui.js draws one; the tabs' own are in their .html). A row can hold
-   a row under it (.opt-sub: a pet's collar under its mood). Old names: .try-bar, .cat-label, .try-tags, .collar-row. */
+   a row under it (.opt-sub: a pet's collar under its mood). */
 /* On phones the label is over its buttons; from --bp-phone up, beside them. */
 .opt-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); }
 @media (min-width: 600px) /* --bp-phone */ { .opt-row { grid-template-columns: var(--w-opt-label) minmax(0, 1fr); } }
@@ -383,8 +370,8 @@ body { margin: 0; }
 
 /* ---------- Segmented control ---------- */
 /* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
-   (src/ui.js). Old name: .try-tags. Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
-.seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+   (src/ui.js). Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
+.seg { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .seg > button.name-chip, .seg > a.name-chip {
   font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   background: var(--c-btn); border: 2px solid var(--c-edge); box-shadow: var(--bevel-btn-sm);
@@ -524,7 +511,7 @@ button.picker-more[hidden] { display: none; }
 .card .how-label { margin: var(--s-5) 0 var(--s-1) !important; }
 
 /* ---------- Result head ---------- */
-/* resultHead(icon, title, sub) in src/ui.js: the icon, the title and one sub-line. Old names: .res-top, .res-title. */
+/* resultHead(icon, title, sub) in src/ui.js: the icon, the title and one sub-line. */
 .res-head { padding: var(--s-5) var(--s-5) 0; }
 .res-title { display: flex; align-items: center; gap: var(--s-3); }
 .res-title > div { min-width: 0; }
@@ -534,7 +521,7 @@ button.picker-more[hidden] { display: none; }
 
 /* ---------- Sub-tabs ---------- */
 /* subTabs in src/ui.js: underline tabs on the card, the one open marked by the accent; they wrap on phones. Arrow keys, Home and
-   End move (hearSubTabs). Old names: .mob-tabs, .mob-tab. */
+   End move (hearSubTabs). */
 .sub-tabs {
   display: flex; flex-wrap: wrap; gap: 0 var(--s-1);
   margin: var(--s-3) var(--s-5) 0; border-bottom: 1px solid var(--c-card-line);
@@ -568,7 +555,7 @@ button.picker-more[hidden] { display: none; }
 /* ---------- Fact cells ---------- */
 /* .facts > .fact (factCell in src/ui.js): the four-across numbers, two across on phones; flat raised cells with the accent down
    their left. A value with a digit is in the body font (.num); a long one smaller (.text). Key numbers (.facts.keys, keyNumbers)
-   are the same cells without a label, inside a block of text. Old names: .mob-stats, .mob-stat, .stat-label, .stat-value. */
+   are the same cells without a label, inside a block of text. */
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
 .facts.keys { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); margin: var(--s-3) 0; }
 @media (max-width: 599px) /* --bp-phone */ { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -784,7 +771,6 @@ div.mob-lead > .points:first-child, dd > .points:first-child { margin-top: 0; }
 .tl:hover { color: var(--c-card-ink); }
 .how-link { margin-top: var(--s-4); }
 .how-where { color: var(--c-card-mute); }
-.how-list code { font-family: var(--font-mono); font-size: var(--t-small); background: var(--c-card-raise); padding: var(--n-1) var(--s-1); }
 
 /* Dropdowns (src/dropdown.js): every select.mc-select gets a button of its look (.dd-btn) from 600px up, opening .dd-list, the reading
    card's dark gray in the body font; the picked row a green edge and a check, the one under the pointer or keys lighter, curses red.
@@ -852,7 +838,6 @@ body {
   padding: var(--s-4) var(--s-5) var(--s-5); min-width: 0;
 }
 .panel h2 { font: 600 var(--t-h2)/1.1 var(--font-pixel); color: var(--c-inv-ink); margin: 0; }
-.panel > h2 { margin-bottom: var(--s-3); }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-3); }
 
 /* Slots */
@@ -1179,7 +1164,6 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 /* The sections */
 .mc-tooltip li.fw-line { color: var(--c-tip-text); font-weight: 600; }
 .mc-tooltip li.fw-sub { padding-left: 1.1em; }
-.mc-tooltip li.fw-sub2 { padding-left: 2.2em; }
 .fw-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 #firework-section .steps { padding: 0; margin-top: var(--s-4); }
 #firework-section .final { padding: var(--s-4) 0 0; }
@@ -1304,8 +1288,6 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
 .stage.turned .stage-hint { opacity: 0; }
 
 /* Profession picker: each villager's head in a slot, with its name. */
-/* (Other tabs' pickers still have .villager-pick: their step 4.) */
-.villager-pick h2 { margin-bottom: var(--s-3); }
 .prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
 .prof {
   display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--n-3) var(--s-2) var(--n-3) var(--n-3); text-align: left; cursor: pointer;
@@ -1328,10 +1310,6 @@ button.table-slot[aria-pressed="true"] :is(.fact-label, .fact-value, .fact-note)
   .prof .bust { width: 32px; height: 32px; }
   .prof-site { display: none; }
 }
-/* The Armor Stands tab's held item line (src/prop.html). */
-.site-line { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0 0; font-size: var(--t-body); line-height: 1.4; }
-.site-line .slot { flex: none; }
-.site-line b { font-weight: 800; }
 
 
 /* The Trades tab's picker: the jobs, then the other traders, a gap between. */
@@ -1599,7 +1577,6 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div class="kit-sw"><i style="--v:var(--c-bad)"></i><span>bad</span></div>
 <div class="kit-sw"><i style="--v:var(--c-bad-shadow)"></i><span>bad-shadow</span></div>
 <div class="kit-sw"><i style="--v:var(--c-bad-ink)"></i><span>bad-ink</span></div>
-<div class="kit-sw"><i style="--v:var(--c-yellow)"></i><span>yellow</span></div>
 <div class="kit-sw"><i style="--v:var(--c-focus)"></i><span>focus</span></div>
 <div class="kit-sw"><i style="--v:var(--c-tip-bg)"></i><span>tip-bg</span></div>
 <div class="kit-sw"><i style="--v:var(--c-tip-edge)"></i><span>tip-edge</span></div>
@@ -1612,9 +1589,6 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div class="kit-sw"><i style="--v:var(--c-fx-good)"></i><span>fx-good</span></div>
 <div class="kit-sw"><i style="--v:var(--c-warn-bg)"></i><span>warn-bg</span></div>
 <div class="kit-sw"><i style="--v:var(--c-warn-ink)"></i><span>warn-ink</span></div>
-<div class="kit-sw"><i style="--v:var(--c-stat-lo)"></i><span>stat-lo</span></div>
-<div class="kit-sw"><i style="--v:var(--c-stat-hi)"></i><span>stat-hi</span></div>
-<div class="kit-sw"><i style="--v:var(--c-stat-label)"></i><span>stat-label</span></div>
 <div class="kit-sw"><i style="--v:var(--c-plate)"></i><span>plate</span></div>
 <div class="kit-sw"><i style="--v:var(--c-plate-glass)"></i><span>plate-glass</span></div>
 <div class="kit-sw"><i style="--v:var(--c-plate-edge)"></i><span>plate-edge</span></div>
@@ -1691,7 +1665,6 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div style="box-shadow: var(--bevel-on-sm)">bevel-on-sm</div>
 <div style="box-shadow: var(--bevel-picked)">bevel-picked</div>
 <div style="box-shadow: var(--bevel-slot-on)">bevel-slot-on</div>
-<div style="box-shadow: var(--bevel-stat)">bevel-stat</div>
 <div style="box-shadow: var(--bevel-soft)">bevel-soft</div>
 <div style="box-shadow: var(--bevel-badge)">bevel-badge</div>
 <div style="box-shadow: var(--bevel-divide)">bevel-divide</div>
@@ -1779,7 +1752,7 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
     <section class="kit-box kit-wide" aria-labelledby="k-card">
       <h2 class="kit-h" id="k-card">11–25 · Result card, head, sub-tabs, facts, rows, steps, chips, tooltip, links</h2>
       <article class="panel card result">
-        <div class="res-head res-top"><div class="res-title"><span class="slot"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=" alt=""></span><div><h2>Diamond Sword</h2><div class="res-sub">Weapons · Java Edition</div></div></div></div>
+        <div class="res-head"><div class="res-title"><span class="slot"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAkUExURRajys7//Ej/9QtvrSnW4A5Qgw42XoglGaYxI8Q9LFkVDQAAADkAgk4AAAAMdFJOU///////////////ABLfzs4AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABpSURBVChTXc6LDoAgCAXQy9OK///fEKlZODc4Cor4xQcA7AAQyw5M0B1Q9QSRbA0wFA3MCNFcdTHCFO5q8NWZ25ToqQvChanrBeMQ9jm5YZyXa77SYDiuOSd/uUC0jkweyLSyjtX4RsQNTecIOBig3uYAAAAASUVORK5CYII=" alt=""></span><div><h2>Diamond Sword</h2><div class="res-sub">Weapons · Java Edition</div></div></div></div>
         <div class="sub-tabs" role="tablist" aria-label="Sections">
           <button type="button" class="sub-tab" role="tab" aria-selected="true"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAAXNSR0IArs4c6QAAATxJREFUKJFdUdFuwyAMvBICwdGkTmpUrdpn9GH//zut1khVCYaS7MGVxcoDAvuOuzO78/kHwEgEgMgBcN5TCAAAxGXJzJfrrBirUOc9gBYqVwohxizF/edHN03HUkqMaa2bMUgprdtWnk8lx2UZgh+CNwb3+/JSUBEF6Z6ZReERIwD7iHE67AFcrvNINN/ukqQFyXplYM6SqW0TOaG19UeMzNl679SVVJWmBwH83mYAtoVOh708LJpiVQadmR/RMefudPoupZRSAIw0iHvX9zK6HUwp1RjRGTgXw5xHIhGVoEROzLRf5LwXWatepd1+qmYdiTSPaWO1TJkJ87/hMufuePyqtS4prdsqpSWlEAbX9+u21lprrdZ2zLnW+rL0Nlnm/HubvXdtS11ZQaiTlvlmTypWX1XEW2JtyfoDSQnvPjiB9bkAAAAASUVORK5CYII=" alt="">Anvil plan</button>
           <button type="button" class="sub-tab kit-hover" role="tab" aria-selected="false"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt="">Hover</button>
@@ -1887,7 +1860,6 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div class="kit-sw"><i style="--v:var(--c-bad)"></i><span>bad</span></div>
 <div class="kit-sw"><i style="--v:var(--c-bad-shadow)"></i><span>bad-shadow</span></div>
 <div class="kit-sw"><i style="--v:var(--c-bad-ink)"></i><span>bad-ink</span></div>
-<div class="kit-sw"><i style="--v:var(--c-yellow)"></i><span>yellow</span></div>
 <div class="kit-sw"><i style="--v:var(--c-focus)"></i><span>focus</span></div>
 <div class="kit-sw"><i style="--v:var(--c-tip-bg)"></i><span>tip-bg</span></div>
 <div class="kit-sw"><i style="--v:var(--c-tip-edge)"></i><span>tip-edge</span></div>
@@ -1900,9 +1872,6 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div class="kit-sw"><i style="--v:var(--c-fx-good)"></i><span>fx-good</span></div>
 <div class="kit-sw"><i style="--v:var(--c-warn-bg)"></i><span>warn-bg</span></div>
 <div class="kit-sw"><i style="--v:var(--c-warn-ink)"></i><span>warn-ink</span></div>
-<div class="kit-sw"><i style="--v:var(--c-stat-lo)"></i><span>stat-lo</span></div>
-<div class="kit-sw"><i style="--v:var(--c-stat-hi)"></i><span>stat-hi</span></div>
-<div class="kit-sw"><i style="--v:var(--c-stat-label)"></i><span>stat-label</span></div>
 <div class="kit-sw"><i style="--v:var(--c-plate)"></i><span>plate</span></div>
 <div class="kit-sw"><i style="--v:var(--c-plate-glass)"></i><span>plate-glass</span></div>
 <div class="kit-sw"><i style="--v:var(--c-plate-edge)"></i><span>plate-edge</span></div>
@@ -1979,7 +1948,6 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 <div style="box-shadow: var(--bevel-on-sm)">bevel-on-sm</div>
 <div style="box-shadow: var(--bevel-picked)">bevel-picked</div>
 <div style="box-shadow: var(--bevel-slot-on)">bevel-slot-on</div>
-<div style="box-shadow: var(--bevel-stat)">bevel-stat</div>
 <div style="box-shadow: var(--bevel-soft)">bevel-soft</div>
 <div style="box-shadow: var(--bevel-badge)">bevel-badge</div>
 <div style="box-shadow: var(--bevel-divide)">bevel-divide</div>

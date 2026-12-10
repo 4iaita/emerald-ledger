@@ -50,7 +50,7 @@ const FW_WORDS = {
 
 // The crafting grid's 9 slots: a star is 1 gunpowder and up to 8 more (dyes, its shape's item, a diamond, glowstone dust); a rocket is
 // 1 paper, 1 to 3 gunpowder and stars in the rest. A star's fade is a second craft: the star and up to 8 dyes.
-const FW_SLOTS = 9, FW_MAX_FLIGHT = 3, FW_PER_CRAFT = 3;
+const FW_SLOTS = 9, FW_PER_CRAFT = 3;
 const fwMaxStars = flight => FW_SLOTS - 1 - flight;
 
 // By flight duration (the gunpowder in it): how long it flies (10 × (flight + 1) + 0 to 5 + 0 to 6 ticks), how high it gets launched by

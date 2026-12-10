@@ -6,7 +6,7 @@
 // What the tab shows as icons.
 for (const [k, spec] of Object.entries({
   "bn:bricks": C("brick_block"), "bn:vine": L("vine_carried"), "bn:daisy": L("flower_oxeye_daisy"), "bn:gapple": L("golden_apple"),
-  "bn:paper": L("paper"), "bn:stick": L("stick"), "bn:map": L("filled_map"), "bn:pattern": L("banner_pattern"),
+  "bn:paper": L("paper"), "bn:stick": L("stick"), "bn:pattern": L("banner_pattern"),
   ...Object.fromEntries(Object.keys(BANNER_ITEMS).map(k => [`bn:item:${k}`, L(`${k}_banner_pattern`)])),
   ...Object.fromEntries(BANNER_COLORS.flatMap(c => [[`bn:dye:${c}`, L(`${dyeId(c)}_dye`)], [`bn:wool:${c}`, C(`${dyeId(c)}_wool`)], [`bn:banner:${c}`, L(`banner_${dyeId(c)}`)]])),
 })) if (artReady(spec)) ICONS[k] = spec;

@@ -87,7 +87,7 @@ function tableOffers(what, book, s) {
 // "How do I get it?": the enchantment wanted, where it can come from, and how many tries it takes.
 function tableGet(item, mat) {
   const [k, l] = tableWanted(item, mat), e = ENCH[k], from = enchantFrom(item.k, k, state.edition), name = gearName(item, mat), lower = name.toLowerCase();
-  const id = `table-${drawingSlot}`, all = enchantsFor(item, state.edition), want = `${esc(levelText(k, l))}`;
+  const id = `table-${drawingSlot}`, all = enchantsFor(item, state.edition);
   const row = (sid, label, control) => `<div class="opt-row"><span class="opt-label cat-label" id="${sid}-label">${label}</span>${control}</div>`;
   const pick = `<div class="table-want">
       ${row(`${id}-want`, "Enchantment", `<select class="mc-select" id="${id}-want" data-twant="k" aria-labelledby="${id}-want-label">${all.map(o => `<option value="${o}" data-icon="e:${o}"${ENCH[o].curse ? ' data-tone="bad"' : ""}${o === k ? " selected" : ""}>${esc(ENCH[o].n)}</option>`).join("")}</select>`)}
@@ -238,7 +238,7 @@ function hearTable(root) {
   root.addEventListener("change", e => {
     const sel = e.target.closest("select[data-twant]");
     if (!sel) return;
-    const { at, k: key, mat } = where(e), item = gearItem(key), [k, l] = tableWanted(item, mat);
+    const { at, k: key, mat } = where(e), item = gearItem(key), [k] = tableWanted(item, mat);
     tbl.want[item.k] = sel.dataset.twant === "k" ? [sel.value, ENCH[sel.value].max] : [k, +sel.value];
     redrawTable(`${at}select[data-twant="${sel.dataset.twant}"]`);
   });

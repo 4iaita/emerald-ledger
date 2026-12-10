@@ -5,7 +5,7 @@
  */
 // What the tab shows as icons.
 for (const [k, spec] of Object.entries({
-  "pot:brick": L("brick"), "pot:clay": L("clay_ball"), "pot:brush": L("brush"), "pot:sand": C("suspicious_sand"), "pot:gravel": C("suspicious_gravel"),
+  "pot:brick": L("brick"), "pot:brush": L("brush"),
   ...Object.fromEntries(SHERDS.map(s => [`pot:sherd:${s.k}`, L(`${s.k}_pottery_sherd`)])),
   ...Object.fromEntries(POT_TRIAL_LOOT.map(([, , , pic, block]) => [`pot:find:${pic}`, block ? C(pic) : L(pic)])),
 })) if (artReady(spec)) ICONS[k] = spec;

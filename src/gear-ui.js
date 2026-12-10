@@ -279,7 +279,7 @@ function gearSet() {
   ];
   const mats = [...new Set(worn.filter(x => x.item && isArmor(x.item)).map(x => x.w.mat))];
   return `<section class="mob-section gear-set" aria-labelledby="gear-set-title">${sectionHead("gear-set-title", "ui:armor_stand", "Your set", plural(Object.keys(gear.set).length, "piece"), true)}
-    <div class="facts mob-stats">${boxes.map(statBox).join("")}</div>
+    <div class="facts">${boxes.map(statBox).join("")}</div>
     ${mats.length ? `<dl class="fact-list">${mats.map(m => potionFact(`${MATERIALS[m].n} armor`, MATERIALS[m].armor)).join("")}</dl>` : ""}</section>`;
 }
 
@@ -333,7 +333,7 @@ function lookFacts(item, mat) {
 function gearAbout(item, mat) {
   const info = GEAR_INFO[item.k];
   return `${gearHead("about", item)}
-    <div class="facts mob-stats">${gearStats(item, mat).map(statBox).join("")}</div>
+    <div class="facts">${gearStats(item, mat).map(statBox).join("")}</div>
     <dl class="fact-list">
       ${potionFact("Good for", forEdition(info.good))}
       ${mat ? potionFact(MATERIALS[mat].n, MATERIALS[mat][isArmor(item) ? "armor" : "tool"]) : ""}

@@ -84,13 +84,10 @@
 
 /* ---------- Play area ---------- */
 /* .play: one inventory panel (it's a .panel too) holding the stage and its option rows (.play-stage) and, beside it, the search
-   over the picker (.play-pick); stacked under --bp-wide. Old names kept on the same elements until step 4: .villager-panel,
-   .villager-scene, .villager-pick. The result goes full width under it (.trade-grid, one column now). */
+   over the picker (.play-pick); stacked under --bp-wide. The result goes full width under it (.trade-grid, one column now). */
 .play { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-5) var(--s-6); align-items: start; }
 @media (max-width: 1023px) /* --bp-wide */ { .play { grid-template-columns: minmax(0, 1fr); } }
 .play-pick { position: relative; min-width: 0; }
-/* The picked thing's name over the picker is the result head's: kept for screen readers and the scripts, not shown. */
-.play-pick > .panel-head.play-name { margin: 0; }
 /* A play area's stage is 300 tall (every tab whose play area is still .mob-panel: all but Trades and Armor Stands, whose stage is
    src/trade.css's 268). */
 .mob-panel .stage { height: 300px; }
@@ -98,7 +95,7 @@
 
 /* ---------- Option row ---------- */
 /* .opt-row: a label and a segmented control (optionRow in src/ui.js draws one; the tabs' own are in their .html). A row can hold
-   a row under it (.opt-sub: a pet's collar under its mood). Old names: .try-bar, .cat-label, .try-tags, .collar-row. */
+   a row under it (.opt-sub: a pet's collar under its mood). */
 /* On phones the label is over its buttons; from --bp-phone up, beside them. */
 .opt-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); }
 @media (min-width: 600px) /* --bp-phone */ { .opt-row { grid-template-columns: var(--w-opt-label) minmax(0, 1fr); } }
@@ -116,8 +113,8 @@
 
 /* ---------- Segmented control ---------- */
 /* .seg > button[aria-pressed]: a choice, in the game's button look, smaller than navigation's; one tab stop, arrow keys move
-   (src/ui.js). Old name: .try-tags. Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
-.seg, .try-tags { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+   (src/ui.js). Swatches (.collar-swatch) keep their own look; a dropdown's open list (.drop-panel) is inside it. */
+.seg { display: flex; flex-wrap: wrap; gap: var(--s-1); }
 .seg > button.name-chip, .seg > a.name-chip {
   font: 400 var(--t-btn)/1 var(--font-pixel); color: var(--c-light-ink); text-shadow: var(--shadow-text-2);
   background: var(--c-btn); border: 2px solid var(--c-edge); box-shadow: var(--bevel-btn-sm);
@@ -257,7 +254,7 @@ button.picker-more[hidden] { display: none; }
 .card .how-label { margin: var(--s-5) 0 var(--s-1) !important; }
 
 /* ---------- Result head ---------- */
-/* resultHead(icon, title, sub) in src/ui.js: the icon, the title and one sub-line. Old names: .res-top, .res-title. */
+/* resultHead(icon, title, sub) in src/ui.js: the icon, the title and one sub-line. */
 .res-head { padding: var(--s-5) var(--s-5) 0; }
 .res-title { display: flex; align-items: center; gap: var(--s-3); }
 .res-title > div { min-width: 0; }
@@ -267,7 +264,7 @@ button.picker-more[hidden] { display: none; }
 
 /* ---------- Sub-tabs ---------- */
 /* subTabs in src/ui.js: underline tabs on the card, the one open marked by the accent; they wrap on phones. Arrow keys, Home and
-   End move (hearSubTabs). Old names: .mob-tabs, .mob-tab. */
+   End move (hearSubTabs). */
 .sub-tabs {
   display: flex; flex-wrap: wrap; gap: 0 var(--s-1);
   margin: var(--s-3) var(--s-5) 0; border-bottom: 1px solid var(--c-card-line);
@@ -301,7 +298,7 @@ button.picker-more[hidden] { display: none; }
 /* ---------- Fact cells ---------- */
 /* .facts > .fact (factCell in src/ui.js): the four-across numbers, two across on phones; flat raised cells with the accent down
    their left. A value with a digit is in the body font (.num); a long one smaller (.text). Key numbers (.facts.keys, keyNumbers)
-   are the same cells without a label, inside a block of text. Old names: .mob-stats, .mob-stat, .stat-label, .stat-value. */
+   are the same cells without a label, inside a block of text. */
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
 .facts.keys { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); margin: var(--s-3) 0; }
 @media (max-width: 599px) /* --bp-phone */ { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -517,7 +514,6 @@ div.mob-lead > .points:first-child, dd > .points:first-child { margin-top: 0; }
 .tl:hover { color: var(--c-card-ink); }
 .how-link { margin-top: var(--s-4); }
 .how-where { color: var(--c-card-mute); }
-.how-list code { font-family: var(--font-mono); font-size: var(--t-small); background: var(--c-card-raise); padding: var(--n-1) var(--s-1); }
 
 /* Dropdowns (src/dropdown.js): every select.mc-select gets a button of its look (.dd-btn) from 600px up, opening .dd-list, the reading
    card's dark gray in the body font; the picked row a green edge and a check, the one under the pointer or keys lighter, curses red.

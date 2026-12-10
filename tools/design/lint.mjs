@@ -121,7 +121,7 @@ const PAIRS = [
   // The search field's placeholder; the warning box; the anvil's stat box; the world list's sub-line; level badges.
   [["--c-field-mute"], [["--c-field"]]],
   [["--c-warn-ink"], [["--c-warn-bg"]]],
-  [["--c-stat-label", "--c-xp"], [["--c-slot-lo"]]],
+  [["--c-xp"], [["--c-slot-lo"]]],
   [["--c-world-mute"], [["--c-world-pic"], ["--c-dark-55", "--c-inv"]]],
   [["--c-badge-ink"], [["--c-badge-0"], ["--c-badge-1"], ["--c-badge-2"], ["--c-badge-3"], ["--c-badge-4"]]],
   // Big text only: the game's red "Too Expensive!" and XP on the panel's dark plate are 18px and up.

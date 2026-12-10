@@ -486,6 +486,22 @@ After the redesign, take out everything it left behind and anything else unused,
 - **Check:** every tab's 48 screenshots, every backdrop and every icon identical to before the cleanup; every view's
   text identical (as the cleanup of 2026-12-01 checked); `check.mjs`; the page's size before and after reported.
 
+*Done 2026-12-10:* nothing on the page changed: the 46 screenshots (every tab at 1400 and 390, both editions; Armor Stands is
+Bedrock only), all 50 backdrops and every `ICONS` picture are the committed page's to the pixel, and every tab's
+`tools/design/*-sections.mjs` and `*-text.mjs` dump is the same. **CSS:** the aliases left on shared parts (`try-bar`, `try-tags`,
+`collar-row`, `res-top`, `mob-stat(s)`, `stat-label`, `stat-value`, `mob-tab(s)`, `mob-section-head`; the Structures tab's
+`villager-panel/-scene/-pick`, `mob-result` and `panel-head play-name` wrapper) and the rules nothing matches (`.villager-pick h2`,
+`.site-line`, `li.fw-sub2`, `.panel > h2`, `.how-list code`, `.play-pick > .panel-head.play-name`); the tokens nothing used
+(`--c-yellow`, `--c-stat-lo/-hi/-label`, `--bevel-stat`, `--shadow-text-3`, `--shadow-xp-3`; the temporary type tokens had gone in
+3c). Kept: the parts whose only name is an old one (`.mob-panel`, `.mob-section`, `.mob-lead`, `.trade-grid`, `.trade-slots`,
+`.trade-text`, `.cat-label`), now the system's names. **JS:** `villagerScene` and the job site block models only it drew
+(`SITE_MODELS`, `blockBoxes` and their helpers), `FW_MAX_FLIGHT`, two dead locals; no doubled top-level names. **Icons and
+textures** (the Proxy, driven by every tool): 10 `ICONS` keys never read (`ui:command`, `ui:orb`, `ui:lapis`, `ui:shelf`, `bn:map`,
+`fw:crossbow`, `fw:dispenser`, `pot:clay`, `pot:sand`, `pot:gravel`) and the `cmdblock` template; 5 textures (`packed_mud`,
+`command_block_front/side`, `brewing_stand_base/block`) and 12 villager skins (every village's but the plains': the busts are always
+plains), out of `import_textures.py` too. **Docs:** `docs/design-system.md` is the one place for the system (its addresses moved
+there). The page went from 13,496,966 bytes to 13,449,691 (47,275 less).
+
 ## 4. The guide for CLAUDE.md (added in step 3c)
 
 > **Design system.** Every value is a token from `src/tokens.css`; every shared part is in `src/components.css` and

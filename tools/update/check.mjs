@@ -140,7 +140,7 @@ try {
   // dye, a variant: they're saved too), then load the page again with all that saved and check the tab. A saved trimmed set once
   // broke the Equipment tab at load this way (an item chip asked for its icon before src/structure-data.js had run).
   if (!quick) {
-    const OPTIONS = ":is(.seg, .try-tags) button";
+    const OPTIONS = ".seg button";
     const SKIP = /take|clear|remove|reset|launch|delete|off$/i;
     await send("Emulation.setDeviceMetricsOverride", { width: 1400, height: 1000, deviceScaleFactor: 1, mobile: false });
     for (const edition of ["java", "bedrock"]) {

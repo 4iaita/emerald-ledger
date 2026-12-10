@@ -12,23 +12,23 @@ const howItWorks = (title, rows, html = false) => `<div class="cat-label how-lab
 /* ---------- The result card (docs/redesign-plan.md, components 11 to 25) ----------
  * What you read sits on a dark card (.card.result) under the play area: its head (resultHead), its sub-tabs (subTabs), fact cells
  * (factCell, keyNumbers), fact rows (howItWorks, .fact-list), chips (.chip), and, inside text, items (itemRef), mobs (mobRef) and
- * links to another tab (tabLink). Old class names stay on the same elements until step 4 (res-top, mob-tabs, mob-stat...). */
+ * links to another tab (tabLink). */
 // The head: the icon (HTML: a slot, a bust), the title (HTML) and one sub-line; id names the title, for aria-labelledby.
-const resultHead = (icon, title, sub = "", id = "") => `<div class="res-head res-top">
+const resultHead = (icon, title, sub = "", id = "") => `<div class="res-head">
       <div class="res-title">${icon}<div><h2${id ? ` id="${id}"` : ""}>${title}</h2>${sub ? `<div class="res-sub">${sub}</div>` : ""}</div></div>
     </div>`;
 // A section's heading. Under sub-tabs the heading is the open tab's own name, so it's kept for screen readers only and its note
 // shows alone; shown: a heading that says something else (Equipment's Your set).
 const sectionHead = (id, icon, title, note = "", shown = false) => shown
-  ? `<div class="section-head mob-section-head"><h3 id="${id}">${iconImg(icon)}${title}</h3>${note ? `<span class="lvl-note">${note}</span>` : ""}</div>`
-  : `<div class="section-head mob-section-head quiet"><h3 class="sr-only" id="${id}">${title}</h3>${note ? `<span class="lvl-note">${note}</span>` : ""}</div>`;
+  ? `<div class="section-head"><h3 id="${id}">${iconImg(icon)}${title}</h3>${note ? `<span class="lvl-note">${note}</span>` : ""}</div>`
+  : `<div class="section-head quiet"><h3 class="sr-only" id="${id}">${title}</h3>${note ? `<span class="lvl-note">${note}</span>` : ""}</div>`;
 // A fact cell: a label, a big value (HTML) and a note (HTML). A value with a digit is set in the body font (the pixel font's 2 and 8,
 // and 5 and S, look alike), a long one smaller (cls " text"). cls: more classes, each after a space.
 const factCell = (label, value, sub = "", cls = "") => {
   const num = /\d/.test(String(value).replace(/<[^>]*>/g, "")) ? " num" : "";
-  return `<div class="fact mob-stat${cls}"><span class="fact-label stat-label">${label}</span><span class="fact-value stat-value${num}">${value}</span>${sub ? `<span class="fact-note sub">${sub}</span>` : ""}</div>`;
+  return `<div class="fact${cls}"><span class="fact-label">${label}</span><span class="fact-value${num}">${value}</span>${sub ? `<span class="fact-note sub">${sub}</span>` : ""}</div>`;
 };
-const factCells = cells => `<div class="facts mob-stats">${cells.join("")}</div>`;
+const factCells = cells => `<div class="facts">${cells.join("")}</div>`;
 // Key numbers: two to four numbers a fact turns on, each with a few words under it, inside a block of text. list: [[number, words]].
 const keyNumbers = list => `<div class="facts keys">${list.map(([n, words]) => factCell("", esc(n), esc(words))).join("")}</div>`;
 
@@ -109,8 +109,8 @@ const tabLink = (tab, text, attrs = "") => `<button type="button" class="tl link
 // <pre>-section. The Anvil, Enchanting and Trades tabs end with HOW_IT_WORKS ("How it works"), which holds their rules (howItWorks). Underline tabs
 // on the card (.sub-tabs), wrapping on phones.
 const HOW_IT_WORKS = ["uses", "How it works", "ui:book"];
-const subTabs = (pre, list, on, label) => `<div class="sub-tabs mob-tabs" role="tablist" aria-label="${esc(label)}">
-      ${list.map(([k, title, ico]) => `<button type="button" class="sub-tab mob-tab" role="tab" id="${pre}-tab-${k}" data-section="${k}"
+const subTabs = (pre, list, on, label) => `<div class="sub-tabs" role="tablist" aria-label="${esc(label)}">
+      ${list.map(([k, title, ico]) => `<button type="button" class="sub-tab" role="tab" id="${pre}-tab-${k}" data-section="${k}"
         aria-selected="${k === on}" aria-controls="${pre}-section" tabindex="${k === on ? 0 : -1}">${ico ? iconImg(ico) : ""}${title}</button>`).join("")}
     </div>`;
 // Clicks and arrow keys on a root's sub-tabs: keys() lists them, on() is the one on, pick(key) shows another.
@@ -210,9 +210,9 @@ const refocus = sel => document.querySelector(sel)?.focus();
 // An option row: label, and the buttons' HTML (a string or a list). id names the label (<id>-label); sub: a row inside another
 // (a collar under the moods).
 const optionRow = (id, label, items, { sub = false } = {}) => `
-    <div class="opt-row ${sub ? "opt-sub collar-row" : "try-bar"}">
+    <div class="opt-row${sub ? " opt-sub" : ""}">
       <span class="opt-label cat-label" id="${id}-label">${label}</span>
-      <div class="seg try-tags" role="group" aria-labelledby="${id}-label">${Array.isArray(items) ? items.join("") : items}</div>
+      <div class="seg" role="group" aria-labelledby="${id}-label">${Array.isArray(items) ? items.join("") : items}</div>
     </div>`;
 
 const PICK_CELLS = ".slot-btn, .prof, .bn-tile, .st-dim";

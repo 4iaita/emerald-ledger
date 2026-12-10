@@ -75,7 +75,6 @@
   --c-bad: #ff6060;
   --c-bad-shadow: #3f1818;
   --c-bad-ink: #881616;
-  --c-yellow: #ffff55;
   --c-focus: #ffff55;
   --c-tip-bg: #100010;
   --c-tip-edge: #2c0b72;
@@ -90,11 +89,6 @@
   /* A warning box (the anvil's "too expensive" banner). */
   --c-warn-bg: #3a0d0d;
   --c-warn-ink: #ffb4ac;
-
-  /* The anvil's dark stat boxes. */
-  --c-stat-lo: #1e1e1e;
-  --c-stat-hi: #6b6b6b;
-  --c-stat-label: #d0d0d0;
 
   /* Name plates (the name chips, the name tag picker), dark glass. */
   --c-plate: #101010;
@@ -202,8 +196,6 @@
   /* Picked: a purple rim, and a picked slot's white and black frame. */
   --bevel-picked: inset 0 0 0 2px var(--c-picked-edge);
   --bevel-slot-on: inset 0 0 0 3px var(--c-light-ink), inset 0 0 0 5px var(--c-edge);
-  /* The anvil's dark stat box. */
-  --bevel-stat: inset 2px 2px 0 var(--c-stat-lo), inset -2px -2px 0 var(--c-stat-hi);
   /* A soft rim on light blocks (a villager's row, a level badge). */
   --bevel-soft: inset 2px 2px 0 var(--c-light-50), inset -2px -2px 0 var(--c-dark-16);
   --bevel-badge: inset 2px 2px 0 var(--c-light-45), inset -2px -2px 0 var(--c-dark-25);
@@ -213,12 +205,10 @@
   --bevel-well-head: inset 2px 2px 0 var(--c-inv-lo), inset 0 -2px 0 var(--c-inv-hi);
   --bevel-swatch: inset 2px 2px 0 var(--c-light-28), inset -2px -2px 0 var(--c-dark-28);
   --bevel-ground: inset 0 3px 0 var(--c-light-22), inset 0 -2px 0 var(--c-dark-35);
-  /* Text shadows: the game's 1, 2 and 3 pixel drop. */
+  /* Text shadows: the game's 1 and 2 pixel drop. */
   --shadow-text-1: 1px 1px 0 var(--c-text-shadow);
   --shadow-text-2: 2px 2px 0 var(--c-text-shadow);
-  --shadow-text-3: 3px 3px 0 var(--c-text-shadow);
   --shadow-xp: 2px 2px 0 var(--c-xp-shadow);
-  --shadow-xp-3: 3px 3px 0 var(--c-xp-shadow);
   --shadow-bad: 2px 2px 0 var(--c-bad-shadow);
   --shadow-hint: 1px 1px 0 var(--c-dark-50);
   /* One-offs: a rim round a swatch, a dye, a mark; the stage's slots; the hotbar's picked slot; a kind where it's found. */

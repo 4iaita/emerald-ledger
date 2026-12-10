@@ -21,7 +21,6 @@
 /* The sections */
 .mc-tooltip li.fw-line { color: var(--c-tip-text); font-weight: 600; }
 .mc-tooltip li.fw-sub { padding-left: 1.1em; }
-.mc-tooltip li.fw-sub2 { padding-left: 2.2em; }
 .fw-craft { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 #firework-section .steps { padding: 0; margin-top: var(--s-4); }
 #firework-section .final { padding: var(--s-4) 0 0; }
