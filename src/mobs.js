@@ -37,13 +37,14 @@ const mobTextures = {};
 function mobTexture(name) {
   // One of the page's own 16×16 textures (art:<its ART name>): a tool's picture, in the player's hand.
   if (!mobTextures[name] && name.startsWith("art:")) mobTextures[name] = Promise.resolve(ART[name.slice(4)] ? { w: 16, h: 16, px: Uint8ClampedArray.from(atob(ART[name.slice(4)]), c => c.charCodeAt(0)) } : null);
-  if (!mobTextures[name]) mobTextures[name] = new Promise(done => {
-    if (typeof MOB_SKINS === "undefined" || !MOB_SKINS[name]) return done(null);
+  // A mob's or prop's texture may still be on its way (data/skins.js, src/load.js): wait for it.
+  if (!mobTextures[name]) mobTextures[name] = (MOB_SKINS[name] || sideDone ? Promise.resolve() : sideReady).then(() => new Promise(done => {
+    if (!MOB_SKINS[name]) return done(null);
     const img = new Image();
     img.onload = () => done({ w: img.width, h: img.height, px: filePixels(img) });
     img.onerror = () => done(null);
     img.src = MOB_SKINS[name];
-  });
+  }));
   return mobTextures[name];
 }
 
@@ -374,6 +375,8 @@ async function lookBoxes(look, { flip = false, tint = null, clock = null, night 
   const own = carpet ? look.layers.map(l => (carpet.layers[l[1][0]] ? [carpet.layers[l[1][0]], [carpet.texture], []] : l)) : look.layers;
   const laid = own.filter(([model]) => extra[model]).map(([model]) => extra[model]);
   const shown = [...own, ...laid, ...worn].filter(([, , , flags = {}]) => night || glowing || !flags.glow || flags.soft);
+  // A mob's or prop's model may still be on its way (data/models.js, src/load.js); the player's are in the page.
+  if (!sideDone && shown.some(([model]) => !MOB_MODELS[model])) await sideReady;
   const isRoot = bone => shown.some(([model]) => MOB_MODELS[model][2].some(([name, parent]) => parent < 0 && name.toLowerCase() === bone.toLowerCase()));
   const placed = stand && Object.fromEntries(Object.entries(stand).map(([bone, b]) => [bone, b.p && isRoot(bone) ? { ...b, p: b.p.map(v => v / size) } : b]));
   const layers = await Promise.all(shown.map(([, textures, , flags = {}]) => {
@@ -905,6 +908,8 @@ function mobScene(canvas, tag, { onTurn = () => {}, yaw: startYaw = 0.6 } = {}) 
   return {
     // Show a mob (or prop, see looksOf) in one of its looks; resolves once it's drawn, or false if it can't be.
     async show(mob, lookIndex = 0, { plays = null, flip = false, tint = null, clock = null, night = false, glowing = false, stand = null, swim = false, zoom = 1, mood = null, armor = null, sized = null, climate = null, skins = null, overlays = null, shown = [], carpet = null, dyes = null, extra = {}, squish = false } = {}) {
+      // A mob's or prop's animations may still be on its way (data/models.js, src/load.js); the player's are in the page.
+      if (!sideDone && !mob.startsWith("player:")) await sideReady;
       // A mood (MOB_MOODS) has looks and animations of its own, in place of the mob's usual ones; so can a size (MOB_SIZES); a climate (MOB_CLIMATES) has the few looks that differ there (their layers, over the usual look), and maybe loops and acts of its own.
       const mooded = (mood && MOB_MOODS[mob] && MOB_MOODS[mob][mood]) || null, ofSize = (sized && MOB_SIZES[mob] && MOB_SIZES[mob][sized] && MOB_SIZES[mob][sized].looks) || null;
       const climated = (climate && MOB_CLIMATES[mob] && MOB_CLIMATES[mob][climate]) || null, ofClimate = (climated && climated.looks) || null;

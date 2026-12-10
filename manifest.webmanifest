@@ -1,0 +1,28 @@
+{
+ "name": "Emerald Ledger",
+ "short_name": "Emerald Ledger",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#1d1d21",
+ "theme_color": "#101114",
+ "description": "A Minecraft companion for Java and Bedrock: equipment, the anvil and enchanting table, potions, banners, fireworks, pots, beacons, trades, mobs, structures and armor stand props.",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

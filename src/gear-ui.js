@@ -500,6 +500,7 @@ function renderGearSearch() {
 }
 
 function renderGear() {
+  if (!tabOpen("equipment", renderGear)) return;
   sanitizePicked();
   renderGearPicker();
   renderSlots();

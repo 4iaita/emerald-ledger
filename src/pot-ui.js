@@ -378,6 +378,7 @@ function renderPotSearch() {
 }
 
 function renderPot() {
+  if (!tabOpen("pots", renderPot)) return;
   renderPotSides();
   renderPotPicker();
   renderPotResult();

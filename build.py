@@ -1,5 +1,6 @@
 """Combine src/ into a single self-contained index.html and draw the site icons."""
 import base64
+import hashlib
 import pathlib
 import struct
 import zlib
@@ -17,6 +18,7 @@ head = """<!doctype html>
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#101114">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Karla:wght@400;500;600;700;800&display=swap">
@@ -34,15 +36,52 @@ def build_page():
     body = read("body.html")
     for part in ("gear.html", "anvil.html", "enchanting.html", "potion.html", "banner.html", "firework.html", "pot.html", "beacon.html", "trade.html", "mob.html", "structure.html", "prop.html"):
         body = body.replace(f"<!-- {part} -->\n", read(part))
-    scripts = ["brew-data.js", "potion-data.js", "art.js", "icons.js", "icons2.js", "icons3.js", "icons4.js", "icons5.js", "gear-data.js", "table-data.js", "table-book.js",
+    scripts = ["load.js", "brew-data.js", "potion-data.js", "art.js", "icons.js", "icons2.js", "icons3.js", "icons4.js", "icons5.js", "gear-data.js", "table-data.js", "table-book.js",
                "villager.js", "backdrop-motion.js", "backdrop.js", "trade-tables.js", "trade-data.js", "mob-models.js", "player-models.js", "particles.js", "mobs.js", "player.js", "mob-data.js", "mob-info.js", "tag-data.js", "tag-data-more.js", "prop-data.js", "prop-data-more.js",
                "dropdown.js", "ui.js", "tabs.js", "trade-rows.js", "mob-ui.js", "trade-ui.js", "item-stage.js", "potion-ui.js", "prop-ui.js", "anvil-ui.js", "anvil-tab.js", "table-ui.js", "table-tab.js", "banner-data.js", "banner-art.js", "gear-ui.js", "banner-ui.js", "firework-data.js", "firework-show.js", "firework-ui.js", "pot-data.js", "pot-ui.js", "beacon-data.js", "beacon-ui.js", "structure-loot.js", "dimension-spawns.js", "structure-data.js", "structure-ui.js"]
+    models_here, models_side = split_models()
+    skins_here, skins_side = mob_skins_script()
+    side = {"models": models_side, "skins": skins_side}
+    (root / "data").mkdir(exist_ok=True)
+    urls = []
+    for name, text in side.items():
+        text += f'\nsideLoaded("{name}");\n'
+        (root / "data" / f"{name}.js").write_text(text)
+        urls.append(f"data/{name}.js?v={hashlib.sha1(text.encode()).hexdigest()[:10]}")
+        print(f"data/{name}.js: {len(text)} bytes")
+    code = "\n".join(models_here if f == "mob-models.js" else read(f) for f in scripts)
     out = (head + "".join(read(f) for f in CSS) + "</style>\n</head>\n<body>\n" + body +
            '\n<script id="solver">\n' + read("solver.js") + "</script>\n<script>\n" +
-           art_script() + "\n" + effects_script() + "\n" + frames_script() + "\n" + skins_script() + "\n" + mob_skins_script() + "\n" + banners_script() + "\n" + pots_script() + "\n" + "\n".join(read(f) for f in scripts) +
-           "</script>\n</body>\n</html>\n")
+           art_script() + "\n" + effects_script() + "\n" + frames_script() + "\n" + skins_script() + "\n" + skins_here + "\n" + banners_script() + "\n" + pots_script() + "\n" + code +
+           "</script>\n" + "".join(f'<script async src="{u}"></script>\n' for u in urls) + "</body>\n</html>\n")
     (root / "index.html").write_text(out)
     print(f"index.html: {len(out)} bytes")
+    return urls
+
+
+# ---------- The side files (src/load.js) ----------
+# What only a mob or a prop needs goes in data/models.js and data/skins.js, which come in after the page; the rest stays in it.
+
+SIDE_TABLES = ("MOB_MODELS", "MOB_MOTIONS", "MOB_ACTS", "PROP_ACTS")
+
+
+def split_models():
+    """src/mob-models.js as two scripts: the page's (its header, SIDE_TABLES as empty objects, every other table as it is) and the side
+    file's (SIDE_TABLES' contents, put into those objects)."""
+    import re
+    text = read("mob-models.js")
+    starts = [m for m in re.finditer(r"^const (\w+) = ", text, re.M)]
+    here, side = [text[:starts[0].start()], f"const {', '.join(t + ' = {}' for t in SIDE_TABLES)};\n"], ["// Written by build.py from src/mob-models.js (src/load.js).\n"]
+    for m, nxt in zip(starts, starts[1:] + [None]):
+        seg = text[m.start():nxt.start() if nxt else len(text)]
+        if m.group(1) in SIDE_TABLES:
+            body = seg[m.end() - m.start():].rstrip()
+            assert body.endswith(";"), m.group(1)
+            side.append(f"Object.assign({m.group(1)}, {body[:-1]});\n")
+        else:
+            here.append(seg)
+    assert len(side) == len(SIDE_TABLES) + 1
+    return "".join(here), "".join(side)
 
 
 # ---------- Texture pack art ----------
@@ -152,10 +191,14 @@ def pots_script():
 
 
 def mob_skins_script():
-    """Mob textures from art/mobs/ (copied from the pack by import_models.py), kept as PNG data URLs like SKINS."""
+    """Mob textures from art/mobs/ (copied from the pack by import_models.py), kept as PNG data URLs like SKINS: the player's and the
+    particles' in the page, the mobs' and props' in data/skins.js (src/load.js)."""
     files = sorted((root / "art" / "mobs").glob("*.png"))
-    entries = ",".join(f'"{f.stem}":"data:image/png;base64,{base64.b64encode(f.read_bytes()).decode()}"' for f in files)
-    return f"const MOB_SKINS = {{{entries}}};"
+    entry = lambda f: f'"{f.stem}":"data:image/png;base64,{base64.b64encode(f.read_bytes()).decode()}"'
+    here = lambda f: f.stem.startswith(("player_", "particle_"))
+    return (f"const MOB_SKINS = {{{','.join(entry(f) for f in files if here(f))}}};",
+            "// Written by build.py from art/mobs/ (src/load.js).\n"
+            f"Object.assign(MOB_SKINS, {{{','.join(entry(f) for f in files if not here(f))}}});")
 
 
 # ---------- Icons ----------
@@ -219,12 +262,92 @@ def apple_icon(px):
     return png(grid, 5)
 
 
+def home_icon(px, size, k):
+    """A size×size app icon (the manifest's): the 32px logo at k× in the middle of the page's deepslate backdrop."""
+    tiles = read_png(root / "art" / "deepslate_tiles.png")
+    t, off = max(1, round(size / 18)), (size - 32 * k) // 2
+    grid = [[tuple(round(c * 0.55) for c in tiles[((y // t) % 16 * 16 + (x // t) % 16) * 4:][:3]) for x in range(size)] for y in range(size)]
+    for y, row in enumerate(px):
+        for x, p in enumerate(row):
+            if p:
+                for yy in range(off + y * k, off + (y + 1) * k):
+                    grid[yy][off + x * k:off + (x + 1) * k] = [p] * k
+    return png(grid, 1)
+
+
 def build_icons():
     small, px = logo_pixels(16), logo_pixels(32)
     (root / "favicon.ico").write_bytes(ico([(16, png(small, 1)), (32, png(px, 1)), (64, png(px, 2))]))
     (root / "icon.svg").write_text(svg(px))
     (root / "apple-touch-icon.png").write_bytes(apple_icon(px))
-    print("icons: favicon.ico, icon.svg, apple-touch-icon.png")
+    (root / "icon-192.png").write_bytes(home_icon(px, 192, 5))
+    (root / "icon-512.png").write_bytes(home_icon(px, 512, 13))
+    print("icons: favicon.ico, icon.svg, apple-touch-icon.png, icon-192.png, icon-512.png")
+
+
+# ---------- Offline (src/load.js) ----------
+# The web manifest (so a phone can add the page to its home screen) and the service worker, which keeps this build's files
+# for offline use. The worker names the build, so a new build is a new worker: the browser fetches it on a visit, it fetches the
+# new files, and the next visit uses them.
+
+MANIFEST = {
+    "name": "Emerald Ledger", "short_name": "Emerald Ledger", "id": "./", "start_url": "./", "scope": "./", "display": "standalone",
+    "background_color": "#1d1d21", "theme_color": "#101114",
+    "description": "A Minecraft companion for Java and Bedrock: equipment, the anvil and enchanting table, potions, banners, fireworks, pots, beacons, trades, mobs, structures and armor stand props.",
+    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+              {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}],
+}
+
+SW = """// Written by build.py (src/load.js): keeps this build's files for offline use. Don't edit; build again.
+const BUILD = "%s";
+const FILES = %s;
+const FONTS = "%s";
+const CACHE = "emerald-ledger-" + BUILD, FONT_CACHE = "emerald-ledger-fonts";
+// Each file fresh from the server (not the browser's own cache, which may hold the last build's page), then the fonts, if it can.
+self.addEventListener("install", e => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(FILES.map(f => new Request(f, { cache: "reload" })));
+  try {
+    const fonts = await caches.open(FONT_CACHE), css = await fetch(FONTS);
+    const urls = [...(await css.clone().text()).matchAll(/url\((https:[^)]+)\)/g)].map(m => m[1]);
+    await fonts.put(FONTS, css);
+    await Promise.all(urls.map(async u => { if (!(await fonts.match(u))) await fonts.put(u, await fetch(u)); }));
+  } catch {}
+  await self.skipWaiting();
+})()));
+self.addEventListener("activate", e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith("emerald-ledger-") && k !== CACHE && k !== FONT_CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+// This build's files from the cache, the page whatever its address (the folder, index.html, a #tab); the fonts from theirs once
+// they've been fetched; anything else from the server as usual.
+self.addEventListener("fetch", e => {
+  const req = e.request, url = new URL(req.url), home = new URL("./", self.registration.scope);
+  if (req.method !== "GET") return;
+  if (url.origin === location.origin) {
+    const page = req.mode === "navigate" && (url.pathname === home.pathname || url.pathname === home.pathname + "index.html");
+    e.respondWith(caches.open(CACHE).then(c => c.match(page ? home.href : req)).then(hit => hit || fetch(req)));
+  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    e.respondWith(caches.open(FONT_CACHE).then(async c => (await c.match(req)) || fetch(req).then(res => {
+      if (res.ok || res.type === "opaque") c.put(req, res.clone());
+      return res;
+    })));
+  }
+});
+"""
+
+
+def build_offline(side_urls):
+    import json
+    import re
+    (root / "manifest.webmanifest").write_text(json.dumps(MANIFEST, indent=1) + "\n")
+    files = ["./", *side_urls, "manifest.webmanifest", "favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"]
+    fonts = re.search(r'<link rel="stylesheet" href="(https://fonts[^"]+)"', head).group(1)
+    stamp = hashlib.sha1()
+    for f in ["index.html", "manifest.webmanifest", "icon.svg", "favicon.ico"]:
+        stamp.update((root / f).read_bytes())
+    (root / "sw.js").write_text(SW % (stamp.hexdigest()[:12], json.dumps(files), fonts))
+    print("offline: manifest.webmanifest, sw.js")
 
 
 # ---------- The design kit ----------
@@ -314,6 +437,7 @@ def build_kit():
 
 
 if __name__ == "__main__":
-    build_page()
+    urls = build_page()
     build_kit()
     build_icons()
+    build_offline(urls)

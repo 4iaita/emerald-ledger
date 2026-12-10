@@ -596,6 +596,7 @@ function renderMobSearch() {
 }
 
 function renderMobs() {
+  if (!tabOpen("mobs", renderMobs)) return;
   if (!currentTag() && mobTab.name) mobTab.name = "";
   renderMobPicker();
   renderAge();

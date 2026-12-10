@@ -17,9 +17,22 @@ function showView(e) {
     if (v === current) $("tab-" + v).setAttribute("aria-current", "page");
     else $("tab-" + v).removeAttribute("aria-current");
   }
+  if (!tabsSeen.has(current)) {
+    tabsSeen.add(current);
+    for (const render of tabsWaiting[current] || []) render();
+    delete tabsWaiting[current];
+  }
   menuLabel();
   toolSheet(false);
   deepOpen(current, asked === current ? parts : []);
+}
+// A tab is drawn when it's first opened, not at load (2026-12-11: drawing all twelve took most of the load). Its render starts
+// with `if (!tabOpen("<tab>", renderIt)) return;`: until the tab has been shown, that keeps the render for then and draws nothing.
+const tabsSeen = new Set(), tabsWaiting = {};
+function tabOpen(v, render) {
+  if (tabsSeen.has(v)) return true;
+  (tabsWaiting[v] ||= new Set()).add(render);
+  return false;
 }
 // Deep links (step 5, the user's pick: Mobs, Structures, Trades): #mobs/<mob>, #structures/<structure>[/<kind>], #trading/<trader>.
 // A tab registers { open(parts), path() } with deepLink once it has drawn; open picks what the address names (nothing if it's

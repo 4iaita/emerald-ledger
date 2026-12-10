@@ -484,6 +484,7 @@ function renderStSearch() {
 }
 
 function renderStructures() {
+  if (!tabOpen("structures", renderStructures)) return;
   renderStPicker();
   renderStResult();
   renderStSearch();

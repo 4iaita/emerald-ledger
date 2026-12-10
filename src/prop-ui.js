@@ -40,6 +40,7 @@ const heldChip = p => {
 };
 
 function renderProps() {
+  if (!tabOpen("armorstands", renderProps)) return;
   // The props come from the pack, which is Bedrock's: Java only gets a note saying so.
   for (const el of document.querySelectorAll("#view-armorstands [data-ed]")) el.hidden = el.dataset.ed !== state.edition;
   if (!packOn()) return;

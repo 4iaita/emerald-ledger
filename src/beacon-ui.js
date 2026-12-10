@@ -409,6 +409,7 @@ function renderBeaconSearch() {
 }
 
 function renderBeacon() {
+  if (!tabOpen("beacon", renderBeacon)) return;
   renderBeaconBars();
   renderBeaconPicker();
   renderBeaconResult();

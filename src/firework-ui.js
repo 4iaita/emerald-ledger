@@ -405,6 +405,7 @@ function renderFireworkSearch() {
 }
 
 function renderFirework() {
+  if (!tabOpen("fireworks", renderFirework)) return;
   renderFireworkRocket();
   renderFireworkPicker();
   renderFireworkResult();

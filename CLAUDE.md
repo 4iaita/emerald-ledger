@@ -12,7 +12,8 @@ one at a time. This is how to do that quickly.
 ## The loop
 
 1. Find the background's scene in `src/backdrop.js` (`BACKDROPS.<biome>`) and the props it uses.
-2. Edit, then rebuild the page: `python3 build.py` (writes `index.html`, the only file the page runs from).
+2. Edit, then rebuild the page: `python3 build.py` (writes `index.html` and its two side files in `data/`, which the page runs
+   from: see "Loading and offline").
 3. Capture just the backgrounds you changed, with the mob hidden, into `tools/backdrops/out` (gitignored; the user keeps
    the gallery there open, so always capture there, never into a scratchpad):
    `node tools/backdrops/capture.mjs tools/backdrops/out <biome>[,<biome>...]`
@@ -1034,7 +1035,7 @@ set (2026-11-25: not the item's icon anymore); see "The player on the stage".
   running it whole.
 - To look at the player up close: in a headless Chrome (as `capture.mjs` starts one), `playerLook(who, {slot: wornLook})`, then `lookBoxes` (with
   `moving: motionPose(look.motions, t)` for the stance) and `renderScene` at a big scale, saved as a PNG. After a change to the player, hash every
-  `GEAR_WORN` thing alone on a few bodies on the new page and the committed one (`git show HEAD:index.html`): they should be the same.
+  `GEAR_WORN` thing alone on a few bodies on the new page and the committed one (with its `data/`: see "Loading and offline"): they should be the same.
 - Enchanted: the page's own shimmer (`flags.glint`, the Mobs tab's) on everything of the item, not its trim. Its icons (stage slots, picker, block titles) are
   wrapped by `shimmer` in a span the shimmer fits exactly (`.icon-glint` in `src/gear.css`): a fixed 32px one was bigger than the slots' 30px icons and pushed them
   up, which the user saw; and a slot button's own `::after` is its name. The pack's own enchanted look (a colored outline and glint, its Enchantment Effect Colour
@@ -1144,6 +1145,40 @@ look), `pack` and `wiki`. Each run writes to `tools/update/out/<source>-<old>-to
   `main`): the same pixels.
 - Not yet run for real: Bedrock (only `v1.26.60.5` is fetched; 1.26.70 was a preview on 2026-12-02) and a real new pack. The wiki's
   44 pages were pinned at their revisions of 2026-12-02 (`wiki --pin`).
+
+## Loading and offline
+
+Built 2026-12-11 (the user's picks: two stages, and a service worker with a web manifest). Before, `index.html` was one 13.4 MB file
+(3.1 MB gzipped) that drew all twelve tabs at load: 1.2 s from disk, of which parsing the script was only 0.2 s. Now 0.5 s from disk, and
+1.2 MB gzipped before the first view.
+
+- `build.py` writes `index.html` (the code, the block art, the player, every table a tab needs for its text) and two side files,
+  `data/models.js` (MOB_MODELS' mobs and props, MOB_MOTIONS, MOB_ACTS, PROP_ACTS: `SIDE_TABLES`, 0.97 MB gzipped) and `data/skins.js`
+  (MOB_SKINS but the player's and the particles', 0.93 MB), loaded after the page by `<script async src="data/<name>.js?v=<hash>">`.
+  Script tags work from file:// (no fetch), so opening `index.html` from disk still works, with `data/` beside it. `src/mob-models.js`
+  stays as `import_models.py` writes it; `split_models` cuts it. A new big table only a mob or prop needs: add it to `SIDE_TABLES`.
+- `src/load.js` (first): `sideReady`, `sideDone`, `sideLoaded(name)` (each side file's last line). What draws a mob or prop waits for
+  them: `lookBoxes` (when a layer's model isn't in yet), mobScene's `show` (but for `player:` looks) and `mobTexture` (a name not in yet).
+  The player's models and skins are in the page, so the Equipment tab draws at once. MOB_LOOKS, PROP_LOOKS, MOB_MOODS, MOB_SIZES,
+  MOB_CLIMATES and MOB_ARMOR stay in the page: the Mobs tab's rows read them as they're drawn.
+- A tab is drawn when first opened (`tabOpen(view, render)` in `src/tabs.js`, the first line of each tab's render: until then it keeps
+  the render and draws nothing). A new tab's render starts with it too. The Enchanting Table tab had its own (`tableStale`), kept.
+- The load event waits for the side files, so the tools, which wait for `readyState` "complete", see a whole page.
+- Offline: `build.py` writes `sw.js` (the build's stamp, its files, the fonts' stylesheet), `manifest.webmanifest` and the app icons
+  `icon-192.png` and `icon-512.png` (`home_icon`). `src/load.js` registers the worker and adds the manifest link only on the web: not
+  from file:// (Chrome can't read a manifest there and says so) and not on localhost, `.localhost` or `.test` (a worker there would show
+  the last build after every rebuild). The worker caches the build's files fresh from the server (`cache: "reload"`), and the Google
+  fonts; serves them cache first (the page for the folder, `index.html` and any `#tab`); a new build is a new `sw.js`, which the browser
+  fetches on a visit, so the visit after uses it (checked: online, offline, and a new build two visits later, 2026-12-11).
+- To test the worker: serve the repo on `http://sw-test.invalid:<port>/emerald-ledger/` and start Chrome with
+  `--unsafely-treat-insecure-origin-as-secure=<that origin>` and `--host-resolver-rules="MAP sw-test.invalid 127.0.0.1"`.
+- An old page for comparing is `index.html` with its `data/`: `mkdir <dir> && git archive HEAD index.html data | tar -x -C <dir>`
+  (before 2026-12-11, `index.html` alone).
+- `tools/backdrops/out` was captured before the redesign: today's page gives 499-wide pictures there (the committed page too), so
+  compare a capture with one from the committed page, not with `out`. `shoot.mjs` gives a few pixels' difference run to run on the
+  same page (the Banners and Mobs pickers at 1400 in Bedrock): shoot the old page twice to tell.
+- To profile a load: a Chrome trace (`Tracing.start`, categories `devtools.timeline,v8,disabled-by-default-v8.compile`), summing the
+  main thread's events by name, and a CPU profile (`Profiler.start`) by function: compile, run, then the animation frames after.
 
 ## Finding what's unused
 

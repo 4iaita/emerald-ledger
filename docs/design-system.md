@@ -262,6 +262,16 @@ How the page's text is written, for new text and for step 4's review (`docs/rede
 3. Draw option rows with `optionRow`, the head with `resultHead`, sections with `subTabs` / `hearSubTabs` and `sectionHead`, numbers with
    `factCells` and `keyNumbers`, rules with `howItWorks` (in How it works, or Good to know), items in text with `itemRef`, other tabs with `tabLink`.
 4. A CSS file of its own only for what nothing else draws, every value a token; `node tools/design/lint.mjs` at zero for it.
+5. Its render starts with `if (!tabOpen("<tab>", render<Tab>)) return;` (`src/tabs.js`): a tab is drawn when it's first opened, not at
+   load. Anything that draws a mob or a prop waits for the side files by itself (`sideReady`, `src/load.js`; see "Loading").
+
+## Loading
+
+The page comes in two stages (2026-12-11). `index.html` holds the code, the block art, the player and every table a tab needs for its
+text; `data/models.js` and `data/skins.js` (written by `build.py`, the mobs' and props' models, animations and textures) come in after
+it by `<script async>`, which works from file:// too. Each tab is drawn when first opened (`tabOpen`). On the web a service worker
+(`sw.js`, written by `build.py`) keeps the build's files for offline use, and `manifest.webmanifest` lets a phone add the page to its
+home screen; neither is used from file:// or on localhost. CLAUDE.md's "Loading and offline" has the details.
 
 ## Addresses
 
@@ -275,7 +285,8 @@ already picked, since a hashchange can arrive after the pick. Old addresses keep
 ## Checking a change
 
 - `python3 build.py`, then `node tools/design/lint.mjs` (no raw values in the shared CSS, every contrast pair passing).
-- `node tools/design/shoot.mjs <dir>` before (on the committed page: `--page`) and after: every tab at 1400 and 390, both editions;
+- `node tools/design/shoot.mjs <dir>` before (on the committed page: `--page`, a copy of `index.html` with its `data/` beside it:
+  `git archive HEAD index.html data | tar -x -C <dir>`) and after: every tab at 1400 and 390, both editions;
   `--widths` for others (600 and 1024 are the edges); `--kit` for the kit.
 - `python3 tools/update/update.py check`: no console errors, no "undefined"/"NaN"/"null", no sideways scroll, no book stand-ins.
 - The keyboard: the sidebar or sheet, a picker, an option row, the sub-tabs, with the focus outline visible.

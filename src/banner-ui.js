@@ -353,6 +353,7 @@ function renderBannerSearch() {
 }
 
 function renderBanner() {
+  if (!tabOpen("banners", renderBanner)) return;
   renderBannerLayers();
   renderBannerPicker();
   renderBannerResult();

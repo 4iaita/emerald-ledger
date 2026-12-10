@@ -260,6 +260,7 @@ function renderPotionSearch() {
 }
 
 function renderBrew() {
+  if (!tabOpen("potions", renderBrew)) return;
   const p = pickedPotion();
   if (!modsFor(p).includes(brew.mod)) brew.mod = "base";
   if (!formsFor(p).includes(brew.form)) brew.form = "drink";

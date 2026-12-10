@@ -17,7 +17,8 @@ Planners for the fiddly parts of Minecraft survival, for Java and Bedrock:
 
 ## Run it
 
-Open `index.html` in a browser. There is no build step needed to use it.
+Open `index.html` in a browser, with the `data/` folder beside it (the mobs' models and textures, loaded after the page). There is
+no build step needed to use it. On the web it also works offline after the first visit, and a phone can add it to its home screen.
 
 ## Edit it
 

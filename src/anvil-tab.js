@@ -122,6 +122,7 @@ const itemTabTitle = (item, mat, slot) => `
     ${resultHead(slot, esc(gearName(item, mat)), `${esc(item.cat)} · ${state.edition === "java" ? "Java" : "Bedrock"} Edition`)}`;
 
 function renderAnvilTab() {
+  if (!tabOpen("anvil", renderAnvilTab)) return;
   const [k, mat] = anvilTab.picked(), item = gearItem(k);
   anvilTab.render();
   const on = anvilTab.section();

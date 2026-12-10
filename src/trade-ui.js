@@ -43,6 +43,7 @@ const bustSrc = v => busts[`${bustBiome()}/${v.k}`] || icon(villagerIcon(v));
 const bustImg = (v, cls = "bust") =>
   `<img class="${cls}" data-bust="${v.k}" src="${bustSrc(v)}" alt="" width="${BUST_PX / 2}" height="${BUST_PX / 2}">`;
 async function drawBusts() {
+  if (!tabOpen("trading", drawBusts)) return;
   const biome = bustBiome();
   for (const v of VILLAGERS) {
     const key = `${biome}/${v.k}`;
@@ -246,6 +247,7 @@ function renderTradeSearch() {
 }
 
 function renderTrades() {
+  if (!tabOpen("trading", renderTrades)) return;
   renderTradePicker();
   renderTradeStage();
   renderTradeResult();
