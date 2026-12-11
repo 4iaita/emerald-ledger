@@ -471,12 +471,8 @@ function renderGearResult() {
 }
 
 // Search: items by name (with a material or without), or by an enchantment that goes on them.
-function renderGearSearch() {
-  const q = gear.query.trim().toLowerCase(), box = $("gear-results");
-  if (!q) {
-    box.innerHTML = `<p class="choice-hint">Type part of an item’s name, a material or an enchantment, then pick it from the list.</p>`;
-    return;
-  }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function gearSearchRows(q) {
   const has = s => s.toLowerCase().includes(q);
   const hits = ITEMS.flatMap(item => {
     const mat = gearMat(item), mats = GEAR_MATS[item.k] || [], ench = enchantsFor(item, state.edition).find(k => has(ENCH[k].n));
@@ -490,12 +486,21 @@ function renderGearSearch() {
     if (named.length) return named.map(m => ({ item, mat: m, rank: 1, why: item.cat }));
     return ench ? [{ item, mat, rank: 2, why: `Can have ${ENCH[ench].n}` }] : [];
   }).sort((a, b) => a.rank - b.rank);
-  box.innerHTML = hits.length
-    ? hits.map(({ item, mat, trim, why }) => `
+  return hits.map(({ item, mat, trim, why }) => `
       <button type="button" class="search-hit" data-item="${item.k}" data-mat="${mat || ""}"${trim ? ` data-trim="${trim}"` : ""}${!nothingOn() && item.k === state.item && mat === gearMat(item) && (!trim || (isWorn(item) && gear.set[slotOf(item)].trim === trim)) ? ' aria-current="true"' : ""}>
         <span class="slot sm">${iconImg(gearIcon(item, mat))}</span>
         <span><span class="who">${esc(gearName(item, mat))}</span><span class="deal">${esc(why)}</span></span>
-      </button>`).join("")
+      </button>`);
+}
+function renderGearSearch() {
+  const q = gear.query.trim().toLowerCase(), box = $("gear-results");
+  if (!q) {
+    box.innerHTML = `<p class="choice-hint">Type part of an item’s name, a material or an enchantment, then pick it from the list.</p>`;
+    return;
+  }
+  const rows = gearSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No equipment has anything like “${esc(gear.query.trim())}”.</p>`;
 }
 

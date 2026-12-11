@@ -312,6 +312,50 @@ body { margin: 0; }
 .nav-link:focus-visible { outline-offset: -1px; }
 .nav-link[hidden] { display: none; }
 
+/* ---------- Search every tab ---------- */
+/* #find-all (src/search.js): a box in the sidebar, its hits in a panel (.find-panel) beside the sidebar, grouped by tab (.find-group:
+   the tab's icon and name, how many, its first hits as the tab's own .search-hit rows, "All N in <tab>"). On phones the bar's
+   search button (.app-find) opens the box and its hits as a sheet under the bar, as the tool sheet is. */
+.app-find {
+  flex: none; display: grid; place-items: center; width: var(--s-10); height: var(--s-10);
+  background: var(--c-chrome-tile); color: var(--c-light-ink); border: 2px solid var(--c-chrome-edge); cursor: pointer;
+}
+.app-find:hover, .app-find[aria-expanded="true"] { background: var(--c-chrome-hover); }
+.find-all {
+  display: none; position: absolute; left: 0; right: 0; top: 100%;
+  padding: var(--s-3) max(var(--s-4), env(safe-area-inset-right, 0px)) var(--s-4) max(var(--s-4), env(safe-area-inset-left, 0px));
+  background: var(--c-chrome-solid); border-bottom: 2px solid var(--c-chrome-edge); box-shadow: var(--shadow-float);
+}
+.app-side.finding .find-all { display: block; }
+.find-all .mc-input { margin-top: 0; padding-right: var(--s-8); }
+.find-all .mc-input::-webkit-search-cancel-button { display: none; }
+.find-key {
+  position: absolute; right: var(--s-2); top: 50%; transform: translateY(-50%); padding: var(--n-2) var(--s-1);
+  border: 1px solid var(--c-field-edge); color: var(--c-field-mute); font: 600 var(--t-label)/1 var(--font-body);
+}
+.find-panel {
+  margin-top: var(--s-2); max-height: calc(100dvh - var(--s-12) * 3); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-3); background: var(--c-inv); border: 3px solid var(--c-edge); box-shadow: var(--shadow-float-panel); color: var(--c-inv-ink);
+}
+.find-panel .choice-hint { margin: 0; }
+.find-group + .find-group { margin-top: var(--s-3); padding-top: var(--s-3); box-shadow: var(--bevel-divide); }
+.find-head {
+  display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-1); color: var(--c-inv-mute);
+  font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase;
+}
+.find-head .ico { width: 18px; height: 18px; }
+.find-n { margin-left: auto; letter-spacing: 0; }
+.find-more { margin: var(--s-1) 0 0 var(--s-1); font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); }
+@media (min-width: 1024px) /* --bp-wide */ {
+  .app-find { display: none; }
+  .find-all { display: block; position: relative; top: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+  /* Beside the sidebar, its top at the box's (src/search.js sets both), over the tab. */
+  .find-panel {
+    position: fixed; z-index: 40; left: var(--find-left); top: var(--find-top); margin: 0 0 0 var(--s-2);
+    width: min(440px, calc(100vw - var(--find-left) - var(--s-6))); max-height: calc(100dvh - var(--find-top) - var(--s-4));
+  }
+}
+
 /* ---------- Edition switch ---------- */
 /* #edition: the one segmented control in the chrome, the game's buttons, smaller; text only in the phone bar. */
 .seg-edition { display: flex; flex: none; gap: var(--s-1); }
@@ -1517,6 +1561,7 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 .kit-play .picker-more.kit-show { display: flex; }
 .kit-results { margin-top: 12px; padding: 4px; background: var(--c-inv); box-shadow: var(--shadow-float-panel); border: 3px solid var(--c-edge); }
 .kit-cells { gap: 0; }
+.find-panel.kit-find { position: static; width: auto; margin-top: 12px; }
 .mc-btn.kit-hover, .name-chip.kit-hover { border-color: var(--c-light-ink); }
 .sub-tab.kit-hover { color: var(--c-card-ink); border-bottom-color: var(--c-card-line); }
 .kit-focus { outline: 3px solid var(--c-focus); outline-offset: 2px; }
@@ -1820,6 +1865,27 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="empty"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt=""><p>Empty state: one line, and a button when there's something to do.</p><button type="button" class="mc-btn sm">Put on a full diamond set</button></div>
         </div>
       </article>
+    </section>
+
+    <!-- ===== Search every tab ===== -->
+    <section class="kit-box" aria-labelledby="k-find">
+      <h2 class="kit-h" id="k-find">32 · Search every tab</h2>
+      <div class="kit-side">
+        <div class="find-all" role="search">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+            <input type="search" class="mc-input" placeholder="Search every tab" aria-label="Search every tab" value="bread">
+            <kbd class="find-key" aria-hidden="true">/</kbd>
+          </div>
+        </div>
+      </div>
+      <div class="find-panel kit-find">
+        <div class="find-group" role="group" aria-labelledby="kit-find-mobs"><div class="find-head" id="kit-find-mobs"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAARxJREFUOI1jYKAQMBKrMDO78D+MPX1qP9H64Jr//////+TpS/8ZGBgYnN0D/xPWhaY5M7vwv7N74P/M7ML/S1ds+A8zhAmf5nmRinCbbt15wLB353rGW3ceoKhhwac5NNmZwfTCEYZTZy4zqD3ZxcDgHvhfTUWB4cjhg3B1WF0A0wwDCxIsGbIStSCGILkGqwEwzSk1RxgYGBgYFAz0GbomRsLlkTVjGICuGUbziMvA1SBrxrD5856U/+EWGij0/1uT/1/uMf2fqc2NO+qQNcMwsZqZGBgYGE5feoUiOKfFhoFHTp/hyqZFDNPmX2OYfvUrzpQHj8YHFy4yrFiUDZcgRjMDcl7I1Ob+n5WoBZcgRjMDemZC9isxmqkCANt/o5UZLGtyAAAAAElFTkSuQmCC" alt="">Mobs<span class="find-n">4</span></div>
+          <button type="button" class="search-hit"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAASUExURXlBEF4tCrRsI5xYHdeTQgAAAEMLDM0AAAAGdFJOU///////ALO/pL8AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABfSURBVChTXc9RDsAgCAPQAnL/K6+tsCzjR/saNaJ/8wIQEVo3JqcoF5DnVFkMrIvEBQb1yUMUw/SJqlOG6cUCFtMrG1L72wvC701/ARpdOJCSzQQKT2wWNH+FzYbPdD/J/QNrmuAoiwAAAABJRU5ErkJggg==" alt=""></span><span><span class="who">Villager</span><span class="deal">Up to three hits a tab</span></span></button>
+          <button type="button" class="mc-btn sm find-more">All 4 in Mobs</button></div>
+        <div class="find-group" role="group" aria-labelledby="kit-find-trading"><div class="find-head" id="kit-find-trading"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsIAAA7CARUoSoAAAAEESURBVDhPYxhwwAil4YDVkvU/iGbT0QHzQeDXlStQFgPD7+O/UfSgcGCa1x5b3wCiVzKscgDRMLDKajmYj24IHIAM2PR/Sz0IM5Ua/2cKVoVgIJvhdsD/6P9x+2GWwACKSdyphv8DZukeWF521eFfmiwDy5VvYPF/x94yMNz7xMAUo8jwp24XA8NlhD4mKA0HS+98cmCyEgaz/+hwQTTjARgGkAroawDIS+gAxQBYfMP8DQpEWHhAwQEoDQcYLgBpAsUA06zHDP+W3AdjEPjXoX2AqeIqSroAAawJiSHWlOG/JA+YCXU2WPO/W7fBYsjRiJGiQIb8/vIbysMCkDQPBsDAAAA7BGJaiE3inAAAAABJRU5ErkJggg==" alt="">Trades<span class="find-n">1</span></div>
+          <button type="button" class="search-hit"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAASUExURXlBEF4tCrRsI5xYHdeTQgAAAEMLDM0AAAAGdFJOU///////ALO/pL8AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABfSURBVChTXc9RDsAgCAPQAnL/K6+tsCzjR/saNaJ/8wIQEVo3JqcoF5DnVFkMrIvEBQb1yUMUw/SJqlOG6cUCFtMrG1L72wvC701/ARpdOJCSzQQKT2wWNH+FzYbPdD/J/QNrmuAoiwAAAABJRU5ErkJggg==" alt=""></span><span><span class="who">Farmer</span><span class="deal">Each tab's own search, grouped</span></span></button></div>
+      </div>
     </section>
 
     <!-- ===== Tokens ===== -->

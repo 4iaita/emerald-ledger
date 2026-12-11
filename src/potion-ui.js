@@ -241,21 +241,26 @@ function renderPotionResult() {
 }
 
 // Search: potions by name, effect or ingredient.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function potionSearchRows(q) {
+  const has = s => s.toLowerCase().includes(q);
+  const hits = ALL_POTIONS.map(p => ({ p, name: has(potionTitle(p.k)), fx: p.fx.find(([n]) => has(n)), item: p.path.find(([k]) => has(BREW_ITEMS[k])) }))
+    .filter(x => x.name || x.fx || x.item).sort((a, b) => Boolean(b.name || b.fx) - Boolean(a.name || a.fx));
+  return hits.map(({ p, name, fx, item }) => `
+      <button type="button" class="search-hit" data-potion="${p.k}"${p.k === brew.potion ? ' aria-current="true"' : ""}>
+        <span class="slot sm">${iconImg(potionIcon("drink", p.color))}</span>
+        <span><span class="who">${esc(potionShort(p))}</span><span class="deal">${esc(name || fx || !item ? (p.fx.length ? p.fx.map(([n]) => n).join(" and ") : "No effect") : `Brewed with ${BREW_ITEMS[item[0]].toLowerCase()}`)} · ${CAT_LABEL[p.cat]}</span></span>
+      </button>`);
+}
 function renderPotionSearch() {
   const q = brew.query.trim().toLowerCase(), box = $("potion-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type part of a potion’s name, an effect or an ingredient, then pick it from the list.</p>`;
     return;
   }
-  const has = s => s.toLowerCase().includes(q);
-  const hits = ALL_POTIONS.map(p => ({ p, name: has(potionTitle(p.k)), fx: p.fx.find(([n]) => has(n)), item: p.path.find(([k]) => has(BREW_ITEMS[k])) }))
-    .filter(x => x.name || x.fx || x.item).sort((a, b) => Boolean(b.name || b.fx) - Boolean(a.name || a.fx));
-  box.innerHTML = hits.length
-    ? hits.map(({ p, name, fx, item }) => `
-      <button type="button" class="search-hit" data-potion="${p.k}"${p.k === brew.potion ? ' aria-current="true"' : ""}>
-        <span class="slot sm">${iconImg(potionIcon("drink", p.color))}</span>
-        <span><span class="who">${esc(potionShort(p))}</span><span class="deal">${esc(name || fx || !item ? (p.fx.length ? p.fx.map(([n]) => n).join(" and ") : "No effect") : `Brewed with ${BREW_ITEMS[item[0]].toLowerCase()}`)} · ${CAT_LABEL[p.cat]}</span></span>
-      </button>`).join("")
+  const rows = potionSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No potion has anything like “${esc(brew.query.trim())}”.</p>`;
 }
 

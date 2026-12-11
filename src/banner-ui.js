@@ -336,19 +336,24 @@ function renderBannerResult() {
 }
 
 // Search: patterns by either edition's name or by what they look like; picking one adds it.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function bannerSearchRows(q) {
+  const hits = BANNER_PATTERNS.filter(p => [p.n, p.be, p.say, p.item && patternItemName(p.item)].some(s => s && s.toLowerCase().includes(q)));
+  return hits.map(p => `
+      <button type="button" class="search-hit" data-add="${p.k}"${bannerFull() ? " disabled" : ""}>
+        <span class="slot sm">${designImg({ base: bnr.base, layers: [[p.k, bnr.ink]] }, "sm")}</span>
+        <span><span class="who">${esc(patternName(p.k))}</span><span class="deal">${esc(p.say)}${p.be && p.be !== patternName(p.k) ? ` · ${bnEdition() === "java" ? "Bedrock" : "Java"}: ${esc(bnEdition() === "java" ? p.be : p.n)}` : ""}${p.item ? ` · Needs the ${esc(patternItemName(p.item))}` : ""}</span></span>
+      </button>`);
+}
 function renderBannerSearch() {
   const q = bnr.query.trim().toLowerCase(), box = $("banner-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a pattern’s name in either edition, or its shape (“stripe”, “corner”, “border”), then pick it to add it in the dye picked.</p>`;
     return;
   }
-  const hits = BANNER_PATTERNS.filter(p => [p.n, p.be, p.say, p.item && patternItemName(p.item)].some(s => s && s.toLowerCase().includes(q)));
-  box.innerHTML = hits.length
-    ? hits.map(p => `
-      <button type="button" class="search-hit" data-add="${p.k}"${bannerFull() ? " disabled" : ""}>
-        <span class="slot sm">${designImg({ base: bnr.base, layers: [[p.k, bnr.ink]] }, "sm")}</span>
-        <span><span class="who">${esc(patternName(p.k))}</span><span class="deal">${esc(p.say)}${p.be && p.be !== patternName(p.k) ? ` · ${bnEdition() === "java" ? "Bedrock" : "Java"}: ${esc(bnEdition() === "java" ? p.be : p.n)}` : ""}${p.item ? ` · Needs the ${esc(patternItemName(p.item))}` : ""}</span></span>
-      </button>`).join("")
+  const rows = bannerSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No pattern is called anything like “${esc(bnr.query.trim())}”.</p>`;
 }
 

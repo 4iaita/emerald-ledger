@@ -234,17 +234,19 @@ function renderTradeSearch() {
       <div class="suggest">${TRADE_SUGGESTIONS.map(s => `<button type="button" class="mc-btn sm" data-suggest="${s}">${s}</button>`).join("")}</div>`;
     return;
   }
-  const hits = tradeHits(q);
+  const rows = tradeSearchRows(q);
   const enchNote = ENCH_NAMES.some(n => n.includes(q))
     ? `<p class="choice-hint">Enchanted books come with a random enchantment from librarians, so keep rerolling a novice librarian’s lectern until the one you want shows up.</p>` : "";
-  box.innerHTML = enchNote + (hits.length
-    ? hits.slice(0, 30).map(h => `
+  box.innerHTML = enchNote + (rows.length
+    ? rows.slice(0, 30).join("") + (rows.length > 30 ? `<p class="choice-hint">And ${rows.length - 30} more. Type more of the name to narrow it down.</p>` : "")
+    : `<p class="choice-hint">Nothing trades anything called “${esc(trade.query.trim())}”.</p>`);
+}
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+const tradeSearchRows = q => tradeHits(q).map(h => `
         <button type="button" class="search-hit" data-who="${h.who}"${h.level !== undefined ? ` data-level="${h.level}"` : ""}${h.section ? ` data-section="${h.section}"` : ""}>
           ${traderPic(h.who)}
           <span><span class="who">${esc(traderName(h.who))}<span class="lvl-note">${esc(h.where)}</span></span><span class="deal">${h.text}</span>${h.also ? `<span class="lvl-note">${esc(h.also)}</span>` : ""}</span>
-        </button>`).join("") + (hits.length > 30 ? `<p class="choice-hint">And ${hits.length - 30} more. Type more of the name to narrow it down.</p>` : "")
-    : `<p class="choice-hint">Nothing trades anything called “${esc(trade.query.trim())}”.</p>`);
-}
+        </button>`);
 
 function renderTrades() {
   if (!tabOpen("trading", renderTrades)) return;

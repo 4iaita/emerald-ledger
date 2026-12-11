@@ -388,19 +388,24 @@ function fwHits(q) {
   if (has("fade")) for (const c of FW_DYES) if (!hits.some(h => h.act === "fade" && h.v === c)) hits.push({ act: "fade", v: c, icon: `fw:dye:${c}`, name: `${fwWords().fade} ${titled(c)}`, say: "Add it to the star’s fade" });
   return hits;
 }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function fireworkSearchRows(q) {
+  const hits = fwHits(q);
+  return hits.map(h => `
+      <button type="button" class="search-hit" data-act="${h.act}" data-v="${h.v}"${fwCanApply(h.act, h.v) ? "" : " disabled"}>
+        <span class="slot sm">${iconImg(h.icon)}</span>
+        <span><span class="who">${esc(h.name)}</span><span class="deal">${esc(h.say)}</span></span>
+      </button>`);
+}
 function renderFireworkSearch() {
   const q = fw.query.trim().toLowerCase(), box = $("firework-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a shape in either edition’s words, what makes it (“feather”), “trail”, “twinkle” or a color, and pick one for the star.</p>`;
     return;
   }
-  const hits = fwHits(q);
-  box.innerHTML = hits.length
-    ? hits.map(h => `
-      <button type="button" class="search-hit" data-act="${h.act}" data-v="${h.v}"${fwCanApply(h.act, h.v) ? "" : " disabled"}>
-        <span class="slot sm">${iconImg(h.icon)}</span>
-        <span><span class="who">${esc(h.name)}</span><span class="deal">${esc(h.say)}</span></span>
-      </button>`).join("")
+  const rows = fireworkSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No shape, effect or color is called anything like “${esc(fw.query.trim())}”.</p>`;
 }
 

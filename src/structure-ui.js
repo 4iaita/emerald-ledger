@@ -459,9 +459,15 @@ function renderStSearch() {
     box.innerHTML = `<p class="choice-hint">Type an item (“saddle”, “trident”, “enchanted golden apple”) or a mob (“breeze”, “strider”), and see every structure and dimension that has it.</p>`;
     return;
   }
-  const hits = stSearchHits(q).slice(0, 60);
-  box.innerHTML = hits.length
-    ? hits.map(h => h.structure
+  const rows = stSearchRows(q, 60);
+  box.innerHTML = rows.length
+    ? rows.join("")
+    : `<p class="choice-hint">Nothing has anything like “${esc(st.query.trim())}”.</p>`;
+}
+// The tab's hits for q (lower case, trimmed) as buttons, best first, at most max: its own results and the search across every
+// tab's (src/search.js).
+function stSearchRows(q, max = Infinity) {
+  return stSearchHits(q).slice(0, max).map(h => h.structure
       ? `<button type="button" class="search-hit" data-pick="${h.structure.k}" data-kind="" data-section="loot">
           ${plainSlot(h.structure.icon, "sm")}
           <span><span class="who">${esc(h.structure.n)}</span><span class="deal">${esc(dimOf(h.structure.dim).n)}: ${esc(plainOf(leadOf(h.structure.say)))}</span></span>
@@ -479,8 +485,7 @@ function renderStSearch() {
       : `<button type="button" class="search-hit" data-pick="${h.s.k}" data-kind="${h.kind ? h.kind.k : ""}" data-section="mobs">
           ${plainSlot(mobIcon(mobOf(h.mob.mob)), "sm")}
           <span><span class="who">${esc(stMobName(h.mob))}</span><span class="deal">${esc([h.s.n, h.kind && h.kind.n].filter(Boolean).join(" · "))}${h.mob.chance ? `: ${esc(stText(h.mob.chance))}` : ""}</span></span>
-        </button>`).join("")
-    : `<p class="choice-hint">Nothing has anything like “${esc(st.query.trim())}”.</p>`;
+        </button>`);
 }
 
 function renderStructures() {

@@ -80,7 +80,8 @@ spacing.
   for the smaller ones).
 - **Sunk:** `--bevel-sunk` (slots, the search field), `--bevel-well` (a well in the panel).
 - **Picked:** `--bevel-picked` (a purple rim), `--bevel-slot-on` (a picked slot's white and black frame).
-- **Floating:** `--shadow-float`, only for the phone's tool sheet, the search results (`--shadow-float-panel`) and tooltips.
+- **Floating:** `--shadow-float`, only for the phone's tool and search sheets, the search results (`--shadow-float-panel`, a tab's and
+  every tab's) and tooltips.
 - Text shadows: `--shadow-text-1/2` (the game's 1 and 2 pixel drop), `--shadow-xp`, `--shadow-bad`.
 - Motion only inside `prefers-reduced-motion: no-preference`.
 
@@ -106,7 +107,8 @@ Each: what it's for · its markup or helper · variants and states. The old name
 `.trade-grid` (the column the result card sits in), `.trade-slots` and `.trade-text` (a trade row's parts), `.cat-label` (a small label:
 an option row's, a section's `.sec-label`, a picker group's). Scripts and the `tools/design` checks find elements by them.
 
-1. **App shell** · `body > .app` > `aside.app-side` (`.app-side-in`: `.app-brand`, `button.app-menu`, `#edition`, `nav.app-nav`) and
+1. **App shell** · `body > .app` > `aside.app-side` (`.app-side-in`: `.app-brand`, `button.app-menu`, `button.app-find`, `#edition`,
+   `#find-all` (component 32), `nav.app-nav`) and
    `main.app-main` (`src/body.html`) · from 1024 up the sidebar is a column; under it a bar whose "<tool> ▾" button opens the nav as a
    sheet (`.app-side.open`), closed by a pick, Escape or a click outside (`src/tabs.js`, which also sets the button's label).
 2. **Nav link** · `a.nav-link#tab-<view>` with a 20px icon, in `.nav-group` under a `.nav-label` · hover; current
@@ -198,6 +200,17 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
     (2026-12-04, the user's pick of three, over the game's tooltip and the inventory panel). Under 600px the select shows, for the
     system's picker. Its name: a `<label>`'s `.opt-label`, else the select's `aria-labelledby` (an option row's label), else its `aria-label`. An `<option>` may carry `data-icon` (an ICONS name) and `data-tone="bad"` (red: curses). Keep listening to the
     select's `change` and setting its `value` from code: both reach the button. Keyboard: the ARIA select-only combobox.
+32. **Search every tab** · `#find-all[role=search]` in the sidebar under `#edition` (`label.sr-only`, `.search-box` with
+    `input#find-all-input.mc-input` and `kbd.find-key`) + `.find-panel#find-all-results`; on phones `button.app-find` in the bar ·
+    `src/search.js` (2026-12-11, the user's pick of three). The panel floats beside the sidebar from 1024 up (`position: fixed`, its left
+    and top set as `--find-left`, `--find-top`), and on phones the box and panel are a sheet under the bar (`.app-side.finding`), as the
+    tool sheet is. Hits are grouped by tab in the sidebar's order (`.find-group` > `.find-head`: the tab's icon and name, how many), each
+    group the tab's own `.search-hit` rows, at most three, then `button.mc-btn.sm.find-more` "All N in <tab>". Each tab gives its hits
+    as `<tab>SearchRows(q)` (its own list draws the same), listed in `FIND_TABS`: a new tab with a search adds its line there. A hit
+    opens its tab, types the words into the tab's own search and presses the same hit there, then focuses the stage; "All N" opens
+    the tab with its list showing. Keys: "/" anywhere focuses the box (opens the sheet on phones), up and down move through the hits,
+    Enter in the box picks the first, Escape closes the panel, a second clears the box (and closes the sheet). Armor Stands' hits only in
+    Bedrock; the Anvil and Enchanting Table tabs' items are Equipment's hits.
 
 Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` is one to a line: Equipment's Where to find, the Decorated Pots tab's sherds, the Beacons tab's effects and glass), the XP row
 (`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`, on the Trades and Mobs tabs: a level's `.lvl` with its `.lvl-head`

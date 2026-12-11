@@ -392,19 +392,24 @@ function beaconHits(q) {
     ...BEACON_GLASS.filter(g => has(g.n) || has(g.k.replace("_", " "))).map(g => ({ attr: `data-glass="${g.k}"`, icon: `bcn:glass:${g.k}`, who: g.n, deal: g.stops ? "Stops the beam" : g.rgb === undefined ? "Lets the beam through" : `Colors the beam ${beamHex(g.rgb).toUpperCase()}` })),
   ];
 }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function beaconSearchRows(q) {
+  const hits = beaconHits(q);
+  return hits.map(h => `
+      <button type="button" class="search-hit" ${h.attr}>
+        <span class="slot sm">${iconImg(h.icon)}</span>
+        <span><span class="who">${esc(h.who)}</span><span class="deal">${esc(h.deal)}</span></span>
+      </button>`);
+}
 function renderBeaconSearch() {
   const q = bcn.query.trim().toLowerCase(), box = $("beacon-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a power (“haste”), a block (“diamond”) or a glass color (“red”), then pick it to put it in the plan.</p>`;
     return;
   }
-  const hits = beaconHits(q);
-  box.innerHTML = hits.length
-    ? hits.map(h => `
-      <button type="button" class="search-hit" ${h.attr}>
-        <span class="slot sm">${iconImg(h.icon)}</span>
-        <span><span class="who">${esc(h.who)}</span><span class="deal">${esc(h.deal)}</span></span>
-      </button>`).join("")
+  const rows = beaconSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No power, block or glass is called anything like “${esc(bcn.query.trim())}”.</p>`;
 }
 

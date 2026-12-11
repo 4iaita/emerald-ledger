@@ -103,19 +103,24 @@ function propHits(q) {
     return { x, g, rank, v: rank === 1 ? v : 0, deal: `${g.n} · ${rank === 1 ? kinds[v] : propFirst(x.what)}` };
   })).filter(h => h.rank >= 0).sort((a, b) => a.rank - b.rank);
 }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function propSearchRows(q) {
+  const hits = propHits(q);
+  return hits.map(({ x, v, deal }) => `
+      <button type="button" class="search-hit" data-prop="${x.k}" data-variant="${v}"${x.k === stand.prop && v === propVariant ? ' aria-current="true"' : ""}>
+        <span class="slot sm"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="32" height="32"></span>
+        <span><span class="who">${esc(x.n)}</span><span class="deal">${esc(deal)}</span></span>
+      </button>`);
+}
 function renderPropSearch() {
   const q = stand.query.trim().toLowerCase(), box = $("prop-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type an item (“wool”), a prop (“snow globe”) or a section (“Halloween”), then pick it to put it on the stand.</p>`;
     return;
   }
-  const hits = propHits(q);
-  box.innerHTML = hits.length
-    ? hits.map(({ x, v, deal }) => `
-      <button type="button" class="search-hit" data-prop="${x.k}" data-variant="${v}"${x.k === stand.prop && v === propVariant ? ' aria-current="true"' : ""}>
-        <span class="slot sm"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="32" height="32"></span>
-        <span><span class="who">${esc(x.n)}</span><span class="deal">${esc(deal)}</span></span>
-      </button>`).join("")
+  const rows = propSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No prop is anything like “${esc(stand.query.trim())}”.</p>`;
 }
 $("prop-results").addEventListener("click", e => {

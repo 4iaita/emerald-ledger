@@ -38,7 +38,7 @@ def build_page():
         body = body.replace(f"<!-- {part} -->\n", read(part))
     scripts = ["load.js", "brew-data.js", "potion-data.js", "art.js", "icons.js", "icons2.js", "icons3.js", "icons4.js", "icons5.js", "gear-data.js", "table-data.js", "table-book.js",
                "villager.js", "backdrop-motion.js", "backdrop.js", "trade-tables.js", "trade-data.js", "mob-models.js", "player-models.js", "particles.js", "mobs.js", "player.js", "mob-data.js", "mob-info.js", "tag-data.js", "tag-data-more.js", "prop-data.js", "prop-data-more.js",
-               "dropdown.js", "ui.js", "tabs.js", "trade-rows.js", "mob-ui.js", "trade-ui.js", "item-stage.js", "potion-ui.js", "prop-ui.js", "anvil-ui.js", "anvil-tab.js", "table-ui.js", "table-tab.js", "banner-data.js", "banner-art.js", "gear-ui.js", "banner-ui.js", "firework-data.js", "firework-show.js", "firework-ui.js", "pot-data.js", "pot-ui.js", "beacon-data.js", "beacon-ui.js", "structure-loot.js", "dimension-spawns.js", "structure-data.js", "structure-ui.js"]
+               "dropdown.js", "ui.js", "tabs.js", "trade-rows.js", "mob-ui.js", "trade-ui.js", "item-stage.js", "potion-ui.js", "prop-ui.js", "anvil-ui.js", "anvil-tab.js", "table-ui.js", "table-tab.js", "banner-data.js", "banner-art.js", "gear-ui.js", "banner-ui.js", "firework-data.js", "firework-show.js", "firework-ui.js", "pot-data.js", "pot-ui.js", "beacon-data.js", "beacon-ui.js", "structure-loot.js", "dimension-spawns.js", "structure-data.js", "structure-ui.js", "search.js"]
     models_here, models_side = split_models()
     skins_here, skins_side = mob_skins_script()
     side = {"models": models_side, "skins": skins_side}
@@ -372,6 +372,7 @@ KIT_CSS = """
 .kit-play .picker-more.kit-show { display: flex; }
 .kit-results { margin-top: 12px; padding: 4px; background: var(--c-inv); box-shadow: var(--shadow-float-panel); border: 3px solid var(--c-edge); }
 .kit-cells { gap: 0; }
+.find-panel.kit-find { position: static; width: auto; margin-top: 12px; }
 .mc-btn.kit-hover, .name-chip.kit-hover { border-color: var(--c-light-ink); }
 .sub-tab.kit-hover { color: var(--c-card-ink); border-bottom-color: var(--c-card-line); }
 .kit-focus { outline: 3px solid var(--c-focus); outline-offset: 2px; }

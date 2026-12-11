@@ -54,6 +54,50 @@
 .nav-link:focus-visible { outline-offset: -1px; }
 .nav-link[hidden] { display: none; }
 
+/* ---------- Search every tab ---------- */
+/* #find-all (src/search.js): a box in the sidebar, its hits in a panel (.find-panel) beside the sidebar, grouped by tab (.find-group:
+   the tab's icon and name, how many, its first hits as the tab's own .search-hit rows, "All N in <tab>"). On phones the bar's
+   search button (.app-find) opens the box and its hits as a sheet under the bar, as the tool sheet is. */
+.app-find {
+  flex: none; display: grid; place-items: center; width: var(--s-10); height: var(--s-10);
+  background: var(--c-chrome-tile); color: var(--c-light-ink); border: 2px solid var(--c-chrome-edge); cursor: pointer;
+}
+.app-find:hover, .app-find[aria-expanded="true"] { background: var(--c-chrome-hover); }
+.find-all {
+  display: none; position: absolute; left: 0; right: 0; top: 100%;
+  padding: var(--s-3) max(var(--s-4), env(safe-area-inset-right, 0px)) var(--s-4) max(var(--s-4), env(safe-area-inset-left, 0px));
+  background: var(--c-chrome-solid); border-bottom: 2px solid var(--c-chrome-edge); box-shadow: var(--shadow-float);
+}
+.app-side.finding .find-all { display: block; }
+.find-all .mc-input { margin-top: 0; padding-right: var(--s-8); }
+.find-all .mc-input::-webkit-search-cancel-button { display: none; }
+.find-key {
+  position: absolute; right: var(--s-2); top: 50%; transform: translateY(-50%); padding: var(--n-2) var(--s-1);
+  border: 1px solid var(--c-field-edge); color: var(--c-field-mute); font: 600 var(--t-label)/1 var(--font-body);
+}
+.find-panel {
+  margin-top: var(--s-2); max-height: calc(100dvh - var(--s-12) * 3); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-3); background: var(--c-inv); border: 3px solid var(--c-edge); box-shadow: var(--shadow-float-panel); color: var(--c-inv-ink);
+}
+.find-panel .choice-hint { margin: 0; }
+.find-group + .find-group { margin-top: var(--s-3); padding-top: var(--s-3); box-shadow: var(--bevel-divide); }
+.find-head {
+  display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-1); color: var(--c-inv-mute);
+  font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase;
+}
+.find-head .ico { width: 18px; height: 18px; }
+.find-n { margin-left: auto; letter-spacing: 0; }
+.find-more { margin: var(--s-1) 0 0 var(--s-1); font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); }
+@media (min-width: 1024px) /* --bp-wide */ {
+  .app-find { display: none; }
+  .find-all { display: block; position: relative; top: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+  /* Beside the sidebar, its top at the box's (src/search.js sets both), over the tab. */
+  .find-panel {
+    position: fixed; z-index: 40; left: var(--find-left); top: var(--find-top); margin: 0 0 0 var(--s-2);
+    width: min(440px, calc(100vw - var(--find-left) - var(--s-6))); max-height: calc(100dvh - var(--find-top) - var(--s-4));
+  }
+}
+
 /* ---------- Edition switch ---------- */
 /* #edition: the one segmented control in the chrome, the game's buttons, smaller; text only in the phone bar. */
 .seg-edition { display: flex; flex: none; gap: var(--s-1); }

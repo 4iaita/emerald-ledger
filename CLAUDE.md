@@ -841,6 +841,11 @@ text color pair's contrast: every CSS file is at zero (the shared CSS fails othe
   the Anvil, Enchanting Table and Trades tabs' last sub-tab is "How it works" (`HOW_IT_WORKS`, it holds their rules; the other tabs'
   facts stay "Good to know"), the Structures tab's "Where it is" is "Where to find" (as Equipment's and Potions'), and the Fireworks and
   Decorated Pots tabs' "Crafting plan" is "Crafting" (as Equipment's). Kept: every other tab and section name, "Overview".
+- Search every tab (2026-12-11, the user's pick: a box in the sidebar under the edition switch, its results a panel beside the
+  sidebar; on phones a search button in the top bar opens it as a sheet): `src/search.js`, component 32 in `docs/design-system.md`. It
+  runs each tab's own search (`<x>SearchRows(q)`, split out of each tab's render, which keeps its hints) through `FIND_TABS`, 3 hits a
+  tab and "All N in X"; a hit opens its tab, types the query in the tab's own search and presses that hit. "/" focuses it. A new tab
+  with a search: give it a `<x>SearchRows` and a line in `FIND_TABS`.
 - After a change to a component: `python3 build.py` (it also writes `tools/design/kit.html`, every component and token on the real
   CSS), `node tools/design/shoot.mjs <dir> --kit`, and every tab at 1400 and 390, both editions, before and after
   (`node tools/design/shoot.mjs <dir> [--page <old index.html>]`), compared; then `python3 tools/update/update.py check`.

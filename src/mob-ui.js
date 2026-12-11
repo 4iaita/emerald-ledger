@@ -577,21 +577,26 @@ function renderMobResult() {
 }
 
 // Search: mobs by name, either edition's (Zombie Pigman finds the zombified piglin), each with how it behaves and where.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function mobSearchRows(q) {
+  const hits = MOBS.filter(m => [m.n, m.bedrockName].some(n => n && n.toLowerCase().includes(q)))
+    .sort((a, b) => mobName(a).localeCompare(mobName(b)));
+  const label = (list, k) => list.find(([x]) => x === k)[1];
+  return hits.map(m => `
+      <button type="button" class="search-hit" data-mob="${m.k}"${m.k === mobTab.mob ? ' aria-current="true"' : ""}>
+        <span class="slot sm">${iconImg(mobIcon(m))}</span>
+        <span><span class="who">${esc(mobName(m))}</span><span class="deal">${label(MOB_BEHAVIORS, mobBehavior(m))} · ${label(MOB_DIMS, mobDim(m))}</span></span>
+      </button>`);
+}
 function renderMobSearch() {
   const q = mobTab.query.trim().toLowerCase(), box = $("mob-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type part of a mob’s name, then pick it from the list.</p>`;
     return;
   }
-  const hits = MOBS.filter(m => [m.n, m.bedrockName].some(n => n && n.toLowerCase().includes(q)))
-    .sort((a, b) => mobName(a).localeCompare(mobName(b)));
-  const label = (list, k) => list.find(([x]) => x === k)[1];
-  box.innerHTML = hits.length
-    ? hits.map(m => `
-      <button type="button" class="search-hit" data-mob="${m.k}"${m.k === mobTab.mob ? ' aria-current="true"' : ""}>
-        <span class="slot sm">${iconImg(mobIcon(m))}</span>
-        <span><span class="who">${esc(mobName(m))}</span><span class="deal">${label(MOB_BEHAVIORS, mobBehavior(m))} · ${label(MOB_DIMS, mobDim(m))}</span></span>
-      </button>`).join("")
+  const rows = mobSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No mob is called anything like “${esc(mobTab.query.trim())}”.</p>`;
 }
 

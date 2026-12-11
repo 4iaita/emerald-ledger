@@ -312,6 +312,50 @@ body { margin: 0; }
 .nav-link:focus-visible { outline-offset: -1px; }
 .nav-link[hidden] { display: none; }
 
+/* ---------- Search every tab ---------- */
+/* #find-all (src/search.js): a box in the sidebar, its hits in a panel (.find-panel) beside the sidebar, grouped by tab (.find-group:
+   the tab's icon and name, how many, its first hits as the tab's own .search-hit rows, "All N in <tab>"). On phones the bar's
+   search button (.app-find) opens the box and its hits as a sheet under the bar, as the tool sheet is. */
+.app-find {
+  flex: none; display: grid; place-items: center; width: var(--s-10); height: var(--s-10);
+  background: var(--c-chrome-tile); color: var(--c-light-ink); border: 2px solid var(--c-chrome-edge); cursor: pointer;
+}
+.app-find:hover, .app-find[aria-expanded="true"] { background: var(--c-chrome-hover); }
+.find-all {
+  display: none; position: absolute; left: 0; right: 0; top: 100%;
+  padding: var(--s-3) max(var(--s-4), env(safe-area-inset-right, 0px)) var(--s-4) max(var(--s-4), env(safe-area-inset-left, 0px));
+  background: var(--c-chrome-solid); border-bottom: 2px solid var(--c-chrome-edge); box-shadow: var(--shadow-float);
+}
+.app-side.finding .find-all { display: block; }
+.find-all .mc-input { margin-top: 0; padding-right: var(--s-8); }
+.find-all .mc-input::-webkit-search-cancel-button { display: none; }
+.find-key {
+  position: absolute; right: var(--s-2); top: 50%; transform: translateY(-50%); padding: var(--n-2) var(--s-1);
+  border: 1px solid var(--c-field-edge); color: var(--c-field-mute); font: 600 var(--t-label)/1 var(--font-body);
+}
+.find-panel {
+  margin-top: var(--s-2); max-height: calc(100dvh - var(--s-12) * 3); overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--s-3); background: var(--c-inv); border: 3px solid var(--c-edge); box-shadow: var(--shadow-float-panel); color: var(--c-inv-ink);
+}
+.find-panel .choice-hint { margin: 0; }
+.find-group + .find-group { margin-top: var(--s-3); padding-top: var(--s-3); box-shadow: var(--bevel-divide); }
+.find-head {
+  display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-1); color: var(--c-inv-mute);
+  font: 700 var(--t-label)/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase;
+}
+.find-head .ico { width: 18px; height: 18px; }
+.find-n { margin-left: auto; letter-spacing: 0; }
+.find-more { margin: var(--s-1) 0 0 var(--s-1); font-size: var(--t-btn); padding: var(--s-1) var(--s-2) var(--s-2); }
+@media (min-width: 1024px) /* --bp-wide */ {
+  .app-find { display: none; }
+  .find-all { display: block; position: relative; top: auto; padding: 0; background: none; border: 0; box-shadow: none; }
+  /* Beside the sidebar, its top at the box's (src/search.js sets both), over the tab. */
+  .find-panel {
+    position: fixed; z-index: 40; left: var(--find-left); top: var(--find-top); margin: 0 0 0 var(--s-2);
+    width: min(440px, calc(100vw - var(--find-left) - var(--s-6))); max-height: calc(100dvh - var(--find-top) - var(--s-4));
+  }
+}
+
 /* ---------- Edition switch ---------- */
 /* #edition: the one segmented control in the chrome, the game's buttons, smaller; text only in the phone bar. */
 .seg-edition { display: flex; flex: none; gap: var(--s-1); }
@@ -1511,9 +1555,19 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
       </div>
     </div>
     <button type="button" class="app-menu" id="app-menu" aria-expanded="false" aria-controls="app-nav"><span class="sr-only">Tool: </span><img class="ico" id="app-menu-ico" alt=""><span id="app-menu-label">Equipment</span><span class="app-menu-caret" aria-hidden="true"></span></button>
+    <button type="button" class="app-find" id="app-find" aria-expanded="false" aria-controls="find-all"><span class="sr-only">Search every tab</span><svg viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg></button>
     <div class="edition seg-edition" id="edition" role="group" aria-label="Game edition">
       <button type="button" class="mc-btn" id="ed-java" data-ed="java"><img class="ico" data-icon="ui:grass" alt="">Java</button>
       <button type="button" class="mc-btn" id="ed-bedrock" data-ed="bedrock"><img class="ico" data-icon="ui:bedrock" alt="">Bedrock</button>
+    </div>
+    <div class="find-all" id="find-all" role="search">
+      <label class="sr-only" for="find-all-input">Search every tab</label>
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 8 8" width="16" height="16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7z"/></svg>
+        <input type="search" class="mc-input" id="find-all-input" placeholder="Search every tab" autocomplete="off" spellcheck="false" aria-controls="find-all-results" aria-expanded="false">
+        <kbd class="find-key" aria-hidden="true">/</kbd>
+      </div>
+      <div class="find-panel" id="find-all-results" aria-label="Found on every tab" hidden></div>
     </div>
     <nav class="app-nav" id="app-nav" aria-label="Tools">
       <div class="nav-group" role="group" aria-labelledby="nav-gear">
@@ -14665,21 +14719,26 @@ function renderMobResult() {
 }
 
 // Search: mobs by name, either edition's (Zombie Pigman finds the zombified piglin), each with how it behaves and where.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function mobSearchRows(q) {
+  const hits = MOBS.filter(m => [m.n, m.bedrockName].some(n => n && n.toLowerCase().includes(q)))
+    .sort((a, b) => mobName(a).localeCompare(mobName(b)));
+  const label = (list, k) => list.find(([x]) => x === k)[1];
+  return hits.map(m => `
+      <button type="button" class="search-hit" data-mob="${m.k}"${m.k === mobTab.mob ? ' aria-current="true"' : ""}>
+        <span class="slot sm">${iconImg(mobIcon(m))}</span>
+        <span><span class="who">${esc(mobName(m))}</span><span class="deal">${label(MOB_BEHAVIORS, mobBehavior(m))} · ${label(MOB_DIMS, mobDim(m))}</span></span>
+      </button>`);
+}
 function renderMobSearch() {
   const q = mobTab.query.trim().toLowerCase(), box = $("mob-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type part of a mob’s name, then pick it from the list.</p>`;
     return;
   }
-  const hits = MOBS.filter(m => [m.n, m.bedrockName].some(n => n && n.toLowerCase().includes(q)))
-    .sort((a, b) => mobName(a).localeCompare(mobName(b)));
-  const label = (list, k) => list.find(([x]) => x === k)[1];
-  box.innerHTML = hits.length
-    ? hits.map(m => `
-      <button type="button" class="search-hit" data-mob="${m.k}"${m.k === mobTab.mob ? ' aria-current="true"' : ""}>
-        <span class="slot sm">${iconImg(mobIcon(m))}</span>
-        <span><span class="who">${esc(mobName(m))}</span><span class="deal">${label(MOB_BEHAVIORS, mobBehavior(m))} · ${label(MOB_DIMS, mobDim(m))}</span></span>
-      </button>`).join("")
+  const rows = mobSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No mob is called anything like “${esc(mobTab.query.trim())}”.</p>`;
 }
 
@@ -15212,17 +15271,19 @@ function renderTradeSearch() {
       <div class="suggest">${TRADE_SUGGESTIONS.map(s => `<button type="button" class="mc-btn sm" data-suggest="${s}">${s}</button>`).join("")}</div>`;
     return;
   }
-  const hits = tradeHits(q);
+  const rows = tradeSearchRows(q);
   const enchNote = ENCH_NAMES.some(n => n.includes(q))
     ? `<p class="choice-hint">Enchanted books come with a random enchantment from librarians, so keep rerolling a novice librarian’s lectern until the one you want shows up.</p>` : "";
-  box.innerHTML = enchNote + (hits.length
-    ? hits.slice(0, 30).map(h => `
+  box.innerHTML = enchNote + (rows.length
+    ? rows.slice(0, 30).join("") + (rows.length > 30 ? `<p class="choice-hint">And ${rows.length - 30} more. Type more of the name to narrow it down.</p>` : "")
+    : `<p class="choice-hint">Nothing trades anything called “${esc(trade.query.trim())}”.</p>`);
+}
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+const tradeSearchRows = q => tradeHits(q).map(h => `
         <button type="button" class="search-hit" data-who="${h.who}"${h.level !== undefined ? ` data-level="${h.level}"` : ""}${h.section ? ` data-section="${h.section}"` : ""}>
           ${traderPic(h.who)}
           <span><span class="who">${esc(traderName(h.who))}<span class="lvl-note">${esc(h.where)}</span></span><span class="deal">${h.text}</span>${h.also ? `<span class="lvl-note">${esc(h.also)}</span>` : ""}</span>
-        </button>`).join("") + (hits.length > 30 ? `<p class="choice-hint">And ${hits.length - 30} more. Type more of the name to narrow it down.</p>` : "")
-    : `<p class="choice-hint">Nothing trades anything called “${esc(trade.query.trim())}”.</p>`);
-}
+        </button>`);
 
 function renderTrades() {
   if (!tabOpen("trading", renderTrades)) return;
@@ -15671,21 +15732,26 @@ function renderPotionResult() {
 }
 
 // Search: potions by name, effect or ingredient.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function potionSearchRows(q) {
+  const has = s => s.toLowerCase().includes(q);
+  const hits = ALL_POTIONS.map(p => ({ p, name: has(potionTitle(p.k)), fx: p.fx.find(([n]) => has(n)), item: p.path.find(([k]) => has(BREW_ITEMS[k])) }))
+    .filter(x => x.name || x.fx || x.item).sort((a, b) => Boolean(b.name || b.fx) - Boolean(a.name || a.fx));
+  return hits.map(({ p, name, fx, item }) => `
+      <button type="button" class="search-hit" data-potion="${p.k}"${p.k === brew.potion ? ' aria-current="true"' : ""}>
+        <span class="slot sm">${iconImg(potionIcon("drink", p.color))}</span>
+        <span><span class="who">${esc(potionShort(p))}</span><span class="deal">${esc(name || fx || !item ? (p.fx.length ? p.fx.map(([n]) => n).join(" and ") : "No effect") : `Brewed with ${BREW_ITEMS[item[0]].toLowerCase()}`)} · ${CAT_LABEL[p.cat]}</span></span>
+      </button>`);
+}
 function renderPotionSearch() {
   const q = brew.query.trim().toLowerCase(), box = $("potion-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type part of a potion’s name, an effect or an ingredient, then pick it from the list.</p>`;
     return;
   }
-  const has = s => s.toLowerCase().includes(q);
-  const hits = ALL_POTIONS.map(p => ({ p, name: has(potionTitle(p.k)), fx: p.fx.find(([n]) => has(n)), item: p.path.find(([k]) => has(BREW_ITEMS[k])) }))
-    .filter(x => x.name || x.fx || x.item).sort((a, b) => Boolean(b.name || b.fx) - Boolean(a.name || a.fx));
-  box.innerHTML = hits.length
-    ? hits.map(({ p, name, fx, item }) => `
-      <button type="button" class="search-hit" data-potion="${p.k}"${p.k === brew.potion ? ' aria-current="true"' : ""}>
-        <span class="slot sm">${iconImg(potionIcon("drink", p.color))}</span>
-        <span><span class="who">${esc(potionShort(p))}</span><span class="deal">${esc(name || fx || !item ? (p.fx.length ? p.fx.map(([n]) => n).join(" and ") : "No effect") : `Brewed with ${BREW_ITEMS[item[0]].toLowerCase()}`)} · ${CAT_LABEL[p.cat]}</span></span>
-      </button>`).join("")
+  const rows = potionSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No potion has anything like “${esc(brew.query.trim())}”.</p>`;
 }
 
@@ -15875,19 +15941,24 @@ function propHits(q) {
     return { x, g, rank, v: rank === 1 ? v : 0, deal: `${g.n} · ${rank === 1 ? kinds[v] : propFirst(x.what)}` };
   })).filter(h => h.rank >= 0).sort((a, b) => a.rank - b.rank);
 }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function propSearchRows(q) {
+  const hits = propHits(q);
+  return hits.map(({ x, v, deal }) => `
+      <button type="button" class="search-hit" data-prop="${x.k}" data-variant="${v}"${x.k === stand.prop && v === propVariant ? ' aria-current="true"' : ""}>
+        <span class="slot sm"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="32" height="32"></span>
+        <span><span class="who">${esc(x.n)}</span><span class="deal">${esc(deal)}</span></span>
+      </button>`);
+}
 function renderPropSearch() {
   const q = stand.query.trim().toLowerCase(), box = $("prop-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type an item (“wool”), a prop (“snow globe”) or a section (“Halloween”), then pick it to put it on the stand.</p>`;
     return;
   }
-  const hits = propHits(q);
-  box.innerHTML = hits.length
-    ? hits.map(({ x, v, deal }) => `
-      <button type="button" class="search-hit" data-prop="${x.k}" data-variant="${v}"${x.k === stand.prop && v === propVariant ? ' aria-current="true"' : ""}>
-        <span class="slot sm"><img class="ico" data-prop="${x.k}" src="${propSrc(x.k)}" alt="" width="32" height="32"></span>
-        <span><span class="who">${esc(x.n)}</span><span class="deal">${esc(deal)}</span></span>
-      </button>`).join("")
+  const rows = propSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No prop is anything like “${esc(stand.query.trim())}”.</p>`;
 }
 $("prop-results").addEventListener("click", e => {
@@ -17348,12 +17419,8 @@ function renderGearResult() {
 }
 
 // Search: items by name (with a material or without), or by an enchantment that goes on them.
-function renderGearSearch() {
-  const q = gear.query.trim().toLowerCase(), box = $("gear-results");
-  if (!q) {
-    box.innerHTML = `<p class="choice-hint">Type part of an item’s name, a material or an enchantment, then pick it from the list.</p>`;
-    return;
-  }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function gearSearchRows(q) {
   const has = s => s.toLowerCase().includes(q);
   const hits = ITEMS.flatMap(item => {
     const mat = gearMat(item), mats = GEAR_MATS[item.k] || [], ench = enchantsFor(item, state.edition).find(k => has(ENCH[k].n));
@@ -17367,12 +17434,21 @@ function renderGearSearch() {
     if (named.length) return named.map(m => ({ item, mat: m, rank: 1, why: item.cat }));
     return ench ? [{ item, mat, rank: 2, why: `Can have ${ENCH[ench].n}` }] : [];
   }).sort((a, b) => a.rank - b.rank);
-  box.innerHTML = hits.length
-    ? hits.map(({ item, mat, trim, why }) => `
+  return hits.map(({ item, mat, trim, why }) => `
       <button type="button" class="search-hit" data-item="${item.k}" data-mat="${mat || ""}"${trim ? ` data-trim="${trim}"` : ""}${!nothingOn() && item.k === state.item && mat === gearMat(item) && (!trim || (isWorn(item) && gear.set[slotOf(item)].trim === trim)) ? ' aria-current="true"' : ""}>
         <span class="slot sm">${iconImg(gearIcon(item, mat))}</span>
         <span><span class="who">${esc(gearName(item, mat))}</span><span class="deal">${esc(why)}</span></span>
-      </button>`).join("")
+      </button>`);
+}
+function renderGearSearch() {
+  const q = gear.query.trim().toLowerCase(), box = $("gear-results");
+  if (!q) {
+    box.innerHTML = `<p class="choice-hint">Type part of an item’s name, a material or an enchantment, then pick it from the list.</p>`;
+    return;
+  }
+  const rows = gearSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No equipment has anything like “${esc(gear.query.trim())}”.</p>`;
 }
 
@@ -17887,19 +17963,24 @@ function renderBannerResult() {
 }
 
 // Search: patterns by either edition's name or by what they look like; picking one adds it.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function bannerSearchRows(q) {
+  const hits = BANNER_PATTERNS.filter(p => [p.n, p.be, p.say, p.item && patternItemName(p.item)].some(s => s && s.toLowerCase().includes(q)));
+  return hits.map(p => `
+      <button type="button" class="search-hit" data-add="${p.k}"${bannerFull() ? " disabled" : ""}>
+        <span class="slot sm">${designImg({ base: bnr.base, layers: [[p.k, bnr.ink]] }, "sm")}</span>
+        <span><span class="who">${esc(patternName(p.k))}</span><span class="deal">${esc(p.say)}${p.be && p.be !== patternName(p.k) ? ` · ${bnEdition() === "java" ? "Bedrock" : "Java"}: ${esc(bnEdition() === "java" ? p.be : p.n)}` : ""}${p.item ? ` · Needs the ${esc(patternItemName(p.item))}` : ""}</span></span>
+      </button>`);
+}
 function renderBannerSearch() {
   const q = bnr.query.trim().toLowerCase(), box = $("banner-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a pattern’s name in either edition, or its shape (“stripe”, “corner”, “border”), then pick it to add it in the dye picked.</p>`;
     return;
   }
-  const hits = BANNER_PATTERNS.filter(p => [p.n, p.be, p.say, p.item && patternItemName(p.item)].some(s => s && s.toLowerCase().includes(q)));
-  box.innerHTML = hits.length
-    ? hits.map(p => `
-      <button type="button" class="search-hit" data-add="${p.k}"${bannerFull() ? " disabled" : ""}>
-        <span class="slot sm">${designImg({ base: bnr.base, layers: [[p.k, bnr.ink]] }, "sm")}</span>
-        <span><span class="who">${esc(patternName(p.k))}</span><span class="deal">${esc(p.say)}${p.be && p.be !== patternName(p.k) ? ` · ${bnEdition() === "java" ? "Bedrock" : "Java"}: ${esc(bnEdition() === "java" ? p.be : p.n)}` : ""}${p.item ? ` · Needs the ${esc(patternItemName(p.item))}` : ""}</span></span>
-      </button>`).join("")
+  const rows = bannerSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No pattern is called anything like “${esc(bnr.query.trim())}”.</p>`;
 }
 
@@ -18711,19 +18792,24 @@ function fwHits(q) {
   if (has("fade")) for (const c of FW_DYES) if (!hits.some(h => h.act === "fade" && h.v === c)) hits.push({ act: "fade", v: c, icon: `fw:dye:${c}`, name: `${fwWords().fade} ${titled(c)}`, say: "Add it to the star’s fade" });
   return hits;
 }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function fireworkSearchRows(q) {
+  const hits = fwHits(q);
+  return hits.map(h => `
+      <button type="button" class="search-hit" data-act="${h.act}" data-v="${h.v}"${fwCanApply(h.act, h.v) ? "" : " disabled"}>
+        <span class="slot sm">${iconImg(h.icon)}</span>
+        <span><span class="who">${esc(h.name)}</span><span class="deal">${esc(h.say)}</span></span>
+      </button>`);
+}
 function renderFireworkSearch() {
   const q = fw.query.trim().toLowerCase(), box = $("firework-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a shape in either edition’s words, what makes it (“feather”), “trail”, “twinkle” or a color, and pick one for the star.</p>`;
     return;
   }
-  const hits = fwHits(q);
-  box.innerHTML = hits.length
-    ? hits.map(h => `
-      <button type="button" class="search-hit" data-act="${h.act}" data-v="${h.v}"${fwCanApply(h.act, h.v) ? "" : " disabled"}>
-        <span class="slot sm">${iconImg(h.icon)}</span>
-        <span><span class="who">${esc(h.name)}</span><span class="deal">${esc(h.say)}</span></span>
-      </button>`).join("")
+  const rows = fireworkSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No shape, effect or color is called anything like “${esc(fw.query.trim())}”.</p>`;
 }
 
@@ -19328,21 +19414,26 @@ function renderPotResult() {
 }
 
 // Search: sherds by name, by what they show or by where they're found; picking one puts it on the side picked.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function potSearchRows(q) {
+  const where = s => { const site = POT_SITES[s.site]; return [site.n, plainOf(site.where), site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
+  const hits = [...SHERDS.filter(s => [itemName(s.k), s.say, ...where(s)].some(t => t.toLowerCase().includes(q))).map(s => s.k),
+    ...(["brick", "plain", "clay"].some(t => t.includes(q) || q.includes(t)) ? ["brick"] : [])];
+  return hits.map(k => `
+      <button type="button" class="search-hit" data-put="${k}">
+        <span class="slot sm">${potImg(k, "pt-pic sm")}</span>
+        <span><span class="who">${esc(itemName(k))}</span><span class="deal">${k === "brick" ? "The plain side" : `${esc(sherd(k).say)} · ${esc(POT_SITES[sherd(k).site].n)}, ${esc(sherd(k).chance)}`}</span></span>
+      </button>`);
+}
 function renderPotSearch() {
   const q = pot.query.trim().toLowerCase(), box = $("pot-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a sherd’s name, what it shows (“creeper”) or where it’s found (“desert”), and pick one for the ${pot.side}.</p>`;
     return;
   }
-  const where = s => { const site = POT_SITES[s.site]; return [site.n, plainOf(site.where), site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
-  const hits = [...SHERDS.filter(s => [itemName(s.k), s.say, ...where(s)].some(t => t.toLowerCase().includes(q))).map(s => s.k),
-    ...(["brick", "plain", "clay"].some(t => t.includes(q) || q.includes(t)) ? ["brick"] : [])];
-  box.innerHTML = hits.length
-    ? hits.map(k => `
-      <button type="button" class="search-hit" data-put="${k}">
-        <span class="slot sm">${potImg(k, "pt-pic sm")}</span>
-        <span><span class="who">${esc(itemName(k))}</span><span class="deal">${k === "brick" ? "The plain side" : `${esc(sherd(k).say)} · ${esc(POT_SITES[sherd(k).site].n)}, ${esc(sherd(k).chance)}`}</span></span>
-      </button>`).join("")
+  const rows = potSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No sherd is called, shows or is found anywhere like “${esc(pot.query.trim())}”.</p>`;
 }
 
@@ -19935,19 +20026,24 @@ function beaconHits(q) {
     ...BEACON_GLASS.filter(g => has(g.n) || has(g.k.replace("_", " "))).map(g => ({ attr: `data-glass="${g.k}"`, icon: `bcn:glass:${g.k}`, who: g.n, deal: g.stops ? "Stops the beam" : g.rgb === undefined ? "Lets the beam through" : `Colors the beam ${beamHex(g.rgb).toUpperCase()}` })),
   ];
 }
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function beaconSearchRows(q) {
+  const hits = beaconHits(q);
+  return hits.map(h => `
+      <button type="button" class="search-hit" ${h.attr}>
+        <span class="slot sm">${iconImg(h.icon)}</span>
+        <span><span class="who">${esc(h.who)}</span><span class="deal">${esc(h.deal)}</span></span>
+      </button>`);
+}
 function renderBeaconSearch() {
   const q = bcn.query.trim().toLowerCase(), box = $("beacon-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a power (“haste”), a block (“diamond”) or a glass color (“red”), then pick it to put it in the plan.</p>`;
     return;
   }
-  const hits = beaconHits(q);
-  box.innerHTML = hits.length
-    ? hits.map(h => `
-      <button type="button" class="search-hit" ${h.attr}>
-        <span class="slot sm">${iconImg(h.icon)}</span>
-        <span><span class="who">${esc(h.who)}</span><span class="deal">${esc(h.deal)}</span></span>
-      </button>`).join("")
+  const rows = beaconSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No power, block or glass is called anything like “${esc(bcn.query.trim())}”.</p>`;
 }
 
@@ -23017,9 +23113,15 @@ function renderStSearch() {
     box.innerHTML = `<p class="choice-hint">Type an item (“saddle”, “trident”, “enchanted golden apple”) or a mob (“breeze”, “strider”), and see every structure and dimension that has it.</p>`;
     return;
   }
-  const hits = stSearchHits(q).slice(0, 60);
-  box.innerHTML = hits.length
-    ? hits.map(h => h.structure
+  const rows = stSearchRows(q, 60);
+  box.innerHTML = rows.length
+    ? rows.join("")
+    : `<p class="choice-hint">Nothing has anything like “${esc(st.query.trim())}”.</p>`;
+}
+// The tab's hits for q (lower case, trimmed) as buttons, best first, at most max: its own results and the search across every
+// tab's (src/search.js).
+function stSearchRows(q, max = Infinity) {
+  return stSearchHits(q).slice(0, max).map(h => h.structure
       ? `<button type="button" class="search-hit" data-pick="${h.structure.k}" data-kind="" data-section="loot">
           ${plainSlot(h.structure.icon, "sm")}
           <span><span class="who">${esc(h.structure.n)}</span><span class="deal">${esc(dimOf(h.structure.dim).n)}: ${esc(plainOf(leadOf(h.structure.say)))}</span></span>
@@ -23037,8 +23139,7 @@ function renderStSearch() {
       : `<button type="button" class="search-hit" data-pick="${h.s.k}" data-kind="${h.kind ? h.kind.k : ""}" data-section="mobs">
           ${plainSlot(mobIcon(mobOf(h.mob.mob)), "sm")}
           <span><span class="who">${esc(stMobName(h.mob))}</span><span class="deal">${esc([h.s.n, h.kind && h.kind.n].filter(Boolean).join(" · "))}${h.mob.chance ? `: ${esc(stText(h.mob.chance))}` : ""}</span></span>
-        </button>`).join("")
-    : `<p class="choice-hint">Nothing has anything like “${esc(st.query.trim())}”.</p>`;
+        </button>`);
 }
 
 function renderStructures() {
@@ -23155,6 +23256,130 @@ deepLink("structures", {
   },
   path: () => (st.k ? [st.k, st.kind] : []),
 });
+
+/* ---------- Search every tab (2026-12-11, the user's pick: a box in the sidebar, hits in a panel beside it) ----------
+ * The box (#find-all-input, in src/body.html) asks each tab's own search for its hits (<tab>SearchRows(q): the same matching and
+ * the same rows as the tab's own list) and shows them grouped by tab, at most FIND_SHOWN a tab, with "All N in <tab>". Picking a
+ * hit opens its tab, types the words into that tab's own search (its input event: so the tab saves and draws them as its own) and
+ * presses the same hit there, so it does exactly what the tab's own list does; "All N" opens the tab with its list showing.
+ * On phones the bar's search button (#app-find) opens the box as a sheet under the bar. "/" anywhere focuses it; the arrow keys go
+ * from the box through the hits, Enter in the box picks the first, Escape closes the panel (and a second clears the box).
+ * The Anvil and Enchanting Table tabs search the same items as Equipment, so their hits are Equipment's.
+ */
+const FIND_SHOWN = 3;
+// [tab, its search input, its results list, its hits as buttons], in the sidebar's order.
+const FIND_TABS = [
+  ["equipment", "gear-search", "gear-results", gearSearchRows],
+  ["potions", "potion-search", "potion-results", potionSearchRows],
+  ["banners", "banner-search", "banner-results", bannerSearchRows],
+  ["fireworks", "firework-search", "firework-results", fireworkSearchRows],
+  ["pots", "pot-search", "pot-results", potSearchRows],
+  ["beacon", "beacon-search", "beacon-results", beaconSearchRows],
+  ["armorstands", "prop-search", "prop-results", propSearchRows],
+  ["trading", "trade-search", "trade-results", tradeSearchRows],
+  ["mobs", "mob-search", "mob-results", mobSearchRows],
+  ["structures", "st-search", "st-results", q => stSearchRows(q)],
+];
+const findBox = $("find-all"), findInput = $("find-all-input"), findPanel = $("find-all-results");
+let findTimer = 0, findWords = "";
+
+// The tab's name and icon as the sidebar shows them (the beacon's and the pot's icons come later).
+const findTabHead = (v, n) => {
+  const link = $(`tab-${v}`);
+  return `<div class="find-head" id="find-head-${v}"><img class="ico" src="${link.querySelector("img").src}" alt="">${esc(link.textContent.trim())}<span class="find-n">${n}</span></div>`;
+};
+function renderFind() {
+  const q = findInput.value.trim().toLowerCase();
+  findWords = q;
+  if (!q) return findShow(false);
+  const groups = FIND_TABS.filter(([v]) => viewShown(v)).map(([v, , , rows]) => [v, rows(q)]).filter(([, rows]) => rows.length);
+  findPanel.innerHTML = groups.length
+    ? groups.map(([v, rows]) => `<div class="find-group" role="group" aria-labelledby="find-head-${v}" data-tab="${v}">${findTabHead(v, rows.length)}
+        ${rows.slice(0, FIND_SHOWN).join("")}
+        ${rows.length > FIND_SHOWN ? `<button type="button" class="mc-btn sm find-more" data-all="${v}">All ${rows.length} in ${esc($(`tab-${v}`).textContent.trim())}</button>` : ""}</div>`).join("")
+    : `<p class="choice-hint">Nothing on any tab is called anything like “${esc(findInput.value.trim())}”.</p>`;
+  findShow(true);
+}
+// The panel beside the sidebar (from --bp-wide up it's fixed, as the sidebar scrolls on its own); on phones it's in the sheet.
+function findShow(open) {
+  findPanel.hidden = !open;
+  findInput.setAttribute("aria-expanded", open);
+  if (open && matchMedia("(min-width: 1024px)").matches) {  // --bp-wide
+    const box = findInput.getBoundingClientRect(), side = $("app-side").getBoundingClientRect();
+    findPanel.style.setProperty("--find-left", `${side.right}px`);
+    findPanel.style.setProperty("--find-top", `${box.top}px`);
+  }
+}
+// The phone's sheet: open with the button or "/", closed with Escape, a pick or a tap outside.
+function findSheet(open) {
+  const side = $("app-side");
+  side.classList.toggle("finding", open);
+  $("app-find").setAttribute("aria-expanded", open);
+  if (open) { toolSheet(false); findInput.focus(); }
+}
+function findClose() {
+  findShow(false);
+  if ($("app-side").classList.contains("finding")) findSheet(false);
+}
+
+// Opens the tab with the words in its own search; then presses its hit i there, or (all) shows its list.
+function findOpen(v, i, all = false) {
+  const [, inputId, boxId] = FIND_TABS.find(([x]) => x === v), words = findInput.value.trim();
+  findClose();
+  if (location.hash.slice(1).split("/")[0] !== v) { location.hash = v; showView(); }
+  const input = $(inputId);
+  input.value = words;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  if (all) { input.focus(); return; }
+  $(boxId).querySelectorAll(".search-hit")[i]?.click();
+  // What's picked shows on the stage: focus goes there (its label says what it is), closing the tab's own list.
+  scrollTo(0, 0);
+  const view = $(`view-${v}`);
+  (view.querySelector(".stage-scene[tabindex]") || view.querySelector(".result"))?.focus({ preventScroll: true });
+}
+
+findInput.addEventListener("input", () => { clearTimeout(findTimer); findTimer = setTimeout(renderFind, 80); });
+findInput.addEventListener("focus", () => { if (findInput.value.trim()) renderFind(); });
+findPanel.addEventListener("click", e => {
+  const more = e.target.closest("button[data-all]");
+  if (more) return findOpen(more.dataset.all, 0, true);
+  const hit = e.target.closest(".search-hit");
+  if (!hit || hit.disabled) return;
+  const group = hit.closest(".find-group");
+  findOpen(group.dataset.tab, [...group.querySelectorAll(".search-hit")].indexOf(hit));
+});
+// Keys: down from the box to the first hit, up and down through them (and the "All" buttons), Enter in the box picks the first.
+findBox.addEventListener("keydown", e => {
+  const stops = [findInput, ...findPanel.querySelectorAll("button:not([disabled])")];
+  const at = stops.indexOf(document.activeElement);
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (findPanel.hidden || at < 0) return;
+    e.preventDefault();
+    stops[Math.max(0, Math.min(stops.length - 1, at + (e.key === "ArrowDown" ? 1 : -1)))].focus();
+  } else if (e.key === "Enter" && e.target === findInput) {
+    e.preventDefault();
+    if (renderFind(), findPanel.hidden) return;
+    findPanel.querySelector(".search-hit:not([disabled]), button[data-all]")?.click();
+  } else if (e.key === "Escape") {
+    // The first Escape closes the panel and keeps the words; a second clears the box (and on phones closes the sheet).
+    e.preventDefault();
+    if (!findPanel.hidden) { findShow(false); findInput.focus(); return; }
+    if (findInput.value) { findInput.value = ""; return; }
+    if ($("app-side").classList.contains("finding")) { findSheet(false); $("app-find").focus(); }
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
+  e.preventDefault();
+  if ($("app-find").offsetParent) findSheet(true);
+  else findInput.focus();
+});
+document.addEventListener("pointerdown", e => { if (!findBox.contains(e.target) && !$("app-find").contains(e.target)) findClose(); });
+findBox.addEventListener("focusout", e => { if (e.relatedTarget && !findBox.contains(e.relatedTarget) && e.relatedTarget !== $("app-find")) findClose(); });
+$("app-find").addEventListener("click", () => findSheet(!$("app-side").classList.contains("finding")));
+$("edition").addEventListener("click", e => { if (e.target.closest("button[data-ed]") && !findPanel.hidden) renderFind(); });
+addEventListener("resize", () => { if (!findPanel.hidden) findShow(true); });
+$("app-menu").addEventListener("click", () => { if ($("app-side").classList.contains("finding")) findSheet(false); });
 </script>
 <script async src="data/models.js?v=720cfeafd6"></script>
 <script async src="data/skins.js?v=491bc80c43"></script>

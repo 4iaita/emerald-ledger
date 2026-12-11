@@ -359,21 +359,26 @@ function renderPotResult() {
 }
 
 // Search: sherds by name, by what they show or by where they're found; picking one puts it on the side picked.
+// The tab's hits for q (lower case, trimmed) as buttons: its own results and the search across every tab's (src/search.js).
+function potSearchRows(q) {
+  const where = s => { const site = POT_SITES[s.site]; return [site.n, plainOf(site.where), site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
+  const hits = [...SHERDS.filter(s => [itemName(s.k), s.say, ...where(s)].some(t => t.toLowerCase().includes(q))).map(s => s.k),
+    ...(["brick", "plain", "clay"].some(t => t.includes(q) || q.includes(t)) ? ["brick"] : [])];
+  return hits.map(k => `
+      <button type="button" class="search-hit" data-put="${k}">
+        <span class="slot sm">${potImg(k, "pt-pic sm")}</span>
+        <span><span class="who">${esc(itemName(k))}</span><span class="deal">${k === "brick" ? "The plain side" : `${esc(sherd(k).say)} · ${esc(POT_SITES[sherd(k).site].n)}, ${esc(sherd(k).chance)}`}</span></span>
+      </button>`);
+}
 function renderPotSearch() {
   const q = pot.query.trim().toLowerCase(), box = $("pot-results");
   if (!q) {
     box.innerHTML = `<p class="choice-hint">Type a sherd’s name, what it shows (“creeper”) or where it’s found (“desert”), and pick one for the ${pot.side}.</p>`;
     return;
   }
-  const where = s => { const site = POT_SITES[s.site]; return [site.n, plainOf(site.where), site.block === "pot" ? "decorated pot" : `suspicious ${site.block}`]; };
-  const hits = [...SHERDS.filter(s => [itemName(s.k), s.say, ...where(s)].some(t => t.toLowerCase().includes(q))).map(s => s.k),
-    ...(["brick", "plain", "clay"].some(t => t.includes(q) || q.includes(t)) ? ["brick"] : [])];
-  box.innerHTML = hits.length
-    ? hits.map(k => `
-      <button type="button" class="search-hit" data-put="${k}">
-        <span class="slot sm">${potImg(k, "pt-pic sm")}</span>
-        <span><span class="who">${esc(itemName(k))}</span><span class="deal">${k === "brick" ? "The plain side" : `${esc(sherd(k).say)} · ${esc(POT_SITES[sherd(k).site].n)}, ${esc(sherd(k).chance)}`}</span></span>
-      </button>`).join("")
+  const rows = potSearchRows(q);
+  box.innerHTML = rows.length
+    ? rows.join("")
     : `<p class="choice-hint">No sherd is called, shows or is found anywhere like “${esc(pot.query.trim())}”.</p>`;
 }
 
