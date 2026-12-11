@@ -536,14 +536,25 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
   .prof { gap: var(--s-2); padding-right: var(--s-1); font-size: var(--t-small); letter-spacing: -.01em; }
   .prof-site { display: none; }
 }
-/* .picker.scroll: a long picker that scrolls in a box of its own (the Mobs tab's). From 1024 up it fills the column beside the stage
-   (its own height doesn't count: contain), at least 320 tall; under that it's 360 tall, under the stage. The picked cell is
-   scrolled into view as it's drawn (scrollPicked in src/ui.js). */
+/* .picker.scroll: a long picker that scrolls in a box of its own (the Mobs tab's) under --bp-wide: 360 tall, under the stage. From
+   1024 up its .pick-well scrolls instead. */
 .picker.scroll { overflow-y: auto; overscroll-behavior: contain; padding: var(--n-2) var(--s-1) var(--n-2) var(--n-2); max-height: 360px; }
+/* .pick-well: what's picked from in .play-pick, under its search (every tab's; 2026-12-11, the user's pick of two, over option rows
+   run full width). From 1024 up both columns of .play are as tall as the taller, and the well fills its column under the search:
+   sunken, as tall as the stage's column (its own height doesn't count: contain), scrolling when what's in it is longer, so the panel
+   never shows a block of empty gray beside the shorter column. At least 200 tall, which the Trades tab's 268 stage leaves it. Under
+   1024 it's no box at all (display: contents): the pickers stack as they did, cut to two rows on phones. scrollPicked in src/ui.js
+   keeps the picked cell in view. */
+.pick-well { display: contents; }
 @media (min-width: 1024px) /* --bp-wide */ {
-  .play:has(.picker.scroll) { align-items: stretch; }
-  .play-pick:has(.picker.scroll) { display: flex; flex-direction: column; }
-  .picker.scroll { flex: 1 1 0; contain: size; min-height: 320px; max-height: none; }
+  .play { align-items: stretch; }
+  .play-pick { display: flex; flex-direction: column; }
+  .pick-well {
+    display: block; flex: 1 1 0; contain: size; min-height: 200px; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--s-3); background: var(--c-well); box-shadow: var(--bevel-well);
+  }
+  .pick-well .picker.scroll { overflow: visible; padding: 0; max-height: none; }
+  .pick-well:has(.picker.scroll) { min-height: 320px; }  /* the Mobs tab's 88 keep the box they had (2026-12-11) */
 }
 button.picker-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); font: 700 var(--t-body)/1 var(--font-body); }
 button.picker-more[hidden] { display: none; }
@@ -1658,8 +1669,10 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="gear-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="gear-name"></h2>
-        <div class="cats picker" id="gear-picker" data-cut="items" role="group" aria-label="Equipment"></div>
-        <div class="cats gear-skins picker" id="gear-skins" role="group" aria-label="Player"></div>
+        <div class="pick-well">
+          <div class="cats picker" id="gear-picker" data-cut="items" role="group" aria-label="Equipment"></div>
+          <div class="cats gear-skins picker" id="gear-skins" role="group" aria-label="Player"></div>
+        </div>
       </div>
     </section>
 
@@ -1694,7 +1707,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="anvil-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="anvil-name"></h2>
-        <div class="cats picker" id="anvil-picker" data-cut="items" role="group" aria-label="Item"></div>
+        <div class="pick-well">
+          <div class="cats picker" id="anvil-picker" data-cut="items" role="group" aria-label="Item"></div>
+        </div>
       </div>
     </section>
 
@@ -1728,7 +1743,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="enchanting-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="enchanting-name"></h2>
-        <div class="cats picker" id="enchanting-picker" data-cut="items" role="group" aria-label="Item"></div>
+        <div class="pick-well">
+          <div class="cats picker" id="enchanting-picker" data-cut="items" role="group" aria-label="Item"></div>
+        </div>
       </div>
     </section>
 
@@ -1766,7 +1783,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="potion-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="potion-name"></h2>
-        <div class="cats picker" id="potion-picker" data-cut="potions" role="group" aria-label="Potion"></div>
+        <div class="pick-well">
+          <div class="cats picker" id="potion-picker" data-cut="potions" role="group" aria-label="Potion"></div>
+        </div>
       </div>
     </section>
 
@@ -1808,7 +1827,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="banner-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="banner-name"></h2>
-        <div class="cats picker" id="banner-picker" data-rove="group" role="group" aria-label="Add a pattern"></div>
+        <div class="pick-well">
+          <div class="cats picker" id="banner-picker" data-rove="group" role="group" aria-label="Add a pattern"></div>
+        </div>
       </div>
     </section>
 
@@ -1846,7 +1867,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="firework-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="firework-name"></h2>
-        <div class="cats" id="firework-picker" role="group" aria-label="The star"></div>
+        <div class="pick-well">
+          <div class="cats" id="firework-picker" role="group" aria-label="The star"></div>
+        </div>
       </div>
     </section>
 
@@ -1884,7 +1907,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="pot-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="pot-name"></h2>
-        <div class="cats picker" id="pot-picker" data-cut="choices" role="group" aria-label="Put on the side"></div>
+        <div class="pick-well">
+          <div class="cats picker" id="pot-picker" data-cut="choices" role="group" aria-label="Put on the side"></div>
+        </div>
       </div>
     </section>
 
@@ -1931,7 +1956,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="beacon-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="beacon-name">Beacon</h2>
-        <div class="cats picker" id="beacon-picker" data-rove="group" role="group" aria-label="Plan the beacon"></div>
+        <div class="pick-well">
+          <div class="cats picker" id="beacon-picker" data-rove="group" role="group" aria-label="Plan the beacon"></div>
+        </div>
       </div>
     </section>
 
@@ -1964,11 +1991,13 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="trade-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="trader-name"></h2>
-        <div class="picker" id="trade-picker" data-cut="traders">
-          <div class="cat-label">Villagers</div>
-          <div class="prof-grid" id="trade-jobs" role="group" aria-label="Villager job"></div>
-          <div class="cat-label">Other traders</div>
-          <div class="prof-grid" id="trade-others" role="group" aria-label="Other traders"></div>
+        <div class="pick-well">
+          <div class="picker" id="trade-picker" data-cut="traders">
+            <div class="cat-label">Villagers</div>
+            <div class="prof-grid" id="trade-jobs" role="group" aria-label="Villager job"></div>
+            <div class="cat-label">Other traders</div>
+            <div class="prof-grid" id="trade-others" role="group" aria-label="Other traders"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -2077,7 +2106,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
             <option value="behavior">Behavior</option>
           </select>
         </div>
-        <div class="cats picker scroll" id="mob-picker" role="group" aria-label="Mob"></div>
+        <div class="pick-well">
+          <div class="cats picker scroll" id="mob-picker" role="group" aria-label="Mob"></div>
+        </div>
       </div>
     </section>
 
@@ -2103,7 +2134,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <div class="search-results" id="st-results" aria-live="polite"></div>
         </div>
         <h2 class="sr-only" id="st-name"></h2>
-        <div class="st-dims picker list" id="st-dims" role="group" aria-label="Dimension"></div>
+        <div class="pick-well">
+          <div class="st-dims picker list" id="st-dims" role="group" aria-label="Dimension"></div>
+        </div>
       </div>
     </section>
 
@@ -2145,7 +2178,9 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
           <h2 id="props-title" class="props-title"><img class="ico" data-icon="ui:armor_stand" alt="">Armor stand props</h2>
           <span class="lvl-note">With Actions &amp; Stuff</span>
         </div>
-        <div class="cats props-pick picker" id="props" data-cut="props" role="group" aria-labelledby="props-title"></div>
+        <div class="pick-well">
+          <div class="cats props-pick picker" id="props" data-cut="props" role="group" aria-labelledby="props-title"></div>
+        </div>
       </div>
     </section>
 
@@ -13695,14 +13730,23 @@ function setStops(play) {
   }
 }
 
-// A picker that scrolls in its own box (.picker.scroll): the picked cell scrolled into view, the box only (not the page).
+// A picker that scrolls in a box of its own (a .pick-well from --bp-wide up, else a .picker.scroll): the picked cell scrolled into
+// view, the box only (not the page). Given a picker or a well; a picker in neither does nothing.
+const scrolls = e => e && e.offsetParent !== null && getComputedStyle(e).overflowY === "auto";
 function scrollPicked(p) {
-  const b = p.querySelector('[aria-pressed="true"]');
-  if (!b || p.offsetParent === null) return;
-  const box = p.getBoundingClientRect(), r = b.getBoundingClientRect();
-  if (r.top < box.top) p.scrollTop += r.top - box.top - 8;
-  else if (r.bottom > box.bottom) p.scrollTop += r.bottom - box.bottom + 8;
+  const well = p.closest(".pick-well"), box = scrolls(well) ? well : scrolls(p) ? p : null;
+  const b = box && p.querySelector('[aria-pressed="true"]');
+  if (!b) return;
+  const at = box.getBoundingClientRect(), r = b.getBoundingClientRect();
+  if (r.top < at.top) box.scrollTop += r.top - at.top - 8;
+  else if (r.bottom > at.bottom) box.scrollTop += r.bottom - at.bottom + 8;
 }
+// What's picked from outside the well (a hit in the tab's own search, or the sidebar's, which presses that hit) is scrolled into view.
+// Heard as the click goes down (capture): a tab may draw its hits again as it picks, and the hit is then out of the page.
+document.addEventListener("click", e => {
+  const well = e.target.closest(".play-search .search-hit")?.closest(".play-pick")?.querySelector(".pick-well");
+  if (well) requestAnimationFrame(() => scrollPicked(well));
+}, true);
 
 // Phones: a picker cut to its first two rows.
 const phoneWide = matchMedia("(min-width: 600px)");  // --bp-phone
@@ -13822,6 +13866,8 @@ function showView(e) {
     tabsSeen.add(current);
     for (const render of tabsWaiting[current] || []) render();
     delete tabsWaiting[current];
+    // A pick saved from an earlier visit may be down a well that scrolls (src/components.css' .pick-well).
+    requestAnimationFrame(() => $("view-" + current).querySelectorAll(".pick-well").forEach(scrollPicked));
   }
   menuLabel();
   toolSheet(false);
@@ -17487,8 +17533,10 @@ function renderGearSearch() {
 }
 
 function renderGear() {
-  if (!tabOpen("equipment", renderGear)) return;
+  // The Anvil and Enchanting Table tabs are drawn from here (they share its item and edition), so they're drawn even while this
+  // tab waits to be opened: else a page opened at #anvil or #enchanting stayed blank (each has its own wait: tabOpen, hidden).
   sanitizePicked();
+  if (!tabOpen("equipment", renderGear)) { renderAnvilTab(); renderTableTab(); return; }
   renderGearPicker();
   renderSlots();
   renderMats();

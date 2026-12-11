@@ -505,8 +505,10 @@ function renderGearSearch() {
 }
 
 function renderGear() {
-  if (!tabOpen("equipment", renderGear)) return;
+  // The Anvil and Enchanting Table tabs are drawn from here (they share its item and edition), so they're drawn even while this
+  // tab waits to be opened: else a page opened at #anvil or #enchanting stayed blank (each has its own wait: tabOpen, hidden).
   sanitizePicked();
+  if (!tabOpen("equipment", renderGear)) { renderAnvilTab(); renderTableTab(); return; }
   renderGearPicker();
   renderSlots();
   renderMats();

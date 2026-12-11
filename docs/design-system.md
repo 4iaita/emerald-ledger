@@ -95,7 +95,7 @@ on any other width:
 
 - `--bp-wide` 1024: `min-width: 1024px` the sidebar shows and the play area is two columns (stage, picker); `max-width: 1023px` the
   phone bar with its tool sheet, and the play area stacked.
-- `--bp-phone` 600: `max-width: 599px` one column everywhere: the picker cut to two rows with "Show all" (a `.picker.scroll` scrolls instead), option labels over their
+- `--bp-phone` 600: `max-width: 599px` one column everywhere: the picker cut to two rows with "Show all" (a `.picker.scroll` scrolls instead; `.pick-well` is no box under 1024), option labels over their
   buttons, fact cells two across, fact rows and name tag rows stacked, tables and job columns tightened, the ingredient list one
   column; `min-width: 600px` the other side.
 
@@ -117,8 +117,12 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
    icons only in the sidebar.
 4. **Inventory panel** · `.panel` · the game's gray, raised (`--bevel-raised`, 3px black edge). The play area only; nothing inside it is
    a raised panel again.
-5. **Play area** · `section.panel.play` > `.play-stage` (the stage and its option rows) + `.play-pick` (the search over the picker) · two
-   columns from 1024, stacked under.
+5. **Play area** · `section.panel.play` > `.play-stage` (the stage and its option rows) + `.play-pick` (the search, then `.pick-well`
+   holding the picker or pickers) · two columns from 1024, stacked under. From 1024 both columns are as tall as the taller and the well
+   fills its column under the search: sunken (`--c-well`, `--bevel-well`), as tall as the stage's column (at least 200; 320 round a
+   `.picker.scroll`), scrolling when what's in it is longer. So the panel never shows a block of empty gray beside the shorter column
+   (2026-12-11, the user's pick of two, over option rows run full width under both). Under 1024 the well is no box (`display: contents`):
+   phones are as before. What stays outside the well: the search, a picker's `h2.sr-only`, `.picker-sort`, a `.panel-head`.
 6. **Stage frame** · `.stage` (`.prop-stage`: plain sky, clouds and grass; else a backdrop's `data-biome`) with `canvas.stage-scene`,
    `.stage-hint` ("Drag to turn", hidden once turned) · its colors are the scene's (`--sky`, `--haze`).
 7. **Option row** · `optionRow(id, label, items, {sub})` · `.opt-row` > `.opt-label` + `.seg[role=group][aria-labelledby]` · the label
@@ -133,9 +137,10 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
     `button.prof` (a picture, `.prof-name`, its `.prof-site` line), the traders'; `.prof-grid.compact`, the name alone by a 32px slot,
     the Mobs tab's 88; the world list `.picker.list`) · one tab stop with arrow keys (`data-rove="group"`: a stop per group); picked:
     `aria-pressed` (the white and black frame, or a named cell's purple); on phones `data-cut="<noun>"` cuts it to two rows with
-    `button.picker-more` ("Show all N <noun>" / "Show fewer"). `.picker.scroll` (the Mobs tab's) scrolls in a box of its own instead:
-    from 1024 up as tall as the stage's column (at least 320), under that 360 tall; `scrollPicked(picker)` (`src/ui.js`) scrolls the
-    picked cell into view after a redraw (2026-12-11, the user's pick of three, over names under the icons and the Trades look).
+    `button.picker-more` ("Show all N <noun>" / "Show fewer"). `.picker.scroll` (the Mobs tab's) scrolls in a box of its own instead
+    under 1024, 360 tall (from 1024 its well scrolls). `scrollPicked(picker or well)` (`src/ui.js`) scrolls the picked cell into view
+    in whichever box scrolls: after a redraw on the Mobs tab, after any hit in a tab's own search is pressed (the sidebar's search
+    presses those), and when a tab is first drawn with a saved pick (`showView`). Arrow keys scroll the well as focus moves.
 11. **Result card** · `article.panel.card.result` in `.trade-grid` under the play area · dark and flat, `--c-card`, 1px line.
 12. **Result head** · `resultHead(icon, title, sub, id)` · `.res-head` > `.res-title` (the icon, `h2` in `--t-h1`, `.res-sub`: one line,
     "Passive · Overworld").
@@ -266,7 +271,9 @@ How the page's text is written, for new text and for step 4's review (`docs/rede
            </div>
            <div class="search-results" id="<tab>-results" aria-live="polite"></div>
          </div>
-         <div class="cats picker" id="<tab>-picker" data-cut="<noun>" role="group" aria-label="…"></div>
+         <div class="pick-well">
+           <div class="cats picker" id="<tab>-picker" data-cut="<noun>" role="group" aria-label="…"></div>
+         </div>
        </div>
      </section>
      <div class="trade-grid">

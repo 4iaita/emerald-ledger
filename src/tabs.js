@@ -21,6 +21,8 @@ function showView(e) {
     tabsSeen.add(current);
     for (const render of tabsWaiting[current] || []) render();
     delete tabsWaiting[current];
+    // A pick saved from an earlier visit may be down a well that scrolls (src/components.css' .pick-well).
+    requestAnimationFrame(() => $("view-" + current).querySelectorAll(".pick-well").forEach(scrollPicked));
   }
   menuLabel();
   toolSheet(false);

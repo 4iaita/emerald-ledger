@@ -272,14 +272,23 @@ function setStops(play) {
   }
 }
 
-// A picker that scrolls in its own box (.picker.scroll): the picked cell scrolled into view, the box only (not the page).
+// A picker that scrolls in a box of its own (a .pick-well from --bp-wide up, else a .picker.scroll): the picked cell scrolled into
+// view, the box only (not the page). Given a picker or a well; a picker in neither does nothing.
+const scrolls = e => e && e.offsetParent !== null && getComputedStyle(e).overflowY === "auto";
 function scrollPicked(p) {
-  const b = p.querySelector('[aria-pressed="true"]');
-  if (!b || p.offsetParent === null) return;
-  const box = p.getBoundingClientRect(), r = b.getBoundingClientRect();
-  if (r.top < box.top) p.scrollTop += r.top - box.top - 8;
-  else if (r.bottom > box.bottom) p.scrollTop += r.bottom - box.bottom + 8;
+  const well = p.closest(".pick-well"), box = scrolls(well) ? well : scrolls(p) ? p : null;
+  const b = box && p.querySelector('[aria-pressed="true"]');
+  if (!b) return;
+  const at = box.getBoundingClientRect(), r = b.getBoundingClientRect();
+  if (r.top < at.top) box.scrollTop += r.top - at.top - 8;
+  else if (r.bottom > at.bottom) box.scrollTop += r.bottom - at.bottom + 8;
 }
+// What's picked from outside the well (a hit in the tab's own search, or the sidebar's, which presses that hit) is scrolled into view.
+// Heard as the click goes down (capture): a tab may draw its hits again as it picks, and the hit is then out of the page.
+document.addEventListener("click", e => {
+  const well = e.target.closest(".play-search .search-hit")?.closest(".play-pick")?.querySelector(".pick-well");
+  if (well) requestAnimationFrame(() => scrollPicked(well));
+}, true);
 
 // Phones: a picker cut to its first two rows.
 const phoneWide = matchMedia("(min-width: 600px)");  // --bp-phone

@@ -278,14 +278,25 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
   .prof { gap: var(--s-2); padding-right: var(--s-1); font-size: var(--t-small); letter-spacing: -.01em; }
   .prof-site { display: none; }
 }
-/* .picker.scroll: a long picker that scrolls in a box of its own (the Mobs tab's). From 1024 up it fills the column beside the stage
-   (its own height doesn't count: contain), at least 320 tall; under that it's 360 tall, under the stage. The picked cell is
-   scrolled into view as it's drawn (scrollPicked in src/ui.js). */
+/* .picker.scroll: a long picker that scrolls in a box of its own (the Mobs tab's) under --bp-wide: 360 tall, under the stage. From
+   1024 up its .pick-well scrolls instead. */
 .picker.scroll { overflow-y: auto; overscroll-behavior: contain; padding: var(--n-2) var(--s-1) var(--n-2) var(--n-2); max-height: 360px; }
+/* .pick-well: what's picked from in .play-pick, under its search (every tab's; 2026-12-11, the user's pick of two, over option rows
+   run full width). From 1024 up both columns of .play are as tall as the taller, and the well fills its column under the search:
+   sunken, as tall as the stage's column (its own height doesn't count: contain), scrolling when what's in it is longer, so the panel
+   never shows a block of empty gray beside the shorter column. At least 200 tall, which the Trades tab's 268 stage leaves it. Under
+   1024 it's no box at all (display: contents): the pickers stack as they did, cut to two rows on phones. scrollPicked in src/ui.js
+   keeps the picked cell in view. */
+.pick-well { display: contents; }
 @media (min-width: 1024px) /* --bp-wide */ {
-  .play:has(.picker.scroll) { align-items: stretch; }
-  .play-pick:has(.picker.scroll) { display: flex; flex-direction: column; }
-  .picker.scroll { flex: 1 1 0; contain: size; min-height: 320px; max-height: none; }
+  .play { align-items: stretch; }
+  .play-pick { display: flex; flex-direction: column; }
+  .pick-well {
+    display: block; flex: 1 1 0; contain: size; min-height: 200px; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--s-3); background: var(--c-well); box-shadow: var(--bevel-well);
+  }
+  .pick-well .picker.scroll { overflow: visible; padding: 0; max-height: none; }
+  .pick-well:has(.picker.scroll) { min-height: 320px; }  /* the Mobs tab's 88 keep the box they had (2026-12-11) */
 }
 button.picker-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); font: 700 var(--t-body)/1 var(--font-body); }
 button.picker-more[hidden] { display: none; }

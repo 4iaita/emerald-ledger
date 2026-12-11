@@ -413,8 +413,9 @@ Left still: the End's sky, the nether's magma and light.
 ## The Mobs tab's controls and facts
 
 - The picker (2026-12-11, the user's pick of three mockups): each mob's head and name, a `.prof-grid.compact` in a `.picker.scroll` that
-  scrolls in its own box, as tall as the stage's column from 1024 up and 360 tall under it (the user's pick over phones' "Show all"); the
-  picked mob is scrolled into view after a pick, a sort or a redraw (`scrollPicked` in `src/ui.js`). The named cells (`.prof`) moved from
+  scrolls in its own box, 360 tall under 1024 (the user's pick over phones' "Show all"); from 1024 up its `.pick-well` scrolls instead,
+  as every tab's does (see "The play area's two columns"), kept at least 320 tall; the picked mob is scrolled into view after a pick, a
+  sort or a redraw (`scrollPicked` in `src/ui.js`). The named cells (`.prof`) moved from
   `src/trade.css` to `src/components.css`; the Trades tab looks the same to the pixel.
 - No mob to start (2026-12-11, the user's pick): a first visit (nothing saved, no `#mobs/<mob>`) has `mobTab.mob` "" (`noMob`): the plains
   backdrop alone (`mobView.clear()`), no option rows or drag hint, the card's `emptyState` without a button (`renderNoMob`). Deep links
@@ -844,6 +845,13 @@ text color pair's contrast: every CSS file is at zero (the shared CSS fails othe
   the Anvil, Enchanting Table and Trades tabs' last sub-tab is "How it works" (`HOW_IT_WORKS`, it holds their rules; the other tabs'
   facts stay "Good to know"), the Structures tab's "Where it is" is "Where to find" (as Equipment's and Potions'), and the Fireworks and
   Decorated Pots tabs' "Crafting plan" is "Crafting" (as Equipment's). Kept: every other tab and section name, "Overview".
+- The play area's two columns (2026-12-11, review item 4, the user's pick of two mockups, over option rows run full width): every tab's
+  pickers are in a `.pick-well` under its search, which from 1024 up is sunken and fills the picker's column to the stage column's
+  height, scrolling when longer (components 5 and 10). Measured before: up to 630px of empty gray under the picker (Equipment with
+  armor on) and up to 1000 under the stage (Armor Stands). Now, at 1400 and 1024 in both editions, neither column has empty space
+  under it; a well can be emptier at its foot (Equipment with armor on: its option rows make the stage's column tall). Phones (390)
+  are the same to the pixel (the well is `display: contents` under 1024). A pick made outside the well (a search hit, the sidebar's
+  search, a saved pick when the tab is first drawn) is scrolled into view (`scrollPicked`); the arrow keys' `focus()` scrolls it.
 - Search every tab (2026-12-11, the user's pick: a box in the sidebar under the edition switch, its results a panel beside the
   sidebar; on phones a search button in the top bar opens it as a sheet): `src/search.js`, component 32 in `docs/design-system.md`. It
   runs each tab's own search (`<x>SearchRows(q)`, split out of each tab's render, which keeps its hints) through `FIND_TABS`, 3 hits a
@@ -1175,6 +1183,8 @@ Built 2026-12-11 (the user's picks: two stages, and a service worker with a web 
   MOB_CLIMATES and MOB_ARMOR stay in the page: the Mobs tab's rows read them as they're drawn.
 - A tab is drawn when first opened (`tabOpen(view, render)` in `src/tabs.js`, the first line of each tab's render: until then it keeps
   the render and draws nothing). A new tab's render starts with it too. The Enchanting Table tab had its own (`tableStale`), kept.
+  The Anvil and Enchanting Table tabs are drawn from `renderGear`, which draws them even while Equipment waits to be opened (a page
+  opened at `#anvil` or `#enchanting` was blank until 2026-12-11).
 - The load event waits for the side files, so the tools, which wait for `readyState` "complete", see a whole page.
 - Offline: `build.py` writes `sw.js` (the build's stamp, its files, the fonts' stylesheet), `manifest.webmanifest` and the app icons
   `icon-192.png` and `icon-512.png` (`home_icon`). `src/load.js` registers the worker and adds the manifest link only on the web: not
