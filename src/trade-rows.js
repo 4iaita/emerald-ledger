@@ -67,12 +67,11 @@ function offersNote(g) {
 const amount = it => (it.name === "Emerald"
   ? `${it.count} Emerald${it.count === "1" ? "" : "s"}`
   : `${it.count === "1" ? "" : it.count + " "}${it.name}`);
-// A trade from the player's side: Sell 20 Wheat for 1 Emerald, or Buy 6 Bread for 1 Emerald.
+// A trade from the player's side, in the slots' order: "You give 20 Wheat, you get 1 Emerald", the goods (not the emeralds) in bold.
+// No Buy or Sell chip (2026-12-11, the user's pick of four): the verb alone was read as the villager's.
 function deal(t) {
-  const [verb, goods, price] = isEarn(t)
-    ? ["Sell", t.wants.map(amount).join(" + "), amount(t.gives)]
-    : ["Buy", amount(t.gives), t.wants.map(amount).join(" + ")];
-  return { verb, html: `<b>${esc(goods)}</b> for ${esc(price)}` };
+  const earn = isEarn(t), bold = (s, on) => (on ? `<b>${esc(s)}</b>` : esc(s));
+  return { html: `You give ${bold(t.wants.map(amount).join(" + "), earn)}, you get ${bold(amount(t.gives), !earn)}` };
 }
 
 // Each level is marked with the badge a villager wears on its belt at that level.
@@ -192,7 +191,7 @@ function tradeRow(t, q, id, stock = "") {
       <p class="variant-note">${t.varies === "g" ? "Sold" : "Bought"} by villagers from ${esc(where)}.</p>
     </div>`;
   }
-  const { verb, html } = deal(t);
+  const { html } = deal(t);
   const varying = [t.gives, ...t.wants].find(it => kindsOf(it, t));
   const kinds = varying ? kindsOf(varying, t) : null, open = Boolean(kinds) && openKinds.has(id);
   const more = kinds
@@ -205,7 +204,7 @@ function tradeRow(t, q, id, stock = "") {
   return `
   <li class="trade${matches(t, q) ? " hit" : ""}">
     <div class="trade-slots">${t.wants.map(it => itemSlot(it, q, t)).join('<span class="op">+</span>')}${iconImg("ui:arrow")}${itemSlot(t.gives, q, t)}</div>
-    <div class="trade-text"><span class="chip tag${verb === "Sell" ? " cost" : ""}">${verb}</span>${html}${note}</div>
+    <div class="trade-text">${html}${note}</div>
     ${variantBar}${list}
   </li>`;
 }

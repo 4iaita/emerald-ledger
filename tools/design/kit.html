@@ -763,9 +763,8 @@ button.picker-more[hidden] { display: none; }
 .trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--c-inv-mute); }
 
 /* ---------- Chips ---------- */
-/* .chip: a small label (an enchantment on a step, a trade's Buy or Sell, a step's cost or place). Plain; .game, the game's purple
-   (as its tooltips); .cost, the game's XP green; .bad, red; .tag, small capitals before a line (a trade's Buy or Sell). Old names
-   kept: .tip (.curse), .cost. */
+/* .chip: a small label (an enchantment on a step, a step's cost or place). Plain; .game, the game's purple (as its tooltips); .cost,
+   the game's XP green; .bad, red. Old names kept: .tip (.curse), .cost. */
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap;
   padding: var(--s-1) var(--s-1) var(--s-1); font: 700 var(--t-small)/1 var(--font-body); font-variant-numeric: tabular-nums;
@@ -776,7 +775,6 @@ button.picker-more[hidden] { display: none; }
 .chip.bad { color: var(--c-bad); background: var(--c-bad-shadow); border-color: var(--c-edge); text-shadow: var(--shadow-bad); }
 .chip.game.bad { color: var(--c-tip-curse); background: var(--c-tip-bg); border-color: var(--c-tip-edge); text-shadow: none; }
 .tips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-.chip.tag { vertical-align: 1px; margin-right: var(--s-2); padding: var(--n-3) var(--s-1) var(--s-1); font-size: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
 
 /* ---------- Step cards ---------- */
 /* .step: a numbered step of a plan (the anvil's, the loom's, brewing, crafting): a flat raised block with its number, its slots and
@@ -1876,8 +1874,8 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
             <li class="item-row"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAYUExURXGChdng4a2+wVlnbTlFUPH3+IydoAAAADikL8EAAAAIdFJOU/////////8A3oO9WQAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAGBJREFUKFNdzlsOACEIQ9ECKvvf8WCpIRk/DPfMQ5G/NYAeHwBmnMVwM/MQBJztV8BUm0UietIueO2xCnyz9/aIc+FcYeI0lLxcPKUE9TaT96iP6nmnLlZ/VzbkpGBW5gdOqASMbYNWYAAAAABJRU5ErkJggg==" alt=""></span><span class="item-name">Iron Ingot</span><span class="item-count">4</span></li>
           </ul>
           <ul class="trades kit-gap">
-            <li class="trade"><div class="trade-slots"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsIAAA7CARUoSoAAAAEESURBVDhPYxhwwAil4YDVkvU/iGbT0QHzQeDXlStQFgPD7+O/UfSgcGCa1x5b3wCiVzKscgDRMLDKajmYj24IHIAM2PR/Sz0IM5Ua/2cKVoVgIJvhdsD/6P9x+2GWwACKSdyphv8DZukeWF521eFfmiwDy5VvYPF/x94yMNz7xMAUo8jwp24XA8NlhD4mKA0HS+98cmCyEgaz/+hwQTTjARgGkAroawDIS+gAxQBYfMP8DQpEWHhAwQEoDQcYLgBpAsUA06zHDP+W3AdjEPjXoX2AqeIqSroAAawJiSHWlOG/JA+YCXU2WPO/W7fBYsjRiJGiQIb8/vIbysMCkDQPBsDAAAA7BGJaiE3inAAAAABJRU5ErkJggg==" alt=""></span><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt=""></span></div><div class="trade-text"><span class="chip pill buy">Buy</span> <b>Enchanted Book</b> for 5–64 Emeralds<span class="sub">12 times, then it restocks</span></div></li>
-            <li class="trade hit"><div class="trade-slots"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAASUExURXlBEF4tCrRsI5xYHdeTQgAAAEMLDM0AAAAGdFJOU///////ALO/pL8AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABfSURBVChTXc9RDsAgCAPQAnL/K6+tsCzjR/saNaJ/8wIQEVo3JqcoF5DnVFkMrIvEBQb1yUMUw/SJqlOG6cUCFtMrG1L72wvC701/ARpdOJCSzQQKT2wWNH+FzYbPdD/J/QNrmuAoiwAAAABJRU5ErkJggg==" alt=""></span></div><div class="trade-text"><span class="chip pill earn">Sell</span> A trade the search found (picked)</div></li>
+            <li class="trade"><div class="trade-slots"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsIAAA7CARUoSoAAAAEESURBVDhPYxhwwAil4YDVkvU/iGbT0QHzQeDXlStQFgPD7+O/UfSgcGCa1x5b3wCiVzKscgDRMLDKajmYj24IHIAM2PR/Sz0IM5Ua/2cKVoVgIJvhdsD/6P9x+2GWwACKSdyphv8DZukeWF521eFfmiwDy5VvYPF/x94yMNz7xMAUo8jwp24XA8NlhD4mKA0HS+98cmCyEgaz/+hwQTTjARgGkAroawDIS+gAxQBYfMP8DQpEWHhAwQEoDQcYLgBpAsUA06zHDP+W3AdjEPjXoX2AqeIqSroAAawJiSHWlOG/JA+YCXU2WPO/W7fBYsjRiJGiQIb8/vIbysMCkDQPBsDAAAA7BGJaiE3inAAAAABJRU5ErkJggg==" alt=""></span><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAbUExURWYmE5VRJEsYDIA+F7xtKLRzQdGaV/LTlgAAAKG478QAAAAJdFJOU///////////AFNPeBIAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABiSURBVChTXc5JEsAgCERRbIhy/xOnmUxVWPlfOYn/5gORXA+IrLUiCjJLEjs5QsgECpQ3mUWWAARoyjIDnk3BpnTuB9ywj5qpRvKQOPScm4hnQybrH5TJ/inf6GzwmwN33F9Z/QSyjLK0lAAAAABJRU5ErkJggg==" alt=""></span></div><div class="trade-text">You give 5–64 Emeralds + Book, you get <b>Enchanted Book</b><span class="sub">12 times, then it restocks</span></div></li>
+            <li class="trade hit"><div class="trade-slots"><span class="slot sm"><img class="ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAMAAAAoLQ9TAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAASUExURXlBEF4tCrRsI5xYHdeTQgAAAEMLDM0AAAAGdFJOU///////ALO/pL8AAAAJcEhZcwAADsMAAA7DAcdvqGQAAABfSURBVChTXc9RDsAgCAPQAnL/K6+tsCzjR/saNaJ/8wIQEVo3JqcoF5DnVFkMrIvEBQb1yUMUw/SJqlOG6cUCFtMrG1L72wvC701/ARpdOJCSzQQKT2wWNH+FzYbPdD/J/QNrmuAoiwAAAABJRU5ErkJggg==" alt=""></span></div><div class="trade-text">A trade the search found (picked)</div></li>
           </ul>
           <div class="xp-row"><span class="xp-orb"></span>Experience<b>39</b></div>
           <div class="cat-label how-label">Step card · chips</div>

@@ -207,9 +207,9 @@ function tradeHits(q) {
   for (const v of VILLAGERS) {
     jobAll(v.k).forEach((list, i) => list.forEach(t => {
       if (!matches(t, q)) return;
-      const { verb, html } = deal(t);
-      add({ who: v.k, level: i, where: LEVELS[i], text: `${verb} ${html}`,
-        also: t.kinds ? `Only ${kindList(t.kinds).toLowerCase()} villagers` : "" }, `${v.k}/${i}/${verb} ${html}/${t.kinds || ""}`);
+      const { html } = deal(t);
+      add({ who: v.k, level: i, where: LEVELS[i], text: html,
+        also: t.kinds ? `Only ${kindList(t.kinds).toLowerCase()} villagers` : "" }, `${v.k}/${i}/${html}/${t.kinds || ""}`);
     }));
     if (ed === "java") TRADE_TABLES.java.hero[v.k].forEach(([item]) => {
       if (item.toLowerCase().includes(q)) add({ who: v.k, section: "gifts", where: "Gift", text: `Throws <b>${esc(item)}</b> with Hero of the Village` }, `${v.k}/gift/${item}`);
@@ -217,8 +217,8 @@ function tradeHits(q) {
   }
   wandererPools().forEach(p => p.trades.forEach(t => {
     if (!matches(t, q)) return;
-    const { verb, html } = deal(t);
-    add({ who: "wandering_trader", where: WANDERER_POOLS[p.n], text: `${verb} ${html}` }, `w/${verb} ${html}`);
+    const { html } = deal(t);
+    add({ who: "wandering_trader", where: WANDERER_POOLS[p.n], text: html }, `w/${html}`);
   }));
   for (const [who, rows, say] of [["piglin", TRADE_TABLES[ed].barter, "Barters"], ["cat", TRADE_TABLES[ed].cat, "Leaves"]]) {
     rows.forEach(([item, count]) => {

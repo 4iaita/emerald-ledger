@@ -564,14 +564,18 @@ sections); the Mobs tab's Trades sections stay, on the same data.
 - To check it: in a headless Chrome, every job, trader, section, variant button and edition, at 1400 and 390 wide: no errors, no
   "undefined"/"NaN"/"null", no book or gray stand-in icons (the librarian's own icon is the book: not one), no sideways scroll.
 - Its parts (redesign step 4, 2026-12-04): a trade row's shared parts (levels, badges, group notes, the kinds button and list, the
-  village variants as a `.seg` of name chips) are in `src/components.css`, as the Mobs tab draws them too; Buy and Sell are `.chip.tag`,
-  the label over a barter's or gift's list `.sec-label`; Bedrock's no gifts is `emptyState`. `src/trade.css` keeps the stage (every
+  village variants as a `.seg` of name chips) are in `src/components.css`, as the Mobs tab draws them too; the label over a barter's or gift's list `.sec-label`; Bedrock's no gifts is `emptyState`. `src/trade.css` keeps the stage (every
   tab's) and the scenes' colors, the trader picker and the level nav. Its text is blocks for `prose()`: `TRADE_HOW`'s rows (drawn by
   `tradeHowList`), the job tips (`VILLAGERS`' `tip`, also on the Mobs tab) and a kinds list's `note`. The user approved lead and points
   with item chips in the tips. `node tools/design/trade-sections.mjs <page> <out.json>` hashes every trade the page draws (every
   trader, section, variant and edition, searches, the Mobs tab's villager in every job and village kind, the wandering trader and
   piglin, Equipment's Where to find: 912 keys, 12 s; its rows, its numbers sorted, its words), `--diff a b [--words]` compares;
   `trade-text.mjs` lists its text, `trade-shots.mjs` takes 17 views (with the Mobs and Equipment tabs') at 1400 and 390.
+- No Buy or Sell chip (2026-12-11, review item 6, the user's pick of four side by side): a trade row says "You give 20 Wheat, you get
+  1 Emerald", in its slots' order, the goods (not the emeralds) in bold (`deal` in `src/trade-rows.js`; the Trades tab's search hits
+  too). The green SELL and gray BUY chips (`.chip.tag`, gone) were the player's side, but read as the villager's and as good and bad.
+  Checked: with the old `deal` put back in the new page, `trade-sections.mjs` gave the old page's hashes in every view but the
+  searches (a space). Equipment's Where to find lists prices (`gearSales`), with no verb: unchanged.
 
 ## The Potions tab
 

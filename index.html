@@ -763,9 +763,8 @@ button.picker-more[hidden] { display: none; }
 .trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--c-inv-mute); }
 
 /* ---------- Chips ---------- */
-/* .chip: a small label (an enchantment on a step, a trade's Buy or Sell, a step's cost or place). Plain; .game, the game's purple
-   (as its tooltips); .cost, the game's XP green; .bad, red; .tag, small capitals before a line (a trade's Buy or Sell). Old names
-   kept: .tip (.curse), .cost. */
+/* .chip: a small label (an enchantment on a step, a step's cost or place). Plain; .game, the game's purple (as its tooltips); .cost,
+   the game's XP green; .bad, red. Old names kept: .tip (.curse), .cost. */
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap;
   padding: var(--s-1) var(--s-1) var(--s-1); font: 700 var(--t-small)/1 var(--font-body); font-variant-numeric: tabular-nums;
@@ -776,7 +775,6 @@ button.picker-more[hidden] { display: none; }
 .chip.bad { color: var(--c-bad); background: var(--c-bad-shadow); border-color: var(--c-edge); text-shadow: var(--shadow-bad); }
 .chip.game.bad { color: var(--c-tip-curse); background: var(--c-tip-bg); border-color: var(--c-tip-edge); text-shadow: none; }
 .tips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-.chip.tag { vertical-align: 1px; margin-right: var(--s-2); padding: var(--n-3) var(--s-1) var(--s-1); font-size: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
 
 /* ---------- Step cards ---------- */
 /* .step: a numbered step of a plan (the anvil's, the loom's, brewing, crafting): a flat raised block with its number, its slots and
@@ -14016,12 +14014,11 @@ function offersNote(g) {
 const amount = it => (it.name === "Emerald"
   ? `${it.count} Emerald${it.count === "1" ? "" : "s"}`
   : `${it.count === "1" ? "" : it.count + " "}${it.name}`);
-// A trade from the player's side: Sell 20 Wheat for 1 Emerald, or Buy 6 Bread for 1 Emerald.
+// A trade from the player's side, in the slots' order: "You give 20 Wheat, you get 1 Emerald", the goods (not the emeralds) in bold.
+// No Buy or Sell chip (2026-12-11, the user's pick of four): the verb alone was read as the villager's.
 function deal(t) {
-  const [verb, goods, price] = isEarn(t)
-    ? ["Sell", t.wants.map(amount).join(" + "), amount(t.gives)]
-    : ["Buy", amount(t.gives), t.wants.map(amount).join(" + ")];
-  return { verb, html: `<b>${esc(goods)}</b> for ${esc(price)}` };
+  const earn = isEarn(t), bold = (s, on) => (on ? `<b>${esc(s)}</b>` : esc(s));
+  return { html: `You give ${bold(t.wants.map(amount).join(" + "), earn)}, you get ${bold(amount(t.gives), !earn)}` };
 }
 
 // Each level is marked with the badge a villager wears on its belt at that level.
@@ -14141,7 +14138,7 @@ function tradeRow(t, q, id, stock = "") {
       <p class="variant-note">${t.varies === "g" ? "Sold" : "Bought"} by villagers from ${esc(where)}.</p>
     </div>`;
   }
-  const { verb, html } = deal(t);
+  const { html } = deal(t);
   const varying = [t.gives, ...t.wants].find(it => kindsOf(it, t));
   const kinds = varying ? kindsOf(varying, t) : null, open = Boolean(kinds) && openKinds.has(id);
   const more = kinds
@@ -14154,7 +14151,7 @@ function tradeRow(t, q, id, stock = "") {
   return `
   <li class="trade${matches(t, q) ? " hit" : ""}">
     <div class="trade-slots">${t.wants.map(it => itemSlot(it, q, t)).join('<span class="op">+</span>')}${iconImg("ui:arrow")}${itemSlot(t.gives, q, t)}</div>
-    <div class="trade-text"><span class="chip tag${verb === "Sell" ? " cost" : ""}">${verb}</span>${html}${note}</div>
+    <div class="trade-text">${html}${note}</div>
     ${variantBar}${list}
   </li>`;
 }
@@ -15342,9 +15339,9 @@ function tradeHits(q) {
   for (const v of VILLAGERS) {
     jobAll(v.k).forEach((list, i) => list.forEach(t => {
       if (!matches(t, q)) return;
-      const { verb, html } = deal(t);
-      add({ who: v.k, level: i, where: LEVELS[i], text: `${verb} ${html}`,
-        also: t.kinds ? `Only ${kindList(t.kinds).toLowerCase()} villagers` : "" }, `${v.k}/${i}/${verb} ${html}/${t.kinds || ""}`);
+      const { html } = deal(t);
+      add({ who: v.k, level: i, where: LEVELS[i], text: html,
+        also: t.kinds ? `Only ${kindList(t.kinds).toLowerCase()} villagers` : "" }, `${v.k}/${i}/${html}/${t.kinds || ""}`);
     }));
     if (ed === "java") TRADE_TABLES.java.hero[v.k].forEach(([item]) => {
       if (item.toLowerCase().includes(q)) add({ who: v.k, section: "gifts", where: "Gift", text: `Throws <b>${esc(item)}</b> with Hero of the Village` }, `${v.k}/gift/${item}`);
@@ -15352,8 +15349,8 @@ function tradeHits(q) {
   }
   wandererPools().forEach(p => p.trades.forEach(t => {
     if (!matches(t, q)) return;
-    const { verb, html } = deal(t);
-    add({ who: "wandering_trader", where: WANDERER_POOLS[p.n], text: `${verb} ${html}` }, `w/${verb} ${html}`);
+    const { html } = deal(t);
+    add({ who: "wandering_trader", where: WANDERER_POOLS[p.n], text: html }, `w/${html}`);
   }));
   for (const [who, rows, say] of [["piglin", TRADE_TABLES[ed].barter, "Barters"], ["cat", TRADE_TABLES[ed].cat, "Leaves"]]) {
     rows.forEach(([item, count]) => {

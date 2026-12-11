@@ -165,8 +165,8 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
     `.arrow-craft > .craft-grid` (a 3 by 3 crafting grid, an arrow and what it makes). Brewing, the loom, fireworks, pots and the beacon.
 18. **Game tooltip** · `.mc-tooltip` (`.tname`, `ul > li`, `li.curse`, `.foot`) · the game's purple box, only where the page shows what the
     game shows (an item's name and lines). `.tname.plain`: a name the game writes in white (a potion, a firework, a pot).
-19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse), `.tag` (small
-    capitals before a line: a trade's Buy, and Sell as `.tag.cost`; was `.pill`). Old names: `.tip`, `.cost`.
+19. **Chip** · `.chip` · plain; `.game` (the tooltip's purple), `.cost` (XP green), `.bad` (red), `.game.bad` (a curse). Old names:
+    `.tip`, `.cost`. (`.tag`, small capitals for a trade's Buy and Sell, went on 2026-12-11: a trade says "You give …, you get …".)
 20. **Empty state** · `emptyState(icon, text, action)` · `.empty` (a 64px icon, one line, a button when there's something to do); in a
     section (`.mob-section .empty`) smaller, a 32px icon on a raised block (the Mobs tab's "It drops no items.", "The pack has no names for
     this mob.", the Trades tab's "Villagers don’t throw gifts in Bedrock Edition."); in the card itself the big form, with a `.mc-btn` (Equipment's "Nothing equipped…" with "Put on a full diamond set").

@@ -505,9 +505,8 @@ button.picker-more[hidden] { display: none; }
 .trade .variant-note { margin: var(--s-2) 0 0; font-size: var(--t-small); color: var(--c-inv-mute); }
 
 /* ---------- Chips ---------- */
-/* .chip: a small label (an enchantment on a step, a trade's Buy or Sell, a step's cost or place). Plain; .game, the game's purple
-   (as its tooltips); .cost, the game's XP green; .bad, red; .tag, small capitals before a line (a trade's Buy or Sell). Old names
-   kept: .tip (.curse), .cost. */
+/* .chip: a small label (an enchantment on a step, a step's cost or place). Plain; .game, the game's purple (as its tooltips); .cost,
+   the game's XP green; .bad, red. Old names kept: .tip (.curse), .cost. */
 .chip {
   display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap;
   padding: var(--s-1) var(--s-1) var(--s-1); font: 700 var(--t-small)/1 var(--font-body); font-variant-numeric: tabular-nums;
@@ -518,7 +517,6 @@ button.picker-more[hidden] { display: none; }
 .chip.bad { color: var(--c-bad); background: var(--c-bad-shadow); border-color: var(--c-edge); text-shadow: var(--shadow-bad); }
 .chip.game.bad { color: var(--c-tip-curse); background: var(--c-tip-bg); border-color: var(--c-tip-edge); text-shadow: none; }
 .tips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
-.chip.tag { vertical-align: 1px; margin-right: var(--s-2); padding: var(--n-3) var(--s-1) var(--s-1); font-size: var(--t-label); letter-spacing: .06em; text-transform: uppercase; text-shadow: none; }
 
 /* ---------- Step cards ---------- */
 /* .step: a numbered step of a plan (the anvil's, the loom's, brewing, crafting): a flat raised block with its number, its slots and

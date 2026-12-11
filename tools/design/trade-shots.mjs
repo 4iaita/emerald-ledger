@@ -27,7 +27,7 @@ const VIEWS = {
   "mob-villager": ["mobs", `pickMob("villager", ""); pickVariant("cartographer");`, "#mob-result"],
   "mob-trader": ["mobs", `pickMob("wandering_trader", "");`, "#mob-result"],
   "mob-piglin": ["mobs", `pickMob("piglin", "");`, "#mob-result"],
-  "gear-sold": ["equipment", `gear.set = {}; gear.sections = {}; pickGear("diamond_sword", "diamond"); gear.sections.main = "find"; renderGear();`, "#gear-result"],
+  "gear-sold": ["equipment", `gear.set = {}; gear.sections = {}; pickGear("sword", "diamond"); gear.sections.main = "find"; renderGear();`, "#gear-result"],
 };
 const p = await open(page);
 const metrics = {};
