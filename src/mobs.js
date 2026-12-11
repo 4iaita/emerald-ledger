@@ -1031,6 +1031,15 @@ function mobScene(canvas, tag, { onTurn = () => {}, yaw: startYaw = 0.6 } = {}) 
       return Boolean(next);
     },
     redraw,
+    // Show nothing, only the backdrop (the Mobs tab with no mob picked); a show still on its way is dropped.
+    clear() {
+      wanted = "";
+      boxes = motion = acts = act = intro = base = null;
+      cycles = [];
+      effects = [];
+      tag.hidden = true;
+      redraw();
+    },
     // Turn it back to how it started (the next mob drawn shows that way).
     turnBack(to = startYaw) {
       yaw = to;

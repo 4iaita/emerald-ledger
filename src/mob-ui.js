@@ -1,10 +1,11 @@
 /* ---------- Mobs ---------- */
 // The picked mob and, for its name tags section, name: the picked name's first spelling, which stands for all of them; say: the spelling on the stage's plate.
-// section: which of the mob's sections shows (MOB_SECTIONS).
-const mobTab = { mob: "rabbit", name: "", say: "", query: "", order: "az", section: "about" };
+// section: which of the mob's sections shows (MOB_SECTIONS). mob is "" until one is picked: a first visit starts with none (noMob).
+const mobTab = { mob: "", name: "", say: "", query: "", order: "az", section: "about" };
 const MOB_KEY = "mobs-v1";
 try { Object.assign(mobTab, JSON.parse(localStorage.getItem(MOB_KEY) || "{}")); } catch (_) {}
-if (!MOBS.some(m => m.k === mobTab.mob)) Object.assign(mobTab, { mob: "rabbit", name: "", say: "" });
+if (!MOBS.some(m => m.k === mobTab.mob)) Object.assign(mobTab, { mob: "", name: "", say: "" });
+const noMob = () => !mobTab.mob;
 if (!["az", "dim", "behavior"].includes(mobTab.order)) mobTab.order = "az"; // the picker's order: A to Z, or by dimension or behavior
 // The picked mob's sections, each a tab: [key, title, icon]. Taming, Riding and Trades only show for mobs that have them.
 const MOB_SECTIONS = [["about", "Overview", "ui:mob"], ["tame", "Taming", "drop:Lead"], ["ride", "Riding", "drop:Saddle"],
@@ -193,7 +194,7 @@ function renderMobPicker() {
       ${cells(sorted.filter(m => groups[1](m) === g))}
     </div>`).join("")
     : cells(sorted);
-  $("mob-name").textContent = mobName(mobOf(mobTab.mob));
+  $("mob-name").textContent = noMob() ? "No mob picked" : mobName(mobOf(mobTab.mob));
 }
 
 // The age buttons, for a mob the game has babies of. A name with a look of its own shows that look instead.
@@ -600,10 +601,31 @@ function renderMobSearch() {
     : `<p class="choice-hint">No mob is called anything like “${esc(mobTab.query.trim())}”.</p>`;
 }
 
+// No mob picked (a first visit): the stage's backdrop alone, no option rows, and the card's empty state.
+function renderNoMob() {
+  for (const row of document.querySelectorAll("#view-mobs .play-stage > .opt-row")) row.hidden = true;
+  $("kind-rows").innerHTML = "";
+  $("mob-result").innerHTML = emptyState("ui:mob", "No mob picked. Pick one from the list, or find it by name.");
+  mobStage.dataset.biome = "plains";
+  mobStage.style.setProperty("--ground", `url('${groundArt("plains")}')`);
+  mobBackdrop.show("plains");
+  mobView.clear();
+  mobStage.querySelector(".stage-hint").hidden = true;
+  $("mob-art").setAttribute("aria-label", "No mob picked.");
+}
+
 function renderMobs() {
   if (!tabOpen("mobs", renderMobs)) return;
   if (!currentTag() && mobTab.name) mobTab.name = "";
   renderMobPicker();
+  renderMobSearch();
+  if (noMob()) {
+    renderNoMob();
+    saveMobTab();
+    return;
+  }
+  $("tag-bar").hidden = false;
+  mobStage.querySelector(".stage-hint").hidden = false;
   renderAge();
   renderVariants();
   renderRows();
@@ -614,7 +636,6 @@ function renderMobs() {
   renderMoods();
   renderTry();
   renderMobResult();
-  renderMobSearch();
   showOnStage();
   scrollPicked($("mob-picker"));  // (once the option rows are in: they set the box's height)
   saveMobTab();

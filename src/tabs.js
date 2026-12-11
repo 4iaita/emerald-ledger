@@ -48,8 +48,11 @@ function deepOpen(v, parts) {
   if (DEEP[v] && parts.length) DEEP[v].open(parts.map(decodeURIComponent));
   deepWrite(v);
 }
+// The tabs that register one (at the end of their files, after showView's first run at load).
+const DEEP_TABS = ["mobs", "structures", "trading"];
 function deepWrite(v) {
   if (location.hash.slice(1).split("/")[0] !== v) return;  // a pick made while on another tab (a mob chip) leaves its address
+  if (!DEEP[v] && DEEP_TABS.includes(v)) return;  // not registered yet: what the address names is still to be opened (deepLink)
   const want = "#" + [v, ...(DEEP[v] ? DEEP[v].path().filter(Boolean) : [])].map(encodeURIComponent).join("/");
   if (location.hash !== want) history.replaceState(null, "", want);
 }
