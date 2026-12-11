@@ -161,21 +161,19 @@ function planHtml({ item, mat, picked }) {
       `<span class="chip game tip ${ENCH[b.key].curse ? "bad curse" : ""}">${levelText(b.key, b.level)}</span>`).join("")}</div>`;
   };
 
+  // A step is one row: its number, the slots, the left and right side by side, then its cost with the sum under it (a grid,
+  // .anvil-step in src/anvil.css; on phones the number and cost over the slots, the sum last).
   const stepHtml = steps.map(s => `
-    <li class="step">
-      <div class="step-top">
-        <span class="step-no">Step ${s.step}</span>
-        <span class="chip cost ${s.cost > MAX_COST ? "bad" : ""}">${s.cost > MAX_COST && !state.creative ? `Too Expensive! (${s.cost})` : `Enchantment Cost: ${s.cost}`}</span>
+    <li class="step anvil-step">
+      <span class="step-no"><span class="step-word">Step </span>${s.step}</span>
+      <div class="anvil-row">
+        ${slotFor(s.left)}<span class="op">+</span>${slotFor(s.right)}${iconImg("ui:arrow")}${slotFor(s)}
       </div>
-      <div class="step-body">
-        <div class="anvil-row">
-          ${slotFor(s.left)}<span class="op">+</span>${slotFor(s.right)}${iconImg("ui:arrow")}${slotFor(s)}
-        </div>
-        <div class="what">
-          <div><span class="lbl">Left:</span> ${describe(s.left)}</div>
-          <div><span class="lbl">Right:</span> ${describe(s.right)}</div>
-        </div>
+      <div class="what">
+        <div><span class="lbl">Left:</span> ${describe(s.left)}</div>
+        <div><span class="lbl">Right:</span> ${describe(s.right)}</div>
       </div>
+      <span class="chip cost ${s.cost > MAX_COST ? "bad" : ""}">${s.cost > MAX_COST && !state.creative ? `Too Expensive! (${s.cost})` : `Enchantment Cost: ${s.cost}`}</span>
       <div class="breakdown">Enchantments ${s.parts.ench} + left penalty ${s.parts.leftPen} + right penalty ${s.parts.rightPen}</div>
     </li>`).join("");
 

@@ -1070,7 +1070,8 @@ body {
 .mob-section .anvil-head .cat-label, .mob-section .anvil-opts > .cat-label { margin: 0; }
 
 /* An enchantment card: its book, its name, what the book is worth, and its levels (the game's small buttons) or why it can't be
-   picked. Picked: the card's purple. Two or three across where there's room. */
+   picked. Picked: a purple outline on the card's raised gray (2026-12-11, the user's pick over a purple fill). Two or three across where
+   there's room. */
 .ench-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--s-2); }
 .ench {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "slot name worth" "slot meta meta"; align-items: center; align-content: center;
@@ -1078,7 +1079,7 @@ body {
   background: var(--c-well); box-shadow: var(--bevel-well);
 }
 .ench:hover { background: var(--c-hover); }
-.ench.on { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
+.ench.on { background: var(--c-well); border-color: var(--c-picked-edge); box-shadow: none; }
 .ench .slot { grid-area: slot; }
 .ench-name { grid-area: name; font: 700 var(--t-body)/1.25 var(--font-body); color: var(--c-inv-ink); }
 .ench-worth { grid-area: worth; font-size: var(--t-small); color: var(--c-inv-mute); white-space: nowrap; }
@@ -1105,12 +1106,29 @@ body {
 .anvil-warn { margin-top: var(--s-3); padding: var(--s-3); background: var(--c-warn-bg); color: var(--c-warn-ink); border: 2px solid var(--c-edge); font: 700 var(--t-body)/1.45 var(--font-body); }
 .anvil-warn .points > li::marker { color: currentColor; }
 
-/* A step card's slots beside what goes in them, and the sum under them. */
-.step-body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-5); }
-.anvil-row { flex: none; display: flex; align-items: center; gap: var(--s-2); }
-.step-body .what { flex: 1 1 240px; min-width: 0; margin-top: 0; flex-direction: row; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
-.step-body .what > div { flex: 1 1 160px; min-width: 0; }
-.breakdown { margin-top: var(--s-2); font-size: var(--t-small); color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+/* A step: one row (2026-12-11, the user's pick of two, over two cards a row): its number, the slots, Left and Right side by side,
+   then its cost with the sum under it, lined up step to step. Under 1024 Left and Right go under the slots; on phones the number
+   (with "Step") and the cost go over the slots, the sum last. */
+.anvil-step {
+  display: grid; grid-template-columns: var(--s-6) auto minmax(0, 1fr) auto; grid-template-areas: "no slots what cost" "no slots what sum";
+  align-items: center; gap: var(--s-1) var(--s-4); padding: var(--s-2) var(--s-3);
+}
+.anvil-step .step-no { grid-area: no; font-size: var(--t-h2); color: var(--c-card-mute); text-align: center; }
+.anvil-step .step-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.anvil-row { grid-area: slots; display: flex; align-items: center; gap: var(--s-2); }
+.anvil-step .what { grid-area: what; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-1) var(--s-4); margin: 0; }
+.anvil-step .chip.cost { grid-area: cost; justify-self: end; align-self: end; margin: 0; }
+.breakdown { grid-area: sum; justify-self: end; align-self: start; font-size: var(--t-small); color: var(--c-inv-mute); font-variant-numeric: tabular-nums; }
+@media (max-width: 1023px) /* --bp-wide */ {
+  .anvil-step { grid-template-columns: var(--s-6) auto minmax(0, 1fr); grid-template-areas: "no slots cost" "no slots sum" ". what what"; }
+}
+@media (max-width: 599px) /* --bp-phone */ {
+  .anvil-step { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "no cost" "slots slots" "what what" "sum sum"; gap: var(--s-2) var(--s-3); padding: var(--s-3); }
+  .anvil-step .step-no { font-size: var(--t-body); color: var(--c-card-ink); text-align: left; }
+  .anvil-step .step-word { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .anvil-step .breakdown { justify-self: start; }
+  .anvil-step .what { gap: var(--s-1) var(--s-3); }
+}
 /* ---------- The enchanting table ----------
  * Drawn by src/table-ui.js on the Enchanting tab and in the Equipment tab's Enchanting table section, the same in both: the choices
  * (option rows on the card: the bookshelves' stepper, the item or a book), the three slots as fact cells to pick, the level a slot

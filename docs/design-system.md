@@ -156,7 +156,10 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
     `.cat-label` is a small capital label (`--t-label`).
 17. **Step card** · `ol.steps > li.step` > `.step-top` (`.step-no`, a cost chip) + the step's slots and text · flat raised blocks (the anvil,
     loom, brewing and crafting plans).
-    The anvil's (`src/anvil.css`): `.step-body` (its slots, `.anvil-row`, beside `.what`) and `.breakdown`, the sum under them.
+    The anvil's (`src/anvil.css`, `li.step.anvil-step`, 2026-12-11): one row a step, a grid with no `.step-top`: `.step-no` (the
+    number; "Step" in `.step-word`, shown on phones only), its slots (`.anvil-row`), `.what` (Left and Right side by side), the cost
+    chip and `.breakdown` (the sum) under it on the right. Under 1024 Left and Right go under the slots; on phones "Step N" and the
+    cost over the slots, the sum last. A full diamond sword's 7 steps went from about 1,000 px to 510 at 1400.
     A plan's parts (`src/components.css`, step 4, Potions): `.brew-row` (a step's slots in a row, `.op` the + between them, `.what` its
     words), `.need > .need-item` (what it takes: `countSlot(name, n)`, a slot with the game's stack count `.slot .count`, and its name),
     `.arrow-craft > .craft-grid` (a 3 by 3 crafting grid, an arrow and what it makes). Brewing, the loom, fireworks, pots and the beacon.

@@ -1100,6 +1100,12 @@ the Anvil tab (it used to open Equipment's section), `#enchanting` the Enchantin
   `ANVIL_OVER` are blocks for `prose()` (the user approved the rewrite). `node tools/design/anvil-plans.mjs <page> <out.json>` hashes
   every item's plan and list (choices and words apart, 7,968 keys, 10 s), `--diff a b` compares; `anvil-text.mjs` lists its text,
   `anvil-shots.mjs` takes seven views at 1400 and 390.
+- Made compact (2026-12-11, review item 5, the user's picks from mockups side by side): each step is one row (`li.step.anvil-step`:
+  number, slots, Left and Right side by side, the cost with its sum under it on the right; picked over two cards a row), a full
+  diamond sword's plan 1,391 px tall at 1400 to 897; and a picked enchantment card is the card's raised gray with a purple outline
+  (picked over a purple left edge), not filled purple. The cost chip now comes after Left and Right in the markup, so
+  `anvil-plans.mjs`' hashes differ from an older page's in every plan; compared with each step's text put back in the old order, all
+  7,968 were the same, and `anvil-text.mjs` gave the same file.
 - The Enchanting Table table's parts (redesign step 4, 2026-12-04), in `src/table.css`, the same on both tabs: the bookshelves' stepper and the
   item or book (a `.seg` of name chips) as option rows on the card, the slots as fact cells you press (`button.fact.table-slot`), the
   level a slot shows a `.seg` of `.mc-btn.sm`, how many come as `keyNumbers`, the wanted enchantment and level as option rows with
