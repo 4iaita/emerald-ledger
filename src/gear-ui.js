@@ -476,8 +476,9 @@ function gearSearchRows(q) {
   const has = s => s.toLowerCase().includes(q);
   const hits = ITEMS.flatMap(item => {
     const mat = gearMat(item), mats = GEAR_MATS[item.k] || [], ench = enchantsFor(item, state.edition).find(k => has(ENCH[k].n));
-    const note = mats.length ? plural(mats.length, "material") : item.cat;
-    if (has(item.n) || has(gearName(item))) return [{ item, mat, rank: 0, why: `${item.cat} · ${note}` }];
+    // "Weapons · 7 materials", or the group alone for an item of one material (it read "Weapons · Weapons").
+    const why0 = mats.length ? `${item.cat} · ${plural(mats.length, "material")}` : item.cat;
+    if (has(item.n) || has(gearName(item))) return [{ item, mat, rank: 0, why: why0 }];
     const named = mats.filter(m => has(gearName(item, m)));
     const dressed = packOn() && isArmor(item) ? Object.keys(COSTUMES).filter(t => has(COSTUMES[t].n)) : [];
     if (dressed.length) return dressed.map(t => ({ item, mat: "leather", trim: t, rank: 1, why: `${COSTUMES[t].n} · ${item.cat}` }));
