@@ -1559,6 +1559,16 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 /* The structures, one a line; the one picked pressed, and with kinds its dropdown under it. */
 .st-structs .st-mob[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
 .opt-row.st-kind-row { margin: var(--s-2) 0 var(--s-1) var(--s-6); }
+/* A dimension's Overview: its structures in columns, each line its icon, name and best finds; its mobs as heads that open them. */
+.item-list.st-glances { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.st-glances li { display: flex; min-width: 0; }
+.st-finds { display: flex !important; flex-wrap: wrap; gap: var(--n-2); margin-top: var(--n-2); }
+.st-finds .ico { width: 24px; height: 24px; }
+.st-faces { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.st-face { display: grid; place-items: center; padding: var(--n-2); cursor: pointer; background: transparent; border: 2px solid transparent; }
+.st-face:hover { border-color: var(--c-light-ink); }
+.st-face .ico { width: 32px; height: 32px; }
+.sec-note.st-faces-note { margin-top: var(--s-2); }
 
 /* ---------- Armor stand props ---------- */
 /* The picked prop on a little stage, beside every item in groups, each shown as its prop. Under the stage: §§ (a .name-chip)
@@ -22890,7 +22900,7 @@ function boxList(box) {
 
 /* ---------- Sections ---------- */
 const ST_SECTIONS = [["structures", "Structures"], ["loot", "Loot"], ["mobs", "Mobs"], ["where", "Where to find"]];
-const DIM_SECTIONS = [["structures", "Structures"], ["mobs", "Mobs"]];
+const DIM_SECTIONS = [["structures", "Overview"], ["mobs", "Mobs"]];
 const stSections = () => (st.k ? ST_SECTIONS : DIM_SECTIONS);
 const stSectionIcon = k => ({ loot: "ui:logo", mobs: "ui:mob", where: "st:compass", structures: "st:map" }[k]);
 const stHead = (k, note = "") => sectionHead("st-section-title", stSectionIcon(k), stSections().find(([s]) => s === k)[1], note);
@@ -22996,6 +23006,40 @@ function structuresSection() {
   };
   return `${stHead("structures", plural(list.length, "structure"))}
     ${list.length ? `<ul class="item-list wide st-mobs st-one st-structs">${list.map(line).join("")}</ul>` : emptyState("st:map", "No structures here yet.")}`;
+}
+
+/* ---------- A dimension at a glance ---------- */
+// With no structure picked, the dimension's Overview (review item 7, the user's pick of three mockups, 2026-12-12): its key numbers, its
+// structures (each its icon and name, a line that picks it as the Structures list's does, and its best finds as icons, the loot's
+// "Best finds" group by chance), then every mob that spawns there as a head that opens it in the Mobs tab, and a link to the Mobs
+// sub-tab, where each one spawns. A structure's line (its say) is under its title once it's picked.
+const stShownIn = (s, dim) => (s.kinds ? kindsIn(s, dim).map(x => ({ ...s, ...x })) : [s]);
+function bestFinds(s, dim, n = 5) {
+  const best = new Map();
+  for (const shown of stShownIn(s, dim)) for (const box of stBoxes(shown)) for (const r of boxRows(box)) {
+    if (r[1] === "*" || lootGroup(r[0]) !== "best") continue;
+    const had = best.get(r[0]);
+    if (!had || had[4] < r[4]) best.set(r[0], r);
+  }
+  return [...best.values()].sort((a, b) => b[4] - a[4]).slice(0, n);
+}
+const dimMobs = dim => [...new Set(dimLayout(dim).flatMap(g => g.rows.map(r => r.mob)))];
+function overviewSection() {
+  const list = STRUCTURES.filter(s => stDims(s).includes(st.dim)), mobs = dimMobs(st.dim);
+  const line = s => {
+    const here = kindsIn(s, st.dim), one = s.kinds && here.length === 1 && s.kinds.length > 1, finds = bestFinds(s, st.dim);
+    const names = finds.map(r => lootName(r[0], r[1]));
+    return `<li><button type="button" class="item-row st-mob st-glance" data-pick="${s.k}"${one ? ` data-kind="${here[0].k}"` : ""}>${plainSlot(one ? here[0].icon || s.icon : s.icon, "sm")}<span class="item-name">${esc(s.n)}<span class="sub st-finds">${
+      finds.length ? `${finds.map((r, i) => `<img class="ico" src="${icon(lootIcon(r[0], r[1]))}" alt="" title="${esc(names[i])}" width="24" height="24">`).join("")}<span class="sr-only">Best finds: ${esc(andList(names))}</span>`
+        : "No containers of its own"}</span></span></button></li>`;
+  };
+  return `${stHead("structures")}
+    ${keyNumbers([[list.length, list.length === 1 ? "structure" : "structures"], [mobs.length, mobs.length === 1 ? "mob spawns here" : "mobs spawn here"], [dimBiomes(st.dim).length, "biomes"]])}
+    <div class="cat-label sec-label st-group">Structures</div>
+    ${list.length ? `<ul class="item-list st-glances">${list.map(line).join("")}</ul>` : emptyState("st:map", "No structures here yet.")}
+    <div class="cat-label sec-label st-group">Mobs</div>
+    <div class="st-faces">${mobs.map(m => `<button type="button" class="st-face" data-mob="${m}" title="${esc(mobName(mobOf(m)))}" aria-label="Open the ${esc(mobName(mobOf(m)))} in the Mobs tab">${iconImg(mobIcon(mobOf(m)))}</button>`).join("")}</div>
+    <p class="sec-note st-faces-note">Where each one spawns: <button type="button" class="tl link-btn" data-section="mobs">${iconImg("ui:mob", "ico tl-ico")}<span>Mobs</span><span class="tl-go" aria-hidden="true">›</span></button></p>`;
 }
 
 /* ---------- A dimension's own mobs ---------- */
@@ -23125,7 +23169,7 @@ function dimMobsSection() {
 function renderStResult() {
   const s = shownStructure(), d = dimOf(st.dim), secs = stSections();
   const on = secs.some(([k]) => k === st.section) ? st.section : secs[0][0];
-  const body = s ? { structures: structuresSection, loot: lootSection, mobs: mobsSection, where: whereSection }[on](s) : { structures: structuresSection, mobs: dimMobsSection }[on]();
+  const body = s ? { structures: structuresSection, loot: lootSection, mobs: mobsSection, where: whereSection }[on](s) : { structures: overviewSection, mobs: dimMobsSection }[on]();
   $("st-result").innerHTML = `
     ${resultHead(plainSlot(s ? s.icon : d.icon), esc(s ? s.n : d.n), esc(s ? [s.kindName, d.n].filter(Boolean).join(" · ") : "A dimension"))}
     ${s && s.say ? `<div class="mob-lead st-say st-text">${prose(s.say)}</div>` : ""}

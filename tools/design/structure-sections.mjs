@@ -56,7 +56,7 @@ for (const ed of ["java", "bedrock"]) {
       const text = clean(box.textContent);
       const rows = JSON.stringify([
         [...box.querySelectorAll(".st-loot .item-row")].map(r => [src(r.querySelector("img")), clean(r.querySelector(".item-name").firstChild.textContent), clean(r.querySelector(".st-count").textContent), clean(r.querySelector(".item-chance").textContent), r.className]),
-        [...box.querySelectorAll("button[data-mob]")].map(b => [b.dataset.mob, b.dataset.baby || "", b.dataset.variant || "", clean(b.querySelector(".item-name").firstChild.textContent), clean(b.querySelector(".item-chance")?.textContent || "")]),
+        [...box.querySelectorAll("button[data-mob]")].map(b => [b.dataset.mob, b.dataset.baby || "", b.dataset.variant || "", clean(b.querySelector(".item-name")?.firstChild.textContent || b.title), clean(b.querySelector(".item-chance")?.textContent || "")]),
         [...box.querySelectorAll("button[data-pick], button[data-open], button[data-box], button[data-dim]")].map(b => [b.dataset.pick, b.dataset.kind, b.dataset.open, b.dataset.box, b.dataset.dim, b.dataset.section, clean(b.querySelector(".item-name, .who, b")?.firstChild.textContent || b.textContent)]),
         [...box.querySelectorAll("[aria-pressed], [aria-expanded], [aria-selected]")].map(b => (b.getAttribute("aria-pressed") || b.getAttribute("aria-expanded") || b.getAttribute("aria-selected")) + clean(b.textContent).slice(0, 30))]);
       const nums = JSON.stringify([(text.match(NUM) || []).sort(), [...box.querySelectorAll("img")].filter(i => !i.closest(".it, .tl, .empty")).map(src).sort()]);
