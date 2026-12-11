@@ -1554,6 +1554,16 @@ button.st-mob:hover { border-color: var(--c-light-ink); }
 /* The structures, one a line; the one picked pressed, and with kinds its dropdown under it. */
 .st-structs .st-mob[aria-pressed="true"] { background: var(--c-on); box-shadow: var(--bevel-on); }
 .opt-row.st-kind-row { margin: var(--s-2) 0 var(--s-1) var(--s-6); }
+/* A dimension's Overview: its structures in columns, each line its icon, name and best finds; its mobs as heads that open them. */
+.item-list.st-glances { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.st-glances li { display: flex; min-width: 0; }
+.st-finds { display: flex !important; flex-wrap: wrap; gap: var(--n-2); margin-top: var(--n-2); }
+.st-finds .ico { width: 24px; height: 24px; }
+.st-faces { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.st-face { display: grid; place-items: center; padding: var(--n-2); cursor: pointer; background: transparent; border: 2px solid transparent; }
+.st-face:hover { border-color: var(--c-light-ink); }
+.st-face .ico { width: 32px; height: 32px; }
+.sec-note.st-faces-note { margin-top: var(--s-2); }
 
 /* ---------- Armor stand props ---------- */
 /* The picked prop on a little stage, beside every item in groups, each shown as its prop. Under the stage: §§ (a .name-chip)

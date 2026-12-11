@@ -187,7 +187,11 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
     and `data-item`/`data-mat`/`data-who` it opens that tab's How it works there (`howLink(tab, title, attrs)` is the one-line form at a
     section's end).
 25. **Key numbers** · `keyNumbers([[number, words]])` · `.facts.keys`: fact cells without a label, inside a block of text, for the two to
-    four numbers a fact turns on. The anvil plan's cost is four of them; the Enchanting table's how many come is up to four. A fact cell
+    four numbers a fact turns on. The anvil plan's cost is four of them; the Enchanting table's how many come is up to four.
+    A tab's overview starts with them too: the Structures tab's, with no structure picked (2026-12-12, review item 7), is key
+    numbers (structures, mobs, biomes), then `.cat-label` groups: its structures as `ul.item-list.st-glances` (item rows in columns,
+    each a slot, the name and its best finds as 24px icons, `.st-finds`, named on hover and for screen readers), its mobs as
+    `button.st-face` heads, and a `button.tl[data-section]` that opens its Mobs sub-tab (`src/structure.css`). A fact cell
     can be a `button.fact[aria-pressed]` to pick (the Enchanting table's three slots, `src/table.css`: picked the card's purple).
 26. **Text block** · `prose(t)` · a string as it is, or `{ lead, keys, points, note }`: `p.prose-lead`, key numbers, `ul.points` (one fact
     a point; a point `{ head, list }` is a few words over a short list in two columns, `.points.cols`) and `p.prose-note`. It goes in a

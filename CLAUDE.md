@@ -454,7 +454,16 @@ Left still: the End's sky, the nether's magma and light.
 Built one structure at a time with the user (2026-11-27 to 12-01): every structure in Java 26.3 and Bedrock, and the Dungeon (a feature, the
 user's pick of one with loot). The Nether Fossil was added and removed at the user's wish ("not needed"); the desert well and the bonus chest
 could be offered next. Each structure is shown in the dimension it's in, with four sections: Structures (the dimension's list, kinds in a
-dropdown), Loot, Mobs and Where to find; with no structure picked, a dimension's Structures and Mobs (every biome's spawns).
+dropdown), Loot, Mobs and Where to find; with no structure picked, a dimension's Overview and Mobs (every biome's spawns).
+
+- The Overview (2026-12-12, review item 7, the user's pick C of three mockups: cards with each scene drawn small, and a list grouped by
+  what you go for, were the others): key numbers (structures, mobs, biomes), each structure a line in columns (icon, name, its best
+  finds as icons: the loot's "Best finds" group by chance, five at most, from every kind in the dimension; "No containers of its own"
+  for the swamp hut), every mob as a head that opens the Mobs tab, and a link to the Mobs sub-tab (`overviewSection`, `bestFinds` in
+  `src/structure-ui.js`). Its key stays `structures` (saved picks, the search's hits). A structure's line (`say`) is under its title
+  once picked, not on the Overview; the dimension's facts (`DIM_FACTS`) stay at the end of Mobs. With a structure picked its
+  Structures sub-tab is the list as before. `structure-sections.mjs` reads a mob button's name from its `title` when it has no
+  `.item-name` (the heads).
 
 - `src/structure-data.js`: the dimensions, `STRUCTURE_SCENES`, the icons (`ST_ART`, `ST_BLOCKS`), `STRUCTURES` (its header comment says
   each field: `loot` boxes, `lootFacts`, `mobs` rows, `kinds`, `where`), the dimensions' facts (`DIM_GROUPS`, `DIM_HOW`, `DIM_FACTS`) and how
