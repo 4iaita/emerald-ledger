@@ -1440,3 +1440,197 @@ The user approved the line and lead and points. `node tools/design/prop-sections
 variant and row kind in `prop-views.mjs`, the picker with its pictures drawn, Good to know, 15 searches, that picking another prop
 resets its variant and row, and that Java hides the tab: 1,331 keys, 15 s), `--diff a b [--words] [--which]` compares; `prop-text.mjs`
 lists its text.
+
+## Source files and importing from the pack
+
+Moved here from the README (2026-12-12, review item 11), word for word, when the README was cut down to what a visitor needs. The README's
+Credits paragraph (where the textures come from) stays there.
+
+### Source files
+
+The source lives in `src/`:
+
+- `solver.js`: enchantment data and the anvil merge-order search
+- `brew-data.js`: potion recipes and durations
+- `potion-data.js`: what each potion and effect does, and where potions and ingredients are found
+- `table-data.js`: the enchanting table's maths, done exactly: the slots' levels, the enchanting level, and which enchantments come and how many, from Java's enchantment data; and how the table works, in both editions
+- `table-book.js`: what the table gives a book at each enchanting level (written by `tools/table-book.js`: run `node tools/table-book.js` after changing `table-data.js`'s numbers, as working it out takes seconds)
+- `gear-data.js`: the materials, what each item is for, recipes, repairs, where equipment is found, the armor trims and their templates, and what each enchantment does
+- `banner-data.js`: the banner patterns (both editions' names), the banner pattern items and where they're found, and what banners do, on shields too
+- `banner-art.js`: the banner being designed and its pictures, as a banner and on a shield (the Equipment tab's shield wears it too)
+- `firework-data.js`: the firework colors, shapes (both editions' names), the tooltips' words, the crafting limits, heights and damage, and what rockets do
+- `beacon-data.js`: the beacon's pyramid sizes, base blocks, ranges and durations by edition, its powers and payment items, the glass that colors its beam and how the colors mix, and what beacons do
+- `pot-data.js`: the decorated pot's sides and which crafting slot is which, every pottery sherd and where it's found (with its chance), what a trial chamber's pots hold, and what pots do
+- `item-stage.js`: the Potions, Anvil and Enchanting Table tabs' stage: an item hovering in 3D, with its effect's swirls or shimmering when enchanted
+- `player.js`: the Equipment tab's player: who it is, what's worn and held on their body, and how they stand
+- `player-models.js`: the player's bodies, skins and stances, and what each thing looks like worn or held (written by `import_player.py`, see below)
+- `trade-tables.js`: every trade, barter and gift in both editions (written by `tools/trades.py` from Java 26.3's and Bedrock 1.26.60's files; its header says how)
+- `trade-data.js`: the villager jobs (names, job sites, tips), the kinds an item can come in (dyed leather, tipped arrows, stew effects) and the enchantments villager gear can carry
+- `trade-rows.js`: how a trade is drawn, shared by the Trades and Mobs tabs and the Equipment tab's Sold by
+- `icons.js` … `icons4.js`: original 16×16 pixel-art icons, drawn from text templates (used where the texture pack has no match)
+- `art.js`, `icons5.js`: texture pack icons and which item uses which texture, including job site blocks and village biomes
+- `villager.js`: the villager scene: the pack's villager model and skins for each biome and profession, beside its job site block as a 3D block model, turned together by dragging
+- `backdrop-motion.js`: what moves in the backdrops, drawn on a layer over them (the air bubbles rising in the underwater scenes, the gas bubbles of the sulfur pools, the nether's lava and fires and the deep dark's sculk, candle and lanterns, the clouds, the cave's glinting ores, lantern and dripping water, the mineshaft's torches and drips, the mansion's torches, from the pack's animated textures in `art/frames/`, a light snowfall in the snowy scenes, grains of sand hanging in the desert's and the badlands' air, mist among the taiga's far trees, snow blowing off the peaks, spores rising off the mycelium, wheat swaying in the village, flames and sparks about the trial chamber's spawners and vaults, the stronghold's lava and spawner, the dragon island's end crystals, the end city's rods, stars twinkling at night, and leaves falling from the trees)
+- `backdrop.js`: each biome's countryside behind the villager scene (hills, trees, a village building and plants), and the forest, cave, nether, End, dragon's island, underwater, lush cave and flooded cave scenes behind the mobs, and the wolf variants' wild biomes (snowy taiga, grove, old growth pine and spruce taigas, sparse jungle, savanna plateau, wooded badlands), the goat's jagged peaks, the warm frog's mangrove swamp, the tadpole's swamp water (under lily pads, over mud and seagrass), the vex's woodland mansion hall (dark oak walls and pillars, windows onto the forest, bookshelves, lit by torches), the breeze's trial chamber (tuff walls and pillars, copper bulbs, grates, trial spawners and vaults), the silverfish's stronghold portal room (stone bricks, iron doors and bars, bookshelves, the portal's frames and its spawner), the warden's deep dark (an ancient city's deepslate brick pillars and its portal's reinforced deepslate frame, overgrown with sculk, sculk sensors and shriekers, lit by soul lanterns), and nights: the plains' for the phantom, the zombie and skeleton horses and the zombie villager (darkened under stars and the moon, the house's windows lit), the pale garden's for the creaking, the swamp's for the bogged and the witch, the desert's for the husk, the parched and the camel husk, the snowy village's for the stray (and any Snowy name on these), and the ocean's for the drowned and the zombie nautilus (dim moonlight from a dark surface), built from block textures
+- `mob-models.js`: the pack's mob and prop models and how each mob looks with each name (written by `import_models.py`, see below)
+- `mobs.js`: draws those models with the villager scene's renderer, plays their animations, and the stage the Mobs and Armor Stands tabs show them on
+- `particles.js`: the pack's particles on the armor stand props' stage
+- `mob-data.js`: the mobs and bosses: their groups (the End's mobs have their own), names and stages, which have babies and which come in variants
+- `tag-data.js`: name tags: what each name does, by mob
+- `prop-data.js`, `prop-data-more.js`: the armor stand props: the decoration each item becomes, the items' own icons, the names of the props' variants (and of the flag's and the stockings' boots) and how to switch between them
+- `structure-data.js`: the structures: their dimensions, kinds, backgrounds, containers, mobs and where they generate, with the facts
+- `structure-loot.js`: every structure loot table's rows in both editions (written by `tools/structure-loot.py`)
+- `dimension-spawns.js`: each biome's spawns in both editions (written by `tools/dimension-spawns.py`)
+- `ui.js`: what the tabs share
+- `gear-ui.js` with `anvil-ui.js` (its Anvil plan section) and `table-ui.js` (its Enchanting table section), `anvil-tab.js` and `table-tab.js` (those sections as tabs of their own), `potion-ui.js`, `banner-ui.js`, `firework-ui.js`, `pot-ui.js`, `beacon-ui.js`, `trade-ui.js`, `mob-ui.js`, `structure-ui.js`, `prop-ui.js`: the twelve tools
+- `tabs.js`: the tool tabs
+- `body.html`, `gear.html`, `anvil.html`, `enchanting.html`, `potion.html`, `banner.html`, `firework.html`, `pot.html`, `beacon.html`, `trade.html`, `mob.html`, `structure.html`, `prop.html` and the matching `.css` files: the page
+
+After editing, rebuild the page and the site icons:
+
+```bash
+python3 build.py
+```
+
+### Importing from the pack
+
+To pick up changes to the pack, copy its textures into `art/` and rebuild:
+
+```bash
+python3 import_textures.py ../textures
+python3 build.py
+```
+
+The name map from pack files to icons is in `import_textures.py`. It imports every texture anew, and a few of the pack's have changed since they were copied, so check `git diff` on `art/` afterwards.
+
+The decorated pot's textures (its base, its plain side and the 23 pottery patterns, at their own sizes) go into `art/pots/` by themselves:
+
+```bash
+python3 import_pots.py ../textures
+```
+
+The Mobs tab's mobs and the Armor Stands tab's props come from the Actions & Stuff pack itself (`.mcpack`), which keeps its entities, render controllers, models and animations in packed `__brarchive` files under scrambled names. `import_models.py` reads them and runs the pack's own entity scripts and render controllers (with `molang.py`, a small Molang interpreter) once with no name and once for each name the pack checks (mobs that react to no name are listed in `NAMELESS_MOBS`; the tadpole isn't in the pack, so its small model and its swim are written out there, and `import_tadpole.py` puts them on the page by themselves), to find which model, textures and parts each look uses. It writes `src/mob-models.js` and copies the textures from `../textures` into `art/mobs/`, along with the particles it draws (`STAGE_PARTICLES`: a sleeping wolf's Zs). With an unpacked pack it also takes textures from the pack's own folders. After updating the pack, run it again with the pack's path (the `.mcpack`, or the folder it was unpacked into), then rebuild:
+
+```bash
+python3 import_models.py path/to/actions_and_stuff.mcpack ../textures
+python3 build.py
+```
+
+The pack's update renamed all its keys. `import_additions.py` adds what the update brought, and `import_panda.py`, `import_mooshroom.py`, `import_bat.py`, `import_cat.py`, `import_armadillo.py`, `import_bee.py`, `import_camel.py`, `import_chicken.py`, `import_cow.py`, `import_ocelot.py`, `import_axolotl.py`, `import_pig.py`, `import_spider.py`, `import_cave_spider.py`, `import_sheep.py`, `import_goat.py`, `import_sniffer.py`, `import_horse.py`, `import_donkey.py`, `import_mule.py`, `import_skeleton_horse.py`, `import_zombie_horse.py`, `import_llama.py`, `import_trader_llama.py`, `import_fox.py`, `import_rabbit.py`, `import_polar_bear.py`, `import_frog.py`, `import_parrot.py`, `import_turtle.py`, `import_dolphin.py`, `import_wolf.py`, `import_cod.py`, `import_salmon.py`, `import_pufferfish.py`, `import_tropicalfish.py`, `import_squid.py`, `import_glow_squid.py`, `import_nautilus.py`, `import_zombie_nautilus.py`, `import_guardian.py`, `import_elder_guardian.py`, `import_iron_golem.py`, `import_snow_golem.py`, `import_copper_golem.py`, `import_allay.py`, `import_wandering_trader.py`, `import_camel_husk.py`, `import_husk.py`, `import_parched.py`, `import_vex.py`, `import_zombie.py`, `import_skeleton.py`, `import_stray.py`, `import_drowned.py`, `import_bogged.py`, `import_creeper.py`, `import_pillager.py`, `import_vindicator.py`, `import_evoker.py`, `import_villager.py`, `import_zombie_villager.py`, `import_witch.py`, `import_ravager.py`, `import_slime.py`, `import_magma_cube.py`, `import_sulfur_cube.py`, `import_breeze.py`, `import_phantom.py`, `import_silverfish.py`, `import_creaking.py`, `import_warden.py`, `import_hoglin.py`, `import_zoglin.py`, `import_strider.py`, `import_blaze.py`, `import_ghast.py`, `import_happy_ghast.py`, `import_piglin.py`, `import_piglin_brute.py`, `import_zombified_piglin.py`, `import_wither_skeleton.py` and `import_wither.py`, `import_endermite.py`, `import_enderman.py`, `import_shulker.py`, `import_ender_dragon.py` move those mobs fully onto the updated pack: its models, animations and the skins of their kinds, their climates, the horse's markings and armor, the llama's carpets, the wolf's moods and armor, the salmon's sizes, the pufferfish's puffed states, the tropical fish's shapes and patterns, the zombie nautilus's coral kind, the nautiluses' armor, the iron golem's cracks, the creeper's charged look, the wither's armor, the happy ghast's harnesses, the warden's glowing heart and spots (baked into one layer with the body's colors, as the stage can't draw one layer through another), the snow golem's pumpkin and the bogged's mushrooms, which shearing takes off, the copper golem's oxidation stages and statues, the villager's and zombie villager's professions and biomes, and the bows, the pillager's crossbow, Johnny's axe and the piglin's crossbow, the zombified piglin's golden sword, the brute's golden axe and the wither skeleton's stone sword some mobs hold, built from the pack's item sprites (import_parched.py's add_bow) (with `import_port.py`, which they share; it can also keep the glowing outlines the pack draws round some mobs, the allay, the vex, the glow squid, the copper golem, the charged creeper, the armored wither and the Lava Chicken, give some looks a set of animations of their own, as the chicken's chicks have, and let one mob use another's models, as the cave spider uses the spider's, the glow squid the squid's, the zombie nautilus the nautilus's armor, the elder guardian the guardian's, the zoglin the hoglin's, the piglin brute the piglin's, the wither skeleton's baby the skeleton's baby's, the stray the skeleton's, the bogged the stray's glow panels, the mule the donkey's, the skeleton and zombie horses the horse's and the trader llama the llama's). Run them after `import_models.py`, with the unpacked pack, then rebuild: `import_plushies.py` does the same for the armor stand plushies: their models, texture, animations (`PROP_ACTS`) and versions. `import_couches.py` does it for the carpets (rugs and canopies), `import_presents.py` for the bundles (presents), `import_christmas.py` for the Christmas props (and the strider piñata), `import_halloween.py` for the Halloween ones, `import_house.py` for the ones around the house, `import_outdoors.py` for the ones outdoors, `import_tents.py` for the tents and `import_stockings.py` for the stockings.
+
+```bash
+python3 import_additions.py ../textures/full-pack ../textures --write
+python3 import_panda.py ../textures/full-pack ../textures --write
+python3 import_mooshroom.py ../textures/full-pack ../textures --write
+python3 import_bat.py ../textures/full-pack ../textures --write
+python3 import_cat.py ../textures/full-pack ../textures --write
+python3 import_armadillo.py ../textures/full-pack ../textures --write
+python3 import_bee.py ../textures/full-pack ../textures --write
+python3 import_camel.py ../textures/full-pack ../textures --write
+python3 import_chicken.py ../textures/full-pack ../textures --write
+python3 import_cow.py ../textures/full-pack ../textures --write
+python3 import_ocelot.py ../textures/full-pack ../textures --write
+python3 import_axolotl.py ../textures/full-pack ../textures --write
+python3 import_pig.py ../textures/full-pack ../textures --write
+python3 import_spider.py ../textures/full-pack ../textures --write
+python3 import_cave_spider.py ../textures/full-pack ../textures --write
+python3 import_sheep.py ../textures/full-pack ../textures --write
+python3 import_goat.py ../textures/full-pack ../textures --write
+python3 import_sniffer.py ../textures/full-pack ../textures --write
+python3 import_horse.py ../textures/full-pack ../textures --write
+python3 import_donkey.py ../textures/full-pack ../textures --write
+python3 import_mule.py ../textures/full-pack ../textures --write
+python3 import_skeleton_horse.py ../textures/full-pack ../textures --write
+python3 import_zombie_horse.py ../textures/full-pack ../textures --write
+python3 import_llama.py ../textures/full-pack ../textures --write
+python3 import_trader_llama.py ../textures/full-pack ../textures --write
+python3 import_fox.py ../textures/full-pack ../textures --write
+python3 import_rabbit.py ../textures/full-pack ../textures --write
+python3 import_polar_bear.py ../textures/full-pack ../textures --write
+python3 import_frog.py ../textures/full-pack ../textures --write
+python3 import_parrot.py ../textures/full-pack ../textures --write
+python3 import_turtle.py ../textures/full-pack ../textures --write
+python3 import_dolphin.py ../textures/full-pack ../textures --write
+python3 import_wolf.py ../textures/full-pack ../textures --write
+python3 import_cod.py ../textures/full-pack ../textures --write
+python3 import_salmon.py ../textures/full-pack ../textures --write
+python3 import_pufferfish.py ../textures/full-pack ../textures --write
+python3 import_tropicalfish.py ../textures/full-pack ../textures --write
+python3 import_squid.py ../textures/full-pack ../textures --write
+python3 import_glow_squid.py ../textures/full-pack ../textures --write
+python3 import_nautilus.py ../textures/full-pack ../textures --write
+python3 import_zombie_nautilus.py ../textures/full-pack ../textures --write
+python3 import_guardian.py ../textures/full-pack ../textures --write
+python3 import_elder_guardian.py ../textures/full-pack ../textures --write
+python3 import_iron_golem.py ../textures/full-pack ../textures --write
+python3 import_snow_golem.py ../textures/full-pack ../textures --write
+python3 import_copper_golem.py ../textures/full-pack ../textures --write
+python3 import_allay.py ../textures/full-pack ../textures --write
+python3 import_wandering_trader.py ../textures/full-pack ../textures --write
+python3 import_camel_husk.py ../textures/full-pack ../textures --write
+python3 import_husk.py ../textures/full-pack ../textures --write
+python3 import_parched.py ../textures/full-pack ../textures --write
+python3 import_vex.py ../textures/full-pack ../textures --write
+python3 import_zombie.py ../textures/full-pack ../textures --write
+python3 import_skeleton.py ../textures/full-pack ../textures --write
+python3 import_stray.py ../textures/full-pack ../textures --write
+python3 import_drowned.py ../textures/full-pack ../textures --write
+python3 import_bogged.py ../textures/full-pack ../textures --write
+python3 import_creeper.py ../textures/full-pack ../textures --write
+python3 import_pillager.py ../textures/full-pack ../textures --write
+python3 import_vindicator.py ../textures/full-pack ../textures --write
+python3 import_evoker.py ../textures/full-pack ../textures --write
+python3 import_villager.py ../textures/full-pack ../textures --write
+python3 import_zombie_villager.py ../textures/full-pack ../textures --write
+python3 import_witch.py ../textures/full-pack ../textures --write
+python3 import_ravager.py ../textures/full-pack ../textures --write
+python3 import_slime.py ../textures/full-pack ../textures --write
+python3 import_magma_cube.py ../textures/full-pack ../textures --write
+python3 import_sulfur_cube.py ../textures/full-pack ../textures --write
+python3 import_breeze.py ../textures/full-pack ../textures --write
+python3 import_phantom.py ../textures/full-pack ../textures --write
+python3 import_silverfish.py ../textures/full-pack ../textures --write
+python3 import_creaking.py ../textures/full-pack ../textures --write
+python3 import_warden.py ../textures/full-pack ../textures --write
+python3 import_hoglin.py ../textures/full-pack ../textures --write
+python3 import_zoglin.py ../textures/full-pack ../textures --write
+python3 import_strider.py ../textures/full-pack ../textures --write
+python3 import_blaze.py ../textures/full-pack ../textures --write
+python3 import_ghast.py ../textures/full-pack ../textures --write
+python3 import_happy_ghast.py ../textures/full-pack ../textures --write
+python3 import_piglin.py ../textures/full-pack ../textures --write
+python3 import_piglin_brute.py ../textures/full-pack ../textures --write
+python3 import_zombified_piglin.py ../textures/full-pack ../textures --write
+python3 import_wither_skeleton.py ../textures/full-pack ../textures --write
+python3 import_wither.py ../textures/full-pack ../textures --write
+python3 import_endermite.py ../textures/full-pack ../textures --write
+python3 import_enderman.py ../textures/full-pack ../textures --write
+python3 import_shulker.py ../textures/full-pack ../textures --write
+python3 import_ender_dragon.py ../textures/full-pack ../textures --write
+python3 import_tadpole.py ../textures/full-pack ../textures --write
+python3 import_plushies.py ../textures/full-pack ../textures --write
+python3 import_couches.py ../textures/full-pack ../textures --write
+python3 import_presents.py ../textures/full-pack ../textures --write
+python3 import_christmas.py ../textures/full-pack ../textures --write
+python3 import_halloween.py ../textures/full-pack ../textures --write
+python3 import_house.py ../textures/full-pack ../textures --write
+python3 import_outdoors.py ../textures/full-pack ../textures --write
+python3 import_tents.py ../textures/full-pack ../textures --write
+python3 import_stockings.py ../textures/full-pack ../textures --write
+python3 import_player.py ../textures/full-pack ../textures --write
+python3 build.py
+```
+
+To check a mob's name tags against the pack (every name it checks is on the page, and no row still has a placeholder description such as "The Cherry look."), run `check_tags.py` with the mobs (it needs node):
+
+```bash
+python3 check_tags.py ../textures/full-pack ../textures chicken,cow
+```
+
+To refresh the looks `import_additions.py` already wrote (the `new_*` ones) after the pack or the importer changes, run it with `--refresh`. It builds each of them again from the pack's render controllers and materials: the layers, how each is lit (glowing eyes, emissive texels, glow panels) and which layers only draw round others and so are left out. It keeps their model and texture keys where the pack's geometry and textures are the same, and drops the ones no look uses any more. It leaves the mobs with importers of their own (above) to them. Without `--write` it only lists what would change:
+
+```bash
+python3 import_additions.py ../textures/full-pack ../textures --refresh
+python3 import_additions.py ../textures/full-pack ../textures --refresh --write
+python3 build.py
+```
