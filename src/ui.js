@@ -272,6 +272,15 @@ function setStops(play) {
   }
 }
 
+// A picker that scrolls in its own box (.picker.scroll): the picked cell scrolled into view, the box only (not the page).
+function scrollPicked(p) {
+  const b = p.querySelector('[aria-pressed="true"]');
+  if (!b || p.offsetParent === null) return;
+  const box = p.getBoundingClientRect(), r = b.getBoundingClientRect();
+  if (r.top < box.top) p.scrollTop += r.top - box.top - 8;
+  else if (r.bottom > box.bottom) p.scrollTop += r.bottom - box.bottom + 8;
+}
+
 // Phones: a picker cut to its first two rows.
 const phoneWide = matchMedia("(min-width: 600px)");  // --bp-phone
 const hiddenByCut = b => {

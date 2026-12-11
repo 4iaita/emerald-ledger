@@ -178,11 +178,11 @@ const nameChip = (t, say, pressed) => {
   return `<button type="button" class="name-chip" data-tag="${esc(t.names[0])}" data-say="${esc(say)}" aria-pressed="${pressed}"${why}><span class="src ${t.src}" aria-hidden="true"></span>${esc(say)}</button>`;
 };
 
-// The mob picker's spawn eggs, A to Z by the edition's names, or split by the dimension each mob lives in or by its
-// behavior (A to Z within each).
+// The mob picker: each mob's head and name (a compact .prof-grid that scrolls in its box, .picker.scroll), A to Z by the edition's
+// names, or split by the dimension each mob lives in or by its behavior (A to Z within each).
 function renderMobPicker() {
-  const slots = list => `<div class="slot-grid">${list.map(m =>
-    `<button type="button" class="slot slot-btn" id="mob-pick-${m.k}" data-mob="${m.k}" data-name="${esc(mobName(m))}" aria-label="${esc(mobName(m))}" aria-pressed="${m.k === mobTab.mob}">${iconImg(mobIcon(m))}</button>`).join("")}</div>`;
+  const cells = list => `<div class="prof-grid compact">${list.map(m =>
+    `<button type="button" class="prof" id="mob-pick-${m.k}" data-mob="${m.k}" aria-pressed="${m.k === mobTab.mob}"><span class="slot sm">${iconImg(mobIcon(m))}</span><span class="prof-name">${esc(mobName(m))}</span></button>`).join("")}</div>`;
   const sorted = [...MOBS].sort((a, b) => mobName(a).localeCompare(mobName(b)));
   $("mob-order").value = mobTab.order;
   const groups = { dim: [MOB_DIMS, mobDim], behavior: [MOB_BEHAVIORS, mobBehavior] }[mobTab.order];
@@ -190,9 +190,9 @@ function renderMobPicker() {
     ? groups[0].map(([g, label]) => `
     <div>
       <div class="cat-label">${label}</div>
-      ${slots(sorted.filter(m => groups[1](m) === g))}
+      ${cells(sorted.filter(m => groups[1](m) === g))}
     </div>`).join("")
-    : slots(sorted);
+    : cells(sorted);
   $("mob-name").textContent = mobName(mobOf(mobTab.mob));
 }
 
@@ -611,6 +611,7 @@ function renderMobs() {
   renderMobResult();
   renderMobSearch();
   showOnStage();
+  scrollPicked($("mob-picker"));  // (once the option rows are in: they set the box's height)
   saveMobTab();
 }
 
@@ -664,6 +665,7 @@ $("mob-picker").addEventListener("click", e => {
 $("mob-order").addEventListener("change", e => {
   mobTab.order = e.target.value;
   renderMobPicker();
+  scrollPicked($("mob-picker"));
   saveMobTab();
 });
 $("mood-try").addEventListener("click", e => {

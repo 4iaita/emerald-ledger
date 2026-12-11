@@ -203,7 +203,7 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
 .search-hit .deal b { color: var(--c-inv-ink); }
 
 /* ---------- Picker grid ---------- */
-/* .picker: the slots to pick from (.cats with its groups, the traders' .prof-grid, the dimensions' list: .picker.list). One tab
+/* .picker: the slots to pick from (.cats with its groups, the traders' and mobs' .prof-grid, the dimensions' list: .picker.list). One tab
    stop, arrow keys inside (src/ui.js); data-rove="group" makes each group its own stop (a banner's dyes and patterns). On phones a
    .picker[data-cut] is cut to two rows (.cut, its height set by src/ui.js), with "Show all N" under it (.picker-more). */
 /* .picker-sort: a select over the picker that orders or groups it (the Mobs tab's A to Z, Dimension, Behavior). */
@@ -212,6 +212,37 @@ button.name-chip[aria-pressed="true"] { background: var(--c-on); box-shadow: var
 .mob-panel .cat-label { margin-bottom: var(--s-1); }
 .mob-panel .slot-btn .ico { width: 30px; height: 30px; }
 .picker.cut { overflow: hidden; }
+/* .prof-grid of button.prof: a picker's cells with names (each a picture, .prof-name and its .prof-site line under it): the
+   traders'. .prof-grid.compact: the name alone (two lines at most for the longest), the picture a 32px slot, four or so across (the Mobs tab's 88). */
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
+.prof {
+  display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--n-3) var(--s-2) var(--n-3) var(--n-3); text-align: left; cursor: pointer;
+  font: 800 var(--t-small)/1.15 var(--font-body); color: var(--c-inv-ink);
+  background: var(--c-well); border: 2px solid transparent;
+  box-shadow: var(--bevel-soft);
+}
+.prof:hover { background: var(--c-hover); }
+.prof[aria-pressed="true"] { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
+.prof-name { min-width: 0; overflow-wrap: anywhere; }
+.prof-site { display: block; margin-top: var(--n-2); font-weight: 600; font-size: var(--t-small); color: var(--c-inv-mute); }
+.prof-grid.compact { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--s-1); }
+.prof-grid.compact .prof { padding: var(--n-2) var(--s-1) var(--n-2) var(--n-2); }
+.prof-grid.compact .slot.sm { width: 32px; height: 32px; }
+.prof-grid.compact .slot.sm .ico { width: 24px; height: 24px; }
+@media (max-width: 599px) /* --bp-phone */ {
+  .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prof { gap: var(--s-2); padding-right: var(--s-1); font-size: var(--t-small); letter-spacing: -.01em; }
+  .prof-site { display: none; }
+}
+/* .picker.scroll: a long picker that scrolls in a box of its own (the Mobs tab's). From 1024 up it fills the column beside the stage
+   (its own height doesn't count: contain), at least 320 tall; under that it's 360 tall, under the stage. The picked cell is
+   scrolled into view as it's drawn (scrollPicked in src/ui.js). */
+.picker.scroll { overflow-y: auto; overscroll-behavior: contain; padding: var(--n-2) var(--s-1) var(--n-2) var(--n-2); max-height: 360px; }
+@media (min-width: 1024px) /* --bp-wide */ {
+  .play:has(.picker.scroll) { align-items: stretch; }
+  .play-pick:has(.picker.scroll) { display: flex; flex-direction: column; }
+  .picker.scroll { flex: 1 1 0; contain: size; min-height: 320px; max-height: none; }
+}
 button.picker-more { display: flex; justify-content: center; width: 100%; margin-top: var(--s-2); font: 700 var(--t-body)/1 var(--font-body); }
 button.picker-more[hidden] { display: none; }
 .picker-more::after { content: ""; width: 0; height: 0; margin-left: var(--s-2); border: 5px solid transparent; border-top-color: currentColor; border-bottom: 0; }

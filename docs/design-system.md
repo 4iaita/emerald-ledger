@@ -94,7 +94,7 @@ on any other width:
 
 - `--bp-wide` 1024: `min-width: 1024px` the sidebar shows and the play area is two columns (stage, picker); `max-width: 1023px` the
   phone bar with its tool sheet, and the play area stacked.
-- `--bp-phone` 600: `max-width: 599px` one column everywhere: the picker cut to two rows with "Show all", option labels over their
+- `--bp-phone` 600: `max-width: 599px` one column everywhere: the picker cut to two rows with "Show all" (a `.picker.scroll` scrolls instead), option labels over their
   buttons, fact cells two across, fact rows and name tag rows stacked, tables and job columns tightened, the ingredient list one
   column; `min-width: 600px` the other side.
 
@@ -127,9 +127,13 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
    (roving tabindex, `src/ui.js`); on is green; hover a white edge; focus the yellow outline. For choices, never navigation.
 9. **Search** · `.play-search` > `label.sr-only` + `.search-box` (`svg.search-icon`, `input.mc-input`) + `.search-results` (`.search-hit`
    buttons) · the results float over the picker while the field has focus (`--shadow-float-panel`); Escape closes them, a second clears.
-10. **Picker grid** · `.picker` (`.cats` with `.cat-label` + `.slot-grid` of `button.slot.slot-btn`; the traders' `.prof-grid`; the
-    world list `.picker.list`) · one tab stop with arrow keys (`data-rove="group"`: a stop per group); picked: `aria-pressed` (the white and
-    black frame); on phones `data-cut="<noun>"` cuts it to two rows with `button.picker-more` ("Show all N <noun>" / "Show fewer").
+10. **Picker grid** · `.picker` (`.cats` with `.cat-label` + `.slot-grid` of `button.slot.slot-btn`; named cells: `.prof-grid` of
+    `button.prof` (a picture, `.prof-name`, its `.prof-site` line), the traders'; `.prof-grid.compact`, the name alone by a 32px slot,
+    the Mobs tab's 88; the world list `.picker.list`) · one tab stop with arrow keys (`data-rove="group"`: a stop per group); picked:
+    `aria-pressed` (the white and black frame, or a named cell's purple); on phones `data-cut="<noun>"` cuts it to two rows with
+    `button.picker-more` ("Show all N <noun>" / "Show fewer"). `.picker.scroll` (the Mobs tab's) scrolls in a box of its own instead:
+    from 1024 up as tall as the stage's column (at least 320), under that 360 tall; `scrollPicked(picker)` (`src/ui.js`) scrolls the
+    picked cell into view after a redraw (2026-12-11, the user's pick of three, over names under the icons and the Trades look).
 11. **Result card** · `article.panel.card.result` in `.trade-grid` under the play area · dark and flat, `--c-card`, 1px line.
 12. **Result head** · `resultHead(icon, title, sub, id)` · `.res-head` > `.res-title` (the icon, `h2` in `--t-h1`, `.res-sub`: one line,
     "Passive · Overworld").

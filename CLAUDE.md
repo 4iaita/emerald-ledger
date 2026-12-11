@@ -412,6 +412,10 @@ Left still: the End's sky, the nether's magma and light.
 
 ## The Mobs tab's controls and facts
 
+- The picker (2026-12-11, the user's pick of three mockups): each mob's head and name, a `.prof-grid.compact` in a `.picker.scroll` that
+  scrolls in its own box, as tall as the stage's column from 1024 up and 360 tall under it (the user's pick over phones' "Show all"); the
+  picked mob is scrolled into view after a pick, a sort or a redraw (`scrollPicked` in `src/ui.js`). The named cells (`.prof`) moved from
+  `src/trade.css` to `src/components.css`; the Trades tab looks the same to the pixel.
 - Name tag picker under the stage (`renderTry` in `src/mob-ui.js`): **No name** and one dropdown button per section; no names
   outside a section. `tagGroup(t, mob)` picks a name's section, by the rules in the comment above it; a mob's own sections
   (the sulfur cube's Sports and Billiards, the parrot's Birds) are in `TAG_GROUP_MOB`, the order in `TAG_GROUP_ORDER` (a new

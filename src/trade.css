@@ -58,28 +58,14 @@
 }
 .stage.turned .stage-hint { opacity: 0; }
 
-/* Profession picker: each villager's head in a slot, with its name. */
-.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
-.prof {
-  display: flex; align-items: center; gap: var(--s-2); min-width: 0; padding: var(--n-3) var(--s-2) var(--n-3) var(--n-3); text-align: left; cursor: pointer;
-  font: 800 var(--t-small)/1.15 var(--font-body); color: var(--c-inv-ink);
-  background: var(--c-well); border: 2px solid transparent;
-  box-shadow: var(--bevel-soft);
-}
-.prof:hover { background: var(--c-hover); }
-.prof[aria-pressed="true"] { background: var(--c-picked); border-color: var(--c-picked-edge); box-shadow: none; }
-.prof-name { min-width: 0; overflow-wrap: anywhere; }
-.prof-site { display: block; margin-top: var(--n-2); font-weight: 600; font-size: var(--t-small); color: var(--c-inv-mute); }
+/* A villager's head (the Trades picker's .prof cells, the search's hits). */
 .bust {
   width: 38px; height: 38px; flex: none; image-rendering: pixelated;
   background: var(--c-slot); box-shadow: var(--bevel-sunk);
 }
 .bust.lg { width: 56px; height: 56px; }
 @media (max-width: 599px) /* --bp-phone */ {
-  .prof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prof { gap: var(--s-2); padding-right: var(--s-1); font-size: var(--t-small); letter-spacing: -.01em; }
   .prof .bust { width: 32px; height: 32px; }
-  .prof-site { display: none; }
 }
 
 
