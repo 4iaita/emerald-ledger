@@ -1225,6 +1225,13 @@ Built 2026-12-11 (the user's picks: two stages, and a service worker with a web 
   the last build after every rebuild). The worker caches the build's files fresh from the server (`cache: "reload"`), and the Google
   fonts; serves them cache first (the page for the folder, `index.html` and any `#tab`); a new build is a new `sw.js`, which the browser
   fetches on a visit, so the visit after uses it (checked: online, offline, and a new build two visits later, 2026-12-11).
+- Link previews (2026-12-12, review item 10): `head` in `build.py` has the description, a canonical link, Open Graph tags and
+  `twitter:card` `summary_large_image`, all with absolute URLs on the Pages site (`https://4iaita.github.io/emerald-ledger/`). Its
+  picture, `social.png` (1200×630, committed), is drawn by `social_card` as `home_icon` draws the app icons: the logo, the name and
+  "A Minecraft companion for Java and Bedrock" in a pixel font of its own (`SOCIAL_FONT`: Pixelify Sans isn't on a whole-pixel grid,
+  so its letters can't be read off as pixels; a new letter needs a glyph there), and six items (`SOCIAL_ITEMS`), on deepslate. The
+  user's picks: that picture (over a Mobs tab screenshot and a strip of backgrounds), and the description by what it covers. It's
+  not in `sw.js`: an offline page never shows it.
 - To test the worker: serve the repo on `http://sw-test.invalid:<port>/emerald-ledger/` and start Chrome with
   `--unsafely-treat-insecure-origin-as-secure=<that origin>` and `--host-resolver-rules="MAP sw-test.invalid 127.0.0.1"`.
 - An old page for comparing is `index.html` with its `data/`: `mkdir <dir> && git archive HEAD index.html data | tar -x -C <dir>`

@@ -14,7 +14,19 @@ head = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Emerald Ledger</title>
-<meta name="description" content="Equipment guide, anvil enchanting planner, enchanting table odds, potion guide with brewing plans, banner designer with loom plans, firework designer with crafting plans, decorated pot designer with where to find every sherd, beacon planner with its pyramid, powers and beam color, trade guide for every mob that trades, mobs and name tag secrets, and armor stand props for Minecraft, Java and Bedrock.">
+<meta name="description" content="A Minecraft companion for Java and Bedrock: gear, enchanting, potions, banners, fireworks, pots, beacons, trades, mobs and structures.">
+<link rel="canonical" href="https://4iaita.github.io/emerald-ledger/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Emerald Ledger">
+<meta property="og:title" content="Emerald Ledger">
+<meta property="og:description" content="A Minecraft companion for Java and Bedrock: gear, enchanting, potions, banners, fireworks, pots, beacons, trades, mobs and structures.">
+<meta property="og:url" content="https://4iaita.github.io/emerald-ledger/">
+<meta property="og:image" content="https://4iaita.github.io/emerald-ledger/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Emerald Ledger book and quill and its name on deepslate, with a sword, a book, a potion, a banner, a beacon and an emerald">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -275,6 +287,62 @@ def home_icon(px, size, k):
     return png(grid, 1)
 
 
+# ---------- The link preview ----------
+# social.png (og:image, 1200×630, item 10 of the review, 2026-12-12, the user's pick of three: the logo and name, over a Mobs tab
+# screenshot and a strip of backgrounds): the logo, the name and a line, and six items, on the page's deepslate. Its letters are
+# drawn here in the style of the page's pixel font (Pixelify Sans isn't on a whole-pixel grid, so it can't be read off as pixels),
+# 7 rows to the cap, 5 to the x-height, 2 under; rows are top first, the descenders' last two.
+
+SOCIAL_FONT = {
+    "A": ".###.|#...#|#...#|#####|#...#|#...#|#...#", "B": "####.|#...#|#...#|####.|#...#|#...#|####.",
+    "E": ".###.|#...#|#....|###..|#....|#...#|.###.", "J": "...#|...#|...#|...#|...#|#..#|.##.",
+    "L": "#....|#....|#....|#....|#....|#....|.####", "M": "#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#",
+    "a": ".....|.....|.###.|....#|.####|#...#|.####", "c": "....|....|.###|#...|#...|#...|.###",
+    "d": "....#|....#|.####|#...#|#...#|#...#|.####", "e": ".....|.....|.###.|#...#|#####|#....|.####",
+    "f": "..##|.#..|####|.#..|.#..|.#..|.#..", "g": ".....|.....|.####|#...#|#...#|#...#|.####|....#|.###.",
+    "i": "#|.|#|#|#|#|#", "k": "#...|#...|#..#|#.#.|##..|#.#.|#..#", "l": "#|#|#|#|#|#|#",
+    "m": ".......|.......|###.##.|#..#..#|#..#..#|#..#..#|#..#..#", "n": "....|....|###.|#..#|#..#|#..#|#..#",
+    "o": ".....|.....|.###.|#...#|#...#|#...#|.###.", "p": "....|....|###.|#..#|#..#|#..#|###.|#...|#...",
+    "r": "....|....|#.##|##..|#...|#...|#...", "t": "...|.#.|###|.#.|.#.|.#.|..#",
+    "v": ".....|.....|#...#|#...#|#...#|.#.#.|..#..", " ": "..",
+}
+SOCIAL_INK, SOCIAL_MUTE, SOCIAL_GREEN = (0xdd, 0xdd, 0xdd), (0x8a, 0x8d, 0x93), (0x6c, 0xc6, 0x44)  # --c-chrome-ink, -mute, --c-accent
+SOCIAL_ITEMS = ["diamond_sword", "enchanted_book", "drink_healing", "banner_red", "beacon", "emerald"]
+
+
+def social_card(px):
+    W, H = 1200, 630
+    tiles = read_png(root / "art" / "deepslate_tiles.png")
+    grid = [[tuple(round(c * 0.45 + 9) for c in tiles[((y // 4) % 16 * 16 + (x // 4) % 16) * 4:][:3]) for x in range(W)] for y in range(H)]
+
+    def put(art, x0, y0, k):  # a picture's rows of (r, g, b) or None, at k×
+        for y, row in enumerate(art):
+            for x, p in enumerate(row):
+                if p:
+                    for yy in range(y0 + y * k, y0 + (y + 1) * k):
+                        grid[yy][x0 + x * k:x0 + (x + 1) * k] = [p] * k
+
+    def text(parts, x0, y0, k):  # parts: (words, color); returns its width
+        x = x0
+        for words, color in parts:
+            for ch in words:
+                rows = SOCIAL_FONT[ch].split("|")
+                put([[color if c == "#" else None for c in r] for r in rows], x, y0, k)
+                x += (len(rows[0]) + 1) * k
+        return x - x0
+
+    put(px, 90, (H - 32 * 9) // 2, 9)
+    x, y = 90 + 32 * 9 + 60, 88
+    text([("Emerald", SOCIAL_INK)], x, y, 12)
+    text([("Ledger", SOCIAL_INK)], x, y + 120, 12)
+    text([("A Minecraft companion", SOCIAL_MUTE)], x, y + 258, 5)
+    text([("for ", SOCIAL_MUTE), ("Java", SOCIAL_GREEN), (" and ", SOCIAL_MUTE), ("Bedrock", SOCIAL_GREEN)], x, y + 318, 5)
+    for i, k in enumerate(SOCIAL_ITEMS):
+        b = read_png(root / "art" / f"{k}.png")
+        put([[tuple(b[j:j + 3]) if b[(j := (r * 16 + c) * 4) + 3] >= 64 else None for c in range(16)] for r in range(16)], x + i * 82, y + 400, 4)
+    return png(grid, 1)
+
+
 def build_icons():
     small, px = logo_pixels(16), logo_pixels(32)
     (root / "favicon.ico").write_bytes(ico([(16, png(small, 1)), (32, png(px, 1)), (64, png(px, 2))]))
@@ -282,7 +350,8 @@ def build_icons():
     (root / "apple-touch-icon.png").write_bytes(apple_icon(px))
     (root / "icon-192.png").write_bytes(home_icon(px, 192, 5))
     (root / "icon-512.png").write_bytes(home_icon(px, 512, 13))
-    print("icons: favicon.ico, icon.svg, apple-touch-icon.png, icon-192.png, icon-512.png")
+    (root / "social.png").write_bytes(social_card(px))
+    print("icons: favicon.ico, icon.svg, apple-touch-icon.png, icon-192.png, icon-512.png, social.png")
 
 
 # ---------- Offline (src/load.js) ----------
