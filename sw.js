@@ -1,5 +1,5 @@
 // Written by build.py (src/load.js): keeps this build's files for offline use. Don't edit; build again.
-const BUILD = "da6df465359a";
+const BUILD = "8c35ff753b4a";
 const FILES = ["./", "data/models.js?v=720cfeafd6", "data/skins.js?v=491bc80c43", "manifest.webmanifest", "favicon.ico", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 const FONTS = "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&family=Karla:wght@400;500;600;700;800&display=swap";
 const CACHE = "emerald-ledger-" + BUILD, FONT_CACHE = "emerald-ledger-fonts";
