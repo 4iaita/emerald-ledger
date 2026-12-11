@@ -145,6 +145,7 @@ function renderSlots() {
   $("gear-hands").innerHTML = GEAR_SLOTS.slice(4).map(button).join("");
   // Under the stage: where the picked item goes, and putting it on or taking it off.
   $("gear-wear-bar").hidden = nothingOn();
+  $("equipment-share-bar").hidden = nothingOn();
   if (nothingOn()) return;
   const item = currentItem(), slot = slotOf(item), mat = gearMat(item), on = isWorn(item), other = gear.set[slot], trim = on ? costumeOf(other) : null;
   $("gear-wear-label").innerHTML = `${slotName(slot)}: <b>${esc(other ? wornName(other) : "empty")}</b>`;

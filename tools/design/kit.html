@@ -813,6 +813,11 @@ button.picker-more[hidden] { display: none; }
 .stepper output { min-width: 44px; text-align: center; font: 800 var(--t-h2)/1 var(--font-body); color: var(--c-inv-ink); font-variant-numeric: tabular-nums; }
 .stepper .mc-btn[disabled] { opacity: .45; cursor: not-allowed; border-color: var(--c-edge); }
 .choice-hint { font-size: var(--t-small); color: var(--c-inv-mute); margin-top: var(--s-1); }
+/* Share links (src/share.js): the last option row under the stage, Copy link and its note (Link copied; Opened a shared …, Undo). */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); min-width: 0; }
+.share .choice-hint { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0; min-width: 0; }
+.share .choice-hint:empty { display: none; }
+.share-link { overflow-wrap: anywhere; user-select: all; }
 
 /* ---------- Item and mob in text ---------- */
 /* itemRef and mobRef in src/ui.js: a 16px icon and the name, inline; a mob's is a button that opens the Mobs tab on it. */

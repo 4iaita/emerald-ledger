@@ -47,11 +47,14 @@ function deepLink(v, d) {
   if (now === v && viewShown(v)) deepOpen(v, parts);
 }
 function deepOpen(v, parts) {
-  if (DEEP[v] && parts.length) DEEP[v].open(parts.map(decodeURIComponent));
+  // A part that isn't encoding (#pots/%zz) is taken as it is: the tab doesn't know it, and opens as it was.
+  const decode = p => { try { return decodeURIComponent(p); } catch (_) { return p; } };
+  if (DEEP[v] && parts.length) DEEP[v].open(parts.map(decode));
   deepWrite(v);
 }
-// The tabs that register one (at the end of their files, after showView's first run at load).
-const DEEP_TABS = ["mobs", "structures", "trading"];
+// The tabs that register one (at the end of their files, after showView's first run at load), and the share links' (src/share.js,
+// which opens #<tab>/1/<the design> and leaves the tab's own address).
+const DEEP_TABS = ["mobs", "structures", "trading", "equipment", "banners", "fireworks", "pots", "beacon"];
 function deepWrite(v) {
   if (location.hash.slice(1).split("/")[0] !== v) return;  // a pick made while on another tab (a mob chip) leaves its address
   if (!DEEP[v] && DEEP_TABS.includes(v)) return;  // not registered yet: what the address names is still to be opened (deepLink)

@@ -842,6 +842,20 @@ text color pair's contrast: every CSS file is at zero (the shared CSS fails othe
 - Addresses (step 5, 2026-12-10): one per tab; deep links only for Mobs, Structures and Trades (the user's pick), registered with
   `deepLink` at the end of the tab's file ("Addresses" in `docs/design-system.md`). The sidebar's order was kept as it is (two others
   were offered).
+- Share links (review item 8, 2026-12-12, the user's picks from mockups side by side, one question at a time): the Banners,
+  Fireworks, Decorated Pots and Beacons tabs and Equipment's worn set (the user's yes) have a last option row under the stage,
+  "Share", whose Copy link always copies (no share sheet) and says "Link copied". The link is the game's words, versioned:
+  `#pots/1/flow.brick.skull.skull` ("Addresses" and component 33 in `docs/design-system.md` give each tab's form). Opened, it replaces
+  the tab's saved design and the address goes back to `#pots`; over a design of the reader's own that differs, the row says
+  "Opened a shared pot." with Undo, until their next change. `src/share.js` (loads last), registered through `deepLink`
+  (`DEEP_TABS`). Equipment's link carries the shield's banner, which becomes the Banners tab's. Not shared: the Banner or Shield
+  view, the star picked, the 3D tools, the item picked. `deepOpen` now takes a part that isn't valid encoding as it is (`#pots/%zz`
+  threw). Checked: a round trip for every view in `banner-views.mjs`, `firework-views.mjs`, `pot-views.mjs`, 26 beacon plans and six
+  sets, in both editions (the same words and stage pixels in a fresh profile; the link the same in either edition); the tabs'
+  `*-sections.mjs` and `gear-text.mjs` the same as before. Headless Chrome refuses the clipboard unless focus is emulated
+  (`Emulation.setFocusEmulationEnabled` and `Browser.grantPermissions` clipboardReadWrite); refused, the note shows the link to copy
+  by hand. The page's glint moves with the clock even standing still, so compare Equipment's stage without it. Offline through the
+  service worker, links open as from file://.
 - Names (step 6, 2026-12-10, the user's picks): the page is **Emerald Ledger** (was Survival Toolkit; offered names with
   "Survival" were turned down), its logo and site icons the pack's book and quill (`ui:brand`, `logo_pixels` in `build.py`; `ui:logo`
   is still the chest, for chests). The sidebar's groups are Gear / Craft / World (Make became Craft); "Enchanting" became

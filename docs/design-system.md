@@ -220,6 +220,17 @@ an option row's, a section's `.sec-label`, a picker group's). Scripts and the `t
     Enter in the box picks the first, Escape closes the panel, a second clears the box (and closes the sheet). Armor Stands' hits only in
     Bedrock; the Anvil and Enchanting Table tabs' items are Equipment's hits.
 
+33. **Share row** · the last `.opt-row` under the stage, `#<view>-share-bar` > `.opt-label` "Share" + `div.share[role=group]`
+    (`button.mc-btn.sm#<view>-share`, "Copy link" with its icon, and `span.choice-hint#<view>-share-note[aria-live]`) · on the
+    Banners, Fireworks, Decorated Pots and Beacons tabs and Equipment (hidden with nothing on), in each tab's `.html`; `src/share.js`
+    does the rest (review item 8, 2026-12-12, the user's picks of three mockups each: an option row, over the card's title line and
+    the stage's corner; always copy, over the share sheet on phones and the link in a field; the game's words, over short codes and a
+    packed code; replace with Undo, over silently and asking first). Copy link copies the link and the note says "Link copied" for 4
+    seconds ("Couldn’t copy it. The link: …", selectable, if the browser refuses). A link opened over a design of the reader's own
+    that differs makes the note "Opened a shared <noun>." with `button.mc-btn.sm#<view>-share-undo` (Undo: theirs back, focus on
+    Copy link), until their next change (a click or key in the tab that changes the design's words). Not a `.seg`: they're actions,
+    each its own tab stop.
+
 Also shared: item rows (`ul.item-list > li.item-row`: a slot, `.item-name` with `.sub`, one fact a line where there are several, `.item-count`, `.item-chance`; `.item-list.wide` is one to a line: Equipment's Where to find, the Decorated Pots tab's sherds, the Beacons tab's effects and glass), the XP row
 (`.xp-row`), trade rows (`ul.trades > li.trade`, `src/trade-rows.js`, on the Trades and Mobs tabs: a level's `.lvl` with its `.lvl-head`
 (the level's `.badge`, or a `.pool-name`) and a `.group-note`; an item's kinds, `button.kinds-btn` opening `.kinds` (a `.kinds-note`, a
@@ -308,6 +319,27 @@ at the end of its file, after its first draw (`tabs.js` loads before the tabs, s
 `deepWrite(view)`, which rewrites the address by `replaceState` only while that tab is the one shown. `open` must do nothing for what's
 already picked, since a hashchange can arrive after the pick. Old addresses keep working: `#brewing` (the Potions tab's Brewing),
 `#trading`, `#anvil`, and `#armorstands` in Java (it switches to Bedrock).
+
+Share links (`src/share.js`, review item 8, 2026-12-12; the Share row, component 33): `#<view>/1/<the design>` for `equipment`,
+`banners`, `fireworks`, `pots` and `beacon`, in the game's own ids, `.` inside a group and `/` between groups; `1` is the version (a
+new form gets a new number, and read() keeps reading 1). They register with `deepLink` like the deep links (`path` is empty), so
+opening one puts the design in, saved, and leaves `#<view>`; a version or a word the page doesn't know leaves the tab as it was. The
+edition isn't in the link. Each tab's words:
+
+- Banners: `<color>/<pattern>.<dye>/…` (bottom layer first, Java's pattern ids, dyes as ids: `light_blue`), or `ominous`:
+  `#banners/1/light_blue/bricks.orange/creeper.black/border.yellow`. The Banner or Shield view isn't shared.
+- Fireworks: `<flight>/<star>/…`, a star `<shape>[.<dye>…][.fade.<dye>…][.trail][.twinkle]`:
+  `#fireworks/1/2/large_ball.red.blue.fade.white.trail/star.yellow.twinkle`. The star picked isn't shared (the first is).
+- Decorated Pots: `<back>.<left>.<right>.<front>`, brick or a sherd: `#pots/1/flow.brick.skull.skull`.
+- Beacons: `<layers, top first>/<primary or none>[.regeneration or .two][/<glass, bottom first>]`; how many layers is the tier:
+  `#beacon/1/netherite.diamond.emerald.gold/haste.regeneration/red.blue`.
+- Equipment: `<skin>/<thing>/…[/banner/<the banner's words>]`, in the order they were put on; a thing
+  `<material>_<item>` (or the item alone: `shield`, `elytra`, `turtle_shell`…)`[.<trim>.<trim material>][.<dye>][.glint][.banner]`;
+  the shield's banner comes along (and becomes the Banners tab's): `#equipment/1/alex/diamond_helmet.wild.gold/iron_chestplate.glint/shield.banner/banner/red`.
+  The 3D tools and the item picked aren't shared (the last put on is picked).
+
+A new designer: an entry in `SHARE` (`noun`, `blank`, `now`, `write`, `read`, `put`), its view in `DEEP_TABS`, and the row in its
+`.html`. Opening works from file:// and the service worker's cache alike (the hash never reaches a server).
 
 ## Checking a change
 
